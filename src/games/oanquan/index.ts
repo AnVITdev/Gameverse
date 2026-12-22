@@ -1,7 +1,7 @@
 // Ô Ăn Quan — trò chơi dân gian Việt Nam: rải đá, ăn quan, mượn đá khi hết quân.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, randInt, rand, choice, backdrop, easeOutCubic, fmt,
+  markPlayed, recordScore, randInt, rand, choice, backdrop, easeOutCubic, fmt,
 } from '../../engine/core';
 import {
   NAMES, mod, owner, chainCapture, SimResult, simulate, bestGain, initialCounts, hasMove, borrowStones, collectStones, quanGone, hintChoice, hardChoice,
@@ -110,6 +110,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (score(0) > score(1)) g.streak = g.streak + 1;
     else if (score(1) > score(0)) g.streak = 0;
     store.set('oanquan:streak', g.streak);
+    recordScore('oanquan', score(0) > score(1) ? Math.max(10, score(0) * 10) : 10);
     addLog(`Hết quan! Thu quân còn lại: Bạn +${r.gained[0]}, Máy +${r.gained[1]}.`);
     sfx.tone(523, 0.18, 'triangle', 0.2);
     sfx.tone(659, 0.18, 'triangle', 0.2, undefined, 0.15);

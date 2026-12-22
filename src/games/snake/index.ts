@@ -1,7 +1,7 @@
 // Rắn Thần — rắn săn mồi neon: combo, cổng dịch chuyển, chướng ngại vật, sức mạnh.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, recordScore, randInt, rand, choice, backdrop, fmt,
+  markPlayed, recordScore, recordDaily, seededRng, seedForDate, randInt, rand, choice, backdrop, fmt,
 } from '../../engine/core';
 import {
   DIRS4, POW_INFO, Putype, Cell, Portal, Food, Pow, Floater, canTurn, scoreGain, stepSnake, stepTimeFor, addScore,
@@ -26,6 +26,8 @@ export function mount(host: HTMLElement, standalone = false) {
   type Phase = 'menu' | 'play' | 'pause' | 'over';
   const g = {
     phase: 'menu' as Phase,
+    daily: false,
+    dailyRecorded: false,
     snake: [] as Cell[],
     dir: [1, 0] as [number, number],
     queue: [] as [number, number][],
@@ -61,6 +63,11 @@ export function mount(host: HTMLElement, standalone = false) {
   const pauseBtn: Rect = { x: W / 2 - 170, y: 350, w: 340, h: 58 };
   const quitBtn: Rect = { x: W / 2 - 170, y: 424, w: 340, h: 58 };
 
+  let rng: () => number = Math.random;
+  const rndInt = (a: number, b: number) => a + Math.floor(rng() * (b - a + 1));
+  const rnd = (a = 1, b?: number) => (b === undefined ? rng() * a : a + rng() * (b - a));
+  const dailyBestKey = () => 'snake:daily:' + seedForDate();
+
   const cx = (c: Cell) => BX + c.x * CELL + CELL / 2;
   const cy = (c: Cell) => BY + c.y * CELL + CELL / 2;
 
@@ -75,7 +82,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function freeCell(minHeadDist = 4): Cell | null {
     const head = g.snake[0];
     for (let i = 0; i < 400; i++) {
-      const x = randInt(0, COLS - 1), y = randInt(0, ROWS - 1);
+      const x = rndInt(0, COLS - 1), y = rndInt(0, ROWS - 1);
       if (occupied(x, y)) continue;
       if (head && Math.abs(x - head.x) + Math.abs(y - head.y) < minHeadDist) continue;
       return { x, y };
@@ -91,9 +98,14 @@ export function mount(host: HTMLElement, standalone = false) {
     if (c) g.foods.push({ x: c.x, y: c.y, kind: 'apple', ttl: 0 });
   }
 
-  function newGame() {
+  function newGame(daily = false) {
     g.epoch++;
     timers.length = 0;
+    g.daily = daily;
+    g.dailyRecorded = false;
+    rng = daily ? seededRng(seedForDate()) : Math.random;
+    g.best = store.get<number>(daily ? dailyBestKey() : 'snake:best', 0);
+    g.top = store.get<number[]>('snake:top', []);
     g.snake = [{ x: 9, y: 7 }, { x: 8, y: 7 }, { x: 7, y: 7 }, { x: 6, y: 7 }];
     g.dir = [1, 0];
     g.queue = [];
@@ -188,7 +200,7 @@ export function mount(host: HTMLElement, standalone = false) {
         if (g.combo >= 3) g.grow += 1;
         addApple();
       } else {
-        g.goldenT = rand(16, 24);
+        g.goldenT = rnd(16, 24);
       }
     }
     // eat powerup
@@ -208,7 +220,7 @@ export function mount(host: HTMLElement, standalone = false) {
       } else {
         g.powers[p.type] = p.type === 'x2' ? 9 : 7;
       }
-      g.powT = rand(10, 16);
+      g.powT = rnd(10, 16);
     }
   }
 
@@ -218,11 +230,17 @@ export function mount(host: HTMLElement, standalone = false) {
     g.shake = 16;
     if (g.score > g.best) {
       g.best = g.score;
-      store.set('snake:best', g.best);
+      store.set(g.daily ? dailyBestKey() : 'snake:best', g.best);
     }
-    g.top = addScore(g.top, g.score);
-    store.set('snake:top', g.top);
+    if (!g.daily) {
+      g.top = addScore(g.top, g.score);
+      store.set('snake:top', g.top);
+    }
     recordScore('snake', g.score);
+    if (g.daily && !g.dailyRecorded) {
+      g.dailyRecorded = true;
+      recordDaily();
+    }
     const tx = clamp(hx, 0, COLS - 1), ty = clamp(hy, 0, ROWS - 1);
     const px = BX + (tx + 0.5) * CELL, py = BY + (ty + 0.5) * CELL;
     parts.burst(px, py, 46, { colors: ['#3df5ff', '#a24bff', '#ff5a8a', '#fff'], speed: 320, size: 5.5, life: 0.9 });
@@ -274,11 +292,11 @@ export function mount(host: HTMLElement, standalone = false) {
     g.foods = g.foods.filter((f) => f.kind !== 'golden' || f.ttl > 0);
     g.powT -= dt;
     if (g.powT <= 0) {
-      g.powT = rand(11, 16);
+      g.powT = rnd(11, 16);
       if (g.pows.length < 2) {
         const c = freeCell(4);
         if (c) {
-          const r = Math.random();
+          const r = rng();
           const type: Putype = r < 0.3 ? 'phase' : r < 0.55 ? 'slow' : r < 0.8 ? 'x2' : 'shrink';
           g.pows.push({ x: c.x, y: c.y, type, ttl: 10 });
         }
@@ -628,7 +646,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(160, 170, 220, .55)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Phím mũi tên / WASD hoặc vuốt để đổi hướng · P hoặc Esc: tạm dừng · Cổng màu dịch chuyển bạn tới cổng cùng màu', W / 2, 706);
+    ctx.fillText(`${g.daily ? '📅 Thử thách hôm nay  ·  ' : ''}Phím mũi tên / WASD hoặc vuốt để đổi hướng · P hoặc Esc: tạm dừng · Cổng màu dịch chuyển bạn tới cổng cùng màu`, W / 2, 706);
     void t;
   }
 
@@ -677,7 +695,7 @@ export function mount(host: HTMLElement, standalone = false) {
     });
     // decorative snake
     for (let k = 0; k < 8; k++) {
-      const sx = W / 2 - 140 + k * 36, sy = y + 410 + Math.sin(t * 3 + k * 0.7) * 8;
+      const sx = W / 2 - 140 + k * 36, sy = y + 376 + Math.sin(t * 3 + k * 0.7) * 6;
       const col = `hsl(${185 + k * 14}, 95%, 62%)`;
       ctx.shadowColor = col;
       ctx.shadowBlur = 12;
@@ -686,10 +704,13 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
     }
     ctx.shadowBlur = 0;
-    drawButton(ctx, { x: W / 2 - 170, y: y + ph - 112, w: 340, h: 62 }, '▶  Chơi ngay', { hover: inRect({ x: W / 2 - 170, y: y + ph - 112, w: 340, h: 62 }, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 22 });
+    const playR: Rect = { x: W / 2 - 170, y: y + ph - 176, w: 340, h: 54 };
+    const dailyR: Rect = { x: W / 2 - 170, y: y + ph - 114, w: 340, h: 54 };
+    drawButton(ctx, playR, '▶  Chơi ngay', { hover: inRect(playR, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 22 });
+    drawButton(ctx, dailyR, '📅  Thử thách hôm nay', { hover: inRect(dailyR, st.ptr.x, st.ptr.y), color: ['#7a4a12', '#e09a2b'], size: 20 });
     ctx.fillStyle = 'rgba(255,255,255,.3)';
     ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm  ·  Top 5: ${g.top.length ? g.top.map((v) => fmt(v)).join(' · ') : '—'}`, W / 2, y + ph - 24);
+    ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm  ·  📅 Hôm nay: ${fmt(store.get<number>(dailyBestKey(), 0)) || '—'}  ·  Top 5: ${g.top.length ? g.top.map((v) => fmt(v)).join(' · ') : '—'}`, W / 2, y + ph - 24);
     ctx.restore();
     void startBtn;
     void t;
@@ -728,6 +749,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Độ dài: ${g.snake.length} đốt  ·  Cấp ${g.level}  ·  Đã ăn ${g.apples} táo  ·  Kỷ lục: ${fmt(g.best)}`, W / 2, y + 162);
+    if (g.daily) {
+      ctx.fillStyle = '#ffd166';
+      ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText('📅 Thử thách hôm nay', W / 2, y + 192);
+    }
     drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 21 });
     ctx.restore();
   }
@@ -769,15 +795,17 @@ export function mount(host: HTMLElement, standalone = false) {
 
     for (const c of st.clicks) {
       if (g.phase === 'menu') {
-        const r: Rect = { x: W / 2 - 170, y: (H - 500) / 2 + 500 - 112, w: 340, h: 62 };
-        if (inRect(r, c.x, c.y)) newGame();
+        const rPlay: Rect = { x: W / 2 - 170, y: (H - 500) / 2 + 500 - 176, w: 340, h: 54 };
+        const rDaily: Rect = { x: W / 2 - 170, y: (H - 500) / 2 + 500 - 114, w: 340, h: 54 };
+        if (inRect(rPlay, c.x, c.y)) newGame(false);
+        else if (inRect(rDaily, c.x, c.y)) newGame(true);
       } else if (g.phase === 'pause') {
         if (inRect(pauseBtn, c.x, c.y)) {
           g.phase = 'play';
           st.pressed.clear();
         } else if (inRect(quitBtn, c.x, c.y)) g.phase = 'menu';
       } else if (g.phase === 'over' && g.deathT >= 0.45) {
-        if (inRect(againBtn, c.x, c.y)) newGame();
+        if (inRect(againBtn, c.x, c.y)) newGame(g.daily);
       }
     }
 

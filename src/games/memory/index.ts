@@ -1,7 +1,7 @@
 // Trí Nhớ — lật thẻ tìm cặp.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, rand, backdrop, easeOutCubic,
+  markPlayed, recordScore, rand, backdrop, easeOutCubic,
 } from '../../engine/core';
 import { makeDeck, gridDims, isMatch } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
@@ -97,6 +97,7 @@ export function mount(host: HTMLElement, standalone = false) {
             g.best = g.moves;
             store.set('memory:best', g.best);
           }
+          recordScore('memory', Math.max(10, g.totalPairs * 60 - g.moves * 10));
           sfx.tone(523, 0.16, 'triangle', 0.2);
           sfx.tone(659, 0.16, 'triangle', 0.2, undefined, 0.14);
           sfx.tone(784, 0.3, 'triangle', 0.2, undefined, 0.28);

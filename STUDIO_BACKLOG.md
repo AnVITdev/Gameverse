@@ -1,0 +1,34 @@
+# STUDIO_BACKLOG — GameVerse (P0 → P3)
+
+## P0 — Kiến trúc & Nền móng
+- [x] Khởi tạo STUDIO_STATE / BACKLOG / LOG / BLOCKERS
+- [x] Audit `tsc` + `vitest` baseline (262 test PASS)
+- [x] Game Registry tập trung `src/registry/games.json` + `src/registry/index.ts`
+- [x] Hub data-driven: tìm kiếm, lọc thể loại, sắp xếp, yêu thích (`gv:fav`), vừa chơi, thống kê
+- [x] Vite build / standalone / QA / make-bg đọc từ Registry
+- [ ] Template engine `src/engine/templates/` cho dây chuyền game mới
+- [ ] Daily challenge chung trên Hub
+
+## P1 — 5 Flagship
+- [ ] `freefire` (nâng cấp `survival`): 16 đấu thủ, nhảy dù, loot bậc, giáp/mũ, bo nhiều pha, kỹ năng nhân vật, AI thông minh, minimap, kill-feed
+- [ ] `moba`: 3 lane, trụ, nhà chính, lính, rừng/bùa, 3+ tướng Q/W/E/R, AI, trang bị, minimap + test
+- [ ] `warrior-h5`: combo, dash i-frame, nộ khí/ulti, boss pattern, nâng cấp, rớt đồ, lưu tiến trình + test
+- [ ] `pubg`: bản đồ vùng địa hình, đạn đạo/recoil/spread, phụ kiện súng, stamina, AI nghe tiếng súng + test
+- [ ] `gta6`: thành phố chunk, ngày/đêm neon, giao thông/người đi bộ, lái xe drift, Wanted 1–5, nhiệm vụ, minimap + test
+
+## P2 — Dây chuyền Casual (mục tiêu +6–12 game)
+- [ ] Tower defense
+- [ ] Roguelike mini
+- [ ] Drifting
+- [ ] Zombie wave
+- [ ] Rhythm
+- [ ] Slingshot
+- [ ] Blackjack / Cards
+- [ ] Connect-4
+- [ ] Battleship
+- [ ] Mahjong
+
+## P3 — Nâng cấp 19 game cũ & QA
+- [ ] Rà soát Playwright QA toàn bộ game online
+- [ ] Thêm touch controls cho game thiếu
+- [ ] Tối ưu FPS các game nhiều hạt (boom, horror)

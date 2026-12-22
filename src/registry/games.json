@@ -1,0 +1,151 @@
+{
+  "genres": [
+    { "id": "all", "label": "Tất cả" },
+    { "id": "co-ban", "label": "♟ Cờ & Bàn" },
+    { "id": "kinh-di", "label": "👻 Kinh dị" },
+    { "id": "vui-nhon", "label": "🎉 Vui nhộn" },
+    { "id": "hanh-dong", "label": "💥 Hành động" },
+    { "id": "giai-do", "label": "🧩 Giải đố" },
+    { "id": "tri-tue", "label": "🧠 Trí tuệ" },
+    { "id": "sinh-ton", "label": "🏝️ Sinh tồn" },
+    { "id": "ban-sung", "label": "🔫 Bắn súng" },
+    { "id": "moba", "label": "⚔️ MOBA" },
+    { "id": "open-world", "label": "🌆 Thế giới mở" },
+    { "id": "chien-thuat", "label": "♛ Chiến thuật" }
+  ],
+  "games": [
+    {
+      "id": "horror", "title": "Ánh Sáng Cuối Đường", "emoji": "🔦", "file": "anh-sang-cuoi-duong.html", "href": "./horror.html",
+      "genres": ["kinh-di", "hanh-dong"], "tags": ["sinh tồn", "mê cung", "kinh dị"],
+      "desc": "Mê cung ngẫu nhiên, đèn pin có bóng đổ thật, quái vật đánh hơi theo tiếng bước chân. Tìm đủ 3 Ấn, giữ pin và chạy tới cửa thoát trước khi nỗi sợ nuốt chửng bạn.",
+      "meta": ["👤 1 người", "⌨️ Bàn phím", "⏱ 10–20 phút", "😱 Sinh tồn"],
+      "badge": "🔥 Hot", "popularity": 95
+    },
+    {
+      "id": "boom", "title": "Bùm! Bùm!", "emoji": "💣", "file": "bum-bum.html", "href": "./boom.html",
+      "genres": ["vui-nhon", "hanh-dong"], "tags": ["bom", "đấu trường", "bomber"],
+      "desc": "Đấu trường bomber 4 người: đặt bom, phá thùng gỗ, bom nổ dây chuyền, nhặt 5 loại sức mạnh và hạ 3 đối thủ máy biết né bom, săn người.",
+      "meta": ["👤 1 người · vs 3 máy", "🎮 Phím", "⏱ 5–10 phút", "❤ 3 mạng"],
+      "badge": "🔥 Hot", "popularity": 90
+    },
+    {
+      "id": "chess", "title": "Cờ Vua", "emoji": "♞", "file": "co-vua.html", "href": "./chess.html",
+      "genres": ["co-ban", "tri-tue"], "tags": ["cờ vua", "chess", "chiến thuật"],
+      "desc": "Luật quốc tế đầy đủ: nhập thành, bắt qua đường, phong cấp, chiếu bí, hết nước đi, hòa do lặp thế 3 lần, luật 50 nước, thiếu quân. AI 3 mức độ, bàn tự xoay khi cầm quân Đen, quân trượt mượt, gợi ý, hoàn tác, biên bản.",
+      "meta": ["👤 1–2 người", "🏆 AI 3 mức", "⏱ 15–30 phút", "🧠 Chiến thuật"],
+      "popularity": 88
+    },
+    {
+      "id": "ludo", "title": "Cờ Cá Ngựa", "emoji": "🏇", "file": "co-ca-ngua.html", "href": "./ludo.html",
+      "genres": ["co-ban", "vui-nhon"], "tags": ["cờ cá ngựa", "ludo", "xúc xắc"],
+      "desc": "Bản 4 người của trò chơi tuổi thơ: bạn (Đỏ) đấu với 3 máy. Tung xúc xắc, ra quân khi được 6, bắt quân đối thủ, về đích đủ 4 ngựa trước.",
+      "meta": ["👤 1 người · vs 3 máy", "🎲 Xúc xắc", "⏱ 10–15 phút", "🍀 May mắn"],
+      "popularity": 85
+    },
+    {
+      "id": "oanquan", "title": "Ô Ăn Quan", "emoji": "🪨", "file": "o-an-quan.html", "href": "./oanquan.html",
+      "genres": ["co-ban", "tri-tue"], "tags": ["ô ăn quan", "dân gian", "việt nam"],
+      "desc": "Trò chơi dân gian Việt Nam trên bàn gỗ: rải đá, ăn quan dây chuyền, ăn quan 10 điểm, mượn đá khi hết quân. Máy tính trước nước ăn của bạn.",
+      "meta": ["👤 1 người · vs máy", "🪨 70 điểm", "⏱ 5–10 phút", "🇻🇳 Dân gian"],
+      "popularity": 82
+    },
+    {
+      "id": "snake", "title": "Rắn Thần", "emoji": "🐍", "file": "ran-than.html", "href": "./snake.html",
+      "genres": ["vui-nhon", "hanh-dong"], "tags": ["rắn", "snake", "arcade"],
+      "desc": "Rắn săn mồi phong cách neon: combo ×5, táo vàng, cổng dịch chuyển, chướng ngại vật theo cấp và 4 loại sức mạnh. Chơi bằng phím hoặc vuốt.",
+      "meta": ["👤 1 người", "👆 Phím / vuốt", "♾️ Vô tận", "🏆 Kỷ lục"],
+      "popularity": 80
+    },
+    {
+      "id": "sokoban", "title": "Đẩy Thùng", "emoji": "📦", "file": "day-thung.html", "href": "./sokoban.html",
+      "genres": ["giai-do", "tri-tue"], "tags": ["sokoban", "đẩy thùng", "giải đố"],
+      "desc": "20 màn Sokoban tự thiết kế, khó dần. Hoàn tác không giới hạn, đếm bước và lượt đẩy, xếp hạng 3 sao, lưu tiến độ. Chơi bằng phím, chuột hoặc vuốt.",
+      "meta": ["👤 1 người", "🧩 20 màn", "⭐ 3 sao / màn", "⏱ 15–40 phút"],
+      "popularity": 78
+    },
+    {
+      "id": "tetris", "title": "Xếp Gạch", "emoji": "🧱", "file": "xep-gach.html", "href": "./tetris.html",
+      "genres": ["giai-do", "hanh-dong"], "tags": ["tetris", "xếp gạch", "arcade"],
+      "desc": "Tetris hiện đại: xoay SRS có đá tường, 7-bag công bằng, giữ gạch, bóng mờ, 5 gạch kế tiếp, combo và 12 cấp tốc độ tăng dần.",
+      "meta": ["👤 1 người", "⚡ 12 cấp", "♾️ Vô tận", "🏆 Kỷ lục"],
+      "popularity": 76
+    },
+    {
+      "id": "memory", "title": "Trí Nhớ", "emoji": "🧠", "file": "tri-nho.html", "href": "./memory.html",
+      "genres": ["giai-do"], "tags": ["trí nhớ", "memory", "lật thẻ"],
+      "desc": "Lật thẻ tìm các cặp giống nhau. Ít bước và nhanh nhất để lập kỷ lục.",
+      "meta": ["👤 1 người", "🃏 16 thẻ", "🏆 Kỷ lục"],
+      "popularity": 60
+    },
+    {
+      "id": "minesweeper", "title": "Dò Mìn", "emoji": "💣", "file": "do-min.html", "href": "./minesweeper.html",
+      "genres": ["giai-do", "tri-tue"], "tags": ["dò mìn", "minesweeper", "giải đố"],
+      "desc": "Bàn mìn 3 cỡ 9×9, 16×16 và 30×16. Lần mở đầu luôn an toàn, cắm cờ, mở nhanh khi đủ cờ và lưu kỷ lục thời gian.",
+      "meta": ["👤 1 người", "💣 3 cỡ bàn", "🚩 Cắm cờ", "🏆 Kỷ lục"],
+      "popularity": 68
+    },
+    {
+      "id": "2048", "title": "Ghép Số 2048", "emoji": "🔢", "file": "ghep-so.html", "href": "./2048.html",
+      "genres": ["giai-do", "tri-tue"], "tags": ["2048", "ghép số", "giải đố"],
+      "desc": "Trượt ô số, gộp hai ô giống nhau thành ô gấp đôi. Bàn 4×4 & 5×5, hoàn tác 1 bước, chơi bằng phím hoặc vuốt, lưu kỷ lục.",
+      "meta": ["👤 1 người", "🔢 4×4 & 5×5", "↩ Hoàn tác", "🏆 Kỷ lục"],
+      "popularity": 74
+    },
+    {
+      "id": "caro", "title": "Cờ Ca-rô 5 ô", "emoji": "⭕", "file": "co-ca-ro.html", "href": "./caro.html",
+      "genres": ["co-ban", "tri-tue"], "tags": ["ca-rô", "gomoku", "cờ"],
+      "desc": "Bàn 15×15, xếp đủ 5 quân liên tiếp để thắng. Đấu với máy biết chặn nước thắng và tấn công nước mở, hoặc 2 người chơi chung máy.",
+      "meta": ["👤 1–2 người", "⭕ 15×15", "🤖 AI thông minh", "🏆 Lưu số trận thắng"],
+      "popularity": 72
+    },
+    {
+      "id": "brick", "title": "Phá Gạch", "emoji": "🧱", "file": "pha-gach.html", "href": "./brick.html",
+      "genres": ["hanh-dong"], "tags": ["phá gạch", "breakout", "arcade"],
+      "desc": "Breakout 5 màn: gạch cứng nhiều máu, gạch thép không phá được, vật phẩm bóng tách, thanh dài, làm chậm và thêm mạng. Chơi bằng chuột, phím hoặc cảm ứng.",
+      "meta": ["👤 1 người", "🧱 5 màn", "⚡ Power-up", "🏆 Kỷ lục"],
+      "popularity": 66
+    },
+    {
+      "id": "flappy", "title": "Vượt Chướng Ngại", "emoji": "🐤", "file": "vuot-chuong-ngai.html", "href": "./flappy.html",
+      "genres": ["hanh-dong", "vui-nhon"], "tags": ["flappy", "chim", "arcade"],
+      "desc": "Vỗ cánh bay qua các ống xanh: càng nhiều điểm tốc độ càng nhanh, khe ống hẹp dần. Một chạm hoặc phím Space, lưu kỷ lục và huy hiệu trên máy.",
+      "meta": ["👤 1 người", "👆 Chạm / Space", "⚡ Nhanh dần", "🏆 Kỷ lục"],
+      "popularity": 70
+    },
+    {
+      "id": "pikachu", "title": "Kết Nối", "emoji": "🔗", "file": "ket-noi.html", "href": "./pikachu.html",
+      "genres": ["giai-do", "tri-tue"], "tags": ["kết nối", "pikachu", "onet"],
+      "desc": "Nối hai ô giống nhau bằng đường đi tối đa 2 lần gấp. Ba cỡ bàn 6×10, 8×12, 10×14, gợi ý, xáo trộn, tính điểm chuỗi và thưởng tốc độ.",
+      "meta": ["👤 1 người", "🔗 3 cỡ bàn", "💡 Gợi ý", "🏆 Kỷ lục"],
+      "popularity": 64
+    },
+    {
+      "id": "whack", "title": "Đập Chuột", "emoji": "🔨", "file": "dap-chuot.html", "href": "./whack.html",
+      "genres": ["vui-nhon", "hanh-dong"], "tags": ["đập chuột", "whack a mole", "arcade"],
+      "desc": "Chuột thò lên khỏi 9 cái hang, đập càng nhanh càng nhiều điểm. Chuột vàng 50 điểm, chuỗi liên tiếp nhân điểm, 45 giây mỗi ván.",
+      "meta": ["👤 1 người", "⏱ 45 giây", "🔥 Nhân chuỗi", "🏆 Kỷ lục"],
+      "popularity": 62
+    },
+    {
+      "id": "pong", "title": "Bóng Bàn", "emoji": "🏓", "file": "bong-ban.html", "href": "./pong.html",
+      "genres": ["hanh-dong", "co-ban"], "tags": ["pong", "bóng bàn", "arcade"],
+      "desc": "Đấu 1 người với máy hoặc 2 người chung máy. Bóng nảy càng lâu càng nhanh, đập mép vợt bóng bật chéo, chạm 7 điểm thắng.",
+      "meta": ["👤 1–2 người", "🖱 Kéo chuột", "🔥 Tăng tốc", "🏆 Kỷ lục"],
+      "popularity": 58
+    },
+    {
+      "id": "dino", "title": "Khủng Long Lướt Gió", "emoji": "🦖", "file": "khung-long.html", "href": "./dino.html",
+      "genres": ["hanh-dong", "vui-nhon"], "tags": ["khủng long", "dino", "runner"],
+      "desc": "Một nút nhảy, một nút cúi: né xương rồng và thằn lằn bay khi tốc độ tăng dần, đổi ngày sang đêm ở 700 điểm. Giữ phím để nhảy cao, cúi giữa không trung để rơi nhanh.",
+      "meta": ["👤 1 người", "⏱ Chạy vô tận", "🌙 Ngày / đêm", "🏆 Kỷ lục"],
+      "popularity": 69
+    },
+    {
+      "id": "survival", "title": "Đảo Sinh Tồn", "emoji": "🏝️", "file": "sinh-ton.html", "href": "./survival.html",
+      "genres": ["hanh-dong", "sinh-ton", "ban-sung"], "tags": ["sinh tồn", "battle royale", "bắn súng", "freefire"],
+      "desc": "8 đấu thủ trên đảo, bạn cùng 7 đối thủ máy. Bắn tự động vào mục tiêu gần nhất, nhặt thuốc và súng nâng cấp, chạy vào vòng bo đang thu nhỏ để trụ lại cuối cùng.",
+      "meta": ["👤 1 người", "🤖 7 máy", "🟣 Vòng bo", "🏆 Xếp hạng"],
+      "badge": "🏝️ Sinh tồn", "popularity": 92
+    }
+  ]
+}

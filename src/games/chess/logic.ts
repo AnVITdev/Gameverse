@@ -282,6 +282,88 @@ export function bestMove(s: CState, depth: number, wiggle: number): Move | null 
   return choice(bestList);
 }
 
+// ---------- luật hòa: lặp thế, 50 nước, thiếu quân ----------
+const KEY_CH: Record<PT, string> = { p: 'p', n: 'n', b: 'b', r: 'r', q: 'q', k: 'k' };
+
+/** có nước bắt tốt qua đường hợp lệ nào cho bên đang đi không */
+function hasLegalEp(s: CState): boolean {
+  if (s.ep < 0) return false;
+  const ex = s.ep & 7, ey = s.ep >> 3;
+  const fromRow = ey + (s.turn === 0 ? 1 : -1);
+  if (fromRow < 0 || fromRow > 7) return false;
+  for (const dx of [-1, 1]) {
+    const fx = ex + dx;
+    if (fx < 0 || fx > 7) continue;
+    const from = fromRow * 8 + fx;
+    const p = s.b[from];
+    if (!p || p.t !== 'p' || p.c !== s.turn) continue;
+    const ns = applyMove(s, { from, to: s.ep, ep: true });
+    const k = kingSq(ns.b, s.turn);
+    if (k >= 0 && !attacked(ns.b, k, 1 - s.turn)) return true;
+  }
+  return false;
+}
+
+/** khoá thế cờ để so lặp thế: bàn + lượt + quyền nhập thành + quyền bắt qua đường (chỉ khi bắt được thật). */
+export function positionKey(s: CState): string {
+  let out = '';
+  for (let i = 0; i < 64; i++) {
+    const p = s.b[i];
+    if (!p) out += '.';
+    else out += p.c === 0 ? KEY_CH[p.t].toUpperCase() : KEY_CH[p.t];
+  }
+  const ep = hasLegalEp(s) ? sqName(s.ep) : '-';
+  return `${out} ${s.turn === 0 ? 'w' : 'b'} ${s.castle} ${ep}`;
+}
+
+/** hòa do không đủ quân chiếu bí: chỉ còn vua, vua + 1 quân nhẹ, hoặc chỉ còn tượng cùng màu ô. */
+export function insufficientMaterial(b: (Piece | null)[]): boolean {
+  let minors = 0;
+  let knights = 0;
+  const bishopSq: number[] = [];
+  for (let i = 0; i < 64; i++) {
+    const p = b[i];
+    if (!p || p.t === 'k') continue;
+    if (p.t === 'p' || p.t === 'r' || p.t === 'q') return false;
+    minors++;
+    if (p.t === 'n') knights++;
+    else bishopSq.push(((i & 7) + (i >> 3)) & 1);
+  }
+  if (minors <= 1) return true;
+  if (knights === 0 && bishopSq.every((c) => c === bishopSq[0])) return true;
+  return false;
+}
+
+export type EndReason = 'playing' | 'checkmate' | 'stalemate' | 'fifty' | 'threefold' | 'insufficient';
+export interface Outcome {
+  over: boolean;
+  reason: EndReason;
+  /** 0 = Trắng thắng, 1 = Đen thắng, -1 = hòa / chưa kết thúc */
+  winner: 0 | 1 | -1;
+  check: boolean;
+  /** số lần thế cờ hiện tại đã xuất hiện (tính cả lần này) */
+  repeats: number;
+}
+
+/**
+ * Tình trạng ván cờ theo luật FIDE.
+ * `keys` là danh sách khoá thế cờ sau từng nước, phần tử cuối phải là thế hiện tại.
+ */
+export function outcome(s: CState, keys: string[]): Outcome {
+  const check = inCheck(s, s.turn);
+  const cur = positionKey(s);
+  let repeats = 0;
+  for (const k of keys) if (k === cur) repeats++;
+  if (repeats >= 3) return { over: true, reason: 'threefold', winner: -1, check, repeats };
+  if (s.half >= 100) return { over: true, reason: 'fifty', winner: -1, check, repeats };
+  if (insufficientMaterial(s.b)) return { over: true, reason: 'insufficient', winner: -1, check, repeats };
+  if (genMoves(s).length === 0) {
+    if (check) return { over: true, reason: 'checkmate', winner: s.turn === 1 ? 0 : 1, check, repeats };
+    return { over: true, reason: 'stalemate', winner: -1, check, repeats };
+  }
+  return { over: false, reason: 'playing', winner: -1, check, repeats };
+}
+
 export function toSan(s: CState, m: Move, after: CState): string {
   const p = s.b[m.from]!;
   if (m.castle !== undefined) return m.castle === 1 ? 'O-O' : 'O-O-O';

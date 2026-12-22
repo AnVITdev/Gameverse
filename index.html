@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>GameVerse — Cổng game đa thể loại, tải về chơi offline</title>
-  <meta name="description" content="GameVerse: 8 trò chơi đa thể loại — cờ vua, cờ cá ngựa, ô ăn quan, kinh dị, bom, rắn săn mồi, sokoban, xếp gạch. Chơi online hoặc tải từng game về chơi offline.">
+  <meta name="description" content="GameVerse: 19 trò chơi đa thể loại — cờ vua, cờ cá ngựa, ô ăn quan, kinh dị, bom, rắn săn mồi, sokoban, xếp gạch, trí nhớ, dò mìn, 2048, cờ ca-rô, phá gạch, vượt chướng ngại, kết nối, đập chuột, bóng bàn, khủng long lướt gió, đảo sinh tồn. Chơi online hoặc tải từng game về chơi offline.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎮%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,16 +27,16 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="kicker"><i></i> 8 trò chơi · 6 thể loại · Tải từng game về chơi offline</div>
+          <div class="kicker"><i></i> <span data-count-games>19</span> trò chơi · <span data-count-genres>6</span> thể loại · Tải từng game về chơi offline</div>
           <h1>Chơi không giới hạn.<br><span class="grad">Tải về là chơi.</span></h1>
-          <p class="lead">Từ cờ vua, cờ cá ngựa, ô ăn quan đến kinh dị sinh tồn, bom vui nhộn, rắn săn mồi, sokoban và xếp gạch. Mỗi game là một thế giới riêng, đồ họa dựng hoàn toàn trên canvas, mượt 60 khung hình/giây.</p>
+          <p class="lead">Từ cờ vua, cờ cá ngựa, ô ăn quan, cờ ca-rô đến kinh dị sinh tồn, bom vui nhộn, rắn săn mồi, sokoban, xếp gạch, dò mìn, 2048, phá gạch, vượt chướng ngại và trí nhớ, dò mìn, 2048, phá gạch, vượt chướng ngại, kết nối, đập chuột và cờ ca-rô. Mỗi game là một thế giới riêng, đồ họa dựng hoàn toàn trên canvas, mượt 60 khung hình/giây.</p>
           <div class="hero-actions">
             <a class="btn primary" href="#games">🎮 Khám phá trò chơi</a>
             <a class="btn ghost" href="./horror.html">🔦 Thử game kinh dị</a>
           </div>
           <div class="stats">
-            <div class="stat"><b>8</b><span>Trò chơi</span></div>
-            <div class="stat"><b>6</b><span>Thể loại</span></div>
+            <div class="stat"><b data-count-games>19</b><span>Trò chơi</span></div>
+            <div class="stat"><b data-count-genres>6</b><span>Thể loại</span></div>
             <div class="stat"><b>100%</b><span>Offline</span></div>
             <div class="stat"><b>0đ</b><span>Miễn phí</span></div>
           </div>
@@ -65,23 +65,22 @@
         <div id="stats" class="stats" hidden></div>
 
         <div class="toolbar">
-          <div class="chips" role="tablist" aria-label="Lọc theo thể loại">
-            <button class="chip active" data-filter="all">Tất cả</button>
-            <button class="chip" data-filter="co-ban">♟ Cờ &amp; Bàn</button>
-            <button class="chip" data-filter="kinh-di">👻 Kinh dị</button>
-            <button class="chip" data-filter="vui-nhon">🎉 Vui nhộn</button>
-            <button class="chip" data-filter="hanh-dong">💥 Hành động</button>
-            <button class="chip" data-filter="giai-do">🧩 Giải đố</button>
-            <button class="chip" data-filter="tri-tue">🧠 Trí tuệ</button>
-          </div>
+          <div class="chips" id="chips" role="tablist" aria-label="Lọc theo thể loại"></div>
+          <button id="random-game" class="chip random-btn" type="button" title="Chọn ngẫu nhiên một trò chơi đang hiển thị">🎲 Chơi ngẫu nhiên</button>
+          <select id="sort" class="sort-select" aria-label="Sắp xếp">
+            <option value="popular">🔥 Phổ biến</option>
+            <option value="name">🔤 Tên A–Z</option>
+            <option value="new">🆕 Mới nổi</option>
+          </select>
           <label class="search-box">
             <span class="ico">🔍</span>
             <input id="search" type="search" placeholder="Tìm game: cờ, kinh dị, bom, rắn…" autocomplete="off">
           </label>
         </div>
-        <p class="shown" id="shown-count">Đang hiển thị tất cả 8 trò chơi</p>
+        <p class="shown" id="shown-count">Đang hiển thị tất cả trò chơi</p>
 
-        <div class="grid" id="grid">
+        <div class="grid" id="grid"></div>
+        <div hidden>
           <article class="card reveal" data-id="horror" data-short="anh sang cuoi duong" data-genres="kinh-di">
             <a class="cover" href="./horror.html"><img src="./covers/horror.jpg" alt="Ánh Sáng Cuối Đường" loading="lazy"><span class="chip-genre">👻 Kinh dị</span><span class="chip-new">🔥 Hot</span></a>
             <div class="body">
@@ -112,7 +111,7 @@
             <a class="cover" href="./chess.html"><img src="./covers/chess.jpg" alt="Cờ Vua" loading="lazy"><span class="chip-genre">♟ Cờ &amp; Bàn</span></a>
             <div class="body">
               <h3>Cờ Vua</h3>
-              <p class="desc">Luật quốc tế đầy đủ: nhập thành, bắt tốt qua đường, phong cấp, chiếu bí, hòa. AI minimax 3 mức độ, nút gợi ý, hoàn tác nhiều bước, biên bản ván đấu.</p>
+              <p class="desc">Luật quốc tế đầy đủ: nhập thành, bắt qua đường, phong cấp, chiếu bí, hết nước đi, hòa do lặp thế 3 lần, luật 50 nước, thiếu quân. AI 3 mức độ, bàn tự xoay khi cầm quân Đen, quân trượt mượt, gợi ý, hoàn tác, biên bản.</p>
               <div class="meta"><span>👤 1–2 người</span><span>🏆 AI 3 mức</span><span>⏱ 15–30 phút</span><span>🧠 Chiến thuật</span></div>
               <div class="actions">
                 <a class="btn play" href="./chess.html">▶ Chơi ngay</a>
@@ -195,6 +194,136 @@
               <div class="actions">
                 <a class="btn play" href="./memory.html">▶ Chơi ngay</a>
                 <a class="btn download" href="./downloads/tri-nho.html" download="tri-nho.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="minesweeper" data-short="do min minesweeper" data-genres="giai-do tri-tue">
+            <a class="cover" href="./minesweeper.html"><img src="./covers/minesweeper.jpg" alt="Dò Mìn" loading="lazy"><span class="chip-genre">💣 Giải đố</span></a>
+            <div class="body">
+              <h3>Dò Mìn</h3>
+              <p class="desc">Bàn mìn 3 cỡ 9×9, 16×16 và 30×16. Lần mở đầu luôn an toàn, cắm cờ, mở nhanh khi đủ cờ và lưu kỷ lục thời gian.</p>
+              <div class="meta"><span>👤 1 người</span><span>💣 3 cỡ bàn</span><span>🚩 Cắm cờ</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./minesweeper.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/do-min.html" download="do-min.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="2048" data-short="ghep so 2048" data-genres="giai-do tri-tue">
+            <a class="cover" href="./2048.html"><img src="./covers/2048.jpg" alt="Ghép Số 2048" loading="lazy"><span class="chip-genre">🔢 Trí tuệ</span></a>
+            <div class="body">
+              <h3>Ghép Số 2048</h3>
+              <p class="desc">Trượt ô số, gộp hai ô giống nhau thành ô gấp đôi. Bàn 4×4 &amp; 5×5, hoàn tác 1 bước, chơi bằng phím hoặc vuốt, lưu kỷ lục.</p>
+              <div class="meta"><span>👤 1 người</span><span>🔢 4×4 &amp; 5×5</span><span>↩ Hoàn tác</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./2048.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/ghep-so.html" download="ghep-so.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="caro" data-short="co ca ro caro gomoku" data-genres="co-ban tri-tue">
+            <a class="cover" href="./caro.html"><img src="./covers/caro.jpg" alt="Cờ Ca-rô 5 ô" loading="lazy"><span class="chip-genre">♟ Cờ &amp; Bàn</span></a>
+            <div class="body">
+              <h3>Cờ Ca-rô 5 ô</h3>
+              <p class="desc">Bàn 15×15, xếp đủ 5 quân liên tiếp để thắng. Đấu với máy biết chặn nước thắng và tấn công nước mở, hoặc 2 người chơi chung máy.</p>
+              <div class="meta"><span>👤 1–2 người</span><span>⭕ 15×15</span><span>🤖 AI thông minh</span><span>🏆 Lưu số trận thắng</span></div>
+              <div class="actions">
+                <a class="btn play" href="./caro.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/co-ca-ro.html" download="co-ca-ro.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="brick" data-short="pha gach brick breakout" data-genres="hanh-dong arcade">
+            <a class="cover" href="./brick.html"><img src="./covers/brick.jpg" alt="Phá Gạch" loading="lazy"><span class="chip-genre">🧱 Arcade</span></a>
+            <div class="body">
+              <h3>Phá Gạch</h3>
+              <p class="desc">Breakout 5 màn: gạch cứng nhiều máu, gạch thép không phá được, vật phẩm bóng tách, thanh dài, làm chậm và thêm mạng. Chơi bằng chuột, phím hoặc cảm ứng.</p>
+              <div class="meta"><span>👤 1 người</span><span>🧱 5 màn</span><span>⚡ Power-up</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./brick.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/pha-gach.html" download="pha-gach.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="flappy" data-short="vuot chuong ngai flappy bird runner" data-genres="hanh-dong arcade">
+            <a class="cover" href="./flappy.html"><img src="./covers/flappy.jpg" alt="Vượt Chướng Ngại" loading="lazy"><span class="chip-genre">🐤 Arcade</span></a>
+            <div class="body">
+              <h3>Vượt Chướng Ngại</h3>
+              <p class="desc">Vỗ cánh bay qua các ống xanh: càng nhiều điểm tốc độ càng nhanh, khe ống hẹp dần. Một chạm hoặc phím Space, lưu kỷ lục và huy hiệu trên máy.</p>
+              <div class="meta"><span>👤 1 người</span><span>👆 Chạm / Space</span><span>⚡ Nhanh dần</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./flappy.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/vuot-chuong-ngai.html" download="vuot-chuong-ngai.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="pikachu" data-short="ket noi pikachu onet connect link" data-genres="giai-do tri-tue">
+            <a class="cover" href="./pikachu.html"><img src="./covers/pikachu.jpg" alt="Kết Nối" loading="lazy"><span class="chip-genre">🔗 Giải đố</span></a>
+            <div class="body">
+              <h3>Kết Nối</h3>
+              <p class="desc">Nối hai ô giống nhau bằng đường đi tối đa 2 lần gấp. Ba cỡ bàn 6×10, 8×12, 10×14, gợi ý, xáo trộn, tính điểm chuỗi và thưởng tốc độ.</p>
+              <div class="meta"><span>👤 1 người</span><span>🔗 3 cỡ bàn</span><span>💡 Gợi ý</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./pikachu.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/ket-noi.html" download="ket-noi.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="whack" data-short="dap chuot whack a mole" data-genres="vui-nhon arcade">
+            <a class="cover" href="./whack.html"><img src="./covers/whack.jpg" alt="Đập Chuột" loading="lazy"><span class="chip-genre">🔨 Vui nhộn</span></a>
+            <div class="body">
+              <h3>Đập Chuột</h3>
+              <p class="desc">Chuột thò lên khỏi 9 cái hang, đập càng nhanh càng nhiều điểm. Chuột vàng 50 điểm, chuỗi liên tiếp nhân điểm, 45 giây mỗi ván.</p>
+              <div class="meta"><span>👤 1 người</span><span>⏱ 45 giây</span><span>🔥 Nhân chuỗi</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./whack.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/dap-chuot.html" download="dap-chuot.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="pong" data-short="bong ban pong ping pong" data-genres="hanh-dong">
+            <a class="cover" href="./pong.html"><img src="./covers/pong.jpg" alt="Bóng Bàn" loading="lazy"><span class="chip-genre">🏓 Hành động</span></a>
+            <div class="body">
+              <h3>Bóng Bàn</h3>
+              <p class="desc">Đấu 1 người với máy hoặc 2 người chung máy. Bóng nảy càng lâu càng nhanh, đập mép vợt bóng bật chéo, chạm 7 điểm thắng.</p>
+              <div class="meta"><span>👤 1–2 người</span><span>🖱 Kéo chuột</span><span>🔥 Tăng tốc</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./pong.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/bong-ban.html" download="bong-ban.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="dino" data-short="khung long dino runner kung fu" data-genres="hanh-dong vui-nhon">
+            <a class="cover" href="./dino.html"><img src="./covers/dino.jpg" alt="Khủng Long Lướt Gió" loading="lazy"><span class="chip-genre">🦖 Arcade</span></a>
+            <div class="body">
+              <h3>Khủng Long Lướt Gió</h3>
+              <p class="desc">Một nút nhảy, một nút cúi: né xương rồng và thằn lằn bay khi tốc độ tăng dần, đổi ngày sang đêm ở 700 điểm. Giữ phím để nhảy cao, cúi giữa không trung để rơi nhanh.</p>
+              <div class="meta"><span>👤 1 người</span><span>⏱ Chạy vô tận</span><span>🌙 Ngày / đêm</span><span>🏆 Kỷ lục</span></div>
+              <div class="actions">
+                <a class="btn play" href="./dino.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/khung-long.html" download="khung-long.html">⬇ Tải về</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal" data-id="survival" data-short="dao sinh ton battle royale ban sung sinh ton" data-genres="hanh-dong">
+            <a class="cover" href="./survival.html"><img src="./covers/survival.jpg" alt="Đảo Sinh Tồn" loading="lazy"><span class="chip-genre">🏝️ Sinh tồn</span></a>
+            <div class="body">
+              <h3>Đảo Sinh Tồn</h3>
+              <p class="desc">8 đấu thủ trên đảo, bạn cùng 7 đối thủ máy. Bắn tự động vào mục tiêu gần nhất, nhặt thuốc và súng nâng cấp, chạy vào vòng bo đang thu nhỏ để trụ lại cuối cùng.</p>
+              <div class="meta"><span>👤 1 người</span><span>🤖 7 máy</span><span>🟣 Vòng bo</span><span>🏆 Xếp hạng</span></div>
+              <div class="actions">
+                <a class="btn play" href="./survival.html">▶ Chơi ngay</a>
+                <a class="btn download" href="./downloads/sinh-ton.html" download="sinh-ton.html">⬇ Tải về</a>
               </div>
             </div>
           </article>

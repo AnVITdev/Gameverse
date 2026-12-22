@@ -1,12 +1,13 @@
 // Builds compact in-game background modules (data URL JPEG) from source art.
 // Usage: node scripts/make-bg.mjs [id=sourcePath ...]
-// Without args, uses public/covers/<id>.jpg for every game.
+// Without args, uses public/covers/<id>.jpg for every game in src/registry/games.json.
 import { chromium } from 'playwright';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const GAMES = ['chess', 'ludo', 'oanquan', 'horror', 'boom', 'snake', 'sokoban', 'tetris', 'memory'];
+const registry = JSON.parse(await readFile(path.join(root, 'src/registry/games.json'), 'utf8'));
+const GAMES = registry.games.map((g) => g.id);
 const W = 960, H = 540, Q = 0.58;
 
 const sources = {};

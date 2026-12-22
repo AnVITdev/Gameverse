@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import registry from './src/registry/games.json';
 
 const root = import.meta.dirname;
-export const GAMES = ['chess', 'ludo', 'oanquan', 'horror', 'boom', 'snake', 'sokoban', 'tetris', 'memory'];
+export const GAMES: string[] = registry.games.map((g) => g.id);
 
 export default defineConfig({
   base: './',

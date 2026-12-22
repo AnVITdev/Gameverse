@@ -2,7 +2,7 @@
 // Mê cung ngẫu nhiên, đèn pin có bóng đổ (raycast), quái vật truy đuổi, 3 Ấn, cửa thoát, pin, sức bền, nỗi sợ.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, randInt, rand, choice, backdrop, fmt,
+  markPlayed, recordScore, randInt, rand, choice, backdrop, fmt,
 } from '../../engine/core';
 import {
   W, H, TS, COLS, ROWS, WW, WH, Z, VW, VH, ORTH, TILE, genMaze, bfs, bfsPath, angDiff, Sigil, Bat, CHARM_TIME, slowFactor, tickSlow,
@@ -365,6 +365,7 @@ export function mount(host: HTMLElement, standalone = false) {
       });
     } else {
       g.phase = 'lose';
+      recordScore('horror', 50 + g.sigilsGot * 100);
       sfx.noise(0.6, 0.3, 500, 0.8);
       sfx.tone(200, 0.6, 'sine', 0.2, 70);
     }
@@ -372,6 +373,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function win() {
     g.phase = 'win';
+    recordScore('horror', 1000);
     g.epoch++;
     timers.length = 0;
     sfx.drone(false);

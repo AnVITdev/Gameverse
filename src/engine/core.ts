@@ -58,15 +58,43 @@ export interface Badge { id: string; name: string; icon: string; }
 export const BADGES: Badge[] = [
   { id: 'first-play', name: 'Bắt đầu', icon: '🎮' },
   { id: 'ten-plays', name: 'Mười ván', icon: '🔟' },
+  { id: 'fifty-plays', name: 'Bền bỉ', icon: '🎯' },
   { id: 'explorer', name: 'Nhà thám hiểm', icon: '🧭' },
+  { id: 'collector', name: 'Sưu tầm', icon: '🗺️' },
   { id: 'scorer', name: 'Cao thủ', icon: '🏆' },
+  { id: 'legend', name: 'Huyền thoại', icon: '👑' },
+  { id: 'streak', name: 'Chuỗi ngày', icon: '🔥' },
+  { id: 'daily', name: 'Thử thách ngày', icon: '📅' },
 ];
+
+let toastBox: HTMLDivElement | null = null;
+/** Show a small popup notice (badges, new records). Safe on non-browser environments. */
+export function showToast(text: string, icon = '🏅') {
+  if (typeof document === 'undefined' || typeof document.body === 'undefined') return;
+  if (!toastBox) {
+    toastBox = document.createElement('div');
+    toastBox.className = 'g-toasts';
+    document.body.appendChild(toastBox);
+  }
+  const el = document.createElement('div');
+  el.className = 'g-toast';
+  el.textContent = `${icon} ${text}`;
+  toastBox.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 2400);
+  setTimeout(() => el.remove(), 2900);
+}
 export interface Stats {
   plays: Record<string, number>;
   totalPlays: number;
   high: Record<string, number>;
   stars: number;
   badges: string[];
+  streak: number;
+  lastDay: string;
+  dailyDone: string;
+}
+function dayKey(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 export const stats = {
   get(): Stats {
@@ -77,38 +105,72 @@ export const stats = {
       high: s.high ?? {},
       stars: s.stars ?? 0,
       badges: Array.isArray(s.badges) ? s.badges : [],
+      streak: s.streak ?? 0,
+      lastDay: s.lastDay ?? '',
+      dailyDone: s.dailyDone ?? '',
     };
   },
   save(s: Stats) {
     store.set('stats', s);
   },
 };
-function refreshBadges(s: Stats) {
-  const has = (id: string) => s.badges.includes(id);
+function refreshBadges(s: Stats): Badge[] {
+  const added: Badge[] = [];
   const add = (id: string) => {
-    if (!has(id)) {
-      s.badges.push(id);
-      s.stars += 1;
-    }
+    if (s.badges.includes(id)) return;
+    const b = BADGES.find((x) => x.id === id);
+    if (!b) return;
+    s.badges.push(id);
+    s.stars += 1;
+    added.push(b);
   };
+  const distinct = Object.keys(s.plays).length;
+  const best = Math.max(0, ...Object.values(s.high));
   if (s.totalPlays >= 1) add('first-play');
   if (s.totalPlays >= 10) add('ten-plays');
-  if (Object.keys(s.plays).length >= 6) add('explorer');
-  if (Object.values(s.high).some((v) => v >= 100)) add('scorer');
+  if (s.totalPlays >= 50) add('fifty-plays');
+  if (distinct >= 6) add('explorer');
+  if (distinct >= 12) add('collector');
+  if (best >= 100) add('scorer');
+  if (best >= 1000) add('legend');
+  if (s.streak >= 2) add('streak');
+  if (s.dailyDone) add('daily');
+  return added;
+}
+/** Mark today's daily challenge as finished (unlocks the daily badge once). */
+export function recordDaily() {
+  const s = stats.get();
+  const first = !s.dailyDone;
+  s.dailyDone = dayKey();
+  const added = refreshBadges(s);
+  stats.save(s);
+  if (first) showToast('Hoàn thành thử thách hôm nay!', '📅');
+  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
 }
 export function recordPlay(id: string) {
   const s = stats.get();
   s.plays[id] = (s.plays[id] ?? 0) + 1;
   s.totalPlays += 1;
-  refreshBadges(s);
+  const today = dayKey();
+  if (s.lastDay !== today) {
+    const yesterday = dayKey(new Date(Date.now() - 86400000));
+    s.streak = s.lastDay === yesterday ? s.streak + 1 : 1;
+    s.lastDay = today;
+  }
+  const added = refreshBadges(s);
   stats.save(s);
+  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
 }
 export function recordScore(id: string, score: number) {
   if (!Number.isFinite(score) || score <= 0) return;
   const s = stats.get();
-  if (score > (s.high[id] ?? 0)) s.high[id] = Math.floor(score);
-  refreshBadges(s);
+  const prev = s.high[id] ?? 0;
+  const isRecord = score > prev;
+  if (isRecord) s.high[id] = Math.floor(score);
+  const added = refreshBadges(s);
   stats.save(s);
+  if (isRecord) showToast(`Kỷ lục mới: ${fmt(score)} điểm`, '🏆');
+  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
 }
 
 // ---------- Seeded RNG (for daily challenge) ----------
@@ -442,17 +504,41 @@ export function addTouchPad(st: Stage) {
   return pad;
 }
 
+/** Draw a standard pause notice over the game canvas. */
+export function drawPauseOverlay(ctx: Ctx, w: number, h: number, hint = 'Nhấn P để tiếp tục · Esc về menu') {
+  ctx.save();
+  ctx.fillStyle = 'rgba(4,8,20,.62)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(110,180,255,.75)';
+  ctx.shadowBlur = 22;
+  ctx.fillStyle = '#fff';
+  ctx.font = `900 ${Math.round(h * 0.085)}px 'Be Vietnam Pro', system-ui, sans-serif`;
+  ctx.fillText('⏸ TẠM DỪNG', w / 2, h / 2 - h * 0.03);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#b9c8ff';
+  ctx.font = `600 ${Math.round(h * 0.03)}px 'Be Vietnam Pro', system-ui, sans-serif`;
+  ctx.fillText(hint, w / 2, h / 2 + h * 0.06);
+  ctx.restore();
+}
+
 export function addCorner(sfx: Sfx, st: Stage, standalone: boolean) {
   const bar = document.createElement('div');
   bar.className = 'g-corner';
   const mute = document.createElement('button');
-  mute.title = 'Bật / tắt âm thanh';
+  mute.title = 'Bật / tắt âm thanh (phím M)';
   mute.textContent = sfx.muted ? '🔇' : '🔊';
-  mute.onclick = () => {
+  const toggleMute = () => {
     sfx.unlock();
     sfx.toggle();
     mute.textContent = sfx.muted ? '🔇' : '🔊';
   };
+  mute.onclick = toggleMute;
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key.toLowerCase() === 'm' && !e.repeat) toggleMute();
+  };
+  window.addEventListener('keydown', onKey);
   bar.appendChild(mute);
   if (standalone) {
     const fs = document.createElement('button');

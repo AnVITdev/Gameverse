@@ -153,6 +153,21 @@ section { padding: 26px 0; }
 }
 .chip:hover { border-color: rgba(140, 160, 255, 0.5); color: #fff; }
 .chip.active { background: linear-gradient(135deg, #6a5cff, #b14bff); border-color: transparent; color: #fff; box-shadow: 0 8px 24px rgba(120, 80, 255, 0.4); }
+.chip.random-btn { background: linear-gradient(135deg, rgba(255, 160, 60, 0.22), rgba(255, 90, 140, 0.22)); border-color: rgba(255, 190, 110, 0.45); color: #ffe3b8; cursor: pointer; font-family: inherit; }
+.chip.random-btn:hover { background: linear-gradient(135deg, rgba(255, 160, 60, 0.4), rgba(255, 90, 140, 0.4)); }
+.chip small { opacity: 0.65; font-size: 11px; margin-left: 2px; }
+.chip.fav-chip { border-color: rgba(255, 209, 102, 0.4); color: #ffe9a8; }
+.chip.fav-chip.active { background: linear-gradient(135deg, #d99a1e, #ff6a3d); color: #fff; }
+.sort-select {
+  padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(15, 19, 44, 0.85); color: #dfe5ff;
+  font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; outline: none;
+}
+.sort-select:focus { border-color: rgba(77, 226, 255, 0.65); }
+.card .fav-btn {
+  position: absolute; bottom: 10px; right: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(6, 8, 20, 0.72); color: #ffe9a8; font-size: 18px; line-height: 1; cursor: pointer; display: none; place-items: center; backdrop-filter: blur(6px);
+}
+.card .cover:hover .fav-btn, .card .fav-btn.on { display: grid; }
 .search-box { position: relative; margin-left: auto; min-width: min(280px, 100%); flex: 1 1 220px; max-width: 320px; }
 .search-box input {
   width: 100%; padding: 11px 16px 11px 42px; border-radius: 999px; border: 1px solid var(--line); background: rgba(10, 13, 32, 0.85);
@@ -166,6 +181,9 @@ section { padding: 26px 0; }
 .stats b { color: #fff; }
 .stats .badges { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .stats .badge { padding: 3px 9px; border-radius: 999px; background: rgba(90, 110, 255, 0.16); border: 1px solid rgba(120, 140, 255, 0.25); font-size: 12.5px; }
+.stats .badge.locked { opacity: 0.4; filter: grayscale(1); }
+.stats .badge { white-space: nowrap; }
+.card .chip-best { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 4px 10px; border-radius: 999px; background: rgba(10, 14, 34, 0.82); border: 1px solid rgba(255, 209, 102, 0.55); color: #ffe9a8; font-size: 12.5px; font-weight: 800; backdrop-filter: blur(6px); }
 
 /* Grid + cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }

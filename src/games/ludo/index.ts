@@ -1,7 +1,7 @@
 // Cờ Cá Ngựa — view + input. Rules live in ./logic.ts (unit-tested in tests/ludo.test.ts).
 import {
   Sfx, makeStage, runLoop, addCorner, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, randInt, rand, backdrop, store,
+  markPlayed, recordScore, randInt, rand, backdrop, store,
 } from '../../engine/core';
 import {
   RING, START, BASE, LANE, SAFE, N, HOME, ringOf, pathCell, legalMoves, applyRoll, applyMove, passTurn,
@@ -215,6 +215,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (res.won) {
       game.phase = 'over';
       game.moves = [];
+      recordScore('ludo', game.winner === 0 ? 500 : 50);
       sfx.tone(523, 0.16, 'triangle', 0.2);
       sfx.tone(659, 0.16, 'triangle', 0.2, undefined, 0.14);
       sfx.tone(784, 0.36, 'triangle', 0.2, undefined, 0.28);

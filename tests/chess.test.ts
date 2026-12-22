@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyMove, genMoves, initState, inCheck, bestMove, toSan, sqName, CState, Move, PT, isHumanTurn, aiToMove } from '../src/games/chess/logic';
+import { applyMove, genMoves, initState, inCheck, bestMove, toSan, sqName, positionKey, insufficientMaterial, outcome, CState, Move, PT, isHumanTurn, aiToMove } from '../src/games/chess/logic';
 
 function fen(f: string): CState {
   const [pos, turn, castle, ep] = f.split(' ');
@@ -192,6 +192,110 @@ describe('chess — rules', () => {
     expect(aiToMove('ai', 1, 1)).toBe(false);
     expect(isHumanTurn('ai', 1, 1)).toBe(true);
     expect(aiToMove('pvp', 0, 1)).toBe(false);
+  });
+
+  it('validates game 1 of the repetition rule: position key ignores useless en passant and tracks rights', () => {
+    const s = initState();
+    const k0 = positionKey(s);
+    // 1.e4: cờ en passant trên e3 nhưng Đen không có tốt bắt được nên khoá không tính
+    const e4 = applyMove(s, mv('e2', 'e4'));
+    expect(e4.ep).toBe('abcdefgh'.indexOf('e') + (8 - 3) * 8);
+    const withEpButNoCapturer = { ...e4, ep: -1 };
+    expect(positionKey(e4)).toBe(positionKey(withEpButNoCapturer));
+    // thế có tốt bắt qua đường thật thì phải khác thế không có quyền đó
+    const epPos = fen('4k3/8/8/3pP3/8/8/8/4K3 w - d6');
+    const noEp = fen('4k3/8/5p2/4P3/8/8/8/4K3 w - -');
+    expect(positionKey(epPos)).not.toBe(positionKey(noEp));
+    // lượt đi và quyền nhập thành là một phần của thế cờ
+    const noCastle = { ...s, castle: 0 };
+    expect(positionKey(s)).not.toBe(positionKey(noCastle));
+    expect(positionKey(s)).not.toBe(positionKey({ ...s, turn: 1 }));
+    // hai nước mã đi ra rồi về lại tạo ra khoá thế cờ ban đầu
+    let t = s;
+    for (const [f, to] of [['g1', 'f3'], ['g8', 'f6'], ['f3', 'g1'], ['f6', 'g8']]) t = applyMove(t, mv(f, to));
+    expect(positionKey(t)).toBe(k0);
+  });
+
+  it('draws by threefold repetition when the same position appears three times', () => {
+    let s = initState();
+    const keys: string[] = [positionKey(s)];
+    const shuffle = [['g1', 'f3'], ['g8', 'f6'], ['f3', 'g1'], ['f6', 'g8']];
+    const play = (from: string, to: string) => {
+      const m = genMoves(s).find((x) => x.from === (8 - Number(from[1])) * 8 + 'abcdefgh'.indexOf(from[0]) && x.to === (8 - Number(to[1])) * 8 + 'abcdefgh'.indexOf(to[0]))!;
+      expect(m).toBeTruthy();
+      s = applyMove(s, m);
+      keys.push(positionKey(s));
+    };
+    for (const [f, to] of shuffle) play(f, to);
+    expect(outcome(s, keys).over).toBe(false);
+    expect(outcome(s, keys).repeats).toBe(2);
+    for (const [f, to] of shuffle) play(f, to);
+    const oc = outcome(s, keys);
+    expect(oc.over).toBe(true);
+    expect(oc.reason).toBe('threefold');
+    expect(oc.winner).toBe(-1);
+    expect(oc.repeats).toBe(3);
+    // chơi thêm nước khác thì hết lặp
+    play('b1', 'c3');
+    expect(outcome(s, keys).over).toBe(false);
+  });
+
+  it('draws by the fifty-move rule after 100 half-moves without pawn move or capture', () => {
+    const s = fen('4k3/8/8/8/8/8/4P3/R3K3 w - -');
+    const quiet = applyMove({ ...s, half: 99 }, mv('a1', 'a2'));
+    expect(quiet.half).toBe(100);
+    const keys = [positionKey(quiet)];
+    const oc = outcome(quiet, keys);
+    expect(oc.over).toBe(true);
+    expect(oc.reason).toBe('fifty');
+    expect(oc.winner).toBe(-1);
+    expect(outcome({ ...s, half: 98 }, keys).over).toBe(false);
+    // đi tốt hoặc ăn quân thì đồng hồ về 0 nên chưa hòa
+    const pawnPush = applyMove({ ...s, half: 99 }, mv('e2', 'e3'));
+    expect(pawnPush.half).toBe(0);
+    expect(outcome(pawnPush, [positionKey(pawnPush)]).over).toBe(false);
+  });
+
+  it('detects insufficient material correctly', () => {
+    const insuff = (f: string) => insufficientMaterial(fen(f).b);
+    expect(insuff('4k3/8/8/8/8/8/8/4K3 w - -')).toBe(true); // vua đấu vua
+    expect(insuff('4k3/8/8/8/8/8/8/4KB2 w - -')).toBe(true); // vua + tượng
+    expect(insuff('4k3/8/8/8/8/8/8/4KN2 w - -')).toBe(true); // vua + mã
+    expect(insuff('4k3/8/8/8/8/5b2/8/4KB2 w - -')).toBe(true); // hai tượng cùng màu ô (f3 và f1)
+    expect(insuff('4k3/8/8/8/8/8/8/B1B1K3 w - -')).toBe(true); // nhiều tượng nhưng cùng màu ô (a1, c1)
+    expect(insuff('4k3/8/8/8/8/8/5b2/4KB2 w - -')).toBe(false); // tượng khác màu ô (f2 và f1)
+    expect(insuff('3bk3/8/8/8/8/8/8/4KB2 w - -')).toBe(false); // tượng khác màu ô (d8 và f1)
+    expect(insuff('4k3/8/8/8/8/8/8/4KNN1 w - -')).toBe(false); // hai mã (vẫn có thể chiếu bí nếu đối thủ giúp)
+    expect(insuff('4k3/8/8/8/8/8/4P3/4K3 w - -')).toBe(false); // còn tốt
+    expect(insuff('4k3/8/8/8/8/8/8/4KR2 w - -')).toBe(false); // còn xe
+    const kk = fen('4k3/8/8/8/8/8/8/4K3 w - -');
+    const oc = outcome(kk, [positionKey(kk)]);
+    expect(oc.over).toBe(true);
+    expect(oc.reason).toBe('insufficient');
+    expect(oc.winner).toBe(-1);
+  });
+
+  it('outcome reports checkmate, stalemate, check and playing states', () => {
+    const mate = fen('6k1/5ppp/8/8/8/8/8/R5K1 w - -');
+    const afterMate = applyMove(mate, mv('a1', 'a8'));
+    const oc = outcome(afterMate, [positionKey(afterMate)]);
+    expect(oc.over).toBe(true);
+    expect(oc.reason).toBe('checkmate');
+    expect(oc.winner).toBe(0);
+    expect(oc.check).toBe(true);
+    const stale = fen('k7/8/1Q6/8/8/8/8/K7 b - -');
+    const os = outcome(stale, [positionKey(stale)]);
+    expect(os.over).toBe(true);
+    expect(os.reason).toBe('stalemate');
+    expect(os.winner).toBe(-1);
+    expect(os.check).toBe(false);
+    const start = initState();
+    const op = outcome(start, [positionKey(start)]);
+    expect(op.over).toBe(false);
+    expect(op.reason).toBe('playing');
+    expect(op.repeats).toBe(1);
+    const chk = fen('4k3/8/8/8/8/8/4R3/4K3 b - -');
+    expect(outcome(chk, [positionKey(chk)]).check).toBe(true);
   });
 
   it('AI takes a free queen and finds mate in one', () => {

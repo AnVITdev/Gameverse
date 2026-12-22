@@ -27,7 +27,7 @@ Bạn là AI kỹ sư phần mềm làm việc trực tiếp trên repo **GameVe
 
 - Engine chung: `src/engine/core.ts` (Stage, input, loop, `Sfx`, `store`, `Particles`), `src/engine/fx.ts` (hiệu ứng 2D), `src/engine/gl.ts` (hậu kỳ WebGL), `src/engine/ui.css`.
 - Hub trang chủ: `index.html`, `src/hub/main.ts`, `src/hub/style.css`.
-- 8 game (`<id>`): `chess`, `ludo`, `oanquan`, `horror`, `boom`, `snake`, `sokoban`, `tetris`.
+- 19 game (`<id>`): `chess`, `ludo`, `oanquan`, `horror`, `boom`, `snake`, `sokoban`, `tetris`, `memory`, `minesweeper`, `2048`, `caro`, `brick`, `flappy`, `pikachu`, `whack`, `pong`, `dino`, `survival`.
   - Logic thuần: `src/games/<id>/logic.ts`
   - Render + điều khiển: `src/games/<id>/index.ts`
   - Test: `tests/<id>.test.ts`
@@ -95,7 +95,7 @@ Làm từng nâng cấp độc lập, ưu tiên logic trong `logic.ts` + test tr
 - **Menu tạm dừng & hướng dẫn phím** chuẩn hóa (phím `P` hoặc `Esc`) cho toàn bộ game real-time.
 - **Seeded RNG** dùng chung trong `src/engine/core.ts` để hỗ trợ chế độ Thử thách mỗi ngày (Daily Challenge).
 
-### Giai đoạn P6 — Mở rộng số lượng game mới (Từ 8 lên 12–14 game)
+### Giai đoạn P6 — Mở rộng số lượng game mới (Từ 8 lên 12–16 game) — ĐÃ HOÀN THÀNH 19/19 game
 Đề xuất ý tưởng hợp với engine canvas 2D hiện có (nhẹ, không cần asset ngoài, chơi offline 1 file HTML):
 1. **`minesweeper` (Dò Mìn):** Classic + chế độ không đoán (safe first click), 3 cỡ bàn.
 2. **`2048` (Ghép Số):** Grid 4×4 & 5×5, undo 1 bước, combo hiệu ứng mượt.
@@ -103,6 +103,11 @@ Làm từng nâng cấp độc lập, ưu tiên logic trong `logic.ts` + test tr
 4. **`brick` (Phá Gạch / Breakout):** Nhiều màn, gạch cứng, power-up bóng tách/thanh dài.
 5. **`flappy` / `runner` (Vượt Chướng Ngại):** Phản xạ nhanh, tốc độ tăng dần, kỷ lục cục bộ.
 6. **`memory` (Lật Thẻ Trí Nhớ):** Chủ đề Việt Nam/icon Unicode, 3 cấp độ + đếm lượt.
+7. **`pikachu` (Kết Nối / Onet):** Nối 2 ô giống nhau bằng đường đi ≤ 2 lần gấp (đi vòng ngoài bàn), 3 cỡ bàn, gợi ý, xáo trộn, điểm chuỗi.
+8. **`whack` (Đập Chuột):** 9 hang, chuột thường 10 điểm / chuột vàng 50 điểm, chuỗi nhân điểm, 45 giây, độ khó tăng dần.
+9. **`pong` (Bóng Bàn):** 1 người vs máy hoặc 2 người chung máy, bóng nảy tường/vợt và tăng tốc theo chuỗi đỡ, chạm 7 điểm thắng, lưu kỷ lục chuỗi đỡ.
+10. **`dino` (Khủng Long Lướt Gió):** runner vô tận kiểu khủng long nhảy né xương rồng / thằn lằn bay, nhảy cao thấp theo thời gian giữ phím, cúi giữa không trung để rơi nhanh, tốc độ tăng dần, đổi ngày sang đêm ở 700 điểm.
+11. **`survival` (Đảo Sinh Tồn):** battle royale 2D 8 đấu thủ (bạn + 7 máy), bắn tự ngắm mục tiêu gần nhất, 4 loại súng, thuốc hồi máu, vòng bo 5 giai đoạn thu nhỏ, bảng xếp hạng #1–#8, dòng sự kiện hạ gục, bản đồ nhỏ.
 
 **Checklist bắt buộc khi thêm 1 game mới `<id>` (không sót file):**
 1. `src/games/<id>/logic.ts` (luật thuần) + `tests/<id>.test.ts` (pass trước khi vẽ UI).
@@ -113,6 +118,7 @@ Làm từng nâng cấp độc lập, ưu tiên logic trong `logic.ts` + test tr
 6. Chạy `npx tsc --noEmit`, `npx vitest run tests/<id>.test.ts`, rồi `npm run build` để sinh file offline mới.
 
 ### Giai đoạn P7 — Quy trình duy trì hằng ngày (gần như vô hạn token)
+- **Đã áp dụng từ 22/12/2026:** mỗi chat 1 mục tiêu, kết thúc chat xuất đủ 5 dòng trạng thái; script `scripts/make-covers.mjs` sinh ảnh bìa mới, cập nhật `GAMES`/`GAME_IDS`/`OFFLINE_FILES` mỗi khi thêm game.
 - **Mỗi ngày / mỗi tính năng = 1 chat mới.**
 - Trước khi kết thúc 1 chat dang dở, xuất đúng 5 dòng trạng thái ở cuối để người dùng dán sang chat mới:
   - `DONE:` việc đã xong

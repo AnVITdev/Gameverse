@@ -2,7 +2,7 @@
 // saves screenshots and reports console errors / page errors.
 // Usage: node scripts/qa.mjs [baseUrl] [--offline]
 import { chromium } from 'playwright';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -12,10 +12,8 @@ const base = args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:4173';
 const outDir = process.env.QA_OUT || path.join(os.tmpdir(), 'gameverse-qa');
 await mkdir(outDir, { recursive: true });
 
-const OFFLINE_FILES = {
-  chess: 'co-vua.html', ludo: 'co-ca-ngua.html', oanquan: 'o-an-quan.html', horror: 'anh-sang-cuoi-duong.html',
-  boom: 'bum-bum.html', snake: 'ran-than.html', sokoban: 'day-thung.html', tetris: 'xep-gach.html', memory: 'tri-nho.html',
-};
+const registry = JSON.parse(await readFile(path.resolve('src/registry/games.json'), 'utf8'));
+const OFFLINE_FILES = Object.fromEntries(registry.games.map((g) => [g.id, g.file]));
 
 // steps: click (logical 1280x720 coords), key (down+up after `hold` ms), hold (down), up, wait, shot
 const SCRIPTS = {
@@ -27,8 +25,16 @@ const SCRIPTS = {
   ],
   chess: [
     { wait: 600 }, { shot: 'chess-menu' },
-    { click: [505, 408] }, { wait: 500 },
-    { click: [415, 555] }, { wait: 250 }, { click: [415, 399] }, { wait: 1600 }, { shot: 'chess-play' },
+    { click: [775, 458] }, { wait: 500 }, { shot: 'chess-pvp' },
+    // hai người chơi: Nf3 Nf6 Ng1 Ng8 lặp hai lần -> hòa do lặp thế 3 lần
+    { click: [571, 633] }, { wait: 220 }, { click: [493, 477] }, { wait: 280 },
+    { click: [571, 87] }, { wait: 220 }, { click: [493, 243] }, { wait: 280 },
+    { click: [493, 477] }, { wait: 220 }, { click: [571, 633] }, { wait: 280 },
+    { click: [493, 243] }, { wait: 220 }, { click: [571, 87] }, { wait: 400 }, { shot: 'chess-repeat2' },
+    { click: [571, 633] }, { wait: 220 }, { click: [493, 477] }, { wait: 280 },
+    { click: [571, 87] }, { wait: 220 }, { click: [493, 243] }, { wait: 280 },
+    { click: [493, 477] }, { wait: 220 }, { click: [571, 633] }, { wait: 280 },
+    { click: [493, 243] }, { wait: 220 }, { click: [571, 87] }, { wait: 500 }, { shot: 'chess-draw' },
   ],
   ludo: [
     { wait: 600 }, { shot: 'ludo-menu' },
@@ -69,6 +75,60 @@ const SCRIPTS = {
   memory: [
     { wait: 600 }, { shot: 'memory-menu' },
     { click: [640, 532] }, { wait: 800 }, { shot: 'memory-play' },
+  ],
+  minesweeper: [
+    { wait: 600 }, { shot: 'minesweeper-menu' },
+    { click: [520, 354] }, { wait: 500 },
+    { click: [400, 148] }, { wait: 600 }, { shot: 'minesweeper-play' },
+  ],
+  '2048': [
+    { wait: 600 }, { shot: '2048-menu' },
+    { click: [475, 376] }, { wait: 700 },
+    { key: 'ArrowLeft' }, { wait: 200 }, { key: 'ArrowDown' }, { wait: 300 }, { shot: '2048-play' },
+  ],
+  caro: [
+    { wait: 600 }, { shot: 'caro-menu' },
+    { click: [475, 374] }, { wait: 700 },
+    { click: [625, 377] }, { wait: 1300 },
+    { click: [625, 411] }, { wait: 1300 }, { shot: 'caro-play' },
+  ],
+  brick: [
+    { wait: 600 }, { shot: 'brick-menu' },
+    { click: [640, 531] }, { wait: 700 },
+    { key: ' ' }, { wait: 800 }, { hold: 'ArrowLeft', ms: 300 }, { wait: 300 }, { shot: 'brick-play' },
+  ],
+  flappy: [
+    { wait: 600 }, { shot: 'flappy-menu' },
+    { click: [640, 531] }, { wait: 700 },
+    { key: ' ' }, { wait: 450 }, { key: ' ' }, { wait: 350 }, { shot: 'flappy-play' },
+  ],
+  pikachu: [
+    { wait: 600 }, { shot: 'pikachu-menu' },
+    { click: [640, 371] }, { wait: 700 },
+    { click: [182, 214] }, { wait: 250 }, { key: 'h' }, { wait: 400 }, { shot: 'pikachu-play' },
+  ],
+  survival: [
+    { wait: 600 }, { shot: 'survival-menu' },
+    { click: [640, 572] }, { wait: 700 },
+    { key: ' ' }, { hold: 'd', ms: 500 }, { up: 'd' }, { key: 'w' }, { wait: 1200 }, { shot: 'survival-play' },
+    { hold: ' ', ms: 900 }, { wait: 500 }, { shot: 'survival-play2' },
+  ],
+  dino: [
+    { wait: 600 }, { shot: 'dino-menu' },
+    { click: [640, 536] }, { wait: 3400 },
+    { hold: 'ArrowUp', ms: 420 }, { up: 'ArrowUp' }, { wait: 160 }, { shot: 'dino-jump' },
+    { wait: 1500 }, { shot: 'dino-play' },
+  ],
+  pong: [
+    { wait: 600 }, { shot: 'pong-menu' },
+    { click: [512, 424] }, { wait: 1900 },
+    { hold: 'ArrowDown', ms: 500 }, { wait: 900 }, { shot: 'pong-play' },
+  ],
+  whack: [
+    { wait: 600 }, { shot: 'whack-menu' },
+    { click: [640, 552] }, { wait: 1250 },
+    { click: [640, 416] }, { wait: 250 }, { click: [460, 416] }, { wait: 250 },
+    { click: [820, 416] }, { wait: 250 }, { click: [640, 256] }, { wait: 150 }, { shot: 'whack-play' },
   ],
 };
 

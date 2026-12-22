@@ -1,10 +1,11 @@
 // Cờ Vua — full rules, AI (minimax + alpha-beta + quiescence), undo, hint, move list.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, easeOutCubic, rand, choice, backdrop, fmt,
+  markPlayed, recordScore, easeOutCubic, rand, choice, backdrop, fmt,
 } from '../../engine/core';
 import {
   PT, Move, CState, FILES, GLYPH, sqName, initState, kingSq, inCheck, applyMove, genMoves, bestMove, toSan, isHumanTurn, aiToMove,
+  positionKey, outcome,
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
@@ -43,6 +44,9 @@ export function mount(host: HTMLElement, standalone = false) {
     legal: [] as Move[],
     over: false,
     result: '',
+    resultSub: '',
+    keys: [] as string[],
+    anim: null as { from: number; to: number; t0: number } | null,
     thinking: false,
     hint: null as { from: number; to: number; until: number } | null,
     promo: null as { from: number; to: number; options: Move[] } | null,
@@ -52,6 +56,11 @@ export function mount(host: HTMLElement, standalone = false) {
     lastMoveFrom: -1,
   };
   const state = () => game.snaps[game.cur].s;
+  // khi người chơi cầm quân Đen thì xoay bàn để quân mình nằm phía dưới
+  const flipped = () => game.mode === 'ai' && game.color === 1;
+  const sqD = (i: number) => (flipped() ? i ^ 63 : i);
+  const cellX = (i: number) => BX + (sqD(i) & 7) * SQ;
+  const cellY = (i: number) => BY + (sqD(i) >> 3) * SQ;
 
   const btnRestart: Rect = { x: PANEL_X, y: 596, w: 226, h: 48 };
   const btnUndo: Rect = { x: PANEL_X, y: 538, w: 226, h: 48 };
@@ -67,6 +76,9 @@ export function mount(host: HTMLElement, standalone = false) {
     game.legal = genMoves(state());
     game.over = false;
     game.result = '';
+    game.resultSub = '';
+    game.keys = [positionKey(state())];
+    game.anim = null;
     game.thinking = false;
     game.hint = null;
     game.promo = null;
@@ -97,25 +109,41 @@ export function mount(host: HTMLElement, standalone = false) {
       if (m.promo) sfx.tone(800, 0.12, 'triangle', 0.16, undefined, 0.07);
     }
     game.snaps.push({ s: ns, move: m, san });
+    game.keys.push(positionKey(ns));
     game.cur = game.snaps.length - 1;
     game.selected = -1;
     game.targets = [];
     game.hint = null;
     game.lastMoveFrom = m.from;
     game.lastMoveTo = m.to;
+    game.anim = { from: m.from, to: m.to, t0: performance.now() };
     game.legal = genMoves(ns);
     if (inCheck(ns, ns.turn)) {
       sfx.tone(700, 0.1, 'sine', 0.2);
       sfx.tone(560, 0.16, 'sine', 0.2, 520, 0.1);
       game.flash = 1;
     }
-    if (game.legal.length === 0) {
+    const oc = outcome(ns, game.keys);
+    if (oc.over) {
       game.over = true;
-      if (inCheck(ns, ns.turn)) {
-        game.result = ns.turn === 1 ? 'Chiếu bí! Trắng thắng 🏆' : 'Chiếu bí! Đen thắng 🏆';
-        if (game.mode === 'pvp') game.result = ns.turn === 1 ? 'Chiếu bí! Người chơi Trắng thắng' : 'Chiếu bí! Người chơi Đen thắng';
+      const w = oc.winner;
+      recordScore('chess', oc.reason === 'checkmate' ? (game.mode === 'pvp' ? 50 : w === game.color ? 400 : 50) : 100);
+      if (oc.reason === 'checkmate') {
+        if (game.mode === 'pvp') game.result = w === 0 ? 'Chiếu bí! Người chơi Trắng thắng' : 'Chiếu bí! Người chơi Đen thắng';
+        else game.result = w === 0 ? 'Chiếu bí! Trắng thắng 🏆' : 'Chiếu bí! Đen thắng 🏆';
+        game.resultSub = 'Không còn nước đi hợp lệ để thoát chiếu.';
+      } else if (oc.reason === 'stalemate') {
+        game.result = 'Hòa — hết nước đi';
+        game.resultSub = 'Không bị chiếu nhưng không còn nước đi hợp lệ (stalemate).';
+      } else if (oc.reason === 'fifty') {
+        game.result = 'Hòa — luật 50 nước';
+        game.resultSub = '50 nước liên tiếp không ăn quân và không đi tốt.';
+      } else if (oc.reason === 'threefold') {
+        game.result = 'Hòa — lặp thế 3 lần';
+        game.resultSub = 'Thế cờ giống hệt nhau (quân, lượt đi, quyền nhập thành) lặp lại 3 lần.';
       } else {
-        game.result = 'Hòa — hết nước đi (stalemate)';
+        game.result = 'Hòa — thiếu quân chiếu bí';
+        game.resultSub = 'Chỉ còn Vua hoặc Vua + 1 quân nhẹ — không thể chiếu bí.';
       }
       sfx.tone(523, 0.16, 'triangle', 0.2);
       sfx.tone(659, 0.16, 'triangle', 0.2, undefined, 0.14);
@@ -123,7 +151,6 @@ export function mount(host: HTMLElement, standalone = false) {
       return;
     }
     if (aiToMove(game.mode, ns.turn, game.color)) aiTurn();
-    else if (game.mode === 'pvp') game.legal = genMoves(ns);
   }
 
   function aiTurn() {
@@ -174,10 +201,12 @@ export function mount(host: HTMLElement, standalone = false) {
   }
 
   function undo() {
-    if (game.over || game.thinking || game.snaps.length <= 1) return;
+    if (game.thinking || game.snaps.length <= 1) return;
     game.gen++;
     const back = game.mode === 'ai' ? 2 : 1;
     for (let k = 0; k < back && game.snaps.length > 1; k++) game.snaps.pop();
+    game.keys.length = game.snaps.length;
+    game.anim = null;
     game.cur = game.snaps.length - 1;
     const last = game.snaps[game.cur].move;
     game.lastMoveFrom = last ? last.from : -1;
@@ -188,6 +217,7 @@ export function mount(host: HTMLElement, standalone = false) {
     game.hint = null;
     game.over = false;
     game.result = '';
+    game.resultSub = '';
     game.legal = genMoves(state());
     sfx.tone(300, 0.08, 'sine', 0.14, 200);
   }
@@ -223,7 +253,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const checkSq = inCheck(s, s.turn) ? kingSq(s.b, s.turn) : -1;
     const now = performance.now();
     for (let i = 0; i < 64; i++) {
-      const x = BX + (i & 7) * SQ, y = BY + (i >> 3) * SQ;
+      const x = cellX(i), y = cellY(i);
       ctx.fillStyle = ((i & 7) + (i >> 3)) % 2 === 0 ? '#f3e2c2' : '#a8704a';
       ctx.fillRect(x, y, SQ, SQ);
       ctx.strokeStyle = 'rgba(60, 35, 15, .14)';
@@ -262,18 +292,18 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillRect(BX, BY, BS, BS);
     ctx.restore();
     // coordinates
-    ctx.fillStyle = 'rgba(60, 40, 20, .75)';
-    ctx.font = `700 13px system-ui, sans-serif`;
+    ctx.fillStyle = 'rgba(60, 40, 20, .85)';
+    ctx.font = `800 15px system-ui, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    for (let c = 0; c < 8; c++) ctx.fillText(FILES[c], BX + c * SQ + 5, BY + BS - 18);
-    ctx.fillStyle = 'rgba(255, 240, 215, .75)';
+    for (let c = 0; c < 8; c++) ctx.fillText(FILES[flipped() ? 7 - c : c], BX + c * SQ + 6, BY + BS - 21);
+    ctx.fillStyle = 'rgba(255, 240, 215, .9)';
     ctx.textAlign = 'right';
-    for (let r = 0; r < 8; r++) ctx.fillText(String(8 - r), BX + BS - 5, BY + r * SQ + 5);
+    for (let r = 0; r < 8; r++) ctx.fillText(String(flipped() ? r + 1 : 8 - r), BX + BS - 6, BY + r * SQ + 6);
 
     // targets
     for (const m of game.targets) {
-      const x = BX + (m.to & 7) * SQ + SQ / 2, y = BY + (m.to >> 3) * SQ + SQ / 2;
+      const x = cellX(m.to) + SQ / 2, y = cellY(m.to) + SQ / 2;
       if (s.b[m.to] || m.ep) {
         ctx.strokeStyle = 'rgba(20, 20, 20, .35)';
         ctx.lineWidth = 7;
@@ -287,11 +317,38 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fill();
       }
     }
-    // pieces
+    // pieces (quân vừa đi được vẽ trượt riêng bên dưới)
+    let animP = 1;
+    if (game.anim) {
+      animP = clamp((now - game.anim.t0) / 190, 0, 1);
+      if (animP >= 1) game.anim = null;
+    }
     for (let i = 0; i < 64; i++) {
       const p = s.b[i];
       if (!p) continue;
-      drawPiece(ctx, p.t, p.c, BX + (i & 7) * SQ + SQ / 2, BY + (i >> 3) * SQ + SQ / 2, SQ);
+      if (game.anim && i === game.anim.to && animP < 1) continue;
+      drawPiece(ctx, p.t, p.c, cellX(i) + SQ / 2, cellY(i) + SQ / 2, SQ);
+    }
+    if (game.anim && animP < 1) {
+      const an = game.anim;
+      const mp = s.b[an.to];
+      if (mp) {
+        const e = easeOutCubic(animP);
+        const cx = cellX(an.from) + SQ / 2 + (cellX(an.to) - cellX(an.from)) * e;
+        const cy = cellY(an.from) + SQ / 2 + (cellY(an.to) - cellY(an.from)) * e - Math.sin(e * Math.PI) * 12;
+        drawPiece(ctx, mp.t, mp.c, cx, cy, SQ * (1 + 0.1 * Math.sin(e * Math.PI)));
+      }
+    }
+    // vòng sáng quanh quân đang chọn
+    if (game.selected >= 0) {
+      const sx = cellX(game.selected) + SQ / 2, sy = cellY(game.selected) + SQ / 2;
+      ctx.save();
+      ctx.strokeStyle = `rgba(140, 255, 170, ${0.55 + 0.3 * Math.sin(now / 150)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, SQ * 0.44, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
     }
     if (game.flash > 0) {
       ctx.fillStyle = `rgba(255, 60, 60, ${game.flash * 0.22})`;
@@ -361,42 +418,58 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `900 34px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('♞ CỜ VUA', PANEL_X, 58);
     ctx.restore();
-    ctx.fillStyle = '#c9b48a';
-    ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = '#e0d2b4';
+    ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(game.mode === 'pvp' ? 'HAI NGƯỜI CHƠI' : 'ĐẤU VỚI MÁY', PANEL_X + 2, 80);
 
     // turn box
-    glass(ctx, PANEL_X, 96, PANEL_W, 58, 14, { top: 'rgba(52,42,28,.9)', fill: 'rgba(20,16,14,.86)', bottom: 'rgba(10,8,8,.92)', border: 'rgba(255,210,130,.3)', sheen: performance.now() / 1000 * 0.5 });
+    glass(ctx, PANEL_X, 96, PANEL_W, 82, 14, { top: 'rgba(52,42,28,.9)', fill: 'rgba(20,16,14,.86)', bottom: 'rgba(10,8,8,.92)', border: 'rgba(255,210,130,.3)', sheen: performance.now() / 1000 * 0.5 });
     const dotC = s.turn === 0 ? '#fdfaf2' : '#1b1b1f';
     ctx.beginPath();
-    ctx.arc(PANEL_X + 30, 125, 12, 0, TAU);
+    ctx.arc(PANEL_X + 30, 123, 12, 0, TAU);
     ctx.fillStyle = dotC;
     ctx.fill();
     ctx.strokeStyle = '#c9b48a';
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#eef1ff';
-    ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = '#f2f5ff';
+    ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
     let turnText: string;
     if (game.over) turnText = 'Ván đã kết thúc';
     else if (game.mode === 'pvp') turnText = s.turn === 0 ? 'Lượt Trắng' : 'Lượt Đen';
-    else if (s.turn === 0) turnText = 'Lượt của bạn (Trắng)';
-    else turnText = game.thinking ? 'Máy đang suy nghĩ…' : 'Máy (Đen)';
-    ctx.fillText(turnText, PANEL_X + 54, 126);
+    else if (s.turn === game.color) turnText = `Lượt của bạn (${game.color === 0 ? 'Trắng' : 'Đen'})`;
+    else turnText = game.thinking ? 'Máy đang suy nghĩ…' : `Máy (${game.color === 0 ? 'Đen' : 'Trắng'})`;
+    ctx.fillText(turnText, PANEL_X + 54, 123);
     if (inCheck(s, s.turn) && !game.over) {
-      ctx.fillStyle = '#ff6b6b';
-      ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillStyle = '#ff7b7b';
+      ctx.font = `800 17px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'right';
-      ctx.fillText('CHIẾU!', PANEL_X + PANEL_W - 16, 126);
+      ctx.fillText('CHIẾU!', PANEL_X + PANEL_W - 16, 123);
+    }
+    // bộ đếm luật hòa: lặp thế + 50 nước
+    const curKey = positionKey(s);
+    let reps = 0;
+    for (const k of game.keys) if (k === curKey) reps++;
+    ctx.textAlign = 'left';
+    ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = reps >= 2 ? '#ffd166' : '#d6c8ae';
+    ctx.fillText(`🔁 Lặp thế ${Math.min(3, Math.max(1, reps))}/3`, PANEL_X + 20, 158);
+    ctx.fillStyle = s.half >= 80 ? '#ffd166' : '#d6c8ae';
+    ctx.fillText(`⏳ 50 nước ${Math.min(100, s.half)}/100`, PANEL_X + 190, 158);
+    if (flipped()) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#8fe6ff';
+      ctx.fillText('Bàn xoay cho Đen', PANEL_X + PANEL_W - 16, 158);
     }
 
     // difficulty (only vs AI)
     if (game.mode === 'ai') {
       const cw = 150;
       for (let i = 0; i < 3; i++) {
-        const r: Rect = { x: PANEL_X + i * (cw + 13), y: 166, w: cw, h: 40 };
-        drawButton(ctx, r, LEVELS[i].name, { active: game.level === i, hover: inRect(r, st.ptr.x, st.ptr.y), size: 15 });
+        const r: Rect = { x: PANEL_X + i * (cw + 13), y: 190, w: cw, h: 40 };
+        drawButton(ctx, r, LEVELS[i].name, { active: game.level === i, hover: inRect(r, st.ptr.x, st.ptr.y), size: 16 });
       }
     }
 
@@ -409,10 +482,10 @@ export function mount(host: HTMLElement, standalone = false) {
       for (let k = 0; k < initCount[t] - nowCount[1][t]; k++) capW.push(t);
       for (let k = 0; k < initCount[t] - nowCount[0][t]; k++) capB.push(t);
     }
-    const capY = game.mode === 'ai' ? 240 : 200;
+    const capY = game.mode === 'ai' ? 266 : 232;
     ctx.textAlign = 'left';
-    ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillStyle = '#7f8bc7';
+    ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = '#d9c7a3';
     ctx.fillText('Quân đã ăn', PANEL_X + 2, capY - 14);
     ctx.font = `24px "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif`;
     ctx.textBaseline = 'middle';
@@ -437,11 +510,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     rr(ctx, PANEL_X, listY, PANEL_W, listH, 14);
     ctx.clip();
-    const rowH = 24;
+    const rowH = 26;
     const rows = Math.ceil((game.cur) / 2);
     const rowsFit = Math.floor((listH - 14) / rowH);
     const startRow = Math.max(0, rows - rowsFit + 1);
-    ctx.font = `600 14px 'JetBrains Mono', ui-monospace, monospace`;
+    ctx.font = `600 15px 'JetBrains Mono', ui-monospace, monospace`;
     ctx.textBaseline = 'middle';
     for (let r = startRow; r <= rows; r++) {
       const y = listY + 8 + (r - startRow) * rowH + rowH / 2;
@@ -458,7 +531,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
 
     // buttons
-    drawButton(ctx, btnUndo, '↶  Hoàn tác', { hover: inRect(btnUndo, st.ptr.x, st.ptr.y), disabled: game.snaps.length <= 1 || game.over || game.thinking, size: 16 });
+    drawButton(ctx, btnUndo, '↶  Hoàn tác', { hover: inRect(btnUndo, st.ptr.x, st.ptr.y), disabled: game.snaps.length <= 1 || game.thinking, size: 16 });
     drawButton(ctx, btnHint, '💡  Gợi ý', { hover: inRect(btnHint, st.ptr.x, st.ptr.y), disabled: game.over || game.thinking, color: ['#1d7a78', '#22a6a1'], size: 16 });
     drawButton(ctx, btnRestart, '🔄  Ván mới', { hover: inRect(btnRestart, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
     drawButton(ctx, btnMenu, '🏠  Menu', { hover: inRect(btnMenu, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
@@ -507,12 +580,12 @@ export function mount(host: HTMLElement, standalone = false) {
     drawButton(ctx, b1, '⚔  Chơi với máy', { hover: inRect(b1, st.ptr.x, st.ptr.y), size: 19 });
     drawButton(ctx, b2, '👥  Hai người', { hover: inRect(b2, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 19 });
 
-    ctx.fillStyle = '#8a95c9';
-    ctx.font = `500 14.5px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = '#b3bce0';
+    ctx.font = `600 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Bạn cầm quân ${game.color === 0 ? 'Trắng' : 'Đen'}. Nhấn vào quân để chọn, nhấn ô sáng để đi.`, W / 2, py + 462);
-    ctx.fillText('Hoàn tác được nhiều bước. Nút Gợi ý dùng máy tính độ sâu 2.', W / 2, py + 488);
-    ctx.fillText('Trò chơi tự lưu mức độ khó và màu quân bạn chọn.', W / 2, py + 514);
-    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    ctx.fillText('Tự động xử lý: chiếu bí, hết nước, lặp thế 3 lần, 50 nước, thiếu quân.', W / 2, py + 488);
+    ctx.fillText('Phím tắt: Z hoàn tác · H gợi ý · N ván mới · Esc về menu.', W / 2, py + 514);
+    ctx.fillStyle = 'rgba(255,240,210,.5)';
     ctx.fillText('Chơi tốt nhé!', W / 2, py + 556);
     ctx.restore();
     if (st.clicks.length) {
@@ -543,8 +616,8 @@ export function mount(host: HTMLElement, standalone = false) {
     const pr = game.promo;
     if (!pr) return;
     const s = state();
-    const x0 = BX + (pr.to & 7) * SQ;
-    const y0 = BY + (pr.to >> 3) * SQ;
+    const x0 = cellX(pr.to);
+    const y0 = cellY(pr.to);
     const bw = 68, bh = 68;
     const left = clamp(x0 - 2 * bw, BX, BX + BS - 4 * bw);
     const top = clamp(y0 + SQ + 6, BY, BY + BS - bh);
@@ -584,13 +657,16 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.fillStyle = 'rgba(4, 6, 16, .55)';
     ctx.fillRect(BX, BY, BS, BS);
-    const pw = 480, ph = 190, px = BX + (BS - pw) / 2, py = BY + (BS - ph) / 2;
-    glass(ctx, px, py, pw, ph, 22, { top: 'rgba(64,48,26,.95)', fill: 'rgba(18,14,12,.93)', bottom: 'rgba(8,6,6,.96)', border: 'rgba(255, 210, 100, .6)', glow: 'rgba(255,190,90,.3)', shadow: 30 });
+    const pw = 536, ph = 216, px = BX + (BS - pw) / 2, py = BY + (BS - ph) / 2;
+    glass(ctx, px, py, pw, ph, 22, { top: 'rgba(64,48,26,.96)', fill: 'rgba(18,14,12,.94)', bottom: 'rgba(8,6,6,.97)', border: 'rgba(255, 210, 100, .6)', glow: 'rgba(255,190,90,.3)', shadow: 30 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, game.result, px + pw / 2, py + 62, { size: 25, weight: 800, color: '#fff3d6', glow: 'rgba(255,190,90,.9)', blur: 14 });
-    const b1: Rect = { x: px + 36, y: py + 100, w: 196, h: 54 };
-    const b2: Rect = { x: px + pw - 232, y: py + 100, w: 196, h: 54 };
+    glowText(ctx, game.result, px + pw / 2, py + 58, { size: 26, weight: 800, color: '#fff3d6', glow: 'rgba(255,190,90,.9)', blur: 14 });
+    ctx.fillStyle = '#d9c9ad';
+    ctx.font = `600 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText(game.resultSub, px + pw / 2, py + 92);
+    const b1: Rect = { x: px + 44, y: py + 124, w: 210, h: 54 };
+    const b2: Rect = { x: px + pw - 254, y: py + 124, w: 210, h: 54 };
     drawButton(ctx, b1, '🔄  Ván mới', { hover: inRect(b1, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'] });
     drawButton(ctx, b2, '🏠  Menu', { hover: inRect(b2, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'] });
     ctx.restore();
@@ -607,15 +683,16 @@ export function mount(host: HTMLElement, standalone = false) {
   const stop = runLoop((dt, t) => {
     // input clicks
     for (const c of st.clicks) {
-      if (game.mode !== 'menu' && !game.promo && !game.over) {
+      if (game.mode !== 'menu' && !game.promo) {
         if (inRect(btnUndo, c.x, c.y)) { undo(); break; }
+        if (game.over) continue;
         if (inRect(btnHint, c.x, c.y)) { hint(); break; }
         if (inRect(btnRestart, c.x, c.y)) { startGame(game.mode); break; }
         if (inRect(btnMenu, c.x, c.y)) { game.gen++; game.mode = 'menu'; game.thinking = false; break; }
         if (game.mode === 'ai') {
           let hitLv = false;
           for (let i = 0; i < 3; i++) {
-            const r: Rect = { x: PANEL_X + i * (163), y: 166, w: 150, h: 40 };
+            const r: Rect = { x: PANEL_X + i * (163), y: 190, w: 150, h: 40 };
             if (inRect(r, c.x, c.y)) {
               game.level = i;
               store.set('chess:level', i);
@@ -636,7 +713,8 @@ export function mount(host: HTMLElement, standalone = false) {
     // keyboard shortcuts
     if (game.mode !== 'menu' && !game.promo) {
       if (st.pressed.has('z') || st.pressed.has('u')) undo();
-      if (st.pressed.has('h')) hint();
+      if (st.pressed.has('h') && !game.over) hint();
+      if (st.pressed.has('n')) startGame(game.mode);
       if (st.pressed.has('Escape')) {
         game.gen++;
         game.mode = 'menu';

@@ -1,20 +1,12 @@
 // Builds one self-contained offline HTML file per game into public/downloads.
+// Game list comes from src/registry/games.json (single source of truth).
 import { build } from 'esbuild';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const GAMES = {
-  chess: { title: 'Cờ Vua', file: 'co-vua.html' },
-  ludo: { title: 'Cờ Cá Ngựa', file: 'co-ca-ngua.html' },
-  oanquan: { title: 'Ô Ăn Quan', file: 'o-an-quan.html' },
-  horror: { title: 'Ánh Sáng Cuối Đường', file: 'anh-sang-cuoi-duong.html' },
-  boom: { title: 'Bùm! Bùm!', file: 'bum-bum.html' },
-  snake: { title: 'Rắn Thần', file: 'ran-than.html' },
-  sokoban: { title: 'Đẩy Thùng', file: 'day-thung.html' },
-  tetris: { title: 'Xếp Gạch', file: 'xep-gach.html' },
-  memory: { title: 'Trí Nhớ', file: 'tri-nho.html' },
-};
+const registry = JSON.parse(await readFile(path.join(root, 'src/registry/games.json'), 'utf8'));
+const GAMES = Object.fromEntries(registry.games.map((g) => [g.id, { title: g.title, file: g.file }]));
 
 await mkdir(path.join(root, 'public/downloads'), { recursive: true });
 for (const [id, meta] of Object.entries(GAMES)) {

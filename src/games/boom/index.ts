@@ -1,7 +1,7 @@
 // Bùm! Bùm! — đặt bom, phá thùng, nhặt sức mạnh, đấu 3 máy (mỗi người 3 mạng).
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, randInt, rand, choice, backdrop, easeOutCubic,
+  markPlayed, recordScore, randInt, rand, choice, backdrop, easeOutCubic,
 } from '../../engine/core';
 import {
   W, H, COLS, ROWS, TILE, MX, MY, PX, PW, BOMB_TIME, FLAME_TIME, DIRS, NAMES, COLORS, COLORS_D, SPAWNS,
@@ -384,6 +384,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (g.winner === 0) {
         g.wins++;
         store.set('boom:wins', g.wins);
+        recordScore('boom', 500);
       }
       sfx.tone(523, 0.18, 'triangle', 0.2);
       sfx.tone(659, 0.18, 'triangle', 0.2, undefined, 0.15);

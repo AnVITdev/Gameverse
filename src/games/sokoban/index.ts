@@ -1,7 +1,7 @@
 // Đẩy Thùng — Sokoban 8 màn tự thiết kế, có hoàn tác, đếm bước, xếp hạng sao, lưu tiến độ.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, randInt, choice, backdrop, easeOutCubic, rand,
+  markPlayed, recordScore, randInt, choice, backdrop, easeOutCubic, rand,
 } from '../../engine/core';
 import { LevelDef, LEVELS, starsFor, cellKey, hintMove } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
@@ -154,6 +154,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       g.phase = 'win';
       g.winT = 0;
+      recordScore('sokoban', (g.level + 1) * 100 + stars * 150);
       sfx.tone(523, 0.14, 'triangle', 0.2);
       sfx.tone(659, 0.14, 'triangle', 0.2, undefined, 0.12);
       sfx.tone(784, 0.3, 'triangle', 0.2, undefined, 0.24);
