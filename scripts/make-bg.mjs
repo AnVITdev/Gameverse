@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const GAMES = ['chess', 'ludo', 'oanquan', 'horror', 'boom', 'snake', 'sokoban', 'tetris'];
+const GAMES = ['chess', 'ludo', 'oanquan', 'horror', 'boom', 'snake', 'sokoban', 'tetris', 'memory'];
 const W = 960, H = 540, Q = 0.58;
 
 const sources = {};

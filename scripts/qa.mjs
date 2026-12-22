@@ -14,7 +14,7 @@ await mkdir(outDir, { recursive: true });
 
 const OFFLINE_FILES = {
   chess: 'co-vua.html', ludo: 'co-ca-ngua.html', oanquan: 'o-an-quan.html', horror: 'anh-sang-cuoi-duong.html',
-  boom: 'bum-bum.html', snake: 'ran-than.html', sokoban: 'day-thung.html', tetris: 'xep-gach.html',
+  boom: 'bum-bum.html', snake: 'ran-than.html', sokoban: 'day-thung.html', tetris: 'xep-gach.html', memory: 'tri-nho.html',
 };
 
 // steps: click (logical 1280x720 coords), key (down+up after `hold` ms), hold (down), up, wait, shot
@@ -65,6 +65,10 @@ const SCRIPTS = {
     { wait: 600 }, { shot: 'tetris-menu' },
     { click: [640, 532] }, { wait: 800 },
     { key: 'ArrowLeft' }, { key: 'ArrowUp' }, { wait: 150 }, { key: ' ' }, { wait: 900 }, { shot: 'tetris-play' },
+  ],
+  memory: [
+    { wait: 600 }, { shot: 'memory-menu' },
+    { click: [640, 532] }, { wait: 800 }, { shot: 'memory-play' },
   ],
 };
 

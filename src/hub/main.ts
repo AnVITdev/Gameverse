@@ -9,6 +9,7 @@ const GAME_IDS: Record<string, { title: string; emoji: string; file: string; hre
   snake: { title: 'Rắn Thần', emoji: '🐍', file: 'ran-than.html', href: './snake.html' },
   sokoban: { title: 'Đẩy Thùng', emoji: '📦', file: 'day-thung.html', href: './sokoban.html' },
   tetris: { title: 'Xếp Gạch', emoji: '🧱', file: 'xep-gach.html', href: './tetris.html' },
+  memory: { title: 'Trí Nhớ', emoji: '🧠', file: 'tri-nho.html', href: './memory.html' },
 };
 
 function getRecent(): string[] {

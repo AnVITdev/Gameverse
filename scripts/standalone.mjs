@@ -13,6 +13,7 @@ const GAMES = {
   snake: { title: 'Rắn Thần', file: 'ran-than.html' },
   sokoban: { title: 'Đẩy Thùng', file: 'day-thung.html' },
   tetris: { title: 'Xếp Gạch', file: 'xep-gach.html' },
+  memory: { title: 'Trí Nhớ', file: 'tri-nho.html' },
 };
 
 await mkdir(path.join(root, 'public/downloads'), { recursive: true });

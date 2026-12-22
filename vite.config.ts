@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
 const root = import.meta.dirname;
-export const GAMES = ['chess', 'ludo', 'oanquan', 'horror', 'boom', 'snake', 'sokoban', 'tetris'];
+export const GAMES = ['chess', 'ludo', 'oanquan', 'horror', 'boom', 'snake', 'sokoban', 'tetris', 'memory'];
 
 export default defineConfig({
   base: './',
