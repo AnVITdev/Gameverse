@@ -24,7 +24,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const parts = new Particles();
   const best = store.get<number>('boom:wins', 0);
 
-  type Phase = 'menu' | 'play' | 'over';
+  type Phase = 'menu' | 'play' | 'pause' | 'over';
   const g = {
     phase: 'menu' as Phase,
     tiles: new Uint8Array(COLS * ROWS) as Uint8Array<ArrayBufferLike>,
@@ -862,7 +862,28 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
   }
 
+  function drawPause() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 6, 16, .66)';
+    ctx.fillRect(0, 0, W, H);
+    const pw = 520, ph = 230, x = (W - pw) / 2, y = (H - ph) / 2;
+    glass(ctx, x, y, pw, ph, 24, { top: 'rgba(56,40,30,.92)', fill: 'rgba(16,12,14,.9)', bottom: 'rgba(6,6,8,.95)', border: 'rgba(255,190,110,.55)', glow: 'rgba(255,150,80,.22)', shadow: 30 });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    glowText(ctx, '⏸ TẠM DỪNG', W / 2, y + 80, { size: 34, color: '#ffe9b8', glow: '#ff9b45', blur: 16 });
+    ctx.fillStyle = '#c9d2ff';
+    ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('Nhấn P hoặc Esc để chơi tiếp', W / 2, y + 126);
+    ctx.fillText('WASD / mũi tên: di chuyển  ·  Space: đặt bom', W / 2, y + 160);
+    ctx.restore();
+  }
+
   const stop = runLoop((dt, t) => {
+    // pause toggle (P / Esc) for the real-time match
+    if ((st.pressed.has('p') || st.pressed.has('Escape')) && !g.showRules) {
+      if (g.phase === 'play') g.phase = 'pause';
+      else if (g.phase === 'pause') g.phase = 'play';
+    }
     // clicks
     for (const c of st.clicks) {
       if (g.phase === 'menu') {
@@ -873,6 +894,7 @@ export function mount(host: HTMLElement, standalone = false) {
         if (g.overT >= 0.7 && inRect(againBtn, c.x, c.y)) newGame();
         continue;
       }
+      if (g.phase === 'pause') continue;
       if (inRect(btnNew, c.x, c.y)) {
         newGame();
         break;
@@ -896,6 +918,7 @@ export function mount(host: HTMLElement, standalone = false) {
       drawMap(t);
       drawPanel(t);
       drawOver();
+      if (g.phase === 'pause') drawPause();
     }
     vignette(ctx, W, H, g.phase === 'menu' ? 0.4 : 0.55);
     grain(ctx, W, H, t, 0.5);
