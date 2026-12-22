@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   RING, START, BASE, LANE, SAFE, RING_LEN, HOME, newState, pathCell, ringOf,
-  legalMoves, applyRoll, applyMove, passTurn, type LudoState, type Cell,
+  legalMoves, applyRoll, applyMove, passTurn, isHumanPlayer, clampHumanCount, type LudoState, type Cell,
 } from '../src/games/ludo/logic';
 
 const manh = (a: Cell, b: Cell) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
@@ -197,4 +197,21 @@ describe('random full games', () => {
     }
     expect(totalRolls).toBeGreaterThan(0);
   }, 30000);
+});
+
+describe('local multiplayer helpers', () => {
+  it('isHumanPlayer respects human count', () => {
+    expect(isHumanPlayer(0, 1)).toBe(true);
+    expect(isHumanPlayer(1, 1)).toBe(false);
+    expect(isHumanPlayer(2, 3)).toBe(true);
+    expect(isHumanPlayer(3, 3)).toBe(false);
+    expect(isHumanPlayer(0, 4)).toBe(true);
+    expect(isHumanPlayer(3, 4)).toBe(true);
+    expect(isHumanPlayer(0, 0)).toBe(false);
+  });
+  it('clampHumanCount clamps to 1..4', () => {
+    expect(clampHumanCount(0)).toBe(1);
+    expect(clampHumanCount(2.4)).toBe(2);
+    expect(clampHumanCount(9)).toBe(4);
+  });
 });

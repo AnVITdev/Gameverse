@@ -1,10 +1,11 @@
 // Cờ Cá Ngựa — view + input. Rules live in ./logic.ts (unit-tested in tests/ludo.test.ts).
 import {
   Sfx, makeStage, runLoop, addCorner, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, randInt, rand, backdrop,
+  markPlayed, randInt, rand, backdrop, store,
 } from '../../engine/core';
 import {
   RING, START, BASE, LANE, SAFE, N, HOME, ringOf, pathCell, legalMoves, applyRoll, applyMove, passTurn,
+  isHumanPlayer, clampHumanCount,
   type LudoState, type Pawn, type MoveOpt,
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
@@ -42,6 +43,8 @@ export function mount(host: HTMLElement, standalone = false) {
     log: { text: string; color: string }[];
     showRules: boolean;
     epoch: number;
+    humans: number;
+    diceSpeed: number;
   } = {
     pawns: [[], [], [], []] as Pawn[][],
     turn: 0,
@@ -56,6 +59,8 @@ export function mount(host: HTMLElement, standalone = false) {
     log: [],
     showRules: false,
     epoch: 0,
+    humans: store.get<number>('ludo:humans', 1),
+    diceSpeed: store.get<number>('ludo:diceSpeed', 1),
   };
   const timers: { t: number; fn: () => void; ep: number }[] = [];
   const schedule = (sec: number, fn: () => void) => timers.push({ t: sec, fn, ep: game.epoch });
@@ -64,6 +69,8 @@ export function mount(host: HTMLElement, standalone = false) {
   const btnNew: Rect = { x: PX, y: 648, w: 262, h: 50 };
   const btnRules: Rect = { x: PX + 278, y: 648, w: 262, h: 50 };
   const menuB1: Rect = { x: W / 2 - 170, y: 430, w: 340, h: 64 };
+  const playerBtns = [2, 3, 4].map((n, i) => ({ n, r: { x: W / 2 - 150 + i * 100, y: 330, w: 90, h: 40 } as Rect }));
+  const speedBtns = [1, 2].map((n, i) => ({ n, r: { x: W / 2 - 100 + i * 110, y: 380, w: 90, h: 40 } as Rect }));
 
   function addLog(text: string, color = '#aeb8e8') {
     game.log.push({ text, color });
@@ -132,11 +139,11 @@ export function mount(host: HTMLElement, standalone = false) {
   function beginTurn() {
     if (game.winner >= 0) return;
     game.moves = [];
-    if (game.turn === 0) {
+    if (isHumanPlayer(game.turn, game.humans)) {
       game.phase = 'roll';
     } else {
       game.phase = 'wait';
-      schedule(0.55, () => doRoll());
+      schedule(0.55 / game.diceSpeed, () => doRoll());
     }
   }
 
@@ -145,7 +152,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (game.phase !== 'wait') return;
     }
     game.phase = 'rolling';
-    game.rollT = 0.7;
+    game.rollT = 0.7 / game.diceSpeed;
     game.face = randInt(1, 6);
     sfx.noise(0.12, 0.12, 2400, 1.2);
   }
@@ -158,12 +165,12 @@ export function mount(host: HTMLElement, standalone = false) {
     addLog(`${NAMES[c]} tung ra ${res.dice}.`, COLORS[c]);
     if (res.forfeit) {
       addLog('Ba lần 6 liên tiếp — mất lượt!', '#ff8f7a');
-      schedule(0.9, () => nextTurn(true));
+      schedule(0.9 / game.diceSpeed, () => nextTurn(true));
       return;
     }
     if (res.moves.length === 0) {
       addLog('Không có nước đi nào — nhường lượt.', '#8a95c9');
-      schedule(0.85, () => nextTurn(true));
+      schedule(0.85 / game.diceSpeed, () => nextTurn(true));
       return;
     }
     game.moves = res.moves;
@@ -172,7 +179,7 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (c === 0) {
       game.phase = 'choose';
     } else {
-      schedule(0.5, () => startMove(aiPick(c, res.moves)));
+      schedule(0.5 / game.diceSpeed, () => startMove(aiPick(c, res.moves)));
     }
   }
 
@@ -184,7 +191,7 @@ export function mount(host: HTMLElement, standalone = false) {
     else for (let p = pw.p; p <= m.to; p++) cells.push(p);
     game.moves = [];
     game.phase = 'anim';
-    game.anim = { c, i: m.i, cells, t: 0, dur: 0.12 * (cells.length - 1) + 0.14, to: m.to };
+    game.anim = { c, i: m.i, cells, t: 0, dur: (0.12 * (cells.length - 1) + 0.14) / game.diceSpeed, to: m.to };
     sfx.tone(360, 0.05, 'triangle', 0.1);
   }
 
@@ -216,9 +223,9 @@ export function mount(host: HTMLElement, standalone = false) {
     game.phase = 'wait';
     if (res.extra) {
       addLog(`${NAMES[c]} được tung lại.`, '#8a95c9');
-      schedule(0.45, () => beginTurn());
+      schedule(0.45 / game.diceSpeed, () => beginTurn());
     } else {
-      schedule(0.35, () => nextTurn(true));
+      schedule(0.35 / game.diceSpeed, () => nextTurn(true));
     }
   }
 
@@ -698,6 +705,17 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('Tung xúc xắc, ra quân khi được 6, bắt quân đối thủ, về đích đủ 4 quân.', W / 2, py + 278);
     ctx.fillText('Máy biết tính toán: ưu tiên bắt quân, về đích và tránh ô nguy hiểm.', W / 2, py + 304);
+    ctx.fillStyle = '#c3cbf2';
+    ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Số người chơi (người thật): ${game.humans}`, W / 2, 318);
+    for (const pb of playerBtns) {
+      drawButton(ctx, pb.r, String(pb.n), { hover: inRect(pb.r, st.ptr.x, st.ptr.y), color: game.humans === pb.n ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 16 });
+    }
+    ctx.fillText(`Tốc độ hoạt ảnh: ${game.diceSpeed === 1 ? 'Bình thường' : 'Nhanh'}`, W / 2, 368);
+    for (const sb of speedBtns) {
+      drawButton(ctx, sb.r, sb.n === 1 ? 'Bình thường' : 'Nhanh', { hover: inRect(sb.r, st.ptr.x, st.ptr.y), color: game.diceSpeed === sb.n ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 13 });
+    }
     drawButton(ctx, menuB1, '🎲  Bắt đầu chơi', { hover: inRect(menuB1, st.ptr.x, st.ptr.y), size: 22 });
     ctx.fillStyle = 'rgba(255,255,255,.3)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -755,6 +773,8 @@ export function mount(host: HTMLElement, standalone = false) {
 
     for (const c of st.clicks) {
       if (game.phase === 'menu') {
+        for (const pb of playerBtns) if (inRect(pb.r, c.x, c.y)) { game.humans = clampHumanCount(pb.n); store.set('ludo:humans', game.humans); }
+        for (const sb of speedBtns) if (inRect(sb.r, c.x, c.y)) { game.diceSpeed = sb.n; store.set('ludo:diceSpeed', game.diceSpeed); }
         if (inRect(menuB1, c.x, c.y)) newGame();
         continue;
       }

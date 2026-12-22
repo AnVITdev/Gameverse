@@ -146,3 +146,13 @@ export function passTurn(s: LudoState): void {
   s.sixStreak = 0;
   s.dice = 0;
 }
+
+// Local multiplayer helpers.
+export function isHumanPlayer(turn: number, humanCount: number): boolean {
+  if (!Number.isInteger(humanCount) || humanCount < 1 || humanCount > 4) return false;
+  return turn >= 0 && turn < humanCount;
+}
+
+export function clampHumanCount(n: number): number {
+  return Math.max(1, Math.min(4, Math.round(n)));
+}
