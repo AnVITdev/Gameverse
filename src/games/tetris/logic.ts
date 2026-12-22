@@ -104,10 +104,54 @@ export function tryRotate(board: Mat, p: Piece, dir: number): RotResult | null {
 
 export interface ClearScore { base: number; comboBonus: number; total: number; }
 
-export function scoreForClear(count: number, level: number, combo: number): ClearScore {
-  if (count <= 0) return { base: 0, comboBonus: 0, total: 0 };
-  const table = [0, 100, 300, 500, 800];
-  const base = (table[count] ?? 0) * level;
+export type TSpinKind = 'none' | 'mini' | 'full';
+
+export function tSpinCornerCount(board: Mat, p: Piece): number {
+  const xs = [p.x, p.x + 2];
+  const ys = [p.y, p.y + 2];
+  let n = 0;
+  for (const cx of xs) for (const cy of ys) {
+    if (cx < 0 || cx >= COLS || cy >= ROWS) { n++; continue; }
+    if (cy < 0) { n++; continue; }
+    if (board[cy][cx] >= 0) n++;
+  }
+  return n;
+}
+
+export function tSpinKind(board: Mat, p: Piece, rotatedLast: boolean): TSpinKind {
+  if (!rotatedLast || p.type !== 5) return 'none';
+  if (tSpinCornerCount(board, p) < 3) return 'none';
+  let front: [number, number][];
+  switch (p.rot) {
+    case 0: front = [[p.x, p.y + 2], [p.x + 2, p.y + 2]]; break;
+    case 1: front = [[p.x, p.y], [p.x, p.y + 2]]; break;
+    case 2: front = [[p.x, p.y], [p.x + 2, p.y]]; break;
+    case 3: front = [[p.x + 2, p.y], [p.x + 2, p.y + 2]]; break;
+    default: front = [];
+  }
+  const frontFilled = front.filter(([cx, cy]) => {
+    if (cx < 0 || cx >= COLS || cy >= ROWS || cy < 0) return true;
+    return board[cy][cx] >= 0;
+  }).length;
+  return frontFilled === 2 ? 'full' : 'mini';
+}
+
+export function scoreForClear(count: number, level: number, combo: number, tspin: TSpinKind = 'none', b2b: boolean = false): ClearScore {
+  if (count <= 0 && tspin === 'none') return { base: 0, comboBonus: 0, total: 0 };
+  let basePer = 0;
+  if (tspin === 'full') {
+    const t = [0, 800, 1200, 1600];
+    basePer = t[count] ?? 0;
+  } else if (tspin === 'mini') {
+    basePer = count > 0 ? 100 : 0;
+    if (count === 2) basePer = 200;
+  } else {
+    const table = [0, 100, 300, 500, 800];
+    basePer = table[count] ?? 0;
+  }
+  let base = basePer * level;
+  const difficult = count === 4 || tspin !== 'none';
+  if (b2b && difficult) base = Math.round(base * 1.5);
   const comboBonus = combo > 1 ? 50 * (combo - 1) * level : 0;
   return { base, comboBonus, total: base + comboBonus };
 }

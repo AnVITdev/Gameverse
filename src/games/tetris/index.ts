@@ -4,7 +4,7 @@ import {
   markPlayed, recordScore, choice, shuffle, backdrop, fmt, rand,
 } from '../../engine/core';
 import {
-  SHAPES, GRAV, Mat, Piece, collides, ghostY as dropTo, fullRows, clearRows, tryRotate as srsRotate, scoreForClear, levelForLines,
+  SHAPES, GRAV, Mat, Piece, collides, ghostY as dropTo, fullRows, clearRows, tryRotate as srsRotate, scoreForClear, levelForLines, tSpinKind,
 } from './logic';
 import { drawScene, glass, glow, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
@@ -39,6 +39,13 @@ export function mount(host: HTMLElement, standalone = false) {
     level: 1,
     combo: 0,
     best: store.get<number>('tetris:best', 0),
+    mode: store.get<string>('tetris:mode', 'marathon') as 'marathon' | 'sprint' | 'ultra',
+    timeLeft: 120,
+    sprintTime: 0,
+    sprintBest: store.get<number>('tetris:sprintBest', 0),
+    b2b: false,
+    lastRotated: false,
+    win: false,
     fallT: 0,
     lockT: 0,
     lockResets: 0,
@@ -57,6 +64,11 @@ export function mount(host: HTMLElement, standalone = false) {
   };
 
   const startBtn: Rect = { x: W / 2 - 170, y: 500, w: 340, h: 64 };
+  const modeBtns: { id: 'marathon' | 'sprint' | 'ultra'; r: Rect; label: string }[] = [
+    { id: 'marathon', r: { x: W / 2 - 260, y: 380, w: 160, h: 46 }, label: 'Marathon' },
+    { id: 'sprint', r: { x: W / 2 - 80, y: 380, w: 160, h: 46 }, label: 'Sprint 40' },
+    { id: 'ultra', r: { x: W / 2 + 100, y: 380, w: 160, h: 46 }, label: 'Ultra 2 phút' },
+  ];
   const againBtn: Rect = { x: W / 2 - 170, y: 478, w: 340, h: 60 };
   const pauseBtn: Rect = { x: 54, y: 648, w: 176, h: 48 };
   const newBtn: Rect = { x: 244, y: 648, w: 176, h: 48 };
@@ -84,20 +96,13 @@ export function mount(host: HTMLElement, standalone = false) {
     const m = SHAPES[t].map((r) => r.slice());
     const p: Piece = { type: t, m, x: t === 3 ? 4 : 3, y: t === 0 ? -1 : 0, rot: 0 };
     g.piece = p;
+    g.lastRotated = false;
     g.fallT = 0;
     g.lockT = 0;
     g.lockResets = 0;
     g.grounded = false;
     if (collide(p.m, p.x, p.y)) {
-      g.phase = 'over';
-      g.overT = 0;
-      if (g.score > g.best) {
-        g.best = g.score;
-        store.set('tetris:best', g.best);
-      }
-      recordScore('tetris', g.score);
-      sfx.tone(300, 0.4, 'sawtooth', 0.16, 70);
-      sfx.noise(0.4, 0.2, 400, 0.8);
+      finishGame();
     }
   }
   function collide(m: Mat, px: number, py: number): boolean {
@@ -119,11 +124,33 @@ export function mount(host: HTMLElement, standalone = false) {
     g.overT = 0;
     g.floaters = [];
     g.softPts = 0;
+    g.b2b = false;
+    g.lastRotated = false;
+    g.win = false;
+    g.timeLeft = 120;
+    g.sprintTime = 0;
     g.phase = 'play';
     g.piece = null;
     spawn();
     sfx.unlock();
     sfx.tone(520, 0.08, 'triangle', 0.14);
+  }
+
+  function finishGame() {
+    g.phase = 'over';
+    g.overT = 0;
+    g.win = g.mode === 'sprint' ? g.lines >= 40 : (g.mode === 'ultra' ? g.score > 0 : false);
+    if (g.score > g.best) {
+      g.best = g.score;
+      store.set('tetris:best', g.best);
+    }
+    if (g.mode === 'sprint' && g.lines >= 40 && (g.sprintBest === 0 || g.sprintTime < g.sprintBest)) {
+      g.sprintBest = g.sprintTime;
+      store.set('tetris:sprintBest', g.sprintBest);
+    }
+    recordScore('tetris', g.score);
+    sfx.tone(300, 0.4, 'sawtooth', 0.16, 70);
+    sfx.noise(0.4, 0.2, 400, 0.8);
   }
 
   function tryMove(dx: number, dy: number): boolean {
@@ -132,6 +159,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (collide(p.m, p.x + dx, p.y + dy)) return false;
     p.x += dx;
     p.y += dy;
+    g.lastRotated = false;
     if (g.grounded && g.lockResets < 15) {
       g.lockT = 0;
       g.lockResets++;
@@ -152,6 +180,7 @@ export function mount(host: HTMLElement, standalone = false) {
         g.lockT = 0;
         g.lockResets++;
       }
+      g.lastRotated = true;
       sfx.tone(380, 0.04, 'triangle', 0.08);
     }
   }
@@ -166,6 +195,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const gy = ghostY();
     const dist = gy - p.y;
     g.score += dist * 2;
+    g.lastRotated = false;
     p.y = gy;
     g.lockT = 100;
     sfx.tone(200, 0.06, 'square', 0.08, 120);
@@ -197,6 +227,7 @@ export function mount(host: HTMLElement, standalone = false) {
         g.board[by][bx] = p.type;
       }
     }
+    const tspin = tSpinKind(g.board, p, g.lastRotated);
     g.piece = null;
     g.canHold = true; // a new piece may be held again
     const rows = fullRows(g.board);
@@ -223,11 +254,20 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       // scoring
       g.combo++;
-      const sc = scoreForClear(n, g.level, g.combo);
+      const b2bBonus = g.b2b;
+      const sc = scoreForClear(n, g.level, g.combo, tspin, b2bBonus);
       const base = sc.base;
       const cb = sc.comboBonus;
       g.score += sc.total;
       g.lines += n;
+      if (g.mode === 'sprint' && g.lines >= 40) {
+        // mark win; game over after clear animation
+        g.win = true;
+      }
+      const difficult = n === 4 || tspin !== 'none';
+      if (tspin !== 'none') float(BX + 150, BY + 160, tspin === 'full' ? 'T-SPIN!' : 'T-SPIN MINI', '#ff8fa3');
+      if (difficult && b2bBonus && n > 0) float(BX + 150, BY + 120, 'B2B!', '#ffd166');
+      g.b2b = difficult;
       const nl = levelForLines(g.lines);
       if (nl > g.level) {
         g.level = nl;
@@ -238,14 +278,7 @@ export function mount(host: HTMLElement, standalone = false) {
     } else {
       g.combo = 0;
       if (topOut) {
-        g.phase = 'over';
-        g.overT = 0;
-        if (g.score > g.best) {
-          g.best = g.score;
-          store.set('tetris:best', g.best);
-        }
-        recordScore('tetris', g.score);
-        sfx.tone(300, 0.4, 'sawtooth', 0.16, 70);
+        finishGame();
       } else {
         g.spawnT = 0.06;
       }
@@ -261,6 +294,7 @@ export function mount(host: HTMLElement, standalone = false) {
     c.rows.sort((a, b) => a - b);
     g.board = clearRows(g.board, c.rows);
     g.clearing = null;
+    if (g.win) { finishGame(); return; }
     g.spawnT = 0.05;
   }
 
@@ -274,6 +308,11 @@ export function mount(host: HTMLElement, standalone = false) {
       return;
     }
     if (g.phase !== 'play') return;
+    if (g.mode === 'sprint') g.sprintTime += dt;
+    if (g.mode === 'ultra') {
+      g.timeLeft -= dt;
+      if (g.timeLeft <= 0) { g.timeLeft = 0; finishGame(); return; }
+    }
     if (g.clearing) {
       g.clearing.t -= dt;
       if (g.clearing.t <= 0) finishClear();
@@ -544,6 +583,21 @@ export function mount(host: HTMLElement, standalone = false) {
       ['DÒNG', String(g.lines), '#b57bff'],
       ['COMBO', g.combo > 1 ? `×${g.combo}` : '—', '#7dffb2'],
     ];
+    ctx.fillStyle = '#8a95c9';
+    ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText(`Chế độ: ${g.mode === 'marathon' ? 'Marathon' : g.mode === 'sprint' ? 'Sprint 40' : 'Ultra 2p'}`, 74, 300);
+    if (g.mode === 'ultra') {
+      ctx.fillStyle = '#ff8fa3';
+      ctx.font = `900 22px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`⏱ ${Math.ceil(g.timeLeft)}s`, 74, 330);
+    } else if (g.mode === 'sprint') {
+      ctx.fillStyle = '#7dffb2';
+      ctx.font = `900 22px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`🎯 ${g.lines}/40`, 74, 330);
+      ctx.fillStyle = '#8a95c9';
+      ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`⏱ ${g.sprintTime.toFixed(1)}s`, 200, 330);
+    }
     stats.forEach(([l, v, c], i) => {
       const x = 74 + (i % 2) * 172, y = 210 + Math.floor(i / 2) * 54;
       ctx.fillStyle = '#7f8bc7';
@@ -684,6 +738,14 @@ export function mount(host: HTMLElement, standalone = false) {
       const h = 30 + Math.round(Math.sin(i * 1.3 + t * 2) * 14 + 20);
       for (let j = 0; j < Math.floor(h / 22); j++) drawBlock(bx, y + 330 - j * 22, 28, (i + j) % 7);
     }
+    ctx.fillStyle = '#c9d2ff';
+    ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Chế độ:', W / 2, 368);
+    for (const mb of modeBtns) {
+      const sel = g.mode === mb.id;
+      drawButton(ctx, mb.r, mb.label, { hover: inRect(mb.r, st.ptr.x, st.ptr.y), color: sel ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 14 });
+    }
     drawButton(ctx, startBtn, '▶  Bắt đầu', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 23 });
     ctx.fillStyle = 'rgba(255,255,255,.35)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -725,6 +787,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Cấp ${g.level}  ·  ${g.lines} dòng  ·  Kỷ lục: ${fmt(g.best)}`, W / 2, y + 162);
+    if (g.mode === 'sprint') {
+      ctx.fillStyle = '#7dffb2';
+      ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(g.win ? `Hoàn thành trong ${g.sprintTime.toFixed(1)}s  ·  Kỷ lục: ${g.sprintBest > 0 ? g.sprintBest.toFixed(1) + 's' : '—'}` : 'Chưa hoàn thành 40 dòng', W / 2, y + 192);
+    }
     drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 21 });
     ctx.restore();
   }
@@ -737,6 +804,9 @@ export function mount(host: HTMLElement, standalone = false) {
     // clicks
     for (const c of st.clicks) {
       if (g.phase === 'menu') {
+        for (const mb of modeBtns) {
+          if (inRect(mb.r, c.x, c.y)) { g.mode = mb.id; store.set('tetris:mode', mb.id); }
+        }
         if (inRect(startBtn, c.x, c.y)) newGame();
         continue;
       }

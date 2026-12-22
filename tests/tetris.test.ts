@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SHAPES, COLS, ROWS, makeBoard, collides, ghostY, fullRows, clearRows, tryRotate, scoreForClear, levelForLines,
-  rotateCW, rotateCCW, Piece, Mat, KICKS_I, KICKS_JLSTZ,
+  rotateCW, rotateCCW, Piece, Mat, KICKS_I, KICKS_JLSTZ, tSpinKind, tSpinCornerCount,
 } from '../src/games/tetris/logic';
 
 const piece = (type: number, x = 3, y = 0, rot = 0): Piece => ({ type, m: SHAPES[type].map((r) => r.slice()), x, y, rot });
@@ -132,5 +132,48 @@ describe('tetris — board, gravity and scoring', () => {
     expect(levelForLines(9)).toBe(1);
     expect(levelForLines(10)).toBe(2);
     expect(levelForLines(25)).toBe(3);
+  });
+});
+
+describe('tetris — T-Spin detection', () => {
+  it('not a T-Spin when last move was not a rotation', () => {
+    const b = makeBoard();
+    const p = { type: 5, m: SHAPES[5].map((r) => r.slice()), x: 3, y: 10, rot: 0 };
+    expect(tSpinKind(b, p, false)).toBe('none');
+  });
+
+  it('not a T-Spin for non-T pieces', () => {
+    const b = makeBoard();
+    const p = { type: 0, m: SHAPES[0].map((r) => r.slice()), x: 3, y: 10, rot: 0 };
+    expect(tSpinKind(b, p, true)).toBe('none');
+  });
+
+  it('detects a full T-Spin when 3+ corners filled including both front', () => {
+    const b = makeBoard();
+    const p = { type: 5, m: SHAPES[5].map((r) => r.slice()), x: 4, y: 10, rot: 0 };
+    // fill all four corners of the 3x3 box
+    b[10][4] = 1; b[10][6] = 1; b[12][4] = 1; b[12][6] = 1;
+    expect(tSpinCornerCount(b, p)).toBeGreaterThanOrEqual(3);
+    expect(tSpinKind(b, p, true)).toBe('full');
+  });
+
+  it('detects a mini T-Spin when only 3 corners filled', () => {
+    const b = makeBoard();
+    const p = { type: 5, m: SHAPES[5].map((r) => r.slice()), x: 4, y: 10, rot: 0 };
+    b[10][4] = 1; b[10][6] = 1; b[12][4] = 1;
+    expect(tSpinCornerCount(b, p)).toBe(3);
+    expect(tSpinKind(b, p, true)).toBe('mini');
+  });
+});
+
+describe('tetris — scoring with T-Spin and B2B', () => {
+  it('T-Spin full single scores 800*level', () => {
+    expect(scoreForClear(1, 2, 1, 'full', false).total).toBe(1600);
+  });
+  it('B2B multiplies difficult clears by 1.5', () => {
+    expect(scoreForClear(4, 1, 1, 'none', true).total).toBe(1200);
+  });
+  it('keeps backward-compatible signature', () => {
+    expect(scoreForClear(1, 1, 1).total).toBe(100);
   });
 });
