@@ -42,6 +42,14 @@ export function stepTimeFor(level: number): number {
   return Math.max(0.068, 0.15 - (level - 1) * 0.009);
 }
 
+/** Local top scores: adds a positive score, sorts descending and keeps at most `max` entries. */
+export function addScore(board: number[], score: number, max = 5): number[] {
+  const next = board.filter((v) => Number.isFinite(v) && v > 0);
+  if (Number.isFinite(score) && score > 0) next.push(Math.floor(score));
+  next.sort((a, b) => b - a);
+  return next.slice(0, max);
+}
+
 export interface StepInput {
   snake: Cell[];
   grow: number;

@@ -4,7 +4,7 @@ import {
   markPlayed, randInt, rand, choice, backdrop, fmt,
 } from '../../engine/core';
 import {
-  DIRS4, POW_INFO, Putype, Cell, Portal, Food, Pow, Floater, canTurn, scoreGain, stepSnake, stepTimeFor,
+  DIRS4, POW_INFO, Putype, Cell, Portal, Food, Pow, Floater, canTurn, scoreGain, stepSnake, stepTimeFor, addScore,
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
@@ -39,6 +39,7 @@ export function mount(host: HTMLElement, standalone = false) {
     apples: 0,
     level: 1,
     best: store.get<number>('snake:best', 0),
+    top: store.get<number[]>('snake:top', []),
     combo: 0,
     comboT: 0,
     powers: { phase: 0, slow: 0, x2: 0 },
@@ -219,6 +220,8 @@ export function mount(host: HTMLElement, standalone = false) {
       g.best = g.score;
       store.set('snake:best', g.best);
     }
+    g.top = addScore(g.top, g.score);
+    store.set('snake:top', g.top);
     const tx = clamp(hx, 0, COLS - 1), ty = clamp(hy, 0, ROWS - 1);
     const px = BX + (tx + 0.5) * CELL, py = BY + (ty + 0.5) * CELL;
     parts.burst(px, py, 46, { colors: ['#3df5ff', '#a24bff', '#ff5a8a', '#fff'], speed: 320, size: 5.5, life: 0.9 });
@@ -685,7 +688,7 @@ export function mount(host: HTMLElement, standalone = false) {
     drawButton(ctx, { x: W / 2 - 170, y: y + ph - 112, w: 340, h: 62 }, '▶  Chơi ngay', { hover: inRect({ x: W / 2 - 170, y: y + ph - 112, w: 340, h: 62 }, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 22 });
     ctx.fillStyle = 'rgba(255,255,255,.3)';
     ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm`, W / 2, y + ph - 24);
+    ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm  ·  Top 5: ${g.top.length ? g.top.map((v) => fmt(v)).join(' · ') : '—'}`, W / 2, y + ph - 24);
     ctx.restore();
     void startBtn;
     void t;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canTurn, portalExit, scoreGain, stepSnake, stepTimeFor, Cell, Portal, StepInput } from '../src/games/snake/logic';
+import { canTurn, portalExit, scoreGain, stepSnake, stepTimeFor, addScore, Cell, Portal, StepInput } from '../src/games/snake/logic';
 
 const base = (over: Partial<StepInput> = {}): StepInput => ({
   snake: [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }, { x: 2, y: 5 }],
@@ -175,5 +175,17 @@ describe('snake — input and scoring', () => {
         expect(Math.abs(snake[k].x - snake[k - 1].x) + Math.abs(snake[k].y - snake[k - 1].y)).toBeLessThanOrEqual(2);
       }
     }
+  });
+});
+
+describe('snake — top score board', () => {
+  it('keeps the 5 best positive scores in descending order', () => {
+    let board: number[] = [];
+    for (const s of [10, 30, 20, 0, -5, 50, 40, 60]) board = addScore(board, s);
+    expect(board).toEqual([60, 50, 40, 30, 20]);
+    expect(board.length).toBe(5);
+    expect(board).toEqual([...board].sort((a, b) => b - a));
+    expect(addScore([], 0)).toEqual([]);
+    expect(addScore([5], 5)).toEqual([5, 5]);
   });
 });
