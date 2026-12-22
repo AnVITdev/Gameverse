@@ -125,3 +125,103 @@ export function quanGone(quan: boolean[]): boolean {
 export function stonesOnBoard(counts: number[]): number {
   return counts.reduce((a, b) => a + b, 0);
 }
+
+export interface Choice { cell: number; dir: number; pts: number; }
+
+/** All legal (cell, dir) moves for a player with their immediate capture points. */
+export function legalChoices(counts: number[], quan: boolean[], player: number): Choice[] {
+  const out: Choice[] = [];
+  for (let i = 0; i < 12; i++) {
+    if (owner(i) !== player || counts[i] === 0) continue;
+    for (const dir of [-1, 1]) out.push({ cell: i, dir, pts: simulate(counts, quan, i, dir).pts });
+  }
+  return out;
+}
+
+/** Best immediate capture for a player (used for the hint button). */
+export function hintChoice(counts: number[], quan: boolean[], player: number): Choice | null {
+  let best: Choice | null = null;
+  for (const c of legalChoices(counts, quan, player)) {
+    if (!best || c.pts > best.pts) best = c;
+  }
+  return best;
+}
+
+/** Minimax with alpha-beta pruning. depth = number of plies to look ahead. */
+export function hardChoice(
+  counts: number[], quan: boolean[], capStones: number[], capQuan: number[], player: number, depth = 2,
+): Choice | null {
+  const choices = legalChoices(counts, quan, player);
+  if (!choices.length) return null;
+  const opp = 1 - player;
+  const evalBoard = (c: number[], q: boolean[], cs: number[], cq: number[]) =>
+    (cs[player] + 10 * cq[player]) - (cs[opp] + 10 * cq[opp]) + 0.35 * (bestGain(c, q, player) - bestGain(c, q, opp));
+  const search = (c: number[], q: boolean[], cs: number[], cq: number[], turn: number, d: number, alpha: number, beta: number): number => {
+    if (quanGone(q)) {
+      const r = collectStones(c, cs);
+      return (r.capStones[player] + 10 * cq[player]) - (r.capStones[opp] + 10 * cq[opp]);
+    }
+    if (d <= 0) return evalBoard(c, q, cs, cq);
+    let moves = legalChoices(c, q, turn);
+    let cc = c, qq = q, ccs = cs, ccq = cq;
+    if (!moves.length) {
+      const b = borrowStones(c, cs, turn);
+      if (b.taken > 0) {
+        cc = b.counts; ccs = b.capStones;
+      } else {
+        if (!hasMove(c, 1 - turn)) {
+          const r = collectStones(c, cs);
+          return (r.capStones[player] + 10 * cq[player]) - (r.capStones[opp] + 10 * cq[opp]);
+        }
+        return search(c, q, cs, cq, 1 - turn, d, alpha, beta);
+      }
+      moves = legalChoices(cc, qq, turn);
+    }
+    if (turn === player) {
+      let best = -Infinity;
+      for (const m of moves) {
+        const sim = simulate(cc, qq, m.cell, m.dir);
+        const ncs = ccs.slice(), ncq = ccq.slice();
+        for (const cap of sim.caps) {
+          ncs[turn] += cap.stones;
+          if (cap.quan) ncq[turn]++;
+        }
+        const v = search(sim.counts, sim.quan, ncs, ncq, 1 - turn, d - 1, alpha, beta);
+        if (v > best) best = v;
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+    let worst = Infinity;
+    for (const m of moves) {
+      const sim = simulate(cc, qq, m.cell, m.dir);
+      const ncs = ccs.slice(), ncq = ccq.slice();
+      for (const cap of sim.caps) {
+        ncs[turn] += cap.stones;
+        if (cap.quan) ncq[turn]++;
+      }
+      const v = search(sim.counts, sim.quan, ncs, ncq, 1 - turn, d - 1, alpha, beta);
+      if (v < worst) worst = v;
+      if (worst < beta) beta = worst;
+      if (alpha >= beta) break;
+    }
+    return worst;
+  };
+  let best: Choice | null = null;
+  let bestV = -Infinity;
+  for (const m of choices) {
+    const sim = simulate(counts, quan, m.cell, m.dir);
+    const ncs = capStones.slice(), ncq = capQuan.slice();
+    for (const cap of sim.caps) {
+      ncs[player] += cap.stones;
+      if (cap.quan) ncq[player]++;
+    }
+    const v = search(sim.counts, sim.quan, ncs, ncq, opp, depth - 1, -Infinity, Infinity);
+    if (v > bestV) {
+      bestV = v;
+      best = m;
+    }
+  }
+  return best;
+}

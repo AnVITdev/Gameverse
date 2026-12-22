@@ -4,7 +4,7 @@ import {
   markPlayed, randInt, rand, choice, backdrop, easeOutCubic, fmt,
 } from '../../engine/core';
 import {
-  NAMES, mod, owner, chainCapture, SimResult, simulate, bestGain, initialCounts, hasMove, borrowStones, collectStones, quanGone,
+  NAMES, mod, owner, chainCapture, SimResult, simulate, bestGain, initialCounts, hasMove, borrowStones, collectStones, quanGone, hintChoice, hardChoice,
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
@@ -61,6 +61,8 @@ export function mount(host: HTMLElement, standalone = false) {
     showRules: false,
     epoch: 0,
     shake: 0,
+    level: store.get<number>('oanquan:level', 0),
+    streak: store.get<number>('oanquan:streak', 0),
   };
   const timers: { t: number; fn: () => void; ep: number }[] = [];
   const schedule = (sec: number, fn: () => void) => timers.push({ t: sec, fn, ep: g.epoch });
@@ -71,6 +73,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const overB: Rect = { x: W / 2 - 170, y: 486, w: 340, h: 60 };
 
   const score = (p: number) => g.capStones[p] + g.capQuan[p] * 10;
+  const levelBtn = (i: number): Rect => ({ x: W / 2 - 160 + i * 170, y: 480, w: 150, h: 38 });
 
   function newGame() {
     g.epoch++;
@@ -104,6 +107,9 @@ export function mount(host: HTMLElement, standalone = false) {
     g.counts = r.counts;
     g.capStones = r.capStones;
     g.phase = 'over';
+    if (score(0) > score(1)) g.streak = g.streak + 1;
+    else if (score(1) > score(0)) g.streak = 0;
+    store.set('oanquan:streak', g.streak);
     addLog(`Hết quan! Thu quân còn lại: Bạn +${r.gained[0]}, Máy +${r.gained[1]}.`);
     sfx.tone(523, 0.18, 'triangle', 0.2);
     sfx.tone(659, 0.18, 'triangle', 0.2, undefined, 0.15);
@@ -149,6 +155,16 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function aiMove() {
     if (g.phase === 'over') return;
+    if (g.level === 1) {
+      const hard = hardChoice(g.counts, g.quan, g.capStones, g.capQuan, 1, 3);
+      if (hard) {
+        g.selected = hard.cell;
+        g.msg = 'Máy (Khó) đang rải đá…';
+        g.msgColor = '#ff9a8a';
+        schedule(0.25, () => startSow(hard.cell, hard.dir));
+        return;
+      }
+    }
     let bestCell = -1, bestDir = 1, bestVal = -Infinity;
     for (let i = 7; i <= 11; i++) {
       if (g.counts[i] === 0) continue;
@@ -611,10 +627,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('Bạn đi trước (hàng dưới). Nhấn "Luật chơi" trong ván để xem chi tiết.', W / 2, py + 340);
+    ctx.fillStyle = '#c9d2ff';
+    ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('MỨC ĐỘ MÁY', W / 2, py + 366);
+    drawButton(ctx, levelBtn(0), '🙂  Dễ', { active: g.level === 0, hover: inRect(levelBtn(0), st.ptr.x, st.ptr.y), size: 16 });
+    drawButton(ctx, levelBtn(1), '😈  Khó', { active: g.level === 1, hover: inRect(levelBtn(1), st.ptr.x, st.ptr.y), size: 16 });
     drawButton(ctx, menuB, '🪨  Bắt đầu chơi', { hover: inRect(menuB, st.ptr.x, st.ptr.y), size: 22 });
     ctx.fillStyle = 'rgba(255,235,200,.55)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Chúc bạn ăn được nhiều quan!', W / 2, py + ph - 12);
+    ctx.fillText(g.streak > 0 ? `🔥 Chuỗi thắng hiện tại: ${g.streak}` : 'Chúc bạn ăn được nhiều quan!  (Phím H: gợi ý nước đi)', W / 2, py + ph - 12);
     ctx.restore();
   }
 
@@ -635,7 +656,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`Bạn ăn ${g.capQuan[0]} quan, ${g.capStones[0]} đá  ·  Máy ăn ${g.capQuan[1]} quan, ${g.capStones[1]} đá`, W / 2, py + 156);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(win === 0 ? 'Chiến thuật hay lắm! Thử thắng đậm hơn nữa nhé.' : win === 1 ? 'Thử lại và chú ý các nước ăn dây chuyền!' : 'Kèo này cân sức.', W / 2, py + 206);
+    ctx.fillText(win === 0 ? `Chiến thuật hay lắm! Chuỗi thắng: ${g.streak} 🔥` : win === 1 ? 'Thử lại và chú ý các nước ăn dây chuyền!' : 'Kèo này cân sức.', W / 2, py + 206);
     drawButton(ctx, overB, '🔄  Chơi ván mới', { hover: inRect(overB, st.ptr.x, st.ptr.y), size: 21 });
     ctx.restore();
   }
@@ -677,6 +698,14 @@ export function mount(host: HTMLElement, standalone = false) {
     // input
     for (const c of st.clicks) {
       if (g.phase === 'menu') {
+        for (let i = 0; i < 2; i++) {
+          if (inRect(levelBtn(i), c.x, c.y)) {
+            g.level = i;
+            store.set('oanquan:level', i);
+            sfx.tone(440 + i * 100, 0.06, 'triangle', 0.12);
+            break;
+          }
+        }
         if (inRect(menuB, c.x, c.y)) newGame();
         continue;
       }
@@ -730,6 +759,14 @@ export function mount(host: HTMLElement, standalone = false) {
       else if (st.pressed.has('Escape')) g.phase = 'select';
     }
     if (st.pressed.has('r') && g.phase !== 'menu') newGame();
+    if (g.phase === 'select' && !g.showRules && st.pressed.has('h')) {
+      const h = hintChoice(g.counts, g.quan, 0);
+      if (h) {
+        g.msg = `Gợi ý: ô ${h.cell} — rải về bên ${h.dir === -1 ? 'trái' : 'phải'} (+${h.pts} điểm)`;
+        g.msgColor = '#8fe3a4';
+        sfx.tone(660, 0.1, 'triangle', 0.12);
+      }
+    }
 
     // draw
     ctx.save();

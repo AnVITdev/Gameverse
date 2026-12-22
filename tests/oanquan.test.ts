@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   chainCapture, simulate, bestGain, owner, mod, initialCounts, initialQuan, ownCells, hasMove, totalPoints,
-  borrowStones, collectStones, quanGone, stonesOnBoard, CELL_COUNT,
+  borrowStones, collectStones, quanGone, stonesOnBoard, CELL_COUNT, legalChoices, hintChoice, hardChoice,
 } from '../src/games/oanquan/logic';
 
 describe('oanquan — board geometry', () => {
@@ -281,6 +281,43 @@ describe('oanquan — full random playouts', () => {
       totalMoves += r.moves;
     }
     expect(totalMoves).toBeGreaterThan(24);
+  });
+
+  it('legalChoices lists every stone cell in both directions and hintChoice takes the biggest capture', () => {
+    const c = initialCounts();
+    const q = initialQuan();
+    const ch = legalChoices(c, q, 0);
+    expect(ch.length).toBe(10); // 5 cells x 2 directions
+    for (const m of ch) expect(owner(m.cell)).toBe(0);
+    expect(legalChoices(c, q, 1).every((m) => owner(m.cell) === 1)).toBe(true);
+    // cell 2 has 1 stone; sowing left lands on cell 1, next cell 0 still holds the quan -> capture it
+    const c2 = new Array(12).fill(0);
+    c2[2] = 1; c2[7] = 3;
+    const q2 = [true, false];
+    const h = hintChoice(c2, q2, 0)!;
+    expect(h).not.toBeNull();
+    expect(h.cell).toBe(2);
+    expect(h.dir).toBe(-1);
+    expect(h.pts).toBe(10);
+    expect(simulate(c2, q2.slice(), h.cell, h.dir).pts).toBeGreaterThan(0);
+    expect(hintChoice(new Array(12).fill(0), [false, false], 0)).toBeNull();
+  });
+
+  it('hardChoice returns a legal move and captures an immediate quan', () => {
+    const c = new Array(12).fill(0);
+    c[2] = 1; c[8] = 4; // player 0 can sow left from cell 2 to capture the quan at cell 0
+    const q = [true, true];
+    const m = hardChoice(c, q.slice(), [0, 0], [0, 0], 0, 2)!;
+    expect(m).not.toBeNull();
+    expect(owner(m.cell)).toBe(0);
+    expect(c[m.cell]).toBeGreaterThan(0);
+    expect(m.pts).toBeGreaterThan(0);
+    expect(simulate(c, q.slice(), m.cell, m.dir).pts).toBeGreaterThan(0);
+    expect(hardChoice(new Array(12).fill(0), [false, false], [0, 0], [0, 0], 0, 2)).toBeNull();
+    // full opening: the chosen move is legal and spends a stone
+    const m0 = hardChoice(initialCounts(), initialQuan(), [0, 0], [0, 0], 1, 2)!;
+    expect(m0).not.toBeNull();
+    expect(owner(m0.cell)).toBe(1);
   });
 
   it('the two random players do not capture everything in every game (quan matter)', () => {
