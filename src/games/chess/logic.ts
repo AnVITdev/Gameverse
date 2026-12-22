@@ -28,6 +28,14 @@ export const KING_END = [-50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 
 
 export const sqName = (i: number) => FILES[i & 7] + (8 - (i >> 3));
 
+export function isHumanTurn(mode: 'ai' | 'pvp' | 'menu', turn: number, humanColor: number): boolean {
+  return mode === 'pvp' || turn === humanColor;
+}
+
+export function aiToMove(mode: 'ai' | 'pvp' | 'menu', turn: number, humanColor: number): boolean {
+  return mode === 'ai' && turn !== humanColor;
+}
+
 export function initState(): CState {
   const b: (Piece | null)[] = new Array(64).fill(null);
   for (let x = 0; x < 8; x++) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyMove, genMoves, initState, inCheck, bestMove, toSan, sqName, CState, Move, PT } from '../src/games/chess/logic';
+import { applyMove, genMoves, initState, inCheck, bestMove, toSan, sqName, CState, Move, PT, isHumanTurn, aiToMove } from '../src/games/chess/logic';
 
 function fen(f: string): CState {
   const [pos, turn, castle, ep] = f.split(' ');
@@ -175,6 +175,23 @@ describe('chess — rules', () => {
     const s = initState();
     const e4 = mv('e2', 'e4');
     expect(toSan(s, e4, applyMove(s, e4))).toBe('e4');
+  });
+
+  it('human and AI turns follow the chosen colour', () => {
+    // pvp: always human turn
+    expect(isHumanTurn('pvp', 0, 1)).toBe(true);
+    expect(isHumanTurn('pvp', 1, 1)).toBe(true);
+    // play as white: human on turn 0, AI on turn 1
+    expect(isHumanTurn('ai', 0, 0)).toBe(true);
+    expect(isHumanTurn('ai', 1, 0)).toBe(false);
+    expect(aiToMove('ai', 1, 0)).toBe(true);
+    expect(aiToMove('ai', 0, 0)).toBe(false);
+    // play as black: AI moves first as white, human on turn 1
+    expect(aiToMove('ai', 0, 1)).toBe(true);
+    expect(isHumanTurn('ai', 0, 1)).toBe(false);
+    expect(aiToMove('ai', 1, 1)).toBe(false);
+    expect(isHumanTurn('ai', 1, 1)).toBe(true);
+    expect(aiToMove('pvp', 0, 1)).toBe(false);
   });
 
   it('AI takes a free queen and finds mate in one', () => {
