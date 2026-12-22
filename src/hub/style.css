@@ -162,6 +162,10 @@ section { padding: 26px 0; }
 .search-box input:focus { border-color: rgba(77, 226, 255, 0.65); box-shadow: 0 0 0 4px rgba(77, 226, 255, 0.12); }
 .search-box .ico { position: absolute; left: 15px; top: 50%; translate: 0 -50%; color: #7f8bc7; font-size: 15px; }
 .shown { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 16px; padding: 12px 16px; border-radius: 16px; background: rgba(15, 19, 44, 0.7); border: 1px solid var(--line); color: #c4cdf5; font-size: 13.5px; }
+.stats b { color: #fff; }
+.stats .badges { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.stats .badge { padding: 3px 9px; border-radius: 999px; background: rgba(90, 110, 255, 0.16); border: 1px solid rgba(120, 140, 255, 0.25); font-size: 12.5px; }
 
 /* Grid + cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }

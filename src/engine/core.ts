@@ -50,6 +50,80 @@ export function markPlayed(id: string) {
   const cur = store.get<string[]>('recent', []).filter((x) => x !== id);
   cur.unshift(id);
   store.set('recent', cur.slice(0, 6));
+  recordPlay(id);
+}
+
+// ---------- Shared stats & achievements (gv:stats) ----------
+export interface Badge { id: string; name: string; icon: string; }
+export const BADGES: Badge[] = [
+  { id: 'first-play', name: 'Bắt đầu', icon: '🎮' },
+  { id: 'ten-plays', name: 'Mười ván', icon: '🔟' },
+  { id: 'explorer', name: 'Nhà thám hiểm', icon: '🧭' },
+  { id: 'scorer', name: 'Cao thủ', icon: '🏆' },
+];
+export interface Stats {
+  plays: Record<string, number>;
+  totalPlays: number;
+  high: Record<string, number>;
+  stars: number;
+  badges: string[];
+}
+export const stats = {
+  get(): Stats {
+    const s = store.get<Partial<Stats>>('stats', {});
+    return {
+      plays: s.plays ?? {},
+      totalPlays: s.totalPlays ?? 0,
+      high: s.high ?? {},
+      stars: s.stars ?? 0,
+      badges: Array.isArray(s.badges) ? s.badges : [],
+    };
+  },
+  save(s: Stats) {
+    store.set('stats', s);
+  },
+};
+function refreshBadges(s: Stats) {
+  const has = (id: string) => s.badges.includes(id);
+  const add = (id: string) => {
+    if (!has(id)) {
+      s.badges.push(id);
+      s.stars += 1;
+    }
+  };
+  if (s.totalPlays >= 1) add('first-play');
+  if (s.totalPlays >= 10) add('ten-plays');
+  if (Object.keys(s.plays).length >= 6) add('explorer');
+  if (Object.values(s.high).some((v) => v >= 100)) add('scorer');
+}
+export function recordPlay(id: string) {
+  const s = stats.get();
+  s.plays[id] = (s.plays[id] ?? 0) + 1;
+  s.totalPlays += 1;
+  refreshBadges(s);
+  stats.save(s);
+}
+export function recordScore(id: string, score: number) {
+  if (!Number.isFinite(score) || score <= 0) return;
+  const s = stats.get();
+  if (score > (s.high[id] ?? 0)) s.high[id] = Math.floor(score);
+  refreshBadges(s);
+  stats.save(s);
+}
+
+// ---------- Seeded RNG (for daily challenge) ----------
+export function seededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export function seedForDate(d: Date = new Date()): number {
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 }
 
 // ---------- Audio ----------
@@ -331,6 +405,43 @@ export function runLoop(fn: (dt: number, t: number) => void): () => void {
   };
 }
 
+/** On-screen D-pad + Action button for touch devices. Writes into st.keys / st.pressed like the keyboard. */
+export function addTouchPad(st: Stage) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  if (!coarse) return null;
+  const pad = document.createElement('div');
+  pad.className = 'g-pad';
+  const make = (key: string, label: string, cls: string) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'g-pad-btn ' + cls;
+    b.textContent = label;
+    b.setAttribute('aria-label', key === ' ' ? 'Hành động' : key);
+    const down = (e: Event) => {
+      e.preventDefault();
+      st.keys.add(key);
+      st.pressed.add(key);
+    };
+    const up = (e: Event) => {
+      e.preventDefault();
+      st.keys.delete(key);
+    };
+    b.addEventListener('pointerdown', down);
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('pointerleave', up);
+    return b;
+  };
+  pad.appendChild(make('ArrowUp', '▲', 'up'));
+  pad.appendChild(make('ArrowLeft', '◀', 'left'));
+  pad.appendChild(make('ArrowDown', '▼', 'down'));
+  pad.appendChild(make('ArrowRight', '▶', 'right'));
+  pad.appendChild(make(' ', '⏺', 'act'));
+  st.wrap.appendChild(pad);
+  return pad;
+}
+
 export function addCorner(sfx: Sfx, st: Stage, standalone: boolean) {
   const bar = document.createElement('div');
   bar.className = 'g-corner';
@@ -354,6 +465,7 @@ export function addCorner(sfx: Sfx, st: Stage, standalone: boolean) {
     bar.appendChild(fs);
   }
   st.wrap.appendChild(bar);
+  addTouchPad(st);
 }
 
 export function drawButton(

@@ -38,3 +38,11 @@ body.standalone .g-canvas { border-radius: 0; box-shadow: none; }
   background: rgba(12, 16, 36, .72); color: #dfe5ff; font-size: 16px; cursor: pointer; backdrop-filter: blur(8px);
 }
 .g-corner button:hover { background: rgba(60, 80, 200, .55); }
+.g-pad { position: absolute; left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 4px; z-index: 7; opacity: .72; touch-action: none; }
+.g-pad-btn { border: 1px solid rgba(140, 160, 255, .35); background: rgba(12, 16, 36, .8); color: #e8ecff; border-radius: 12px; font-size: 16px; font-weight: 800; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.g-pad-btn:active { background: rgba(70, 90, 220, .75); }
+.g-pad .up { grid-area: 1 / 2; }
+.g-pad .left { grid-area: 2 / 1; }
+.g-pad .down { grid-area: 2 / 2; }
+.g-pad .right { grid-area: 2 / 3; }
+.g-pad .act { grid-area: 3 / 3; background: rgba(255, 120, 60, .55); }

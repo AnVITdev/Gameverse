@@ -1,7 +1,7 @@
 // Rắn Thần — rắn săn mồi neon: combo, cổng dịch chuyển, chướng ngại vật, sức mạnh.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, randInt, rand, choice, backdrop, fmt,
+  markPlayed, recordScore, randInt, rand, choice, backdrop, fmt,
 } from '../../engine/core';
 import {
   DIRS4, POW_INFO, Putype, Cell, Portal, Food, Pow, Floater, canTurn, scoreGain, stepSnake, stepTimeFor, addScore,
@@ -222,6 +222,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     g.top = addScore(g.top, g.score);
     store.set('snake:top', g.top);
+    recordScore('snake', g.score);
     const tx = clamp(hx, 0, COLS - 1), ty = clamp(hy, 0, ROWS - 1);
     const px = BX + (tx + 0.5) * CELL, py = BY + (ty + 0.5) * CELL;
     parts.burst(px, py, 46, { colors: ['#3df5ff', '#a24bff', '#ff5a8a', '#fff'], speed: 320, size: 5.5, life: 0.9 });

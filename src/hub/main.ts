@@ -44,6 +44,29 @@ function initRecent() {
     .join('');
 }
 
+function initStats() {
+  const box = document.getElementById('stats');
+  if (!box) return;
+  try {
+    const raw = localStorage.getItem('gv:stats');
+    if (!raw) return;
+    const s = JSON.parse(raw) as { totalPlays?: number; high?: Record<string, number>; stars?: number; badges?: string[] };
+    const total = s.totalPlays ?? 0;
+    if (!total) return;
+    const highs = Object.entries(s.high ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const BADGE_INFO: Record<string, string> = { 'first-play': '🎮 Bắt đầu', 'ten-plays': '🔟 Mười ván', explorer: '🧭 Nhà thám hiểm', scorer: '🏆 Cao thủ' };
+    const badges = (s.badges ?? []).map((id) => `<span class="badge">${BADGE_INFO[id] ?? id}</span>`).join('');
+    box.innerHTML =
+      `<span>🎮 Đã chơi <b>${total}</b> ván</span>` +
+      `<span>⭐ <b>${s.stars ?? 0}</b> sao</span>` +
+      (highs.length ? `<span>🏆 Điểm cao: ${highs.map(([id, v]) => `${GAME_IDS[id]?.title ?? id} <b>${v}</b>`).join(' · ')}</span>` : '') +
+      (badges ? `<span class="badges">${badges}</span>` : '');
+    box.hidden = false;
+  } catch {
+    /* ignore bad data */
+  }
+}
+
 function initFilters() {
   const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip[data-filter]'));
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.card'));
@@ -127,5 +150,6 @@ function initReveal() {
 
 initHeader();
 initRecent();
+initStats();
 initFilters();
 initReveal();

@@ -1,7 +1,7 @@
 // Xếp Gạch — Tetris hiện đại: xoay SRS có đá tường, 7-bag, giữ gạch, bóng mờ, 5 gạch kế, combo.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
-  markPlayed, choice, shuffle, backdrop, fmt, rand,
+  markPlayed, recordScore, choice, shuffle, backdrop, fmt, rand,
 } from '../../engine/core';
 import {
   SHAPES, GRAV, Mat, Piece, collides, ghostY as dropTo, fullRows, clearRows, tryRotate as srsRotate, scoreForClear, levelForLines,
@@ -95,6 +95,7 @@ export function mount(host: HTMLElement, standalone = false) {
         g.best = g.score;
         store.set('tetris:best', g.best);
       }
+      recordScore('tetris', g.score);
       sfx.tone(300, 0.4, 'sawtooth', 0.16, 70);
       sfx.noise(0.4, 0.2, 400, 0.8);
     }
@@ -243,6 +244,7 @@ export function mount(host: HTMLElement, standalone = false) {
           g.best = g.score;
           store.set('tetris:best', g.best);
         }
+        recordScore('tetris', g.score);
         sfx.tone(300, 0.4, 'sawtooth', 0.16, 70);
       } else {
         g.spawnT = 0.06;
