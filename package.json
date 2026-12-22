@@ -1,0 +1,22 @@
+{
+  "name": "gameverse",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/standalone.mjs && vite",
+    "build": "node scripts/standalone.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "standalone": "node scripts/standalone.mjs",
+    "test": "vitest run",
+    "qa": "node scripts/qa.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

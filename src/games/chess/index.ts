@@ -1,0 +1,654 @@
+// Cờ Vua — full rules, AI (minimax + alpha-beta + quiescence), undo, hint, move list.
+import {
+  Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
+  markPlayed, easeOutCubic, rand, choice, backdrop, fmt,
+} from '../../engine/core';
+import {
+  PT, Move, CState, FILES, GLYPH, sqName, initState, kingSq, inCheck, applyMove, genMoves, bestMove, toSan,
+} from './logic';
+import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
+import { postFX } from '../../engine/gl';
+import { BG } from './bg';
+
+
+// ---------- UI ----------
+const W = 1280, H = 720;
+const BG_IMG = sceneImg(BG);
+const BX = 64, BY = 48, SQ = 78, BS = SQ * 8;
+const PANEL_X = 740, PANEL_W = 476;
+const LEVELS = [
+  { name: 'Dễ', depth: 1, wiggle: 70 },
+  { name: 'Thường', depth: 2, wiggle: 12 },
+  { name: 'Khó', depth: 3, wiggle: 0 },
+];
+
+export function mount(host: HTMLElement, standalone = false) {
+  markPlayed('chess');
+  const st: Stage = makeStage(host, W, H);
+  const ctx = st.ctx;
+  const sfx = new Sfx();
+  addCorner(sfx, st, standalone);
+  const fx = postFX(st, { bloom: 0.35, thr: 0.7, chroma: 0.25, scan: 0.03, grain: 0.04, vig: 0.16, sat: 1.08, con: 1.04, tint: [1.02, 1, 0.97] });
+  const parts = new Particles();
+
+  interface Snap { s: CState; move: Move | null; san: string; }
+  const game = {
+    mode: 'menu' as 'menu' | 'ai' | 'pvp',
+    level: store.get<number>('chess:level', 1),
+    snaps: [] as Snap[],
+    cur: 0,
+    selected: -1,
+    targets: [] as Move[],
+    legal: [] as Move[],
+    over: false,
+    result: '',
+    thinking: false,
+    hint: null as { from: number; to: number; until: number } | null,
+    promo: null as { from: number; to: number; options: Move[] } | null,
+    flash: 0,
+    gen: 0,
+    lastMoveTo: -1,
+    lastMoveFrom: -1,
+  };
+  const state = () => game.snaps[game.cur].s;
+
+  const btnRestart: Rect = { x: PANEL_X, y: 596, w: 226, h: 48 };
+  const btnUndo: Rect = { x: PANEL_X, y: 538, w: 226, h: 48 };
+  const btnHint: Rect = { x: PANEL_X + 246, y: 538, w: 230, h: 48 };
+  const btnMenu: Rect = { x: PANEL_X + 246, y: 596, w: 230, h: 48 };
+
+  function startGame(mode: 'ai' | 'pvp') {
+    game.mode = mode;
+    game.snaps = [{ s: initState(), move: null, san: '' }];
+    game.cur = 0;
+    game.selected = -1;
+    game.targets = [];
+    game.legal = genMoves(state());
+    game.over = false;
+    game.result = '';
+    game.thinking = false;
+    game.hint = null;
+    game.promo = null;
+    game.gen++;
+    game.lastMoveFrom = game.lastMoveTo = -1;
+    sfx.unlock();
+    sfx.tone(520, 0.09, 'triangle', 0.16);
+  }
+
+  function makeMove(m: Move) {
+    const s = state();
+    const san = toSan(s, m, applyMove(s, m));
+    const ns = applyMove(s, m);
+    const cap = s.b[m.to] || m.ep;
+    sfx.unlock();
+    if (m.castle !== undefined) {
+      sfx.tone(300, 0.08, 'triangle', 0.18);
+      sfx.tone(420, 0.1, 'triangle', 0.18, undefined, 0.09);
+    } else if (cap) {
+      sfx.noise(0.09, 0.3, 900, 1.4);
+      sfx.tone(180, 0.1, 'square', 0.12, 120);
+      const to = m.to;
+      parts.burst(BX + (to & 7) * SQ + SQ / 2, BY + (to >> 3) * SQ + SQ / 2, 14, { colors: ['#ffd166', '#ff8f5a', '#fff'], speed: 180, size: 4, life: 0.4 });
+    } else {
+      sfx.tone(m.promo ? 600 : 320, 0.07, 'triangle', 0.16);
+      if (m.promo) sfx.tone(800, 0.12, 'triangle', 0.16, undefined, 0.07);
+    }
+    game.snaps.push({ s: ns, move: m, san });
+    game.cur = game.snaps.length - 1;
+    game.selected = -1;
+    game.targets = [];
+    game.hint = null;
+    game.lastMoveFrom = m.from;
+    game.lastMoveTo = m.to;
+    game.legal = genMoves(ns);
+    if (inCheck(ns, ns.turn)) {
+      sfx.tone(700, 0.1, 'sine', 0.2);
+      sfx.tone(560, 0.16, 'sine', 0.2, 520, 0.1);
+      game.flash = 1;
+    }
+    if (game.legal.length === 0) {
+      game.over = true;
+      if (inCheck(ns, ns.turn)) {
+        game.result = ns.turn === 1 ? 'Chiếu bí! Trắng thắng 🏆' : 'Chiếu bí! Đen thắng 🏆';
+        if (game.mode === 'pvp') game.result = ns.turn === 1 ? 'Chiếu bí! Người chơi Trắng thắng' : 'Chiếu bí! Người chơi Đen thắng';
+      } else {
+        game.result = 'Hòa — hết nước đi (stalemate)';
+      }
+      sfx.tone(523, 0.16, 'triangle', 0.2);
+      sfx.tone(659, 0.16, 'triangle', 0.2, undefined, 0.14);
+      sfx.tone(784, 0.3, 'triangle', 0.2, undefined, 0.28);
+      return;
+    }
+    if (game.mode === 'ai' && ns.turn === 1) aiTurn();
+    else if (game.mode === 'pvp') game.legal = genMoves(ns);
+  }
+
+  function aiTurn() {
+    const g = game.gen;
+    game.thinking = true;
+    setTimeout(() => {
+      if (g !== game.gen || game.over || game.cur !== game.snaps.length - 1) {
+        game.thinking = false;
+        return;
+      }
+      const lv = LEVELS[game.level];
+      const m = bestMove(state(), lv.depth, lv.wiggle);
+      game.thinking = false;
+      if (g !== game.gen) return;
+      if (m) makeMove(m);
+    }, 60);
+  }
+
+  function trySelect(sq: number) {
+    const s = state();
+    const p = s.b[sq];
+    const humanTurn = game.mode === 'pvp' || (s.turn === 0 && !game.thinking);
+    const t = game.targets.find((m) => m.to === sq);
+    if (t && game.selected >= 0) {
+      if (t.promo) {
+        const opts = game.targets.filter((m) => m.to === sq && m.promo);
+        game.promo = { from: game.selected, to: sq, options: opts };
+        sfx.tone(440, 0.06, 'triangle', 0.14);
+      } else {
+        makeMove(t);
+      }
+      return;
+    }
+    if (!humanTurn || game.over) return;
+    if (p && p.c === s.turn) {
+      if (game.selected === sq) {
+        game.selected = -1;
+        game.targets = [];
+      } else {
+        game.selected = sq;
+        game.targets = game.legal.filter((m) => m.from === sq);
+        sfx.tone(420, 0.04, 'triangle', 0.1);
+      }
+    } else {
+      game.selected = -1;
+      game.targets = [];
+    }
+  }
+
+  function undo() {
+    if (game.over || game.thinking || game.snaps.length <= 1) return;
+    game.gen++;
+    const back = game.mode === 'ai' ? 2 : 1;
+    for (let k = 0; k < back && game.snaps.length > 1; k++) game.snaps.pop();
+    game.cur = game.snaps.length - 1;
+    const last = game.snaps[game.cur].move;
+    game.lastMoveFrom = last ? last.from : -1;
+    game.lastMoveTo = last ? last.to : -1;
+    game.selected = -1;
+    game.targets = [];
+    game.promo = null;
+    game.hint = null;
+    game.over = false;
+    game.result = '';
+    game.legal = genMoves(state());
+    sfx.tone(300, 0.08, 'sine', 0.14, 200);
+  }
+
+  function hint() {
+    if (game.over || game.thinking) return;
+    const s = state();
+    if (game.mode === 'ai' && s.turn !== 0) return;
+    const m = bestMove(s, 2, 0);
+    if (m) {
+      game.hint = { from: m.from, to: m.to, until: performance.now() + 3000 };
+      sfx.tone(660, 0.12, 'sine', 0.14);
+    }
+  }
+
+  function drawBoard() {
+    const s = state();
+    // frame
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.6)';
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 16;
+    rr(ctx, BX - 14, BY - 14, BS + 28, BS + 28, 18);
+    const fg = ctx.createLinearGradient(BX, BY, BX + BS, BY + BS);
+    fg.addColorStop(0, '#6a4a28');
+    fg.addColorStop(0.28, '#33200f');
+    fg.addColorStop(0.7, '#22150b');
+    fg.addColorStop(1, '#4a3018');
+    ctx.fillStyle = fg;
+    ctx.fill();
+    ctx.restore();
+
+    const checkSq = inCheck(s, s.turn) ? kingSq(s.b, s.turn) : -1;
+    const now = performance.now();
+    for (let i = 0; i < 64; i++) {
+      const x = BX + (i & 7) * SQ, y = BY + (i >> 3) * SQ;
+      ctx.fillStyle = ((i & 7) + (i >> 3)) % 2 === 0 ? '#f3e2c2' : '#a8704a';
+      ctx.fillRect(x, y, SQ, SQ);
+      ctx.strokeStyle = 'rgba(60, 35, 15, .14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, SQ - 1, SQ - 1);
+      if (i === game.lastMoveFrom || i === game.lastMoveTo) {
+        ctx.fillStyle = 'rgba(255, 213, 79, .42)';
+        ctx.fillRect(x, y, SQ, SQ);
+      }
+      if (i === game.selected) {
+        ctx.fillStyle = 'rgba(76, 175, 80, .55)';
+        ctx.fillRect(x, y, SQ, SQ);
+      }
+      if (game.hint && (i === game.hint.from || i === game.hint.to) && now < game.hint.until) {
+        const a = 0.35 + 0.25 * Math.sin(now / 120);
+        ctx.fillStyle = `rgba(80, 170, 255, ${a})`;
+        ctx.fillRect(x, y, SQ, SQ);
+      }
+      if (i === checkSq) {
+        const rg = ctx.createRadialGradient(x + SQ / 2, y + SQ / 2, 4, x + SQ / 2, y + SQ / 2, SQ * 0.75);
+        rg.addColorStop(0, 'rgba(255, 40, 40, .85)');
+        rg.addColorStop(1, 'rgba(255, 40, 40, 0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(x, y, SQ, SQ);
+      }
+    }
+    // glossy light over the squares
+    ctx.save();
+    rr(ctx, BX, BY, BS, BS, 4);
+    ctx.clip();
+    const lg = ctx.createLinearGradient(BX, BY, BX + BS, BY + BS);
+    lg.addColorStop(0, 'rgba(255,255,255,.18)');
+    lg.addColorStop(0.42, 'rgba(255,255,255,0)');
+    lg.addColorStop(1, 'rgba(0,0,0,.24)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(BX, BY, BS, BS);
+    ctx.restore();
+    // coordinates
+    ctx.fillStyle = 'rgba(60, 40, 20, .75)';
+    ctx.font = `700 13px system-ui, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    for (let c = 0; c < 8; c++) ctx.fillText(FILES[c], BX + c * SQ + 5, BY + BS - 18);
+    ctx.fillStyle = 'rgba(255, 240, 215, .75)';
+    ctx.textAlign = 'right';
+    for (let r = 0; r < 8; r++) ctx.fillText(String(8 - r), BX + BS - 5, BY + r * SQ + 5);
+
+    // targets
+    for (const m of game.targets) {
+      const x = BX + (m.to & 7) * SQ + SQ / 2, y = BY + (m.to >> 3) * SQ + SQ / 2;
+      if (s.b[m.to] || m.ep) {
+        ctx.strokeStyle = 'rgba(20, 20, 20, .35)';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(x, y, SQ / 2 - 6, 0, TAU);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(20, 20, 20, .28)';
+        ctx.beginPath();
+        ctx.arc(x, y, 11, 0, TAU);
+        ctx.fill();
+      }
+    }
+    // pieces
+    for (let i = 0; i < 64; i++) {
+      const p = s.b[i];
+      if (!p) continue;
+      drawPiece(ctx, p.t, p.c, BX + (i & 7) * SQ + SQ / 2, BY + (i >> 3) * SQ + SQ / 2, SQ);
+    }
+    if (game.flash > 0) {
+      ctx.fillStyle = `rgba(255, 60, 60, ${game.flash * 0.22})`;
+      ctx.fillRect(BX, BY, BS, BS);
+    }
+    // gold rim + moving sheen
+    ctx.save();
+    const rim = ctx.createLinearGradient(BX - 14, BY - 14, BX + BS + 14, BY + BS + 14);
+    rim.addColorStop(0, '#ffe6a8');
+    rim.addColorStop(0.3, '#b8862f');
+    rim.addColorStop(0.6, '#ffdf9a');
+    rim.addColorStop(1, '#8a5f1e');
+    ctx.shadowColor = 'rgba(255, 200, 100, .45)';
+    ctx.shadowBlur = 16;
+    rr(ctx, BX - 14, BY - 14, BS + 28, BS + 28, 18);
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+    sheen(ctx, BX, BY, BS, BS, 4, now / 1000, { speed: 0.16, strength: 0.1, rgb: '255,240,210' });
+  }
+
+  function drawPiece(c: Ctx, t: PT, color: number, cx: number, cy: number, size: number) {
+    c.save();
+    c.font = `${Math.round(size * 0.84)}px "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", "Arial Unicode MS", serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.shadowColor = 'rgba(0,0,0,.55)';
+    c.shadowBlur = size * 0.1;
+    c.shadowOffsetY = size * 0.06;
+    c.lineWidth = Math.max(1.6, size * 0.045);
+    c.lineJoin = 'round';
+    const white = color === 0;
+    const g = c.createLinearGradient(0, cy - size * 0.45, 0, cy + size * 0.45);
+    if (white) {
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.55, '#f5ead4');
+      g.addColorStop(1, '#c2a87e');
+    } else {
+      g.addColorStop(0, '#5e5852');
+      g.addColorStop(0.5, '#262220');
+      g.addColorStop(1, '#0b0a0a');
+    }
+    c.strokeStyle = white ? '#4a3520' : '#000';
+    c.fillStyle = g;
+    c.strokeText(GLYPH[t], cx, cy + size * 0.04);
+    c.shadowColor = 'transparent';
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+    c.fillText(GLYPH[t], cx, cy + size * 0.04);
+    c.restore();
+  }
+
+  function drawPanel() {
+    const s = state();
+    // title
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    const tg = ctx.createLinearGradient(0, 26, 0, 62);
+    tg.addColorStop(0, '#fff8e6');
+    tg.addColorStop(0.55, '#ffe2a0');
+    tg.addColorStop(1, '#d99b2b');
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 190, 80, .8)';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = tg;
+    ctx.font = `900 34px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('♞ CỜ VUA', PANEL_X, 58);
+    ctx.restore();
+    ctx.fillStyle = '#c9b48a';
+    ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText(game.mode === 'pvp' ? 'HAI NGƯỜI CHƠI' : 'ĐẤU VỚI MÁY', PANEL_X + 2, 80);
+
+    // turn box
+    glass(ctx, PANEL_X, 96, PANEL_W, 58, 14, { top: 'rgba(52,42,28,.9)', fill: 'rgba(20,16,14,.86)', bottom: 'rgba(10,8,8,.92)', border: 'rgba(255,210,130,.3)', sheen: performance.now() / 1000 * 0.5 });
+    const dotC = s.turn === 0 ? '#fdfaf2' : '#1b1b1f';
+    ctx.beginPath();
+    ctx.arc(PANEL_X + 30, 125, 12, 0, TAU);
+    ctx.fillStyle = dotC;
+    ctx.fill();
+    ctx.strokeStyle = '#c9b48a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#eef1ff';
+    ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.textBaseline = 'middle';
+    let turnText: string;
+    if (game.over) turnText = 'Ván đã kết thúc';
+    else if (game.mode === 'pvp') turnText = s.turn === 0 ? 'Lượt Trắng' : 'Lượt Đen';
+    else if (s.turn === 0) turnText = 'Lượt của bạn (Trắng)';
+    else turnText = game.thinking ? 'Máy đang suy nghĩ…' : 'Máy (Đen)';
+    ctx.fillText(turnText, PANEL_X + 54, 126);
+    if (inCheck(s, s.turn) && !game.over) {
+      ctx.fillStyle = '#ff6b6b';
+      ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText('CHIẾU!', PANEL_X + PANEL_W - 16, 126);
+    }
+
+    // difficulty (only vs AI)
+    if (game.mode === 'ai') {
+      const cw = 150;
+      for (let i = 0; i < 3; i++) {
+        const r: Rect = { x: PANEL_X + i * (cw + 13), y: 166, w: cw, h: 40 };
+        drawButton(ctx, r, LEVELS[i].name, { active: game.level === i, hover: inRect(r, st.ptr.x, st.ptr.y), size: 15 });
+      }
+    }
+
+    // captured pieces
+    const capW: PT[] = [], capB: PT[] = [];
+    const initCount: Record<PT, number> = { p: 8, n: 2, b: 2, r: 2, q: 1, k: 1 };
+    const nowCount: Record<string, Record<PT, number>> = { 0: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 }, 1: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 } };
+    for (const p of s.b) if (p) nowCount[p.c][p.t]++;
+    for (const t of ['q', 'r', 'b', 'n', 'p'] as PT[]) {
+      for (let k = 0; k < initCount[t] - nowCount[1][t]; k++) capW.push(t);
+      for (let k = 0; k < initCount[t] - nowCount[0][t]; k++) capB.push(t);
+    }
+    const capY = game.mode === 'ai' ? 240 : 200;
+    ctx.textAlign = 'left';
+    ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = '#7f8bc7';
+    ctx.fillText('Quân đã ăn', PANEL_X + 2, capY - 14);
+    ctx.font = `24px "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif`;
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < Math.min(capW.length, 20); i++) {
+      ctx.fillStyle = '#1f1b1a';
+      ctx.strokeStyle = '#c9b48a';
+      ctx.lineWidth = 1.2;
+      ctx.strokeText(GLYPH[capW[i]], PANEL_X + 14 + i * 22, capY + 12);
+      ctx.fillText(GLYPH[capW[i]], PANEL_X + 14 + i * 22, capY + 12);
+    }
+    for (let i = 0; i < Math.min(capB.length, 20); i++) {
+      ctx.fillStyle = '#fdfaf2';
+      ctx.strokeStyle = '#3b2a1a';
+      ctx.strokeText(GLYPH[capB[i]], PANEL_X + 240 + i * 22, capY + 12);
+      ctx.fillText(GLYPH[capB[i]], PANEL_X + 240 + i * 22, capY + 12);
+    }
+
+    // move list
+    const listY = capY + 36;
+    const listH = 538 - listY - 10;
+    glass(ctx, PANEL_X, listY, PANEL_W, listH, 14, { top: 'rgba(44,38,30,.84)', fill: 'rgba(12,11,12,.8)', bottom: 'rgba(6,6,8,.9)', border: 'rgba(255,210,130,.22)' });
+    ctx.save();
+    rr(ctx, PANEL_X, listY, PANEL_W, listH, 14);
+    ctx.clip();
+    const rowH = 24;
+    const rows = Math.ceil((game.cur) / 2);
+    const rowsFit = Math.floor((listH - 14) / rowH);
+    const startRow = Math.max(0, rows - rowsFit + 1);
+    ctx.font = `600 14px 'JetBrains Mono', ui-monospace, monospace`;
+    ctx.textBaseline = 'middle';
+    for (let r = startRow; r <= rows; r++) {
+      const y = listY + 8 + (r - startRow) * rowH + rowH / 2;
+      const idxW = r * 2 + 1, idxB = r * 2 + 2;
+      ctx.fillStyle = '#5d68a0';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${r + 1}.`, PANEL_X + 36, y);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = idxW <= game.cur ? (idxW === game.cur ? '#ffd166' : '#e8ecff') : 'rgba(255,255,255,.15)';
+      ctx.fillText(game.snaps[idxW]?.san ?? '', PANEL_X + 50, y);
+      ctx.fillStyle = idxB <= game.cur ? (idxB === game.cur ? '#ffd166' : '#aeb8e8') : 'rgba(255,255,255,.15)';
+      ctx.fillText(game.snaps[idxB]?.san ?? '', PANEL_X + 250, y);
+    }
+    ctx.restore();
+
+    // buttons
+    drawButton(ctx, btnUndo, '↶  Hoàn tác', { hover: inRect(btnUndo, st.ptr.x, st.ptr.y), disabled: game.snaps.length <= 1 || game.over || game.thinking, size: 16 });
+    drawButton(ctx, btnHint, '💡  Gợi ý', { hover: inRect(btnHint, st.ptr.x, st.ptr.y), disabled: game.over || game.thinking, color: ['#1d7a78', '#22a6a1'], size: 16 });
+    drawButton(ctx, btnRestart, '🔄  Ván mới', { hover: inRect(btnRestart, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
+    drawButton(ctx, btnMenu, '🏠  Menu', { hover: inRect(btnMenu, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
+  }
+
+  function drawMenu() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 6, 16, .3)';
+    ctx.fillRect(0, 0, W, H);
+    const pw = 640, ph = 520, px = (W - pw) / 2, py = (H - ph) / 2;
+    glass(ctx, px, py, pw, ph, 26, { top: 'rgba(64,48,30,.86)', fill: 'rgba(16,13,12,.82)', bottom: 'rgba(6,5,6,.93)', border: 'rgba(255,210,130,.5)', glow: 'rgba(255,190,90,.25)', sheen: performance.now() / 1000, shadow: 40 });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    const tg = ctx.createLinearGradient(0, py + 40, 0, py + 96);
+    tg.addColorStop(0, '#fffaf0');
+    tg.addColorStop(0.5, '#ffe2a0');
+    tg.addColorStop(1, '#d99b2b');
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,190,80,.85)';
+    ctx.shadowBlur = 28;
+    ctx.fillStyle = tg;
+    ctx.font = `900 52px "Segoe UI Symbol", 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('♞ CỜ VUA', W / 2, py + 92);
+    ctx.restore();
+    ctx.fillStyle = '#d8c9a8';
+    ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('Luật chuẩn quốc tế: nhập thành, bắt tốt qua đường, phong cấp. Có AI 3 mức độ.', W / 2, py + 128);
+
+    ctx.fillStyle = '#7f8bc7';
+    ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('ĐỘ KHÓ KHI ĐẤU VỚI MÁY', W / 2, py + 178);
+    const cw = 170;
+    for (let i = 0; i < 3; i++) {
+      const r: Rect = { x: W / 2 - (cw * 3 + 28) / 2 + i * (cw + 14), y: py + 194, w: cw, h: 48 };
+      drawButton(ctx, r, LEVELS[i].name, { active: game.level === i, hover: inRect(r, st.ptr.x, st.ptr.y), size: 17 });
+    }
+    const b1: Rect = { x: px + 70, y: py + 276, w: pw / 2 - 90, h: 64 };
+    const b2: Rect = { x: px + pw / 2 + 20, y: py + 276, w: pw / 2 - 90, h: 64 };
+    drawButton(ctx, b1, '⚔  Chơi với máy', { hover: inRect(b1, st.ptr.x, st.ptr.y), size: 19 });
+    drawButton(ctx, b2, '👥  Hai người', { hover: inRect(b2, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 19 });
+
+    ctx.fillStyle = '#8a95c9';
+    ctx.font = `500 14.5px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('Bạn cầm quân Trắng. Nhấn vào quân để chọn, nhấn ô sáng để đi.', W / 2, py + 388);
+    ctx.fillText('Hoàn tác được nhiều bước. Nút Gợi ý dùng máy tính độ sâu 2.', W / 2, py + 414);
+    ctx.fillText('Trò chơi tự lưu mức độ khó bạn chọn.', W / 2, py + 440);
+    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    ctx.fillText('Chơi tốt nhé!', W / 2, py + 486);
+    ctx.restore();
+    if (st.clicks.length) {
+      const c = st.clicks[0];
+      for (let i = 0; i < 3; i++) {
+        const r: Rect = { x: W / 2 - (cw * 3 + 28) / 2 + i * (cw + 14), y: py + 194, w: cw, h: 48 };
+        if (inRect(r, c.x, c.y)) {
+          game.level = i;
+          store.set('chess:level', i);
+          sfx.unlock();
+          sfx.tone(440 + i * 80, 0.06, 'triangle', 0.12);
+        }
+      }
+      if (inRect(b1, c.x, c.y)) startGame('ai');
+      if (inRect(b2, c.x, c.y)) startGame('pvp');
+    }
+  }
+
+  function drawPromo() {
+    const pr = game.promo;
+    if (!pr) return;
+    const s = state();
+    const x0 = BX + (pr.to & 7) * SQ;
+    const y0 = BY + (pr.to >> 3) * SQ;
+    const bw = 68, bh = 68;
+    const left = clamp(x0 - 2 * bw, BX, BX + BS - 4 * bw);
+    const top = clamp(y0 + SQ + 6, BY, BY + BS - bh);
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 6, 16, .55)';
+    ctx.fillRect(0, 0, W, H);
+    glass(ctx, left - 8, top - 8, 4 * bw + 16, bh + 16, 14, { top: 'rgba(60,46,26,.95)', fill: 'rgba(22,17,12,.94)', bottom: 'rgba(10,8,6,.96)', border: 'rgba(255, 210, 100, .6)', shadow: 20 });
+    const order: PT[] = ['q', 'r', 'b', 'n'];
+    for (let i = 0; i < 4; i++) {
+      const r: Rect = { x: left + i * bw, y: top, w: bw, h: bh };
+      const hov = inRect(r, st.ptr.x, st.ptr.y);
+      rr(ctx, r.x + 2, r.y + 2, r.w - 4, r.h - 4, 10);
+      ctx.fillStyle = hov ? 'rgba(255, 210, 100, .35)' : 'rgba(240, 217, 181, .92)';
+      ctx.fill();
+      drawPiece(ctx, order[i], s.turn, r.x + r.w / 2, r.y + r.h / 2, 58);
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffe9a8';
+    ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('Chọn quân để phong cấp', left + 2 * bw, top + bh + 30);
+    ctx.restore();
+    for (const c of st.clicks) {
+      for (let i = 0; i < 4; i++) {
+        const r: Rect = { x: left + i * bw, y: top, w: bw, h: bh };
+        if (inRect(r, c.x, c.y)) {
+          const m = pr.options.find((o) => o.promo === order[i]);
+          const from = pr.from;
+          game.promo = null;
+          if (m) makeMove({ from, to: m.to, promo: m.promo });
+        }
+      }
+    }
+  }
+
+  function drawOver() {
+    if (!game.over) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 6, 16, .55)';
+    ctx.fillRect(BX, BY, BS, BS);
+    const pw = 480, ph = 190, px = BX + (BS - pw) / 2, py = BY + (BS - ph) / 2;
+    glass(ctx, px, py, pw, ph, 22, { top: 'rgba(64,48,26,.95)', fill: 'rgba(18,14,12,.93)', bottom: 'rgba(8,6,6,.96)', border: 'rgba(255, 210, 100, .6)', glow: 'rgba(255,190,90,.3)', shadow: 30 });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    glowText(ctx, game.result, px + pw / 2, py + 62, { size: 25, weight: 800, color: '#fff3d6', glow: 'rgba(255,190,90,.9)', blur: 14 });
+    const b1: Rect = { x: px + 36, y: py + 100, w: 196, h: 54 };
+    const b2: Rect = { x: px + pw - 232, y: py + 100, w: 196, h: 54 };
+    drawButton(ctx, b1, '🔄  Ván mới', { hover: inRect(b1, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'] });
+    drawButton(ctx, b2, '🏠  Menu', { hover: inRect(b2, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'] });
+    ctx.restore();
+    for (const c of st.clicks) {
+      if (inRect(b1, c.x, c.y) && game.mode !== 'menu') startGame(game.mode);
+      if (inRect(b2, c.x, c.y)) {
+        game.gen++;
+        game.mode = 'menu';
+        game.thinking = false;
+      }
+    }
+  }
+
+  const stop = runLoop((dt, t) => {
+    // input clicks
+    for (const c of st.clicks) {
+      if (game.mode !== 'menu' && !game.promo && !game.over) {
+        if (inRect(btnUndo, c.x, c.y)) { undo(); break; }
+        if (inRect(btnHint, c.x, c.y)) { hint(); break; }
+        if (inRect(btnRestart, c.x, c.y)) { startGame(game.mode); break; }
+        if (inRect(btnMenu, c.x, c.y)) { game.gen++; game.mode = 'menu'; game.thinking = false; break; }
+        if (game.mode === 'ai') {
+          let hitLv = false;
+          for (let i = 0; i < 3; i++) {
+            const r: Rect = { x: PANEL_X + i * (163), y: 166, w: 150, h: 40 };
+            if (inRect(r, c.x, c.y)) {
+              game.level = i;
+              store.set('chess:level', i);
+              sfx.tone(440 + i * 80, 0.06, 'triangle', 0.12);
+              hitLv = true;
+              break;
+            }
+          }
+          if (hitLv) break;
+        }
+        if (c.x >= BX && c.x < BX + BS && c.y >= BY && c.y < BY + BS) {
+          const sq = ((c.y - BY) / SQ | 0) * 8 + ((c.x - BX) / SQ | 0);
+          trySelect(sq);
+          break;
+        }
+      }
+    }
+    // keyboard shortcuts
+    if (game.mode !== 'menu' && !game.promo) {
+      if (st.pressed.has('z') || st.pressed.has('u')) undo();
+      if (st.pressed.has('h')) hint();
+      if (st.pressed.has('Escape')) {
+        game.gen++;
+        game.mode = 'menu';
+        game.thinking = false;
+      }
+    }
+    game.flash = Math.max(0, game.flash - dt * 2.5);
+    parts.update(dt);
+
+    drawScene(ctx, BG_IMG, W, H, t, { dim: game.mode === 'menu' ? 0.28 : 0.62 });
+    motes(ctx, W, H, t, { colors: ['#ffe2a0', '#ffd166', '#fff3d6'], n: 40, seed: 11, rise: 12 });
+    if (game.mode !== 'menu') {
+      drawBoard();
+      drawPanel();
+      parts.draw(ctx);
+      drawOver();
+      drawPromo();
+    } else {
+      drawMenu();
+    }
+    vignette(ctx, W, H, game.mode === 'menu' ? 0.4 : 0.5);
+    grain(ctx, W, H, t, 0.5);
+    fx.render(t, {
+      bloom: 0.35 + game.flash * 0.4,
+      chroma: 0.25 + game.flash * 0.6,
+      flash: game.flash * 0.1,
+    });
+    st.endFrame();
+  });
+
+  // cleanup hook (not strictly needed)
+  void stop;
+}
