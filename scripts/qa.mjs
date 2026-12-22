@@ -17,6 +17,15 @@ const OFFLINE_FILES = Object.fromEntries(registry.games.map((g) => [g.id, g.file
 
 // steps: click (logical 1280x720 coords), key (down+up after `hold` ms), hold (down), up, wait, shot
 const SCRIPTS = {
+  moba: [
+    { wait: 600 }, { shot: 'moba-menu' },
+    { click: [640, 396] }, { wait: 300 }, { shot: 'moba-pick' },
+    { click: [640, 624] }, { wait: 1200 }, { shot: 'moba-play' },
+    { hold: 'd', ms: 500 }, { hold: 's', ms: 400 }, { key: 'q' }, { wait: 500 },
+    { key: 'e' }, { wait: 400 }, { key: 'r' }, { wait: 600 }, { shot: 'moba-fight' },
+    { key: 'b' }, { wait: 400 }, { key: '1' }, { wait: 300 }, { shot: 'moba-shop' },
+    { key: 'b' }, { wait: 2500 }, { shot: 'moba-late' },
+  ],
   hub: [
     { wait: 700 }, { shot: 'hub-top' },
     { clickSel: '.chip[data-filter="kinh-di"]' }, { wait: 300 }, { shot: 'hub-filter' },
