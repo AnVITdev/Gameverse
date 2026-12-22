@@ -37,12 +37,25 @@ export interface Pow { tx: number; ty: number; type: Putype; }
 export const tileIndex = (x: number, y: number) => y * COLS + x;
 export const inBoard = (x: number, y: number) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
 
-/** Fresh arena: solid border + pillars at even/even, random crates, spawn corners and neighbours cleared. */
-export function makeTiles(rng: () => number = Math.random): Uint8Array {
+export type ArenaId = 'classic' | 'cross' | 'open' | 'maze';
+export const ARENAS: ArenaId[] = ['classic', 'cross', 'open', 'maze'];
+export const ARENA_NAMES: Record<ArenaId, string> = {
+  classic: 'Kinh điển',
+  cross: 'Chữ thập',
+  open: 'Mở thoáng',
+  maze: 'Mê cung đá',
+};
+
+/** Fresh arena: solid border, pillars (per arena), random crates, spawn corners and neighbours cleared. */
+export function makeTiles(rng: () => number = Math.random, arena: ArenaId = 'classic'): Uint8Array {
   const tiles = new Uint8Array(COLS * ROWS);
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
-      if (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 || (x % 2 === 0 && y % 2 === 0)) tiles[tileIndex(x, y)] = 1;
+      let wall = x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1;
+      if (arena !== 'open' && x % 2 === 0 && y % 2 === 0) wall = true;
+      if (arena === 'cross' && ((x === 6 && y >= 2 && y <= 8) || (y === 5 && x >= 2 && x <= 10))) wall = true;
+      if (arena === 'maze' && x % 2 === 0 && y % 2 === 1 && y % 4 === 1 && x >= 2 && x <= 10) wall = true;
+      if (wall) tiles[tileIndex(x, y)] = 1;
       else tiles[tileIndex(x, y)] = rng() < 0.74 ? 2 : 0;
     }
   }

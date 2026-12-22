@@ -6,6 +6,7 @@ import {
 import {
   W, H, COLS, ROWS, TILE, MX, MY, PX, PW, BOMB_TIME, FLAME_TIME, DIRS, NAMES, COLORS, COLORS_D, SPAWNS,
   Putype, PUTYPES, Ent, Bomb, Flame, Pow, makeTiles, blast, bombDanger, pickPowerup, CRATE_POWER_CHANCE,
+  ArenaId, ARENAS, ARENA_NAMES,
 } from './logic';
 import { drawScene, glass, glow, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
@@ -34,6 +35,7 @@ export function mount(host: HTMLElement, standalone = false) {
     shake: 0,
     overT: 0,
     winner: -1,
+    arena: 'classic' as ArenaId,
     wins: best,
     msg: '',
     msgT: 0,
@@ -60,7 +62,8 @@ export function mount(host: HTMLElement, standalone = false) {
   function newGame() {
     g.epoch++;
     timers.length = 0;
-    g.tiles = makeTiles(Math.random);
+    g.arena = ARENAS[randInt(0, ARENAS.length - 1)];
+    g.tiles = makeTiles(Math.random, g.arena);
     g.ents = SPAWNS.map(([sx, sy], id) => ({
       id, cx: sx, cy: sy, nx: sx, ny: sy, t: 0, dir: 0, want: 0, speed: 132, bombs: 1, blast: 1,
       alive: true, lives: 3, shield: false, invuln: 2, think: 0, respawn: 0,
@@ -74,7 +77,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.time = 0;
     g.showRules = false;
     g.phase = 'play';
-    toast('Đặt bom phá thùng, nhặt sức mạnh và hạ 3 máy! Mỗi người 3 mạng.', 3.2);
+    toast(`Bản đồ: ${ARENA_NAMES[g.arena]}. Đặt bom phá thùng, nhặt sức mạnh và hạ 3 máy!`, 3.2);
     sfx.unlock();
     sfx.tone(520, 0.09, 'triangle', 0.16);
     sfx.tone(660, 0.12, 'triangle', 0.16, undefined, 0.09);

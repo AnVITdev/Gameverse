@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  COLS, ROWS, SPAWNS, makeTiles, blast, bombHits, bombDanger, pickPowerup, tileIndex, inBoard, BombLike,
+  COLS, ROWS, SPAWNS, ARENAS, makeTiles, blast, bombHits, bombDanger, pickPowerup, tileIndex, inBoard, BombLike,
 } from '../src/games/boom/logic';
 
 const empty = () => new Uint8Array(COLS * ROWS) as Uint8Array;
@@ -47,6 +47,48 @@ describe('boom — arena', () => {
       }
     }
     expect(crates).toBeGreaterThan(10);
+  });
+
+  it('every arena has a sealed border, open spawns and one connected open area (no crates)', () => {
+    for (const arena of ARENAS) {
+      const t = makeTiles(() => 0.99, arena);
+      for (let x = 0; x < COLS; x++) {
+        expect(t[tileIndex(x, 0)]).toBe(1);
+        expect(t[tileIndex(x, ROWS - 1)]).toBe(1);
+      }
+      for (let y = 0; y < ROWS; y++) {
+        expect(t[tileIndex(0, y)]).toBe(1);
+        expect(t[tileIndex(COLS - 1, y)]).toBe(1);
+      }
+      for (const [sx, sy] of SPAWNS) expect(t[tileIndex(sx, sy)]).toBe(0);
+      // BFS from the first spawn: every open cell must be reachable
+      const seen = new Uint8Array(COLS * ROWS);
+      const q: number[] = [tileIndex(SPAWNS[0][0], SPAWNS[0][1])];
+      seen[q[0]] = 1;
+      for (let h = 0; h < q.length; h++) {
+        const cur = q[h];
+        const x = cur % COLS, y = (cur / COLS) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (!inBoard(nx, ny)) continue;
+          const ni = tileIndex(nx, ny);
+          if (!seen[ni] && t[ni] === 0) { seen[ni] = 1; q.push(ni); }
+        }
+      }
+      for (let i = 0; i < t.length; i++) if (t[i] === 0) expect(seen[i]).toBe(1);
+    }
+  });
+
+  it('open arena has no interior pillars, cross arena has its cross walls', () => {
+    const open = makeTiles(() => 0.99, 'open');
+    expect(open[tileIndex(2, 2)]).toBe(0);
+    expect(open[tileIndex(6, 6)]).toBe(0);
+    const cross = makeTiles(() => 0.99, 'cross');
+    expect(cross[tileIndex(6, 3)]).toBe(1);
+    expect(cross[tileIndex(6, 7)]).toBe(1);
+    expect(cross[tileIndex(3, 5)]).toBe(1);
+    expect(cross[tileIndex(9, 5)]).toBe(1);
+    expect(cross[tileIndex(3, 3)]).toBe(0);
   });
 });
 
