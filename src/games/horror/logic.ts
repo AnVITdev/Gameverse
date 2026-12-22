@@ -114,3 +114,12 @@ export function angDiff(a: number, b: number) {
 
 export interface Sigil { tx: number; ty: number; x: number; y: number; taken: boolean; }
 export interface Bat { tx: number; ty: number; x: number; y: number; taken: boolean; }
+// charm: slows the entity for a short time
+export const CHARM_TIME = 7;
+export const CHARM_FACTOR = 0.45;
+export function slowFactor(slowT: number) {
+  return slowT > 0 ? CHARM_FACTOR : 1;
+}
+export function tickSlow(slowT: number, dt: number) {
+  return Math.max(0, slowT - dt);
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TAU } from '../src/engine/core';
-import { COLS, ROWS, genMaze, bfs, bfsPath, angDiff, TS, WW, WH, Z, W, H } from '../src/games/horror/logic';
+import { COLS, ROWS, genMaze, bfs, bfsPath, angDiff, TS, WW, WH, Z, W, H, CHARM_TIME, CHARM_FACTOR, slowFactor, tickSlow } from '../src/games/horror/logic';
 
 const at = (grid: Uint8Array, x: number, y: number) => grid[y * COLS + x];
 
@@ -107,6 +107,18 @@ describe('horror — pathfinding', () => {
     const g = genMaze();
     expect(bfsPath(g, 1, 1, 1, 1)).toEqual([[1, 1]]);
     expect(bfsPath(g, 1, 1, 0, 0)).toEqual([]); // border wall
+  });
+
+  it('slowFactor halves speed only while the charm timer runs, and tickSlow counts down to 0', () => {
+    expect(slowFactor(0)).toBe(1);
+    expect(slowFactor(CHARM_TIME)).toBe(CHARM_FACTOR);
+    expect(CHARM_FACTOR).toBeLessThan(1);
+    expect(tickSlow(CHARM_TIME, 1)).toBeCloseTo(CHARM_TIME - 1);
+    expect(tickSlow(0.2, 0.5)).toBe(0);
+    expect(tickSlow(0, 1)).toBe(0);
+    let t = CHARM_TIME;
+    while (t > 0) t = tickSlow(t, 0.25);
+    expect(slowFactor(t)).toBe(1);
   });
 
   it('angDiff wraps angles into [-PI, PI]', () => {

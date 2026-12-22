@@ -5,7 +5,7 @@ import {
   markPlayed, randInt, rand, choice, backdrop, fmt,
 } from '../../engine/core';
 import {
-  W, H, TS, COLS, ROWS, WW, WH, Z, VW, VH, ORTH, TILE, genMaze, bfs, bfsPath, angDiff, Sigil, Bat,
+  W, H, TS, COLS, ROWS, WW, WH, Z, VW, VH, ORTH, TILE, genMaze, bfs, bfsPath, angDiff, Sigil, Bat, CHARM_TIME, slowFactor, tickSlow,
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
@@ -58,6 +58,8 @@ export function mount(host: HTMLElement, standalone = false) {
     floors: [] as [number, number][],
     sigils: [] as Sigil[],
     bats: [] as Bat[],
+    charms: [] as Bat[],
+    slowT: 0,
     exit: { x: 0, y: 0 },
     player: { x: 0, y: 0, dir: 0, stamina: 100, battery: 100 },
     ent: { x: 0, y: 0, path: [] as [number, number][], pi: 0, repath: 0, alertT: 0, wander: null as [number, number] | null, anim: 0 },
@@ -284,6 +286,16 @@ export function mount(host: HTMLElement, standalone = false) {
       takenSet.add(key);
       g.bats.push({ tx: c[0], ty: c[1], x: (c[0] + 0.5) * TS, y: (c[1] + 0.5) * TS, taken: false });
     }
+    // charms: slow the entity when picked up
+    g.charms = [];
+    for (let tries = 0; tries < 400 && g.charms.length < 2; tries++) {
+      const c = choice(g.floors);
+      const key = `${c[0]},${c[1]}`;
+      if (takenSet.has(key) || dOf(c) < 6) continue;
+      if (g.charms.some((b) => b.tx === c[0] && b.ty === c[1])) continue;
+      takenSet.add(key);
+      g.charms.push({ tx: c[0], ty: c[1], x: (c[0] + 0.5) * TS, y: (c[1] + 0.5) * TS, taken: false });
+    }
     // entity far away
     let spawn = g.floors[0];
     for (const f of g.floors) if (dOf(f) > dOf(spawn) * 0.96 && dOf(f) <= dOf(exitT)) spawn = f;
@@ -298,6 +310,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.player = { x: (start[0] + 0.5) * TS, y: (start[1] + 0.5) * TS, dir: face, stamina: 100, battery: 100 };
     g.fear = 0;
     g.sigilsGot = 0;
+    g.slowT = 0;
     g.time = 0;
     g.shake = 0;
     g.scareT = 0;
@@ -420,6 +433,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.phase !== 'play') return;
 
     g.time += dt;
+    g.slowT = tickSlow(g.slowT, dt);
     const p = g.player;
     const ent = g.ent;
     const k = st.keys;
@@ -538,7 +552,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ent.pi = 0;
       }
     }
-    const esp = (ent.alertT > 0 ? 136 + g.sigilsGot * 12 : 58) * (1 + 0.1 * Math.sin(ent.anim * 5));
+    const esp = (ent.alertT > 0 ? 136 + g.sigilsGot * 12 : 58) * (1 + 0.1 * Math.sin(ent.anim * 5)) * slowFactor(g.slowT);
     if (ent.pi < ent.path.length) {
       const [tx2, ty2] = ent.path[ent.pi];
       const cx = (tx2 + 0.5) * TS, cy = (ty2 + 0.5) * TS;
@@ -595,6 +609,17 @@ export function mount(host: HTMLElement, standalone = false) {
         sfx.tone(520, 0.1, 'triangle', 0.16);
         sfx.tone(780, 0.14, 'triangle', 0.16, undefined, 0.08);
         toast('Pin đèn: +35%', 1.6);
+      }
+    }
+    for (const c of g.charms) {
+      if (c.taken) continue;
+      if (Math.hypot(c.x - p.x, c.y - p.y) < 26) {
+        c.taken = true;
+        g.slowT = CHARM_TIME;
+        parts.burst(c.x, c.y, 22, { colors: ['#c9a6ff', '#efe2ff'], speed: 190, size: 4, life: 0.6 });
+        sfx.tone(420, 0.12, 'triangle', 0.16, 620);
+        sfx.tone(300, 0.3, 'sine', 0.14, 180, 0.1);
+        toast('Bùa trấn quái: Nó chậm lại!', 1.8);
       }
     }
     // exit
@@ -680,6 +705,37 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('⚡', 0, 1);
+    ctx.restore();
+  }
+
+  function drawCharm(x: number, y: number, t: number) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3 + x);
+    ctx.save();
+    const rg = ctx.createRadialGradient(x, y, 2, x, y, 36);
+    rg.addColorStop(0, 'rgba(190, 150, 255, .45)');
+    rg.addColorStop(1, 'rgba(150, 110, 255, 0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(x, y, 40, 0, TAU);
+    ctx.fill();
+    ctx.translate(x, y + Math.sin(t * 2.6 + x) * 3);
+    ctx.rotate(Math.sin(t * 1.7) * 0.3);
+    ctx.beginPath();
+    ctx.moveTo(0, -16);
+    ctx.lineTo(12, 0);
+    ctx.lineTo(0, 16);
+    ctx.lineTo(-12, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#2a1b45';
+    ctx.fill();
+    ctx.strokeStyle = `rgba(210, 180, 255, ${0.7 + pulse * 0.3})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#e8d9ff';
+    ctx.font = `900 15px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('☯', 0, 1);
     ctx.restore();
   }
 
@@ -811,6 +867,7 @@ export function mount(host: HTMLElement, standalone = false) {
     drawExit(g.exit.x, g.exit.y, t);
     for (const s of g.sigils) if (!s.taken) drawSigil(s.x, s.y, t);
     for (const b of g.bats) if (!b.taken) drawBattery(b.x, b.y, t);
+    for (const c of g.charms) if (!c.taken) drawCharm(c.x, c.y, t);
     drawPlayerAndEntity(t);
     parts.draw(ctx);
     ctx.restore();
@@ -880,6 +937,7 @@ export function mount(host: HTMLElement, standalone = false) {
     };
     for (const s of g.sigils) if (!s.taken) glow(s.x, s.y, 54, 0.75);
     for (const b of g.bats) if (!b.taken) glow(b.x, b.y, 40, 0.6);
+    for (const c of g.charms) if (!c.taken) glow(c.x, c.y, 42, 0.65);
     glow(g.exit.x, g.exit.y, g.sigilsGot >= 3 ? 100 : 56, g.sigilsGot >= 3 ? 0.85 : 0.55);
 
     ctx.drawImage(lightCv, 0, 0);
