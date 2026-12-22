@@ -118,9 +118,10 @@ const SCRIPTS = {
   ],
   survival: [
     { wait: 600 }, { shot: 'survival-menu' },
-    { click: [640, 572] }, { wait: 700 },
+    { click: [640, 572] }, { wait: 700 }, { shot: 'survival-drop' },
+    { click: [600, 400] }, { wait: 800 },
     { key: ' ' }, { hold: 'd', ms: 500 }, { up: 'd' }, { key: 'w' }, { wait: 1200 }, { shot: 'survival-play' },
-    { hold: ' ', ms: 900 }, { wait: 500 }, { shot: 'survival-play2' },
+    { key: 'e' }, { wait: 350 }, { key: 'f' }, { hold: ' ', ms: 900 }, { wait: 500 }, { shot: 'survival-play2' },
   ],
   dino: [
     { wait: 600 }, { shot: 'dino-menu' },

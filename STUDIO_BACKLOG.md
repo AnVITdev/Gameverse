@@ -10,7 +10,7 @@
 - [ ] Daily challenge chung trên Hub
 
 ## P1 — 5 Flagship
-- [ ] `freefire` (nâng cấp `survival`): 16 đấu thủ, nhảy dù, loot bậc, giáp/mũ, bo nhiều pha, kỹ năng nhân vật, AI thông minh, minimap, kill-feed
+- [x] `freefire` (nâng cấp `survival`): 16 đấu thủ, nhảy dù, loot bậc, giáp/mũ, tường băng, bo 5 pha, 3 nhân vật có kỹ năng, AI nhặt đồ, nhà che đạn, minimap, kill-feed + 27 test (PLAYABLE)
 - [x] `moba`: 3 lane, trụ, nhà chính, lính, rừng/bùa, 3 tướng Q/W/E/R, AI, trang bị, minimap + 12 test (PLAYABLE)
 - [ ] `moba` P2: thêm tướng thứ 4, cơ chế hồi sinh trụ phụ, thông báo rung màn khi bị đánh
 - [ ] `warrior-h5`: combo, dash i-frame, nộ khí/ulti, boss pattern, nâng cấp, rớt đồ, lưu tiến trình + test

@@ -1,15 +1,33 @@
-// Đảo Sinh Tồn — 8 đấu thủ trên đảo, bắn tự ngắm vào đối thủ gần nhất, nhặt đồ, chạy vào vòng bo.
+// Free Fire: Đảo Sinh Tồn — 16 đấu thủ, nhảy dù chọn điểm đáp, loot bậc (súng/giáp/mũ/tường băng),
+// 3 nhân vật có kỹ năng chủ động, vật cản che đạn, vòng bo 5 pha thu nhỏ.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
 } from '../../engine/core';
 import {
-  HALF, FIGHTER_R, WEAPONS, BOTS, ZONE_RADII, ZONE_SHRINK, ZONE_WAIT,
-  SurvivalState, Fighter, Pickup, newGame, stepGame, aliveCount, zoneDamage, rankLabel, rankStars,
+  HALF, FIGHTER_R, WEAPONS, WEAPON_TIERS, CHARACTERS, ZONE_RADII, ZONE_SHRINK, ZONE_WAIT,
+  SurvivalState, Fighter, Pickup, PickupKind, Box, newGame, stepGame, aliveCount, zoneDamage, rankLabel, rankStars,
+  beginDrop, landAt,
 } from './logic';
 import { glass, glowText, vignette } from '../../engine/fx';
 
 const W = 1280, H = 720;
+
+/** vùng bản đồ chọn điểm nhảy dù */
+const MAP = { x: W / 2 - 280, y: 78, s: 560 };
+const MAP_SC = MAP.s / (HALF * 2);
+const CHAR_RECTS: Rect[] = CHARACTERS.map((_, i) => ({ x: W / 2 - 282 + i * 190, y: 200, w: 184, h: 140 }));
+const SKILL_BTN: Rect = { x: W / 2 + 36, y: H - 104, w: 80, h: 80 };
+const WALL_BTN: Rect = { x: W / 2 + 128, y: H - 104, w: 80, h: 80 };
+
+const PICK_STYLE: Record<PickupKind, { bg: string; ring: string; icon: string }> = {
+  med: { bg: '#1fa85e', ring: 'rgba(80,240,150,.65)', icon: '✚' },
+  gun: { bg: '#3a4c66', ring: 'rgba(255,220,140,.6)', icon: '🔫' },
+  armor: { bg: '#2563c9', ring: 'rgba(120,180,255,.65)', icon: '🦺' },
+  helmet: { bg: '#6b4bc9', ring: 'rgba(190,160,255,.65)', icon: '🪖' },
+  wall: { bg: '#1f7fa8', ring: 'rgba(140,230,255,.65)', icon: '🧊' },
+};
+const GUN_TIER_COLORS = ['#4a5a72', '#2f7f6a', '#6a45b8', '#b8860b'];
 
 /** băm tất định theo ô để rải đá / bụi cỏ giống nhau mỗi lần */
 function hash2(x: number, y: number): number {
@@ -23,6 +41,23 @@ function fmtTime(sec: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(next).width > maxW && cur) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = next;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
 export function mount(host: HTMLElement, standalone = false) {
   markPlayed('survival');
   const st: Stage = makeStage(host, W, H);
@@ -31,10 +66,11 @@ export function mount(host: HTMLElement, standalone = false) {
   addCorner(sfx, st, standalone);
   const parts = new Particles();
 
-  type Phase = 'menu' | 'play' | 'pause' | 'over';
+  type Phase = 'menu' | 'drop' | 'play' | 'pause' | 'over';
   const g = {
     phase: 'menu' as Phase,
     s: newGame(),
+    charId: clamp(store.get<number>('survival:char', 0), 0, CHARACTERS.length - 1),
     cam: { x: 0, y: 0 },
     hurt: 0,
     shake: 0,
@@ -44,7 +80,9 @@ export function mount(host: HTMLElement, standalone = false) {
     wins: store.get<number>('survival:wins', 0),
     bestRank: store.get<number>('survival:bestRank', 0),
     newBest: false,
-    prevShoot: false,
+    wantSkill: false,
+    wantWall: false,
+    dropT: 0,
     overT: 0,
     coarse: typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches,
   };
@@ -61,19 +99,35 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function start() {
     g.s = newGame();
-    g.cam.x = 0;
-    g.cam.y = 0;
+    g.s.fighters[0].charId = g.charId;
+    beginDrop(g.s);
+    g.cam.x = g.s.dropX;
+    g.cam.y = g.s.dropY;
     g.hurt = 0;
     g.shake = 0;
     g.toast = '';
     g.toastT = 0;
+    g.wantSkill = false;
+    g.wantWall = false;
+    g.dropT = 0;
     g.newBest = false;
     g.overT = 0;
-    g.phase = 'play';
+    g.phase = 'drop';
     sfx.unlock();
     sfx.tone(392, 0.12, 'triangle', 0.14);
     sfx.tone(523, 0.12, 'triangle', 0.14, undefined, 0.1);
-    toast('Vòng bo bắt đầu thu nhỏ sau 15 giây!', '#c9a7ff');
+  }
+
+  function land() {
+    const s = g.s;
+    landAt(s, s.dropX, s.dropY);
+    const p = s.fighters[0];
+    g.cam.x = p.x;
+    g.cam.y = p.y;
+    g.phase = 'play';
+    sfx.noise(0.22, 0.16, 420, 0.6);
+    sfx.tone(392, 0.1, 'triangle', 0.14, 523);
+    toast('🪂 Đã hạ cánh! Nhặt loot và chạy vào vòng bo', '#7dffb2');
   }
 
   function finish(won: boolean) {
@@ -89,12 +143,37 @@ export function mount(host: HTMLElement, standalone = false) {
       g.bestRank = s.rank;
       store.set('survival:bestRank', s.rank);
     }
-    recordScore('survival', (won ? 1000 : Math.max(0, 9 - s.rank) * 100) + s.kills * 40);
+    recordScore('survival', (won ? 1000 : Math.max(0, 17 - s.rank) * 100) + s.kills * 40);
     if (won) {
       [523, 659, 784, 1047, 1319].forEach((n, i) => sfx.tone(n, 0.2, 'triangle', 0.18, undefined, i * 0.11));
     } else {
       [392, 311, 233, 155].forEach((n, i) => sfx.tone(n, 0.22, 'triangle', 0.18, undefined, i * 0.12));
       sfx.noise(0.3, 0.22, 200, 0.7);
+    }
+  }
+
+  const inMap = (x: number, y: number) => x >= MAP.x && x <= MAP.x + MAP.s && y >= MAP.y && y <= MAP.y + MAP.s;
+  const mapX = (wx: number) => MAP.x + (wx + HALF) * MAP_SC;
+  const mapY = (wy: number) => MAP.y + (wy + HALF) * MAP_SC;
+  const clampDrop = (v: number) => clamp(v, -HALF + 60, HALF - 60);
+
+  function updateDrop(dt: number) {
+    const s = g.s;
+    g.dropT += dt;
+    if (inMap(st.ptr.x, st.ptr.y)) {
+      s.dropX = clampDrop((st.ptr.x - MAP.x) / MAP_SC - HALF);
+      s.dropY = clampDrop((st.ptr.y - MAP.y) / MAP_SC - HALF);
+    }
+    const k = st.keys;
+    let dx = 0, dy = 0;
+    if (k.has('a') || k.has('ArrowLeft')) dx -= 1;
+    if (k.has('d') || k.has('ArrowRight')) dx += 1;
+    if (k.has('w') || k.has('ArrowUp')) dy -= 1;
+    if (k.has('s') || k.has('ArrowDown')) dy += 1;
+    if (dx || dy) {
+      const l = Math.hypot(dx, dy);
+      s.dropX = clampDrop(s.dropX + (dx / l) * 900 * dt);
+      s.dropY = clampDrop(s.dropY + (dy / l) * 900 * dt);
     }
   }
 
@@ -112,7 +191,11 @@ export function mount(host: HTMLElement, standalone = false) {
         if (k.has('w') || k.has('ArrowUp')) my -= 1;
         if (k.has('s') || k.has('ArrowDown')) my += 1;
         const shoot = k.has(' ') || st.ptr.down;
-        const ev = stepGame(g.s, dt, { mx, my, shoot });
+        const skill = st.pressed.has('e') || g.wantSkill;
+        const wall = st.pressed.has('f') || g.wantWall;
+        g.wantSkill = false;
+        g.wantWall = false;
+        const ev = stepGame(g.s, dt, { mx, my, shoot, skill, wall });
         const p = g.s.fighters[0];
         if (ev.playerShot) {
           sfx.tone(700, 0.05, 'square', 0.055, 260);
@@ -136,14 +219,32 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.tone(1320, 0.1, 'triangle', 0.11, undefined, 0.08);
         }
         if (ev.picked === 'med') {
-          toast('💚 Nhặt thuốc: hồi 35 máu', '#7dffb2');
+          toast('💚 Túi cứu thương: hồi 35 máu', '#7dffb2');
           sfx.tone(660, 0.09, 'triangle', 0.13, 990);
-        }
-        if (ev.picked === 'gun') {
+        } else if (ev.picked === 'gun') {
           const w = WEAPONS[p.weapon];
-          toast(`🔫 Nâng cấp: ${w.name}`, '#ffe27a');
+          toast(`🔫 ${w.name} · bậc ${WEAPON_TIERS[p.weapon]}`, '#ffe27a');
           sfx.tone(523, 0.09, 'triangle', 0.13, 784);
           sfx.tone(784, 0.11, 'triangle', 0.12, undefined, 0.09);
+        } else if (ev.picked === 'armor') {
+          toast('🦺 Áo giáp: hấp thụ 50% sát thương đạn', '#8fd3ff');
+          sfx.tone(494, 0.09, 'triangle', 0.13, 740);
+        } else if (ev.picked === 'helmet') {
+          toast('🪖 Mũ bảo hiểm: giảm sát thương đạn', '#b9a6ff');
+          sfx.tone(560, 0.09, 'triangle', 0.13, 840);
+        } else if (ev.picked === 'wall') {
+          toast('🧊 Tường băng: nhấn F để đặt sau lưng', '#8fe6ff');
+          sfx.tone(620, 0.08, 'sine', 0.13, 930);
+        }
+        if (ev.skillUsed) {
+          const ch = CHARACTERS[clamp(p.charId, 0, CHARACTERS.length - 1)];
+          toast(`✨ ${ch.skill}!`, ch.color);
+          sfx.tone(ch.id === 'chrono' ? 330 : 440, 0.2, 'triangle', 0.15, ch.id === 'chrono' ? 660 : 880);
+          parts.burst(p.x, p.y, 14, { colors: [ch.color, '#ffffff'], speed: 220, size: 4, life: 0.5 });
+        }
+        if (ev.wallUsed) {
+          sfx.tone(520, 0.12, 'sine', 0.14, 360);
+          parts.burst(p.x - Math.cos(p.angle) * 76, p.y - Math.sin(p.angle) * 76, 10, { colors: ['#bfefff', '#ffffff'], speed: 160, size: 3.4, life: 0.4 });
         }
         if (ev.phaseUp) {
           toast('🟣 Vòng bo thu nhỏ! Chạy vào trong', '#c9a7ff');
@@ -154,6 +255,10 @@ export function mount(host: HTMLElement, standalone = false) {
         }
         if (g.s.over) finish(g.s.won);
       }
+    } else if (g.phase === 'drop') {
+      updateDrop(dt);
+      if (st.pressed.has(' ') || st.pressed.has('Enter')) land();
+      if (st.pressed.has('Escape')) g.phase = 'menu';
     } else if (g.phase === 'pause') {
       if (st.pressed.has('p') || st.pressed.has(' ')) g.phase = 'play';
       if (st.pressed.has('Escape')) g.phase = 'menu';
@@ -168,7 +273,23 @@ export function mount(host: HTMLElement, standalone = false) {
 
     for (const c of st.clicks) {
       if (g.phase === 'menu') {
+        CHAR_RECTS.forEach((r, i) => {
+          if (inRect(r, c.x, c.y)) {
+            g.charId = i;
+            store.set('survival:char', i);
+            sfx.tone(440 + i * 90, 0.08, 'triangle', 0.12);
+          }
+        });
         if (inRect(playBtn, c.x, c.y)) start();
+      } else if (g.phase === 'drop') {
+        if (inMap(c.x, c.y)) {
+          g.s.dropX = clampDrop((c.x - MAP.x) / MAP_SC - HALF);
+          g.s.dropY = clampDrop((c.y - MAP.y) / MAP_SC - HALF);
+          land();
+        }
+      } else if (g.phase === 'play') {
+        if (inRect(SKILL_BTN, c.x, c.y)) g.wantSkill = true;
+        else if (inRect(WALL_BTN, c.x, c.y)) g.wantWall = true;
       } else if (g.phase === 'pause') {
         g.phase = 'play';
       } else if (g.phase === 'over') {
@@ -176,7 +297,6 @@ export function mount(host: HTMLElement, standalone = false) {
         else if (inRect(menuBtn, c.x, c.y)) g.phase = 'menu';
       }
     }
-    g.prevShoot = st.ptr.down;
 
     // camera bám người chơi
     const pl = g.s.fighters[0];
@@ -189,17 +309,23 @@ export function mount(host: HTMLElement, standalone = false) {
     parts.update(dt);
 
     // ---------- vẽ ----------
-    ctx.save();
-    if (g.shake > 0) {
-      const kk = g.shake / 0.16;
-      ctx.translate((Math.random() - 0.5) * 12 * kk, (Math.random() - 0.5) * 10 * kk);
+    if (g.phase === 'play' || g.phase === 'pause' || g.phase === 'over') {
+      ctx.save();
+      if (g.shake > 0) {
+        const kk = g.shake / 0.16;
+        ctx.translate((Math.random() - 0.5) * 12 * kk, (Math.random() - 0.5) * 10 * kk);
+      }
+      drawWorld(t);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#081c2c';
+      ctx.fillRect(0, 0, W, H);
     }
-    drawWorld(t);
-    ctx.restore();
 
     if (g.phase === 'play' || g.phase === 'pause') drawHud(t);
     if (g.phase === 'pause') drawPause(t);
     if (g.phase === 'menu') drawMenu(t);
+    if (g.phase === 'drop') drawDrop(t);
     if (g.phase === 'over') drawOver(t);
     // viền đỏ khi trúng đòn
     if (g.hurt > 0) {
@@ -216,6 +342,34 @@ export function mount(host: HTMLElement, standalone = false) {
 
   const sx = (x: number) => x - g.cam.x + W / 2;
   const sy = (y: number) => y - g.cam.y + H / 2;
+
+  function drawHouse(o: Box, ox: number, oy: number, sc: number) {
+    const x = ox + (o.x + HALF) * sc, y = oy + (o.y + HALF) * sc;
+    const w = o.w * sc, h = o.h * sc;
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    rr(ctx, x + 5, y + 8, w, h, 10);
+    ctx.fill();
+    const gr = ctx.createLinearGradient(x, y, x, y + h);
+    gr.addColorStop(0, '#2c4466');
+    gr.addColorStop(1, '#1a2c46');
+    rr(ctx, x, y, w, h, 10);
+    ctx.fillStyle = gr;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,200,255,.4)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(160,210,255,.14)';
+    ctx.lineWidth = 2;
+    for (let k = 18; k < w; k += 22) {
+      ctx.beginPath();
+      ctx.moveTo(x + k, y + 6);
+      ctx.lineTo(x + k, y + h - 6);
+      ctx.stroke();
+    }
+    rr(ctx, x + 8, y + 8, Math.max(4, w - 16), 9, 4.5);
+    ctx.fillStyle = 'rgba(180,225,255,.18)';
+    ctx.fill();
+  }
 
   function drawWorld(t: number) {
     const s = g.s;
@@ -284,6 +438,38 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.strokeRect(sx(-HALF), sy(-HALF), HALF * 2, HALF * 2);
     ctx.setLineDash([]);
 
+    // nhà / tường đá che đạn
+    for (const o of s.obstacles) {
+      const hx = sx(o.x), hy = sy(o.y);
+      if (hx > W + 140 || hx + o.w < -140 || hy > H + 140 || hy + o.h < -140) continue;
+      ctx.save();
+      const x = hx, y = hy;
+      ctx.fillStyle = 'rgba(0,0,0,.3)';
+      rr(ctx, x + 5, y + 8, o.w, o.h, 10);
+      ctx.fill();
+      const gr = ctx.createLinearGradient(x, y, x, y + o.h);
+      gr.addColorStop(0, '#2f4a70');
+      gr.addColorStop(1, '#1a2c46');
+      rr(ctx, x, y, o.w, o.h, 10);
+      ctx.fillStyle = gr;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(150,200,255,.45)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(160,210,255,.14)';
+      ctx.lineWidth = 2;
+      for (let k = 20; k < o.w; k += 24) {
+        ctx.beginPath();
+        ctx.moveTo(x + k, y + 8);
+        ctx.lineTo(x + k, y + o.h - 8);
+        ctx.stroke();
+      }
+      rr(ctx, x + 8, y + 8, Math.max(4, o.w - 16), 9, 4.5);
+      ctx.fillStyle = 'rgba(190,230,255,.2)';
+      ctx.fill();
+      ctx.restore();
+    }
+
     // vùng ngoài vòng bo
     const z = s.zone;
     const zx = sx(0), zy = sy(0), zr = z.r;
@@ -337,6 +523,28 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // đồ nhặt
     for (const p of s.pickups) drawPickup(p, t);
+    // tường băng
+    for (const w of s.walls) {
+      const x = sx(w.x), y = sy(w.y);
+      const a = w.t < 3 ? 0.55 + 0.35 * Math.sin(t * 12) : 0.95;
+      ctx.save();
+      ctx.globalAlpha = a;
+      rr(ctx, x, y, w.w, w.h, 10);
+      ctx.fillStyle = 'rgba(140,225,255,.42)';
+      ctx.fill();
+      ctx.strokeStyle = '#bfefff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.3)';
+      ctx.beginPath();
+      ctx.moveTo(x + w.w * 0.5, y + 12);
+      ctx.lineTo(x + w.w - 12, y + w.h * 0.5);
+      ctx.lineTo(x + w.w * 0.5, y + w.h - 12);
+      ctx.lineTo(x + 12, y + w.h * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
     // đạn
     ctx.save();
     ctx.lineCap = 'round';
@@ -362,20 +570,22 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function drawPickup(p: Pickup, t: number) {
     const x = sx(p.x), y = sy(p.y);
-    if (x < -50 || x > W + 50 || y < -50 || y > H + 50) return;
+    if (x < -60 || x > W + 60 || y < -60 || y > H + 60) return;
     const bob = Math.sin(t * 4 + p.id) * 4;
+    const style = PICK_STYLE[p.kind];
+    const tier = clamp(p.tier ?? 1, 0, 3);
     ctx.save();
     ctx.translate(x, y + bob);
     // vòng sáng
-    ctx.strokeStyle = p.kind === 'med' ? 'rgba(80,240,150,.65)' : 'rgba(255,200,90,.65)';
+    ctx.strokeStyle = style.ring;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(0, 0, 26 + Math.sin(t * 5 + p.id) * 3, 0, TAU);
     ctx.stroke();
-    rr(ctx, -18, -18, 36, 36, 10);
-    ctx.fillStyle = p.kind === 'med' ? '#1fa85e' : '#b26a1c';
+    rr(ctx, -19, -19, 38, 38, 10);
+    ctx.fillStyle = p.kind === 'gun' ? GUN_TIER_COLORS[tier] : style.bg;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.strokeStyle = 'rgba(255,255,255,.78)';
     ctx.lineWidth = 2;
     ctx.stroke();
     if (p.kind === 'med') {
@@ -385,18 +595,26 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, -11, -4, 22, 8, 2);
       ctx.fill();
     } else {
-      ctx.fillStyle = '#fff';
-      ctx.font = `700 21px system-ui, sans-serif`;
+      ctx.font = `20px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('🔫', 0, 1);
+      ctx.fillText(style.icon, 0, 1);
+    }
+    // chấm bậc đồ (giáp / mũ / súng)
+    if (p.kind === 'armor' || p.kind === 'helmet' || (p.kind === 'gun' && tier > 0)) {
+      for (let k = 0; k < tier; k++) {
+        ctx.fillStyle = p.kind === 'gun' ? '#ffe27a' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-((tier - 1) * 4) + k * 8, -28, 2.6, 0, TAU);
+        ctx.fill();
+      }
     }
     ctx.restore();
   }
 
   function drawFighter(f: Fighter, t: number) {
     const x = sx(f.x), y = sy(f.y);
-    if (x < -80 || x > W + 80 || y < -80 || y > H + 80) return;
+    if (x < -90 || x > W + 90 || y < -90 || y > H + 90) return;
     const isP = f.id === 0;
     const flash = f.hitFlash > 0;
     ctx.save();
@@ -416,6 +634,14 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.arc(0, 0, FIGHTER_R + 10, 0, TAU);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+    // khiên kỹ năng
+    if (f.shield > 0) {
+      ctx.strokeStyle = 'rgba(130,235,255,.9)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, FIGHTER_R + 6, 0, TAU);
+      ctx.stroke();
     }
     // súng
     ctx.save();
@@ -439,6 +665,14 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.strokeStyle = isP ? '#0b3a52' : 'rgba(10,10,20,.65)';
     ctx.lineWidth = 3;
     ctx.stroke();
+    // mũ bảo hiểm: vành mũ tím nhạt
+    if (f.helmet > 0) {
+      ctx.strokeStyle = 'rgba(200,170,255,.9)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, FIGHTER_R - 4, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+    }
     // mắt nhìn theo hướng ngắm
     const ex = Math.cos(f.angle) * 8, ey = Math.sin(f.angle) * 8;
     ctx.fillStyle = '#fff';
@@ -449,7 +683,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.beginPath();
     ctx.arc(ex + 1, ey - 1, 3, 0, TAU);
     ctx.fill();
-    // thanh máu + tên (vẽ không xoay)
+    // thanh máu + giáp + tên (vẽ không xoay)
     const bw = 52, bh = 7, by = -FIGHTER_R - 18;
     rr(ctx, -bw / 2, by, bw, bh, 3.5);
     ctx.fillStyle = 'rgba(4,8,18,.82)';
@@ -458,6 +692,22 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = hpK > 0.55 ? '#5fe08a' : hpK > 0.28 ? '#ffd166' : '#ff6b6b';
     rr(ctx, -bw / 2 + 1.5, by + 1.5, Math.max(0, (bw - 3) * hpK), bh - 3, 2);
     ctx.fill();
+    if (f.armorMax > 0 && f.armor > 0) {
+      rr(ctx, -bw / 2, by + bh + 2, bw, 4, 2);
+      ctx.fillStyle = 'rgba(4,8,18,.82)';
+      ctx.fill();
+      ctx.fillStyle = '#59b7ff';
+      rr(ctx, -bw / 2 + 1, by + bh + 3, Math.max(0, (bw - 2) * clamp(f.armor / f.armorMax, 0, 1)), 2, 1);
+      ctx.fill();
+    }
+    if (f.shield > 0) {
+      rr(ctx, -bw / 2, by + bh + 8, bw, 4, 2);
+      ctx.fillStyle = 'rgba(4,8,18,.82)';
+      ctx.fill();
+      ctx.fillStyle = '#9fe8ff';
+      rr(ctx, -bw / 2 + 1, by + bh + 9, Math.max(0, (bw - 2) * clamp(f.shield / 60, 0, 1)), 2, 1);
+      ctx.fill();
+    }
     ctx.font = `800 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
@@ -478,6 +728,58 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.strokeStyle = 'rgba(150,200,255,.32)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawActionBtns() {
+    const p = g.s.fighters[0];
+    const ch = CHARACTERS[clamp(p.charId, 0, CHARACTERS.length - 1)];
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // kỹ năng nhân vật
+    const r = SKILL_BTN;
+    rr(ctx, r.x, r.y, r.w, r.h, 20);
+    ctx.fillStyle = 'rgba(6,12,26,.94)';
+    ctx.fill();
+    ctx.strokeStyle = p.skillCd > 0 ? 'rgba(150,200,255,.25)' : ch.color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.globalAlpha = p.skillCd > 0 ? 0.45 : 1;
+    ctx.font = `34px system-ui, sans-serif`;
+    ctx.fillText(ch.emoji, r.x + r.w / 2, r.y + r.h / 2 - 8);
+    ctx.globalAlpha = 1;
+    ctx.font = `800 12px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = '#cfe4ff';
+    ctx.fillText('E', r.x + r.w / 2, r.y + r.h - 13);
+    if (p.skillCd > 0) {
+      const k = clamp(p.skillCd / ch.cd, 0, 1);
+      rr(ctx, r.x, r.y, r.w, r.h * k, 20);
+      ctx.fillStyle = 'rgba(4,8,18,.7)';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`${Math.ceil(p.skillCd)}`, r.x + r.w / 2, r.y + r.h / 2 - 4);
+    }
+    // tường băng
+    const w = WALL_BTN;
+    rr(ctx, w.x, w.y, w.w, w.h, 20);
+    ctx.fillStyle = 'rgba(6,12,26,.94)';
+    ctx.fill();
+    ctx.strokeStyle = p.walls > 0 ? 'rgba(140,230,255,.85)' : 'rgba(150,200,255,.22)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.globalAlpha = p.walls > 0 ? 1 : 0.4;
+    ctx.font = `30px system-ui, sans-serif`;
+    ctx.fillText('🧊', w.x + w.w / 2, w.y + w.h / 2 - 8);
+    ctx.globalAlpha = 1;
+    ctx.font = `800 12px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = '#cfe4ff';
+    ctx.fillText('F', w.x + w.w / 2, w.y + w.h - 13);
+    ctx.textAlign = 'right';
+    ctx.font = `900 17px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillStyle = p.walls > 0 ? '#ffe27a' : '#7c8aa3';
+    ctx.fillText(`×${p.walls}`, w.x + w.w - 10, w.y + 18);
     ctx.restore();
   }
 
@@ -548,45 +850,59 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.globalAlpha = 1;
     }
 
-    // dưới trái: máu + súng
-    plate(20, H - 108, 392, 88);
+    // dưới trái: máu + giáp + súng
+    plate(20, H - 116, 400, 96);
     const hpK = clamp(p.hp / p.maxHp, 0, 1);
-    rr(ctx, 36, H - 80, 240, 26, 13);
+    rr(ctx, 36, H - 94, 250, 24, 12);
     ctx.fillStyle = 'rgba(255,255,255,.12)';
     ctx.fill();
     ctx.fillStyle = hpK > 0.55 ? '#43e08a' : hpK > 0.28 ? '#ffd166' : '#ff5d6c';
-    rr(ctx, 36, H - 80, Math.max(10, 240 * hpK), 26, 13);
+    rr(ctx, 36, H - 94, Math.max(10, 250 * hpK), 24, 12);
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(4,8,18,.85)';
-    ctx.font = `900 17px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.font = `900 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     const hpTxt = `${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp} ❤`;
-    ctx.strokeText(hpTxt, 156, H - 67);
-    ctx.fillText(hpTxt, 156, H - 67);
+    ctx.strokeText(hpTxt, 161, H - 81);
+    ctx.fillText(hpTxt, 161, H - 81);
+    // thanh giáp
+    rr(ctx, 36, H - 66, 250, 8, 4);
+    ctx.fillStyle = 'rgba(255,255,255,.1)';
+    ctx.fill();
+    if (p.armorMax > 0 && p.armor > 0) {
+      ctx.fillStyle = '#59b7ff';
+      rr(ctx, 36, H - 66, Math.max(6, 250 * clamp(p.armor / p.armorMax, 0, 1)), 8, 4);
+      ctx.fill();
+    }
     ctx.textAlign = 'left';
+    ctx.fillStyle = '#8fd3ff';
+    ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText(`🦺 ${Math.ceil(p.armor)}${p.helmet > 0 ? `  🪖 bậc ${p.helmet}` : ''}${p.shield > 0 ? `  🛡 ${Math.ceil(p.shield)}` : ''}`, 36, H - 46);
     ctx.fillStyle = '#ffe27a';
     ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`🔫 ${WEAPONS[p.weapon].name}`, 36, H - 36);
+    ctx.fillText(`🔫 ${WEAPONS[p.weapon].name}`, 36, H - 30);
     if (z.r * z.r < p.x * p.x + p.y * p.y) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffb3f0';
-      ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`⚠ Ngoài vòng bo: -${zoneDamage(z.stage).toFixed(1)} máu/giây`, 412, H - 36);
+      ctx.font = `800 16px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`⚠ Ngoài vòng bo: -${zoneDamage(z.stage).toFixed(1)} máu/giây`, 412, H - 30);
     }
 
+    drawActionBtns();
+
     // gợi ý điều khiển lúc đầu: đặt phía trên bảng máu, không đè lên HUD nào
-    if (s.time < 6) {
+    if (s.time < 7) {
       const hint = g.coarse
-        ? 'D-pad để chạy · nút ⏺ để bắn (tự ngắm mục tiêu gần nhất)'
-        : 'WASD / mũi tên di chuyển · Space hoặc giữ chuột để bắn (tự ngắm mục tiêu gần nhất)';
-      ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
+        ? 'Nút E kỹ năng · F tường băng · chạm để bắn (tự ngắm mục tiêu gần nhất)'
+        : 'WASD chạy · Space/chuột bắn · E kỹ năng · F tường băng (tự ngắm mục tiêu gần nhất)';
+      ctx.font = `700 17px 'Be Vietnam Pro', system-ui, sans-serif`;
       const tw = ctx.measureText(hint).width;
-      plate(W / 2 - tw / 2 - 22, H - 166, tw + 44, 44, 14);
+      plate(W / 2 - tw / 2 - 22, H - 176, tw + 44, 44, 14);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#e8f1ff';
-      ctx.fillText(hint, W / 2, H - 143);
+      ctx.fillText(hint, W / 2, H - 153);
     }
 
     drawMinimap(t);
@@ -607,6 +923,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.strokeStyle = 'rgba(120,200,255,.35)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    // nhà
+    ctx.fillStyle = 'rgba(170,215,255,.32)';
+    for (const o of s.obstacles) {
+      ctx.fillRect(cx + o.x * sc, cy + o.y * sc, Math.max(2, o.w * sc), Math.max(2, o.h * sc));
+    }
     // vòng bo
     ctx.strokeStyle = s.zone.shrinking ? '#ff7ae0' : '#6fd8ff';
     ctx.lineWidth = 2.5;
@@ -629,7 +950,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const fx = cx + f.x * sc, fy = cy + f.y * sc;
       ctx.fillStyle = f.id === 0 ? '#3df5ff' : '#ff6b6b';
       ctx.beginPath();
-      ctx.arc(fx, fy, f.id === 0 ? 4 : 3, 0, TAU);
+      ctx.arc(fx, fy, f.id === 0 ? 4 : 2.5, 0, TAU);
       ctx.fill();
       if (f.id === 0) {
         ctx.strokeStyle = 'rgba(255,255,255,.85)';
@@ -643,52 +964,149 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawMenu(t: number) {
     ctx.fillStyle = 'rgba(4,8,20,.58)';
     ctx.fillRect(0, 0, W, H);
-    glass(ctx, 320, 70, 640, 580, 26, {
+    glass(ctx, 300, 62, 680, 596, 26, {
       top: 'rgba(24,72,96,.92)', fill: 'rgba(8,20,32,.93)', bottom: 'rgba(4,10,18,.97)',
       border: 'rgba(110,220,255,.6)', glow: 'rgba(60,180,255,.3)', sheen: t, shadow: 46,
     });
-    glowText(ctx, '🏝️ ĐẢO SINH TỒN', W / 2, 150, { size: 50, color: '#eafcff', glow: '#3dd2ff', blur: 26 });
+    glowText(ctx, '🔥 FREE FIRE: ĐẢO SINH TỒN', W / 2, 126, { size: 42, color: '#eafcff', glow: '#3dd2ff', blur: 26 });
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#cfe9ff';
-    ctx.font = `600 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('8 đấu thủ · 1 người sống sót — bắn tự động vào mục tiêu gần nhất!', W / 2, 194);
+    ctx.font = `600 19px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('16 đấu thủ · nhảy dù chọn điểm đáp · loot bậc · kỹ năng nhân vật', W / 2, 166);
 
-    const cards: [string, string, string, string][] = [
-      ['🎯', 'Tự ngắm', 'WASD / mũi tên chạy · Space bắn', '#8fe6ff'],
-      ['🧰', 'Nhặt đồ', 'Thuốc hồi 35 máu · súng nâng cấp', '#7dffb2'],
-      ['🟣', 'Vòng bo', 'Thu nhỏ dần, đứng ngoài mất máu', '#e2a8ff'],
-      ['🤖', '7 đối thủ máy', 'Bắn nhau và bắn cả bạn', '#ffb199'],
-    ];
-    cards.forEach(([icon, title, sub, col], i) => {
-      const x = W / 2 - 280 + (i % 2) * 290;
-      const y = 226 + Math.floor(i / 2) * 126;
-      rr(ctx, x, y, 270, 112, 18);
-      ctx.fillStyle = 'rgba(255,255,255,.07)';
+    // 3 thẻ nhân vật
+    CHARACTERS.forEach((ch, i) => {
+      const r = CHAR_RECTS[i];
+      const on = i === g.charId;
+      rr(ctx, r.x, r.y, r.w, r.h, 18);
+      ctx.fillStyle = on ? 'rgba(60,150,190,.3)' : 'rgba(255,255,255,.06)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.18)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = on ? ch.color : 'rgba(255,255,255,.16)';
+      ctx.lineWidth = on ? 3 : 1.5;
       ctx.stroke();
       ctx.textAlign = 'left';
-      ctx.fillStyle = col;
-      ctx.font = `900 30px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(icon, x + 18, y + 34);
+      ctx.fillStyle = ch.color;
+      ctx.font = `900 28px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(ch.emoji, r.x + 14, r.y + 34);
       ctx.fillStyle = '#ffffff';
       ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(title, x + 64, y + 33);
+      ctx.fillText(ch.name, r.x + 56, r.y + 32);
+      ctx.fillStyle = ch.color;
+      ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(ch.skill, r.x + 14, r.y + 64);
       ctx.fillStyle = '#c3d6ee';
-      ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(sub, x + 18, y + 70);
+      ctx.font = `600 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
+      const lines = wrapText(ctx, ch.desc, r.w - 28);
+      lines.slice(0, 2).forEach((ln, k) => ctx.fillText(ln, r.x + 14, r.y + 88 + k * 19));
+      ctx.fillStyle = '#8fa9c9';
+      ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`Hồi chiêu ${ch.cd}s`, r.x + 14, r.y + r.h - 12);
     });
 
+    // hộp thông tin
+    rr(ctx, W / 2 - 282, 354, 564, 74, 16);
+    ctx.fillStyle = 'rgba(255,255,255,.06)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.14)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     ctx.textAlign = 'center';
+    ctx.fillStyle = '#e8f1ff';
+    ctx.font = `700 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('WASD chạy · Space/chuột bắn · E kỹ năng · F đặt tường băng', W / 2, 378);
+    ctx.fillStyle = '#b9cdea';
+    ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('Nhảy dù chọn điểm đáp · nhà che đạn · vòng bo 5 pha thu nhỏ', W / 2, 406);
+
     ctx.fillStyle = '#ffd166';
     ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`🏆 Vô địch: ${g.wins} lần${g.bestRank ? `   ·   Hạng tốt nhất: #${g.bestRank}` : ''}`, W / 2, 510);
+    ctx.fillText(`🏆 Vô địch: ${g.wins} lần${g.bestRank ? `   ·   Hạng tốt nhất: #${g.bestRank}/16` : ''}`, W / 2, 466);
     drawButton(ctx, playBtn, '▶  LÊN ĐẢO', { hover: inRect(playBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#27c7d8'], size: 25 });
     ctx.fillStyle = '#9fb6d6';
     ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Space / Enter để bắt đầu · P tạm dừng · Esc về menu', W / 2, 628);
+    ctx.fillText('Space / Enter để bắt đầu · P tạm dừng · Esc về menu', W / 2, 632);
+    ctx.restore();
+  }
+
+  function drawDrop(t: number) {
+    const s = g.s;
+    ctx.fillStyle = 'rgba(4,8,20,.72)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#eafcff';
+    ctx.font = `900 30px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('🪂 CHỌN ĐIỂM HẠ CÁNH', W / 2, 36);
+
+    // khung bản đồ
+    rr(ctx, MAP.x - 12, MAP.y - 12, MAP.s + 24, MAP.s + 24, 20);
+    ctx.fillStyle = 'rgba(6,14,28,.96)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(110,200,255,.6)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // vùng biển + đảo
+    const gr = ctx.createLinearGradient(MAP.x, MAP.y, MAP.x + MAP.s, MAP.y + MAP.s);
+    gr.addColorStop(0, '#0c2a3c');
+    gr.addColorStop(1, '#08202e');
+    rr(ctx, MAP.x, MAP.y, MAP.s, MAP.s, 12);
+    ctx.fillStyle = gr;
+    ctx.fill();
+    ctx.save();
+    rr(ctx, MAP.x, MAP.y, MAP.s, MAP.s, 12);
+    ctx.clip();
+    // lưới
+    ctx.strokeStyle = 'rgba(140,200,255,.08)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 8; k++) {
+      const px = MAP.x + (MAP.s / 8) * k;
+      ctx.beginPath(); ctx.moveTo(px, MAP.y); ctx.lineTo(px, MAP.y + MAP.s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(MAP.x, px); ctx.lineTo(MAP.x + MAP.s, px); ctx.stroke();
+    }
+    // rìa đảo
+    rr(ctx, MAP.x, MAP.y, MAP.s, MAP.s, 12);
+    ctx.strokeStyle = 'rgba(120,220,255,.4)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // vòng bo đầu tiên
+    ctx.strokeStyle = 'rgba(110,220,255,.8)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.arc(MAP.x + MAP.s / 2, MAP.y + MAP.s / 2, ZONE_RADII[0] * MAP_SC, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // nhà
+    for (const o of s.obstacles) drawHouse(o, MAP.x, MAP.y, MAP_SC);
+    // điểm đáp
+    const dx = mapX(s.dropX), dy = mapY(s.dropY);
+    const pulse = 18 + Math.sin(t * 6) * 5;
+    ctx.strokeStyle = 'rgba(125,255,178,.9)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(dx, dy, pulse, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(125,255,178,.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dx - 34, dy); ctx.lineTo(dx + 34, dy);
+    ctx.moveTo(dx, dy - 34); ctx.lineTo(dx, dy + 34);
+    ctx.stroke();
+    ctx.font = `30px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🪂', dx, dy - 2);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d9e8ff';
+    ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText('Di chuột hoặc WASD để chọn điểm · Space hoặc nhấn vào bản đồ để nhảy dù', W / 2, 676);
+    ctx.fillStyle = '#9fb6d6';
+    ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText(`${CHARACTERS[g.charId].name} · ${CHARACTERS[g.charId].skill} — 15 đối thủ đang chờ trên đảo`, W / 2, 702);
     ctx.restore();
   }
 
@@ -731,7 +1149,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText('★'.repeat(rankStars(s.rank)) + '☆'.repeat(3 - rankStars(s.rank)), W / 2, 244);
     ctx.fillStyle = '#f2f8ff';
     ctx.font = `900 56px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`#${s.rank} / 8`, W / 2, 312);
+    ctx.fillText(`#${s.rank} / ${s.fighters.length}`, W / 2, 312);
     ctx.fillStyle = won ? '#ffd166' : '#ffb199';
     ctx.font = `800 22px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(rankLabel(s.rank), W / 2, 350);

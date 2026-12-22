@@ -1,4 +1,5 @@
-// Đảo Sinh Tồn — logic thuần: 8 đấu thủ (bạn + 7 máy), bắn tự ngắm, nhặt đồ, vòng bo thu nhỏ.
+// Free Fire: Đảo Sinh Tồn — logic thuần: 16 đấu thủ (bạn + 15 máy), nhảy dù chọn điểm đáp,
+// loot nhiều bậc (súng, giáp, mũ, thuốc, tường băng), kỹ năng nhân vật, vật cản che đạn, vòng bo thu nhỏ.
 
 export const HALF = 1600;
 export const FIGHTER_R = 20;
@@ -6,8 +7,11 @@ export const PLAYER_SPEED = 250;
 export const BOT_SPEED = 190;
 export const PLAYER_HP = 100;
 export const BOT_HP = 80;
-export const BOTS = 7;
+export const BOTS = 15;
 export const PICK_R = 36;
+export const MED_HEAL = 35;
+export const WALL_TTL = 15;
+export const WALL_SIZE = 84;
 
 export interface Weapon {
   name: string;
@@ -26,6 +30,8 @@ export const WEAPONS: Weapon[] = [
   { name: 'Súng trường', dmg: 28, cd: 0.56, speed: 1550, spread: 0.012, range: 1350, pellets: 1, color: '#ff9f7a', pref: 560 },
   { name: 'Súng săn', dmg: 10, cd: 0.85, speed: 1050, spread: 0.2, range: 520, pellets: 5, color: '#ffd166', pref: 190 },
 ];
+/** tên bậc súng cho UI (theo chỉ số weapon) */
+export const WEAPON_TIERS = ['Thường', 'Hiếm', 'Sử thi', 'Huyền thoại'];
 
 /** bán kính vòng bo qua từng giai đoạn (bắt đầu 1500 → cuối 40) */
 export const ZONE_RADII = [1500, 920, 580, 330, 150, 40];
@@ -33,6 +39,27 @@ export const ZONE_WAIT = 15;
 export const ZONE_SHRINK = 11;
 export const ZONE_DPS0 = 4;
 export const ZONE_DPS_STEP = 3.5;
+
+/** điểm giáp theo bậc 1..3 */
+export const ARMOR_POOL = [0, 60, 95, 140];
+export function armorPool(tier: number): number {
+  return ARMOR_POOL[clamp(Math.round(tier), 0, 3)];
+}
+
+export interface CharacterDef {
+  id: 'alok' | 'kelly' | 'chrono';
+  name: string;
+  emoji: string;
+  skill: string;
+  desc: string;
+  cd: number;
+  color: string;
+}
+export const CHARACTERS: CharacterDef[] = [
+  { id: 'alok', name: 'Alok', emoji: '🎧', skill: 'Nhạc hồi phục', desc: 'Hồi 45 máu và chạy nhanh hơn 4 giây', cd: 22, color: '#7dffb2' },
+  { id: 'kelly', name: 'Kelly', emoji: '👟', skill: 'Nước rút', desc: 'Tăng tốc chạy 60% trong 3,5 giây', cd: 14, color: '#ffe27a' },
+  { id: 'chrono', name: 'Chrono', emoji: '🛡️', skill: 'Khiên thời gian', desc: 'Tạo khiên 60 điểm chặn đòn đánh', cd: 26, color: '#8fe6ff' },
+];
 
 export interface Fighter {
   id: number;
@@ -58,6 +85,21 @@ export interface Fighter {
   acc: number;
   hue: string;
   speed: number;
+  /** giáp: hấp thụ 50% sát thương đạn cho tới khi hết */
+  armor: number;
+  armorMax: number;
+  /** mũ: mỗi bậc giảm 12% sát thương đạn (tối đa 3 bậc) */
+  helmet: number;
+  /** khiên kỹ năng: chặn sát thương trước cả giáp */
+  shield: number;
+  /** số tường băng còn mang theo */
+  walls: number;
+  /** còn bao lâu nữa thì hết tăng tốc */
+  speedT: number;
+  /** hồi chiêu kỹ năng còn lại */
+  skillCd: number;
+  /** chỉ số nhân vật (0..2), -1 với máy */
+  charId: number;
 }
 export interface Bullet {
   id: number;
@@ -70,13 +112,18 @@ export interface Bullet {
   life: number;
   color: string;
 }
+export type PickupKind = 'med' | 'gun' | 'armor' | 'helmet' | 'wall';
 export interface Pickup {
   id: number;
-  kind: 'med' | 'gun';
+  kind: PickupKind;
   x: number;
   y: number;
   t: number;
+  /** súng: bậc 0..3 · giáp/mũ: bậc 1..3 */
+  tier?: number;
 }
+export interface Box { x: number; y: number; w: number; h: number; }
+export interface Wall { id: number; x: number; y: number; w: number; h: number; t: number; own: number; }
 export interface FeedLine { text: string; t: number; color: string; }
 export interface Zone {
   r: number;
@@ -87,9 +134,18 @@ export interface Zone {
   done: boolean;
 }
 export interface SurvivalState {
+  /** 'drop': đang chọn điểm hạ cánh; 'play': đang đấu */
+  phase: 'drop' | 'play';
+  /** điểm hạ cánh người chơi đang nhắm (toạ độ thế giới) */
+  dropX: number;
+  dropY: number;
   fighters: Fighter[];
   bullets: Bullet[];
   pickups: Pickup[];
+  /** nhà / tường đá che đạn (không chặn đường đi) */
+  obstacles: Box[];
+  /** tường băng do người chơi đặt, hết hạn sẽ biến mất */
+  walls: Wall[];
   zone: Zone;
   feed: FeedLine[];
   time: number;
@@ -102,51 +158,158 @@ export interface SurvivalState {
   shots: number;
   playerHitsTaken: number;
 }
-export interface StepIn { mx: number; my: number; shoot: boolean; }
+export interface StepIn { mx: number; my: number; shoot: boolean; skill?: boolean; wall?: boolean; }
 export interface StepEvents {
   playerShot: boolean;
   playerHit: boolean;
   playerHurt: boolean;
   playerKilled: boolean;
-  picked: '' | 'med' | 'gun';
+  picked: '' | PickupKind;
   phaseUp: boolean;
   zoneHit: boolean;
   died: boolean;
   won: boolean;
+  skillUsed: boolean;
+  wallUsed: boolean;
 }
 
-const BOT_NAMES = ['Sói Xám', 'Báo Đốm', 'Cá Mập', 'Kền Kền', 'Hổ Đất', 'Rắn Độc', 'Gấu Núi'];
-const BOT_HUES = ['#ff7a59', '#ff5d8f', '#c77dff', '#ffb703', '#8ac926', '#4cc9f0', '#f72585'];
+const BOT_NAMES = [
+  'Sói Xám', 'Báo Đốm', 'Cá Mập', 'Kền Kền', 'Hổ Đất', 'Rắn Độc', 'Gấu Núi', 'Đại Bàng',
+  'Tê Giác', 'Bò Tót', 'Cáo Lửa', 'Linh Cẩu', 'Sư Tử', 'Hắc Lang', 'Rồng Xanh',
+];
+const BOT_HUES = [
+  '#ff7a59', '#ff5d8f', '#c77dff', '#ffb703', '#8ac926', '#4cc9f0', '#f72585', '#ff9f1c',
+  '#e63946', '#a8dadc', '#b5838d', '#90be6d', '#f28482', '#9d4edd', '#2ec4b6',
+];
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export function zoneDamage(stage: number): number {
   return ZONE_DPS0 + stage * ZONE_DPS_STEP;
 }
 
+/** rải nhà / tường đá tất định theo rng, chừa hành lang giữa để test và giao tranh sòng phẳng */
+export function makeObstacles(rng: () => number): Box[] {
+  const list: Box[] = [];
+  let guard = 0;
+  while (list.length < 18 && guard++ < 500) {
+    const w = 70 + rng() * 110;
+    const h = 60 + rng() * 100;
+    const x = (rng() * 2 - 1) * (HALF - w - 50);
+    const y = (rng() * 2 - 1) * (HALF - h - 50);
+    if (Math.abs(y) < 150 && Math.abs(x) < 900) continue;
+    if (x * x + y * y < 260 * 260) continue;
+    if (list.some((r) => x < r.x + r.w + 70 && x + w + 70 > r.x && y < r.y + r.h + 70 && y + h + 70 > r.y)) continue;
+    list.push({ x, y, w, h });
+  }
+  return list;
+}
+
+function makeFighter(id: number, name: string, bot: boolean, x: number, y: number, hue: string, speed: number): Fighter {
+  return {
+    id, name, x, y, hp: bot ? BOT_HP : PLAYER_HP, maxHp: bot ? BOT_HP : PLAYER_HP, alive: true, bot, angle: 0,
+    weapon: 0, cool: 0, hitFlash: 0, kills: 0, thinkT: 0, tx: 0, ty: 0, strafe: 1, strafeT: 0, acc: 1, hue, speed,
+    armor: 0, armorMax: 0, helmet: 0, shield: 0, walls: 0, speedT: 0, skillCd: 0, charId: bot ? -1 : 0,
+  };
+}
+
 export function newGame(rng: () => number = Math.random): SurvivalState {
   const fighters: Fighter[] = [];
-  const player: Fighter = {
-    id: 0, name: 'Bạn', x: 0, y: 0, hp: PLAYER_HP, maxHp: PLAYER_HP, alive: true, bot: false, angle: 0,
-    weapon: 0, cool: 0, hitFlash: 0, kills: 0, thinkT: 0, tx: 0, ty: 0, strafe: 1, strafeT: 0, acc: 1, hue: '#3df5ff', speed: PLAYER_SPEED,
-  };
+  const player = makeFighter(0, 'Bạn', false, 0, 0, '#3df5ff', PLAYER_SPEED);
   fighters.push(player);
   for (let i = 0; i < BOTS; i++) {
     const a = (i / BOTS) * Math.PI * 2 + 0.4;
     const r = 620 + rng() * 520;
     const wpn = rng() < 0.45 ? 0 : rng() < 0.6 ? 1 : rng() < 0.7 ? 2 : 3;
-    fighters.push({
-      id: i + 1, name: BOT_NAMES[i % BOT_NAMES.length], x: Math.cos(a) * r, y: Math.sin(a) * r,
-      hp: BOT_HP, maxHp: BOT_HP, alive: true, bot: true, angle: a + Math.PI, weapon: wpn, cool: 0.8 + rng(),
-      hitFlash: 0, kills: 0, thinkT: rng() * 0.4, tx: Math.cos(a) * r * 0.5, ty: Math.sin(a) * r * 0.5,
-      strafe: rng() < 0.5 ? -1 : 1, strafeT: 1 + rng() * 2, acc: 0.5 + rng() * 0.34, hue: BOT_HUES[i % BOT_HUES.length],
-      speed: BOT_SPEED + rng() * 20,
-    });
+    const f = makeFighter(i + 1, BOT_NAMES[i % BOT_NAMES.length], true, Math.cos(a) * r, Math.sin(a) * r, BOT_HUES[i % BOT_HUES.length], BOT_SPEED + rng() * 20);
+    f.angle = a + Math.PI;
+    f.weapon = wpn;
+    f.cool = 0.8 + rng();
+    f.thinkT = rng() * 0.4;
+    f.tx = Math.cos(a) * r * 0.5;
+    f.ty = Math.sin(a) * r * 0.5;
+    f.strafe = rng() < 0.5 ? -1 : 1;
+    f.strafeT = 1 + rng() * 2;
+    f.acc = 0.5 + rng() * 0.34;
+    fighters.push(f);
   }
   return {
-    fighters, bullets: [], pickups: [],
+    phase: 'play', dropX: 0, dropY: 0,
+    fighters, bullets: [], pickups: [], obstacles: makeObstacles(rng), walls: [],
     zone: { r: ZONE_RADII[0], stage: 0, wait: ZONE_WAIT, shrink: ZONE_SHRINK, shrinking: false, done: false },
     feed: [], time: 0, over: false, won: false, rank: 0, kills: 0, nextId: 1, shots: 0, playerHitsTaken: 0,
   };
+}
+
+/** vào pha nhảy dù: người chơi chọn điểm hạ cánh rồi gọi landAt */
+export function beginDrop(s: SurvivalState): void {
+  s.phase = 'drop';
+  s.dropX = 0;
+  s.dropY = 0;
+  s.pickups.length = 0;
+  s.bullets.length = 0;
+}
+
+/** rải loot khắp đảo: thuốc, súng 4 bậc, giáp, mũ, tường băng, và 2 món cạnh mỗi nhà */
+export function spawnLoot(s: SurvivalState, rng: () => number, count = 46): void {
+  for (let i = 0; i < count; i++) {
+    const r = rng();
+    let kind: PickupKind;
+    let tier = 1;
+    if (r < 0.24) kind = 'med';
+    else if (r < 0.58) {
+      kind = 'gun';
+      const t = rng();
+      tier = t < 0.3 ? 0 : t < 0.62 ? 1 : t < 0.88 ? 2 : 3;
+    } else if (r < 0.7) {
+      kind = 'armor';
+      tier = rng() < 0.55 ? 1 : rng() < 0.72 ? 2 : 3;
+    } else if (r < 0.82) {
+      kind = 'helmet';
+      tier = rng() < 0.55 ? 1 : rng() < 0.8 ? 2 : 3;
+    } else if (r < 0.92) kind = 'wall';
+    else {
+      kind = 'gun';
+      tier = rng() < 0.5 ? 2 : 3;
+    }
+    const x = (rng() * 2 - 1) * (HALF - 90);
+    const y = (rng() * 2 - 1) * (HALF - 90);
+    s.pickups.push({ id: s.nextId++, kind, x, y, t: 0, tier });
+  }
+  for (const o of s.obstacles) {
+    for (let k = 0; k < 2; k++) {
+      const r = rng();
+      const kind: PickupKind = r < 0.38 ? 'gun' : r < 0.62 ? 'med' : r < 0.78 ? 'armor' : r < 0.92 ? 'helmet' : 'wall';
+      const tier = kind === 'gun' ? Math.floor(rng() * 4) : kind === 'armor' || kind === 'helmet' ? 1 + Math.floor(rng() * 2) : 1;
+      s.pickups.push({
+        id: s.nextId++, kind, t: 0, tier,
+        x: clamp(o.x + o.w + 26, -HALF + 20, HALF - 20),
+        y: clamp(o.y + rng() * o.h, -HALF + 20, HALF - 20),
+      });
+    }
+  }
+}
+
+/** hạ cánh tại (x, y): đặt người chơi, dàn máy ra khắp đảo, rải loot, bắt đầu trận */
+export function landAt(s: SurvivalState, x: number, y: number, rng: () => number = Math.random): void {
+  if (s.phase !== 'drop') return;
+  const p = s.fighters[0];
+  p.x = clamp(x, -HALF + 60, HALF - 60);
+  p.y = clamp(y, -HALF + 60, HALF - 60);
+  for (const f of s.fighters) {
+    if (!f.bot) continue;
+    let fx = f.x, fy = f.y;
+    for (let tries = 0; tries < 30; tries++) {
+      const a = rng() * Math.PI * 2;
+      const rr = 280 + Math.sqrt(rng()) * (HALF * 0.82 - 280);
+      fx = clamp(Math.cos(a) * rr, -HALF + 40, HALF - 40);
+      fy = clamp(Math.sin(a) * rr, -HALF + 40, HALF - 40);
+      if (Math.hypot(fx - p.x, fy - p.y) > 340) break;
+    }
+    f.x = fx;
+    f.y = fy;
+  }
+  spawnLoot(s, rng);
+  s.phase = 'play';
 }
 
 export function aliveCount(s: SurvivalState): number {
@@ -174,6 +337,46 @@ export function aimAngle(x1: number, y1: number, x2: number, y2: number): number
   return Math.atan2(y2 - y1, x2 - x1);
 }
 
+/** món đồ này có ích với đấu thủ không (máy dùng để quyết định có đi nhặt) */
+export function useful(f: Fighter, p: Pickup): boolean {
+  switch (p.kind) {
+    case 'med': return f.hp < f.maxHp * 0.9;
+    case 'gun': return clamp(p.tier ?? f.weapon + 1, 0, WEAPONS.length - 1) > f.weapon;
+    case 'armor': return armorPool(p.tier ?? 1) > f.armorMax;
+    case 'helmet': return clamp(p.tier ?? 1, 0, 3) > f.helmet;
+    case 'wall': return f.walls < 3;
+  }
+}
+
+/** nhặt một món đồ; trả về loại đồ đã nhặt */
+export function applyPickup(f: Fighter, p: Pickup): PickupKind {
+  switch (p.kind) {
+    case 'med':
+      f.hp = Math.min(f.maxHp, f.hp + MED_HEAL);
+      break;
+    case 'gun': {
+      const tier = clamp(p.tier ?? f.weapon + 1, 0, WEAPONS.length - 1);
+      if (tier > f.weapon) f.weapon = tier;
+      break;
+    }
+    case 'armor': {
+      const pool = armorPool(p.tier ?? 1);
+      if (pool > f.armorMax) {
+        f.armorMax = pool;
+        f.armor = pool;
+      }
+      break;
+    }
+    case 'helmet':
+      f.helmet = Math.max(f.helmet, clamp(p.tier ?? 1, 0, 3));
+      break;
+    case 'wall':
+      f.walls = Math.min(3, f.walls + 1);
+      break;
+  }
+  return p.kind;
+}
+
 function spawnBullets(s: SurvivalState, f: Fighter, angle: number, spreadMult: number, rng: () => number): void {
   const w = WEAPONS[f.weapon];
   for (let i = 0; i < w.pellets; i++) {
@@ -189,8 +392,13 @@ function spawnBullets(s: SurvivalState, f: Fighter, angle: number, spreadMult: n
 
 function dropLoot(s: SurvivalState, f: Fighter, rng: () => number): void {
   const r = rng();
-  if (r < 0.52) s.pickups.push({ id: s.nextId++, kind: 'med', x: f.x + (rng() - 0.5) * 24, y: f.y + (rng() - 0.5) * 24, t: 0 });
-  else if (r < 0.86) s.pickups.push({ id: s.nextId++, kind: 'gun', x: f.x + (rng() - 0.5) * 24, y: f.y + (rng() - 0.5) * 24, t: 0 });
+  const ox = (rng() - 0.5) * 24, oy = (rng() - 0.5) * 24;
+  const id = s.nextId++;
+  if (r < 0.42) s.pickups.push({ id, kind: 'med', x: f.x + ox, y: f.y + oy, t: 0 });
+  else if (r < 0.64) s.pickups.push({ id, kind: 'gun', tier: Math.floor(rng() * 4), x: f.x + ox, y: f.y + oy, t: 0 });
+  else if (r < 0.78) s.pickups.push({ id, kind: 'armor', tier: rng() < 0.6 ? 1 : 2, x: f.x + ox, y: f.y + oy, t: 0 });
+  else if (r < 0.88) s.pickups.push({ id, kind: 'helmet', tier: rng() < 0.6 ? 1 : 2, x: f.x + ox, y: f.y + oy, t: 0 });
+  else if (r < 0.96) s.pickups.push({ id, kind: 'wall', x: f.x + ox, y: f.y + oy, t: 0 });
 }
 
 function killFighter(s: SurvivalState, f: Fighter, killer: Fighter | null, rng: () => number, reason: 'shot' | 'zone'): void {
@@ -235,10 +443,46 @@ export function advanceZone(z: Zone, dt: number): boolean {
   return false;
 }
 
+/** đấu thủ f bị trúng đạn: khiên → giáp → mũ → máu; trả về true nếu hết máu */
+function hitByBullet(s: SurvivalState, f: Fighter, dmg: number, ev: StepEvents): boolean {
+  let d = dmg;
+  if (f.shield > 0) {
+    const ab = Math.min(f.shield, d);
+    f.shield -= ab;
+    d -= ab;
+  }
+  if (d > 0 && f.armor > 0) {
+    const ab = Math.min(f.armor, d * 0.5);
+    f.armor -= ab;
+    d -= ab;
+  }
+  if (d > 0 && f.helmet > 0) d *= Math.max(0.5, 1 - f.helmet * 0.12);
+  f.hp -= d;
+  f.hitFlash = 0.18;
+  if (f.id === 0 && d > 0.5) {
+    ev.playerHurt = true;
+    s.playerHitsTaken += 1;
+  }
+  return f.hp <= 0;
+}
+
+function boxHit(b: Box, x: number, y: number, pad: number): boolean {
+  return x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad;
+}
+
+function blocked(s: SurvivalState, x: number, y: number): boolean {
+  for (const o of s.obstacles) if (boxHit(o, x, y, 2)) return true;
+  for (const w of s.walls) if (boxHit(w, x, y, 2)) return true;
+  return false;
+}
+
 /** một bước mô phỏng; `dt` giây. */
 export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => number = Math.random): StepEvents {
-  const ev: StepEvents = { playerShot: false, playerHit: false, playerHurt: false, playerKilled: false, picked: '', phaseUp: false, zoneHit: false, died: false, won: false };
-  if (s.over) return ev;
+  const ev: StepEvents = {
+    playerShot: false, playerHit: false, playerHurt: false, playerKilled: false, picked: '', phaseUp: false,
+    zoneHit: false, died: false, won: false, skillUsed: false, wallUsed: false,
+  };
+  if (s.over || s.phase !== 'play') return ev;
   s.time += dt;
   const z = s.zone;
   if (advanceZone(z, dt)) ev.phaseUp = true;
@@ -246,14 +490,38 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
   const player = s.fighters[0];
   const zr2 = z.r * z.r;
 
-  // ---------- người chơi di chuyển ----------
+  // ---------- người chơi: kỹ năng, tường băng, di chuyển ----------
   if (player.alive) {
+    if (player.skillCd > 0) player.skillCd = Math.max(0, player.skillCd - dt);
+    if (inp.skill && player.skillCd <= 0) {
+      const ch = CHARACTERS[clamp(player.charId, 0, CHARACTERS.length - 1)];
+      if (ch.id === 'alok') {
+        player.hp = Math.min(player.maxHp, player.hp + 45);
+        player.speedT = Math.max(player.speedT, 4);
+      } else if (ch.id === 'kelly') {
+        player.speedT = Math.max(player.speedT, 3.5);
+      } else {
+        player.shield = Math.max(player.shield, 60);
+      }
+      player.skillCd = ch.cd;
+      ev.skillUsed = true;
+    }
+    // tường băng đặt phía sau lưng theo hướng ngắm để không chặn đạn của chính mình
+    if (inp.wall && player.walls > 0) {
+      const wx = clamp(player.x - Math.cos(player.angle) * 76 - WALL_SIZE / 2, -HALF, HALF - WALL_SIZE);
+      const wy = clamp(player.y - Math.sin(player.angle) * 76 - WALL_SIZE / 2, -HALF, HALF - WALL_SIZE);
+      s.walls.push({ id: s.nextId++, x: wx, y: wy, w: WALL_SIZE, h: WALL_SIZE, t: WALL_TTL, own: player.id });
+      player.walls--;
+      ev.wallUsed = true;
+    }
     const len = Math.hypot(inp.mx, inp.my);
     if (len > 0.05) {
       const k = Math.min(1, len);
-      player.x = clamp(player.x + (inp.mx / len) * k * player.speed * dt, -HALF, HALF);
-      player.y = clamp(player.y + (inp.my / len) * k * player.speed * dt, -HALF, HALF);
+      const boost = player.speedT > 0 ? (CHARACTERS[clamp(player.charId, 0, 2)].id === 'kelly' ? 1.6 : 1.25) : 1;
+      player.x = clamp(player.x + (inp.mx / len) * k * player.speed * boost * dt, -HALF, HALF);
+      player.y = clamp(player.y + (inp.my / len) * k * player.speed * boost * dt, -HALF, HALF);
     }
+    if (player.speedT > 0) player.speedT = Math.max(0, player.speedT - dt);
     // tự ngắm mục tiêu gần nhất trong tầm
     const w = WEAPONS[player.weapon];
     const target = nearestEnemy(s, player, w.range);
@@ -264,7 +532,7 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
     }
   }
 
-  // ---------- máy: di chuyển + ngắm + bắn ----------
+  // ---------- máy: đi nhặt đồ, di chuyển + ngắm + bắn ----------
   for (const f of s.fighters) {
     if (!f.alive || !f.bot) continue;
     const w = WEAPONS[f.weapon];
@@ -277,11 +545,31 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
       f.strafe = -f.strafe;
       f.strafeT = 1.2 + rng() * 2;
     }
-    // ngoài vòng bo thì chạy về giữa
-    if (distC > z.r * 0.86 && distC > 1) {
+    const outside = distC > z.r * 0.86 && distC > 1;
+    // tìm món đồ gần nhất có ích
+    let want: Pickup | null = null;
+    let wantD2 = Infinity;
+    if (!outside) {
+      for (const p of s.pickups) {
+        if (!useful(f, p)) continue;
+        const d2 = (p.x - f.x) ** 2 + (p.y - f.y) ** 2;
+        if (d2 < 400 * 400 && d2 < wantD2) {
+          wantD2 = d2;
+          want = p;
+        }
+      }
+    }
+    const targetD2 = target ? (target.x - f.x) ** 2 + (target.y - f.y) ** 2 : Infinity;
+    const lowHp = f.hp < f.maxHp * 0.5;
+    if (outside) {
       f.tx = dxc / distC;
       f.ty = dyc / distC;
       f.thinkT = 0.2;
+    } else if (want && (!target || lowHp || wantD2 < targetD2 * 0.5)) {
+      const dx = want.x - f.x, dy = want.y - f.y;
+      const d = Math.hypot(dx, dy) || 1;
+      f.tx = dx / d;
+      f.ty = dy / d;
     } else if (target) {
       const dx = target.x - f.x, dy = target.y - f.y;
       const d = Math.hypot(dx, dy) || 1;
@@ -297,9 +585,8 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
         f.tx = (-dy / d) * f.strafe;
         f.ty = (dx / d) * f.strafe;
       }
-      f.angle = aimAngle(f.x, f.y, target.x, target.y);
     } else {
-      if (f.thinkT <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 40) {
+      if (f.thinkT <= 0 || Math.hypot((f.tx) - f.x, (f.ty) - f.y) < 40) {
         // chọn điểm ngẫu nhiên trong vòng bo
         const a = rng() * Math.PI * 2;
         const rr = Math.sqrt(rng()) * Math.max(60, z.r * 0.75);
@@ -315,17 +602,35 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
     f.x = clamp(f.x + f.tx * f.speed * dt, -HALF, HALF);
     f.y = clamp(f.y + f.ty * f.speed * dt, -HALF, HALF);
     if (f.thinkT <= 0) f.thinkT = 2;
-    // bắn
-    f.cool -= dt;
-    if (target && f.cool <= 0) {
-      const d = Math.hypot(target.x - f.x, target.y - f.y);
-      const maxR = Math.min(w.range, target.id === 0 ? 640 : 520);
-      if (d <= maxR) {
-        const acc = target.id === 0 ? f.acc : f.acc * 0.72;
-        const err = rng() < 1 - acc ? (rng() - 0.5) * 0.5 : 0;
-        spawnBullets(s, f, f.angle + err, 1, rng);
+    // ngắm + bắn
+    if (target) {
+      f.angle = aimAngle(f.x, f.y, target.x, target.y);
+      f.cool -= dt;
+      if (f.cool <= 0) {
+        const d = Math.hypot(target.x - f.x, target.y - f.y);
+        const maxR = Math.min(w.range, target.id === 0 ? 640 : 520);
+        if (d <= maxR) {
+          const acc = target.id === 0 ? f.acc : f.acc * 0.72;
+          const err = rng() < 1 - acc ? (rng() - 0.5) * 0.5 : 0;
+          spawnBullets(s, f, f.angle + err, 1, rng);
+        }
       }
     }
+    // nhặt đồ
+    for (let i = s.pickups.length - 1; i >= 0; i--) {
+      const p = s.pickups[i];
+      const dx = p.x - f.x, dy = p.y - f.y;
+      if (dx * dx + dy * dy <= (PICK_R + FIGHTER_R) ** 2) {
+        applyPickup(f, p);
+        s.pickups.splice(i, 1);
+      }
+    }
+  }
+
+  // ---------- tường băng hết hạn ----------
+  for (let i = s.walls.length - 1; i >= 0; i--) {
+    s.walls[i].t -= dt;
+    if (s.walls[i].t <= 0) s.walls.splice(i, 1);
   }
 
   // ---------- đạn ----------
@@ -335,20 +640,15 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
     b.y += b.vy * dt;
     b.life -= dt;
     let dead = b.life <= 0 || Math.abs(b.x) > HALF + 80 || Math.abs(b.y) > HALF + 80;
+    if (!dead && blocked(s, b.x, b.y)) dead = true;
     if (!dead) {
       for (const f of s.fighters) {
         if (!f.alive || f.id === b.own) continue;
         const dx = f.x - b.x, dy = f.y - b.y;
         if (dx * dx + dy * dy <= FIGHTER_R * FIGHTER_R) {
-          f.hp -= b.dmg;
-          f.hitFlash = 0.18;
-          if (f.id === 0) {
-            ev.playerHurt = true;
-            s.playerHitsTaken += 1;
-          } else if (b.own === 0) {
-            ev.playerHit = true;
-          }
-          if (f.hp <= 0) {
+          const lethal = hitByBullet(s, f, b.dmg, ev);
+          if (f.id !== 0 && b.own === 0 && !lethal) ev.playerHit = true;
+          if (lethal) {
             const killer = s.fighters.find((k) => k.id === b.own) ?? null;
             const wasBot = f.bot;
             killFighter(s, f, killer, rng, 'shot');
@@ -363,7 +663,7 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
     if (dead) s.bullets.splice(i, 1);
   }
 
-  // ---------- vòng bo gây sát thương ----------
+  // ---------- vòng bo gây sát thương (bỏ qua giáp và khiên) ----------
   for (const f of s.fighters) {
     if (!f.alive) continue;
     f.hitFlash = Math.max(0, f.hitFlash - dt);
@@ -378,20 +678,14 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
     }
   }
 
-  // ---------- nhặt đồ ----------
+  // ---------- người chơi nhặt đồ ----------
   for (let i = s.pickups.length - 1; i >= 0; i--) {
     const p = s.pickups[i];
     p.t += dt;
     if (!player.alive) continue;
     const dx = p.x - player.x, dy = p.y - player.y;
     if (dx * dx + dy * dy <= (PICK_R + FIGHTER_R) ** 2) {
-      if (p.kind === 'med') {
-        player.hp = Math.min(player.maxHp, player.hp + 35);
-        ev.picked = 'med';
-      } else {
-        player.weapon = Math.min(WEAPONS.length - 1, player.weapon + 1);
-        ev.picked = 'gun';
-      }
+      ev.picked = applyPickup(player, p);
       s.pickups.splice(i, 1);
     }
   }
@@ -423,6 +717,7 @@ export function rankLabel(rank: number): string {
   if (rank === 1) return 'Vô địch đảo!';
   if (rank <= 3) return 'Trụ lại tới top 3';
   if (rank <= 5) return 'Chiến binh dày dạn';
+  if (rank <= 10) return 'Tay súng cứng cựa';
   return 'Tân binh tập sự';
 }
 

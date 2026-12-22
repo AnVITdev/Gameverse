@@ -148,11 +148,11 @@
       "popularity": 69
     },
     {
-      "id": "survival", "title": "Đảo Sinh Tồn", "emoji": "🏝️", "file": "sinh-ton.html", "href": "./survival.html",
-      "genres": ["hanh-dong", "sinh-ton", "ban-sung"], "tags": ["sinh tồn", "battle royale", "bắn súng", "freefire"],
-      "desc": "8 đấu thủ trên đảo, bạn cùng 7 đối thủ máy. Bắn tự động vào mục tiêu gần nhất, nhặt thuốc và súng nâng cấp, chạy vào vòng bo đang thu nhỏ để trụ lại cuối cùng.",
-      "meta": ["👤 1 người", "🤖 7 máy", "🟣 Vòng bo", "🏆 Xếp hạng"],
-      "badge": "🏝️ Sinh tồn", "popularity": 92
+      "id": "survival", "title": "Free Fire: Đảo Sinh Tồn", "emoji": "🔥", "file": "sinh-ton.html", "href": "./survival.html",
+      "genres": ["hanh-dong", "sinh-ton", "ban-sung"], "tags": ["sinh tồn", "battle royale", "bắn súng", "freefire", "nhảy dù"],
+      "desc": "Battle royale 16 đấu thủ: nhảy dù chọn điểm hạ cánh, loot súng 4 bậc, áo giáp, mũ bảo hiểm, túi cứu thương và tường băng, 3 nhân vật có kỹ năng chủ động (Alok, Kelly, Chrono), nhà che đạn, máy biết nhặt đồ và né bo, vòng bo 5 pha thu nhỏ, bản đồ nhỏ và kill-feed.",
+      "meta": ["👤 1 người", "🤖 15 máy", "🪂 Nhảy dù", "🦺 Giáp / mũ"],
+      "badge": "🔥 Flagship", "popularity": 96, "flagship": "freefire"
     }
   ]
 }
