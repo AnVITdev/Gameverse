@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, starsFor, cellKey } from '../src/games/sokoban/logic';
+import { LEVELS, starsFor, cellKey, hintMove } from '../src/games/sokoban/logic';
 
 // Small Sokoban solver (BFS over pushes, player position normalised to its reachable region).
 function solvable(map: string[], cap = 120000): { ok: boolean; pushes: number; states: number } {
@@ -91,8 +91,8 @@ function solvable(map: string[], cap = 120000): { ok: boolean; pushes: number; s
 }
 
 describe('sokoban levels', () => {
-  it('has 8 levels with one player, equal boxes and goals', () => {
-    expect(LEVELS.length).toBe(8);
+  it('has 20 levels with one player, equal boxes and goals', () => {
+    expect(LEVELS.length).toBe(20);
     for (const [i, lv] of LEVELS.entries()) {
       const flat = lv.map.join('');
       expect((flat.match(/@/g) ?? []).length + (flat.match(/\+/g) ?? []).length, `level ${i + 1} player`).toBe(1);
@@ -104,7 +104,7 @@ describe('sokoban levels', () => {
     }
   });
 
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < LEVELS.length; i++) {
     it(`level ${i + 1} (${LEVELS[i].name}) is solvable`, () => {
       const res = solvable(LEVELS[i].map);
       expect(res.ok, `level ${i + 1} not solvable within ${res.states} states`).toBe(true);
@@ -113,4 +113,27 @@ describe('sokoban levels', () => {
       expect(res.pushes).toBeLessThanOrEqual(LEVELS[i].par * 3 + 10);
     }, 20000);
   }
+});
+
+describe('hintMove', () => {
+  it('returns a move for an unsolved level', () => {
+    const lv = LEVELS[0];
+    const H = lv.map.length;
+    const W = Math.max(...lv.map.map((r) => r.length));
+    const walls = new Set<number>();
+    const goals = new Set<number>();
+    const boxes: { x: number; y: number }[] = [];
+    let px = 0, py = 0;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const ch = lv.map[y][x] ?? ' ';
+        if (ch === '#') walls.add(y * W + x);
+        else if (ch === '.' || ch === '*' || ch === '+') goals.add(y * W + x);
+        if (ch === '$' || ch === '*') boxes.push({ x, y });
+        if (ch === '@' || ch === '+') { px = x; py = y; }
+      }
+    }
+    const m = hintMove(walls, goals, boxes, px, py, W, H, 20000);
+    expect(m).not.toBeNull();
+  }, 20000);
 });

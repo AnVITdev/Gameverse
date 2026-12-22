@@ -3,7 +3,7 @@ import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, randInt, choice, backdrop, easeOutCubic, rand,
 } from '../../engine/core';
-import { LevelDef, LEVELS, starsFor, cellKey } from './logic';
+import { LevelDef, LEVELS, starsFor, cellKey, hintMove } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
 import { BG } from './bg';
@@ -56,7 +56,8 @@ export function mount(host: HTMLElement, standalone = false) {
 
   const undoBtn: Rect = { x: 1010, y: 108, w: 240, h: 48 };
   const restartBtn: Rect = { x: 1010, y: 166, w: 240, h: 48 };
-  const levelsBtn: Rect = { x: 1010, y: 224, w: 240, h: 48 };
+  const hintBtn: Rect = { x: 1010, y: 282, w: 240, h: 48 };
+  const levelsBtn: Rect = { x: 1010, y: 340, w: 240, h: 48 };
   const dpad: Record<string, Rect> = {
     up: { x: 1100, y: 384, w: 70, h: 62 },
     left: { x: 1030, y: 454, w: 70, h: 62 },
@@ -441,6 +442,7 @@ export function mount(host: HTMLElement, standalone = false) {
     // side buttons
     drawButton(ctx, undoBtn, '↶  Hoàn tác (U)', { hover: inRect(undoBtn, st.ptr.x, st.ptr.y), disabled: !g.undo.length || g.phase !== 'play', size: 16 });
     drawButton(ctx, restartBtn, '🔄  Chơi lại (R)', { hover: inRect(restartBtn, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
+    drawButton(ctx, hintBtn, '💡  Gợi ý 1 bước', { hover: inRect(hintBtn, st.ptr.x, st.ptr.y), color: ['#8a6a1f', '#c99a2a'], size: 16, disabled: g.phase !== 'play' });
     drawButton(ctx, levelsBtn, '📋  Chọn màn', { hover: inRect(levelsBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
 
     // dpad
@@ -496,15 +498,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
     ctx.fillStyle = '#ffd166';
     ctx.font = `800 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('SOKOBAN · 8 MÀN · ĐẨY HẾT THÙNG VÀO Ô SÁNG', W / 2, y + 104);
+    ctx.fillText(`SOKOBAN · ${LEVELS.length} MÀN · ĐẨY HẾT THÙNG VÀO Ô SÁNG`, W / 2, y + 104);
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('Điều khiển: phím mũi tên / WASD, U hoặc Z: hoàn tác, R: chơi lại. Bạn chỉ đẩy được, không kéo!', W / 2, y + 138);
     // level grid 4x2
     for (let i = 0; i < LEVELS.length; i++) {
-      const col = i % 4, row = (i / 4) | 0;
-      const bw = 190, bh = 170;
-      const bx = x + 50 + col * (bw + 20), by = y + 168 + row * (bh + 20);
+      const col = i % 5, row = Math.floor(i / 5);
+      const bw = 160, bh = 120;
+      const bx = x + 40 + col * (bw + 12), by = y + 168 + row * (bh + 12);
       const r: Rect = { x: bx, y: by, w: bw, h: bh };
       const hov = inRect(r, st.ptr.x, st.ptr.y);
       glass(ctx, bx, by, bw, bh, 18, {
@@ -630,6 +632,10 @@ export function mount(host: HTMLElement, standalone = false) {
       else if (st.pressed.has('ArrowLeft') || st.pressed.has('a')) move(-1, 0);
       else if (st.pressed.has('ArrowRight') || st.pressed.has('d')) move(1, 0);
       if (st.pressed.has('u') || st.pressed.has('z')) undo();
+      if (st.pressed.has('h')) {
+        const hm = hintMove(g.walls, g.goals, g.boxes, g.px, g.py, g.w, g.h);
+        if (hm) move(hm[0], hm[1]);
+      }
       if (st.pressed.has('r')) loadLevel(g.level);
       if (st.pressed.has('Escape')) g.phase = 'menu';
     } else if (g.phase === 'menu') {
@@ -645,8 +651,8 @@ export function mount(host: HTMLElement, standalone = false) {
     for (const c of st.clicks) {
       if (g.phase === 'menu') {
         for (let i = 0; i < LEVELS.length; i++) {
-          const col = i % 4, row = (i / 4) | 0;
-          const r: Rect = { x: (W - 900) / 2 + 50 + col * 210, y: (H - 610) / 2 + 168 + row * 190, w: 190, h: 170 };
+          const col = i % 5, row = Math.floor(i / 5);
+          const r: Rect = { x: (W - 900) / 2 + 40 + col * 172, y: (H - 610) / 2 + 168 + row * 132, w: 160, h: 120 };
           if (inRect(r, c.x, c.y)) {
             loadLevel(i);
             break;
@@ -661,6 +667,11 @@ export function mount(host: HTMLElement, standalone = false) {
         continue;
       }
       if (inRect(undoBtn, c.x, c.y)) undo();
+      else if (inRect(hintBtn, c.x, c.y)) {
+        const hm = hintMove(g.walls, g.goals, g.boxes, g.px, g.py, g.w, g.h);
+        if (hm) move(hm[0], hm[1]);
+        else sfx.tone(160, 0.05, 'square', 0.06);
+      }
       else if (inRect(restartBtn, c.x, c.y)) loadLevel(g.level);
       else if (inRect(levelsBtn, c.x, c.y)) g.phase = 'menu';
       else if (inRect(dpad.up, c.x, c.y)) move(0, -1);
