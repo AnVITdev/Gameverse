@@ -1358,7 +1358,12 @@ export function mount(host: HTMLElement, standalone = false) {
     render(t);
     st.endFrame();
   });
-  void stop;
+  return () => {
+    stop();
+    sfx.drone(false);
+    fx.dispose();
+    st.destroy();
+  };
   void store;
   void fmt;
   void Particles;

@@ -649,6 +649,9 @@ export function mount(host: HTMLElement, standalone = false) {
     st.endFrame();
   });
 
-  // cleanup hook (not strictly needed)
-  void stop;
+  return () => {
+    stop();
+    fx.dispose();
+    st.destroy();
+  };
 }

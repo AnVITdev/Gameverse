@@ -757,7 +757,11 @@ export function mount(host: HTMLElement, standalone = false) {
     });
     st.endFrame();
   });
-  void stop;
+  return () => {
+    stop();
+    fx.dispose();
+    st.destroy();
+  };
   void store;
   void fmt;
   void choice;
