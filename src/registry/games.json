@@ -29,6 +29,13 @@
       "badge": "⚔️ Flagship", "popularity": 97, "flagship": "warrior-h5"
     },
     {
+      "id": "pubg", "title": "PUBG: Chiến Trường Sinh Tồn", "emoji": "🎯", "file": "pubg-chien-truong.html", "href": "./pubg.html",
+      "genres": ["ban-sung", "sinh-ton", "hanh-dong"], "tags": ["pubg", "battle royale", "sinh tồn", "bắn súng", "top-down"],
+      "desc": "Battle royale chiến thuật góc nhìn từ trên xuống: bản đồ 2400m chia 4 vùng (Khu Phố Cổ, Kho Vũ Khí, đường mòn, đồng cỏ), 5 loại súng với đạn đạo riêng (tốc độ, tầm xa, độ giật, độ toả), 4 phụ kiện (ống ngắm, giảm thanh, băng mở rộng, báng chống giật), nạp đạn/đổi súng, stamina chạy nước rút, bo 5 pha, 15 đối thủ AI biết nghe tiếng súng, tìm chỗ nấp, hồi máu và chạy bo, minimap ping tiếng súng, kill-feed.",
+      "meta": ["👤 1 người · 15 máy", "🗺️ 4 vùng địa hình", "🔫 5 súng · 4 phụ kiện", "🎧 AI nghe tiếng súng"],
+      "badge": "🎯 Flagship", "popularity": 99, "flagship": "pubg"
+    },
+    {
       "id": "horror", "title": "Ánh Sáng Cuối Đường", "emoji": "🔦", "file": "anh-sang-cuoi-duong.html", "href": "./horror.html",
       "genres": ["kinh-di", "hanh-dong"], "tags": ["sinh tồn", "mê cung", "kinh dị"],
       "desc": "Mê cung ngẫu nhiên, đèn pin có bóng đổ thật, quái vật đánh hơi theo tiếng bước chân. Tìm đủ 3 Ấn, giữ pin và chạy tới cửa thoát trước khi nỗi sợ nuốt chửng bạn.",

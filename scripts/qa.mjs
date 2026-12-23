@@ -34,6 +34,16 @@ const SCRIPTS = {
     { key: 'k' }, { wait: 300 }, { key: 'w' }, { wait: 350 }, { key: 'q' }, { wait: 600 }, { shot: 'warrior-ult' },
     { hold: 'j', ms: 600 }, { wait: 300 }, { shot: 'warrior-late' },
   ],
+  pubg: [
+    { wait: 600 }, { shot: 'pubg-menu' },
+    { click: [640, 610] }, { wait: 900 }, { shot: 'pubg-play' },
+    { hold: 'd', ms: 500 }, { up: 'd' },
+    { click: [900, 300] }, { wait: 250 }, { shot: 'pubg-aim' },
+    { hold: ' ', ms: 900 }, { wait: 300 }, { shot: 'pubg-fight' },
+    { key: 'r' }, { wait: 600 }, { key: 'q' }, { wait: 250 }, { key: 'h' }, { wait: 400 },
+    { hold: 'Shift', ms: 500 }, { hold: 'a', ms: 600 }, { up: 'a' },
+    { key: 'c' }, { wait: 200 }, { hold: ' ', ms: 800 }, { wait: 400 }, { shot: 'pubg-late' },
+  ],
   hub: [
     { wait: 700 }, { shot: 'hub-top' },
     { clickSel: '.chip[data-filter="kinh-di"]' }, { wait: 300 }, { shot: 'hub-filter' },

@@ -14,7 +14,7 @@
 - [x] `moba`: 3 lane, trụ, nhà chính, lính, rừng/bùa, 3 tướng Q/W/E/R, AI, trang bị, minimap + 12 test (PLAYABLE)
 - [ ] `moba` P2: thêm tướng thứ 4, cơ chế hồi sinh trụ phụ, thông báo rung màn khi bị đánh
 - [x] `warrior-h5`: combo 3 đòn, dash i-frame, nộ khí/ulti, 6 đợt + 2 boss pattern, nâng cấp, rớt đồ, bậc chiến binh, lưu tiến trình + 24 test (PLAYABLE)
-- [ ] `pubg`: bản đồ vùng địa hình, đạn đạo/recoil/spread, phụ kiện súng, stamina, AI nghe tiếng súng + test
+- [x] `pubg`: bản đồ 4 vùng địa hình, đạn đạo/tốc độ/tầm/độ giật/độ toả, 4 phụ kiện súng, nạp/đổi súng, stamina chạy nước rút, bo 5 pha, AI nghe tiếng súng/tìm chỗ nấp/hồi máu, minimap ping, kill-feed + 32 test (PLAYABLE)
 - [ ] `gta6`: thành phố chunk, ngày/đêm neon, giao thông/người đi bộ, lái xe drift, Wanted 1–5, nhiệm vụ, minimap + test
 
 ## P2 — Dây chuyền Casual (mục tiêu +6–12 game)
