@@ -294,107 +294,143 @@ export function mount(host: HTMLElement, standalone = false) {
   });
 
   // ---------- WORLD DRAW ----------
-  function drawWorld(t: number) {
-    const s = g.s;
-    // ---------- mặt đất: cỏ mảng + bụi cỏ + hoa rải theo ô ----------
-    const gr = ctx.createLinearGradient(0, 0, WORLD, WORLD);
+    // ---------- nền tĩnh (cỏ + sông + đường đất) vẽ 1 lần vào canvas phụ 1600×1600 ----------
+  let groundCache: HTMLCanvasElement | null = null;
+
+  function buildGround(): HTMLCanvasElement {
+    const cv = document.createElement('canvas');
+    cv.width = WORLD;
+    cv.height = WORLD;
+    const c = cv.getContext('2d')!;
+    // mặt đất: cỏ mảng + bụi cỏ + hoa rải theo ô
+    const gr = c.createLinearGradient(0, 0, WORLD, WORLD);
     gr.addColorStop(0, '#14301f');
     gr.addColorStop(0.45, '#10261c');
     gr.addColorStop(1, '#0b1b19');
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, WORLD, WORLD);
+    c.fillStyle = gr;
+    c.fillRect(0, 0, WORLD, WORLD);
     const cell = 120;
     for (let gx = 0; gx < WORLD / cell; gx++) {
       for (let gy = 0; gy < WORLD / cell; gy++) {
         const h = hash2(gx, gy);
         if (h < 0.55) {
-          ctx.fillStyle = `rgba(70,140,90,${0.05 + h * 0.1})`;
-          rr(ctx, gx * cell + h * 44, gy * cell + hash2(gy, gx) * 44, 84, 52, 22);
-          ctx.fill();
+          c.fillStyle = `rgba(70,140,90,${0.05 + h * 0.1})`;
+          rr(c, gx * cell + h * 44, gy * cell + hash2(gy, gx) * 44, 84, 52, 22);
+          c.fill();
         }
-        ctx.fillStyle = `rgba(160,210,140,${0.08 + h * 0.07})`;
+        c.fillStyle = `rgba(160,210,140,${0.08 + h * 0.07})`;
         for (let k = 0; k < 4; k++) {
           const px = gx * cell + hash2(gx * 5 + k, gy * 7) * cell;
           const py = gy * cell + hash2(gx * 3, gy * 11 + k) * cell;
-          ctx.fillRect(px, py, 2, 6);
+          c.fillRect(px, py, 2, 6);
         }
         if (h > 0.93) {
           const px = gx * cell + hash2(gx * 13, gy) * cell;
           const py = gy * cell + hash2(gy * 17, gx) * cell;
-          ctx.fillStyle = h > 0.97 ? 'rgba(255,214,120,.75)' : 'rgba(190,160,255,.7)';
-          ctx.beginPath();
-          ctx.arc(px, py, 2.6, 0, TAU);
-          ctx.fill();
+          c.fillStyle = h > 0.97 ? 'rgba(255,214,120,.75)' : 'rgba(190,160,255,.7)';
+          c.beginPath();
+          c.arc(px, py, 2.6, 0, TAU);
+          c.fill();
         }
       }
     }
-
-    // ---------- sông chéo: nước xanh + sóng chạy + bờ cỏ ----------
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(8,28,36,.9)';
-    ctx.lineWidth = 106;
-    ctx.beginPath(); ctx.moveTo(150, 150); ctx.lineTo(1450, 1450); ctx.stroke();
-    const riverGrad = ctx.createLinearGradient(150, 150, 1450, 1450);
+    // sông chéo: nước xanh + bờ cỏ (sóng vẽ động mỗi khung hình)
+    c.save();
+    c.lineCap = 'round';
+    c.strokeStyle = 'rgba(8,28,36,.9)';
+    c.lineWidth = 106;
+    c.beginPath();
+    c.moveTo(150, 150);
+    c.lineTo(1450, 1450);
+    c.stroke();
+    const riverGrad = c.createLinearGradient(150, 150, 1450, 1450);
     riverGrad.addColorStop(0, 'rgba(26,86,136,.96)');
     riverGrad.addColorStop(0.5, 'rgba(38,134,196,.96)');
     riverGrad.addColorStop(1, 'rgba(22,80,126,.96)');
-    ctx.strokeStyle = riverGrad;
-    ctx.lineWidth = 92;
-    ctx.beginPath(); ctx.moveTo(150, 150); ctx.lineTo(1450, 1450); ctx.stroke();
-    // gợn sóng
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(200,238,255,.35)';
-    ctx.setLineDash([26, 34]);
-    ctx.lineDashOffset = -t * 46;
-    ctx.beginPath(); ctx.moveTo(172, 128); ctx.lineTo(1472, 1428); ctx.stroke();
-    ctx.strokeStyle = 'rgba(150,215,255,.22)';
-    ctx.lineDashOffset = t * 38;
-    ctx.beginPath(); ctx.moveTo(128, 172); ctx.lineTo(1428, 1472); ctx.stroke();
-    ctx.setLineDash([]);
-    // bờ cỏ sáng hai bên
-    ctx.strokeStyle = 'rgba(180,225,150,.22)';
-    ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(112, 188); ctx.lineTo(1412, 1488); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(188, 112); ctx.lineTo(1488, 1412); ctx.stroke();
-    ctx.restore();
-
-    // ---------- 3 đường: đường đất có viền, lòng đường, vết bánh ----------
-    const lanes = s.lanes;
+    c.strokeStyle = riverGrad;
+    c.lineWidth = 92;
+    c.beginPath();
+    c.moveTo(150, 150);
+    c.lineTo(1450, 1450);
+    c.stroke();
+    c.strokeStyle = 'rgba(180,225,150,.22)';
+    c.lineWidth = 6;
+    c.beginPath();
+    c.moveTo(112, 188);
+    c.lineTo(1412, 1488);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(188, 112);
+    c.lineTo(1488, 1412);
+    c.stroke();
+    c.restore();
+    // 3 đường: đường đất có viền, lòng đường, vết bánh
+    const lanes = g.s.lanes;
     for (const lane of ['top', 'mid', 'bot'] as const) {
       const p = lanes[lane];
       const trace = () => {
-        ctx.beginPath();
-        ctx.moveTo(p[0].x, p[0].y);
-        for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+        c.beginPath();
+        c.moveTo(p[0].x, p[0].y);
+        for (let i = 1; i < p.length; i++) c.lineTo(p[i].x, p[i].y);
       };
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(18,26,18,.55)';
-      ctx.lineWidth = 112;
+      c.save();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.strokeStyle = 'rgba(18,26,18,.55)';
+      c.lineWidth = 112;
       trace();
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(122,108,74,.72)';
-      ctx.lineWidth = 98;
+      c.stroke();
+      c.strokeStyle = 'rgba(122,108,74,.72)';
+      c.lineWidth = 98;
       trace();
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(162,144,98,.55)';
-      ctx.lineWidth = 66;
+      c.stroke();
+      c.strokeStyle = 'rgba(162,144,98,.55)';
+      c.lineWidth = 66;
       trace();
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(88,76,48,.42)';
-      ctx.lineWidth = 5;
-      ctx.setLineDash([18, 26]);
-      ctx.lineDashOffset = -20;
+      c.stroke();
+      c.strokeStyle = 'rgba(88,76,48,.42)';
+      c.lineWidth = 5;
+      c.setLineDash([18, 26]);
+      c.lineDashOffset = -20;
       trace();
-      ctx.stroke();
+      c.stroke();
       trace();
-      ctx.lineDashOffset = 14;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
+      c.lineDashOffset = 14;
+      c.stroke();
+      c.setLineDash([]);
+      c.restore();
     }
+    return cv;
+  }
+
+  function drawWorld(t: number) {
+    const s = g.s;
+
+    // nền tĩnh blit từ canvas phụ (chỉ vẽ vùng đang nhìn thấy)
+    if (!groundCache) groundCache = buildGround();
+    const vx = clamp(Math.floor(g.cam.x), 0, WORLD - W - 2);
+    const vy = clamp(Math.floor(g.cam.y), 0, WORLD - H - 2);
+    ctx.drawImage(groundCache, vx, vy, W + 2, H + 2, vx, vy, W + 2, H + 2);
+    // gợn sóng chạy dọc sông
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([26, 34]);
+    ctx.strokeStyle = 'rgba(200,238,255,.35)';
+    ctx.lineDashOffset = -t * 46;
+    ctx.beginPath();
+    ctx.moveTo(172, 128);
+    ctx.lineTo(1472, 1428);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,215,255,.22)';
+    ctx.lineDashOffset = t * 38;
+    ctx.beginPath();
+    ctx.moveTo(128, 172);
+    ctx.lineTo(1428, 1472);
+    ctx.stroke();
+    ctx.restore();
+
+
 
     // ---------- sàn rune hai nhà chính ----------
     for (const team of [0, 1] as Team[]) {

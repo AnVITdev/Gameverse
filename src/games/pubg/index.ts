@@ -320,7 +320,7 @@ export function mount(host: HTMLElement, standalone = false) {
       // nền bản đồ mờ phía sau
       ctx.save();
       ctx.translate(-g.camX, -g.camY);
-      drawTerrain(g.camX, g.camY, t);
+      drawTerrain(g.camX, g.camY);
       drawObstacles(g.camX, g.camY);
       ctx.restore();
       ctx.fillStyle = 'rgba(4,8,18,.68)';
@@ -337,83 +337,87 @@ export function mount(host: HTMLElement, standalone = false) {
   });
 
   // ================= VẼ THẾ GIỚI =================
-  function drawTerrain(cx: number, cy: number, t: number) {
-    const x0 = cx - 30, y0 = cy - 30, x1 = cx + W + 30, y1 = cy + H + 30;
-    ctx.fillStyle = '#2b573a';
-    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  // ---------- nền địa hình vẽ 1 lần vào canvas phụ 2400×2400 rồi blit theo khung nhìn ----------
+  let terrainCache: HTMLCanvasElement | null = null;
+
+  function buildTerrain(): HTMLCanvasElement {
+    const cv = document.createElement('canvas');
+    cv.width = MAP;
+    cv.height = MAP;
+    const c = cv.getContext('2d')!;
+    c.fillStyle = '#2b573a';
+    c.fillRect(0, 0, MAP, MAP);
     // mảng cỏ sáng tối theo ô lưới (ổn định theo tọa độ)
     const cell = 150;
-    for (let gx = Math.floor(x0 / cell); gx <= Math.floor(x1 / cell); gx++) {
-      for (let gy = Math.floor(y0 / cell); gy <= Math.floor(y1 / cell); gy++) {
+    for (let gx = 0; gx < MAP / cell; gx++) {
+      for (let gy = 0; gy < MAP / cell; gy++) {
         const h = hash2(gx * 3 + 1, gy * 5 + 2);
         if (h < 0.55) {
-          ctx.fillStyle = `rgba(86,150,92,${0.08 + h * 0.14})`;
-          rr(ctx, gx * cell + h * 70, gy * cell + hash2(gx, gy) * 70, 96, 58, 22);
-          ctx.fill();
+          c.fillStyle = `rgba(86,150,92,${0.08 + h * 0.14})`;
+          rr(c, gx * cell + h * 70, gy * cell + hash2(gx, gy) * 70, 96, 58, 22);
+          c.fill();
         }
         // bụi cỏ nhỏ
-        ctx.fillStyle = `rgba(140,200,140,${0.10 + h * 0.10})`;
+        c.fillStyle = `rgba(140,200,140,${0.10 + h * 0.10})`;
         for (let k = 0; k < 5; k++) {
           const px = gx * cell + hash2(gx * 7 + k, gy * 3) * cell;
           const py = gy * cell + hash2(gx * 2, gy * 9 + k) * cell;
-          ctx.fillRect(px, py, 2, 6);
+          c.fillRect(px, py, 2, 6);
         }
       }
     }
     // đường mòn + vùng địa hình
     for (const z of TERRAIN) {
-      if (z.x > x1 || z.x + z.w < x0 || z.y > y1 || z.y + z.h < y0) continue;
       if (z.kind === 'town') {
-        ctx.fillStyle = '#5d564b';
-        rr(ctx, z.x, z.y, z.w, z.h, 18);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,235,200,.16)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        c.fillStyle = '#5d564b';
+        rr(c, z.x, z.y, z.w, z.h, 18);
+        c.fill();
+        c.strokeStyle = 'rgba(255,235,200,.16)';
+        c.lineWidth = 3;
+        c.stroke();
         // gạch lát sân
-        ctx.fillStyle = 'rgba(30,26,20,.18)';
-        for (let gx = 0; gx < z.w; gx += 60) for (let gy = 0; gy < z.h; gy += 60) if (hash2(gx + z.x, gy + z.y) < 0.35) ctx.fillRect(z.x + gx + 4, z.y + gy + 6, 50, 46);
+        c.fillStyle = 'rgba(30,26,20,.18)';
+        for (let gx = 0; gx < z.w; gx += 60) for (let gy = 0; gy < z.h; gy += 60) if (hash2(gx + z.x, gy + z.y) < 0.35) c.fillRect(z.x + gx + 4, z.y + gy + 6, 50, 46);
       } else if (z.kind === 'armory') {
-        ctx.fillStyle = '#4e545c';
-        rr(ctx, z.x, z.y, z.w, z.h, 14);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(250,204,21,.35)';
-        ctx.lineWidth = 4;
-        ctx.setLineDash([22, 16]);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        c.fillStyle = '#4e545c';
+        rr(c, z.x, z.y, z.w, z.h, 14);
+        c.fill();
+        c.strokeStyle = 'rgba(250,204,21,.35)';
+        c.lineWidth = 4;
+        c.setLineDash([22, 16]);
+        c.stroke();
+        c.setLineDash([]);
         // vạch kẻ sân
-        ctx.fillStyle = 'rgba(250,204,21,.12)';
-        for (let k = 1; k < 6; k++) ctx.fillRect(z.x + (z.w * k) / 6 - 2, z.y + 14, 4, z.h - 28);
+        c.fillStyle = 'rgba(250,204,21,.12)';
+        for (let k = 1; k < 6; k++) c.fillRect(z.x + (z.w * k) / 6 - 2, z.y + 14, 4, z.h - 28);
       } else {
-        ctx.fillStyle = '#4a4a52';
-        ctx.fillRect(z.x, z.y, z.w, z.h);
-        ctx.fillStyle = 'rgba(255,255,255,.06)';
+        c.fillStyle = '#4a4a52';
+        c.fillRect(z.x, z.y, z.w, z.h);
+        c.fillStyle = 'rgba(255,255,255,.06)';
         if (z.w > z.h) {
-          ctx.fillRect(z.x, z.y + 10, z.w, 8);
-          ctx.fillRect(z.x, z.y + z.h - 18, z.w, 8);
+          c.fillRect(z.x, z.y + 10, z.w, 8);
+          c.fillRect(z.x, z.y + z.h - 18, z.w, 8);
           // vạch giữa đường
-          ctx.fillStyle = 'rgba(255,224,130,.42)';
-          for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) {
-            if (x < z.x - 40 || x > z.x + z.w) continue;
-            ctx.fillRect(x, z.y + z.h / 2 - 3, 40, 6);
-          }
+          c.fillStyle = 'rgba(255,224,130,.42)';
+          for (let x = 0; x < z.w; x += 90) c.fillRect(z.x + x, z.y + z.h / 2 - 3, 40, 6);
         } else {
-          ctx.fillRect(z.x + 10, z.y, 8, z.h);
-          ctx.fillRect(z.x + z.w - 18, z.y, 8, z.h);
-          ctx.fillStyle = 'rgba(255,224,130,.42)';
-          for (let y = Math.floor(y0 / 90) * 90; y < y1; y += 90) {
-            if (y < z.y - 40 || y > z.y + z.h) continue;
-            ctx.fillRect(z.x + z.w / 2 - 3, y, 6, 40);
-          }
+          c.fillRect(z.x + 10, z.y, 8, z.h);
+          c.fillRect(z.x + z.w - 18, z.y, 8, z.h);
+          c.fillStyle = 'rgba(255,224,130,.42)';
+          for (let y = 0; y < z.h; y += 90) c.fillRect(z.x + z.w / 2 - 3, z.y + y, 6, 40);
         }
       }
     }
     // ranh giới bản đồ
-    ctx.strokeStyle = 'rgba(255,120,80,.55)';
-    ctx.lineWidth = 14;
-    ctx.strokeRect(0, 0, MAP, MAP);
-    void t;
+    c.strokeStyle = 'rgba(255,120,80,.55)';
+    c.lineWidth = 14;
+    c.strokeRect(0, 0, MAP, MAP);
+    return cv;
+  }
+
+  function drawTerrain(cx: number, cy: number) {
+    if (!terrainCache) terrainCache = buildTerrain();
+    ctx.drawImage(terrainCache, cx, cy, W, H, cx, cy, W, H);
   }
 
   function drawObstacles(cx: number, cy: number) {
@@ -835,7 +839,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.translate(ox, oy);
     ctx.save();
     ctx.translate(-g.camX, -g.camY);
-    drawTerrain(g.camX, g.camY, t);
+    drawTerrain(g.camX, g.camY);
     drawLoot(g.camX, g.camY, t);
     drawZone(g.camX, g.camY);
     // sóng âm tiếng súng lan trên mặt đất
