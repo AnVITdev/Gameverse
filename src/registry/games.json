@@ -17,7 +17,7 @@
     {
       "id": "gta6", "title": "GTA6: Neon City", "emoji": "🌆", "file": "gta6-neon-city.html", "href": "./gta6.html",
       "genres": ["open-world", "hanh-dong"], "tags": ["gta", "thế giới mở", "lái xe", "truy nã", "drift"],
-      "desc": "Thành phố mở góc nhìn từ trên xuống: đi bộ hoặc lái xe thể thao có drift và đèn pha, giao thông và người đi bộ đông đúc, phạm tội sẽ kích hoạt truy nã 1–5 sao với cảnh sát truy đuổi và nổ súng, nhiệm vụ giao hàng 2 chặng kiếm tiền, chu kỳ ngày/đêm neon, minimap và lưu kỷ lục tiền mặt.",
+      "desc": "Thành phố mở góc nhìn 2.5D/3D thứ ba (camera xoay theo xe, toà nhà dựng khối 3D, cửa sổ sáng, đèn neon): đi bộ hoặc lái xe thể thao có drift và đèn pha, giao thông và người đi bộ đông đúc, phạm tội sẽ kích hoạt truy nã 1–5 sao với cảnh sát truy đuổi và nổ súng, nhiệm vụ giao hàng 2 chặng kiếm tiền, chu kỳ ngày/đêm neon, minimap và lưu kỷ lục tiền mặt.",
       "meta": ["👤 1 người", "🚗 Lái xe drift", "🚨 Truy nã 1–5 sao", "📦 Nhiệm vụ giao hàng"],
       "badge": "🌆 Flagship", "popularity": 100, "flagship": "gta6"
     },

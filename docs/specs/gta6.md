@@ -1,7 +1,7 @@
 # GTA6: Neon City — spec flagship
 
 ## Ý tưởng
-Thành phố mở góc nhìn từ trên xuống (top-down), nhịp nhanh: đi bộ, cướp xe, lái xe drift giữa phố neon,
+Thành phố mở góc nhìn thứ ba 2.5D/3D (phép chiếu xiên có xoay, camera xoay theo xe), nhịp nhanh: đi bộ, cướp xe, lái xe drift giữa phố neon,
 gây chú ý để bị cảnh sát truy đuổi 1–5 sao, vừa chạy vừa làm nhiệm vụ giao hàng 2 chặng để kiếm tiền.
 
 ## Logic thuần (`src/games/gta6/logic.ts`)

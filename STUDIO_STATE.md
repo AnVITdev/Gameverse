@@ -1,7 +1,7 @@
 # STUDIO_STATE — GameVerse
 
-- **Cập nhật:** 2026-12-23 (Giờ 4 · phiên 6h thứ 2)
-- **Phase:** 5/5 Flagship PLAYABLE (`gta6`, `freefire`, `moba`, `warrior-h5`, `pubg`); đã nâng cấp đồ họa toàn cục + tối ưu nền tĩnh
+- **Cập nhật:** 2026-12-23 (Giờ 4 · phiên 6h thứ 2 · nâng cấp 2.5D/3D)
+- **Phase:** 5/5 Flagship PLAYABLE (`gta6`, `freefire`, `moba`, `warrior-h5`, `pubg`); GTA6 đã lên góc nhìn thứ ba 2.5D/3D
 - **Tổng số game:** 23 (18 cũ + `moba` + `warrior-h5` + `pubg` + `gta6`)
 - **Nguồn dữ liệu game:** `src/registry/games.json` (Hub, Vite, standalone, QA, make-bg đều đọc từ đây)
 - **Kiểm định gần nhất:** `tsc` PASS | `vitest` 24 file / 377 test PASS | `build` PASS | `qa` hub + toàn bộ 23 game PASS (0 console error) | offline `gta6` PASS
@@ -14,7 +14,7 @@
 | `moba` | PLAYABLE | 3 lane, 12 trụ, 2 nhà chính, lính wave 20s, 4 bãi rừng (2 bùa), 3 tướng Q/W/E/R, AI đẩy đường/farm/rút lui, shop 4 món, minimap, K/D/A, kill-feed, pause, 12 test. Đồ họa mới: sông có sóng, đường đất, tháp pha lê, rune nhà chính, bãi quái |
 | `warrior-h5` | PLAYABLE | Action RPG 6 đợt, 2 boss (đập đất → lao húc → gọi đệ, nổi giận 50% máu), combo 3 đòn, lướt i-frame, nộ khí + tuyệt kỹ Q, rớt vàng/máu/nộ, 3 nâng cấp, bậc chiến binh 1–8, lưu/tiếp tục, nút cảm ứng, 24 test |
 | `pubg` | PLAYABLE | Battle royale top-down, bản đồ 2400m 4 vùng, 47 vật cản, 5 súng đạn đạo, 4 phụ kiện, loot 47 món, nạp/đổi súng, stamina, cúi, băng cứu thương, bo 5 pha, 15 AI nghe tiếng súng, minimap ping + kill-feed, nút cảm ứng, 32 test. Nền địa hình cache canvas phụ 2400×2400 |
-| `gta6` | PLAYABLE | Neon City: thành phố mở 2000m 16 ô phố + nước ven bờ, 6 loại toà nhà + công viên + sở cảnh sát + gara, đi bộ/lên xuống xe, lái xe drift (phanh tay), giao thông 10 xe, 22 người đi bộ, truy nã 1–5 sao (tối đa 15 cảnh sát, còi hú, mất dấu 14s giảm sao), xe nổ & hồi sau 6s, nhiệm vụ giao hàng 2 chặng có thưởng, chu kỳ ngày/đêm 150s, minimap, kỷ lục tiền mặt, nút cảm ứng, 34 test |
+| `gta6` | PLAYABLE | Neon City, **góc nhìn thứ ba 2.5D/3D** (`render.ts`: phép chiếu xiên có xoay, toà nhà khối 3D có cửa sổ + mái neon + bồn nước, xe khối 3 tầng, người/cây billboard, sắp xếp xa→gần, camera xoay theo xe): thành phố mở 2000m 16 ô phố + nước ven bờ, 6 loại toà nhà + công viên + sở cảnh sát + gara, đi bộ/lên xuống xe, lái xe drift (phanh tay), giao thông 10 xe, 22 người đi bộ, truy nã 1–5 sao (tối đa 15 cảnh sát, còi hú, mất dấu 14s giảm sao), xe nổ & hồi sau 6s, nhiệm vụ giao hàng 2 chặng có thưởng, chu kỳ ngày/đêm 150s, minimap, kỷ lục tiền mặt, nút cảm ứng, 34 test |
 
 ## Nâng cấp đồ họa & tối ưu (phiên này)
 1. **Auto post-FX toàn cục** (`src/engine/core.ts`): game nào chưa có `postFX` riêng sẽ tự nhận lớp WebGL bloom + chromatic + vignette (tắt khi `?fx=0`, giảm chuyển động, máy ≤ 2 nhân).

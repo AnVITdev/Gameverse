@@ -1,16 +1,19 @@
-// GTA6: Neon City — UI canvas: thành phố mở top-down, nền neon vẽ 1 lần vào canvas phụ 2000×2000,
-// camera mượt, xe có drift/đèn pha, cảnh sát nhấp nháy còi, minimap, HUD tiền/sao truy nã/nhiệm vụ.
+// GTA6: Neon City — UI canvas, góc nhìn thứ ba 2.5D/3D: camera xoay theo xe, toà nhà dựng khối 3D,
+// xe/người/cây có chiều cao, minimap + HUD tiền/sao truy nã/nhiệm vụ.
 import {
   Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
 } from '../../engine/core';
 import {
-  CITY, CELL, ROAD_LINES, ROAD_HALF, BUILDINGS, POLICE_POINT, MAX_WANTED, MISSION_REWARD,
+  CITY, CELL, ROAD_LINES, ROAD_HALF, MAX_WANTED, MISSION_REWARD,
   PLAYER_HP, DAY_LEN, PED_R, COP_R, CAR_R,
   newCity, stepCity, nightFactor, driftAmount, carSpeed, onRoad,
   CityState, StepIn, StepEvents,
 } from './logic';
 import { glass, glowText, vignette, glow } from '../../engine/fx';
+import {
+  type Cam, type FloatTxt, proj, screenToWorld, buildGround, drawScene, orbitCam,
+} from './render';
 
 const W = 1280, H = 720;
 const BEST_KEY = 'gta6:best';
@@ -33,370 +36,9 @@ const TOUCH_BTNS: { r: Rect; icon: string }[] = [
 ];
 
 type Phase = 'menu' | 'play' | 'pause' | 'over';
-interface FloatTxt { x: number; y: number; vy: number; text: string; color: string; size: number; t: number; life: number }
-
-function hash2(x: number, y: number): number {
-  let h = (x * 374761393 + y * 668265263) | 0;
-  h = (h ^ (h >>> 13)) * 1274126177;
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
 
 function money(n: number): string {
   return '$' + Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
-// ---------- nền thành phố (vẽ 1 lần, cache) ----------
-function drawPark(c: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }): void {
-  const g = c.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
-  g.addColorStop(0, '#14382a');
-  g.addColorStop(1, '#0d2a24');
-  c.fillStyle = g;
-  rr(c, b.x, b.y, b.w, b.h, 16);
-  c.fill();
-  // lối đi chữ thập
-  c.fillStyle = '#3a3f56';
-  c.fillRect(b.x + b.w / 2 - 16, b.y, 32, b.h);
-  c.fillRect(b.x, b.y + b.h / 2 - 16, b.w, 32);
-  c.strokeStyle = 'rgba(255,255,255,.08)';
-  c.lineWidth = 2;
-  c.strokeRect(b.x + b.w / 2 - 16, b.y + b.h / 2 - 16, 32, 32);
-  // hồ nước
-  const px = b.x + 112, py = b.y + 112;
-  const hg = c.createRadialGradient(px, py, 6, px, py, 70);
-  hg.addColorStop(0, '#3ec7f0');
-  hg.addColorStop(0.7, '#1b7fb5');
-  hg.addColorStop(1, '#124b73');
-  c.fillStyle = hg;
-  c.beginPath();
-  c.ellipse(px, py, 62, 42, -0.3, 0, TAU);
-  c.fill();
-  c.strokeStyle = 'rgba(180,240,255,.45)';
-  c.lineWidth = 3;
-  c.stroke();
-  // cây
-  for (let i = 0; i < 26; i++) {
-    const tx = b.x + 28 + hash2(i * 7 + 1, 3) * (b.w - 56);
-    const ty = b.y + 28 + hash2(5, i * 11 + 2) * (b.h - 56);
-    if (Math.abs(tx - (b.x + b.w / 2)) < 34 || Math.abs(ty - (b.y + b.h / 2)) < 34) continue;
-    if (((tx - px) / 84) ** 2 + ((ty - py) / 62) ** 2 < 1) continue;
-    const r = 17 + hash2(tx, ty) * 9;
-    c.fillStyle = 'rgba(0,0,0,.35)';
-    c.beginPath();
-    c.ellipse(tx + 6, ty + 8, r * 0.95, r * 0.7, 0, 0, TAU);
-    c.fill();
-    const tg = c.createRadialGradient(tx - r * 0.35, ty - r * 0.4, 2, tx, ty, r);
-    tg.addColorStop(0, '#5fe08a');
-    tg.addColorStop(0.55, '#238a54');
-    tg.addColorStop(1, '#0f4530');
-    c.fillStyle = tg;
-    c.beginPath();
-    c.arc(tx, ty, r, 0, TAU);
-    c.fill();
-    c.strokeStyle = 'rgba(160,255,190,.25)';
-    c.lineWidth = 2;
-    c.stroke();
-  }
-  // đèn công viên
-  for (const [lx, ly] of [[b.x + 22, b.y + 22], [b.x + b.w - 22, b.y + 22], [b.x + 22, b.y + b.h - 22], [b.x + b.w - 22, b.y + b.h - 22]]) {
-    c.fillStyle = 'rgba(255,225,150,.9)';
-    c.beginPath();
-    c.arc(lx, ly, 5, 0, TAU);
-    c.fill();
-    c.fillStyle = 'rgba(255,220,140,.14)';
-    c.beginPath();
-    c.arc(lx, ly, 26, 0, TAU);
-    c.fill();
-  }
-}
-
-function buildCity(): HTMLCanvasElement {
-  const cv = document.createElement('canvas');
-  cv.width = CITY;
-  cv.height = CITY;
-  const c = cv.getContext('2d')!;
-  // nền tối
-  c.fillStyle = '#0c1120';
-  c.fillRect(0, 0, CITY, CITY);
-  // mặt nước ven bờ (dải trái + dải trên) + gợn sóng + kè đá
-  const wat = c.createLinearGradient(0, 0, 220, 220);
-  wat.addColorStop(0, '#092846');
-  wat.addColorStop(1, '#103f68');
-  c.fillStyle = wat;
-  c.fillRect(0, 0, 198, CITY);
-  c.fillRect(0, 0, CITY, 198);
-  c.strokeStyle = 'rgba(140,210,255,.15)';
-  c.lineWidth = 3;
-  for (let k = 0; k < 42; k++) {
-    const yy = 26 + k * 48;
-    c.beginPath();
-    c.moveTo(16 + (k % 3) * 14, yy);
-    c.lineTo(112 + (k % 4) * 16, yy);
-    c.stroke();
-    const xx = 26 + k * 48;
-    c.beginPath();
-    c.moveTo(xx, 14 + (k % 3) * 12);
-    c.lineTo(xx, 108 + (k % 5) * 12);
-    c.stroke();
-  }
-  glow(c, 0, 0, 260, '90,180,255', 0.16);
-  c.fillStyle = '#2a3552';
-  c.fillRect(190, 0, 12, CITY);
-  c.fillRect(0, 190, CITY, 12);
-  // vỉa hè từng ô phố
-  for (let gy = 0; gy < 4; gy++) {
-    for (let gx = 0; gx < 4; gx++) {
-      const ox = gx * CELL + 280, oy = gy * CELL + 280;
-      const sg = c.createLinearGradient(ox, oy, ox, oy + 440);
-      sg.addColorStop(0, '#2c3554');
-      sg.addColorStop(1, '#1a2138');
-      c.fillStyle = sg;
-      rr(c, ox, oy, 440, 440, 10);
-      c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.035)';
-      c.lineWidth = 2;
-      for (let k = 22; k < 440; k += 44) {
-        c.beginPath();
-        c.moveTo(ox + k, oy + 8);
-        c.lineTo(ox + k, oy + 432);
-        c.stroke();
-      }
-      c.strokeStyle = 'rgba(120,160,255,.16)';
-      c.lineWidth = 3;
-      rr(c, ox, oy, 440, 440, 10);
-      c.stroke();
-    }
-  }
-  // mặt đường nhựa
-  const hg = c.createLinearGradient(0, 0, 0, ROAD_HALF * 2);
-  hg.addColorStop(0, '#1a2032');
-  hg.addColorStop(0.5, '#28304a');
-  hg.addColorStop(1, '#1a2032');
-  for (const l of ROAD_LINES) {
-    c.save();
-    c.translate(0, l - ROAD_HALF);
-    c.fillStyle = hg;
-    c.fillRect(0, 0, CITY, ROAD_HALF * 2);
-    c.restore();
-    c.save();
-    c.translate(l - ROAD_HALF, 0);
-    c.rotate(Math.PI / 2);
-    c.fillStyle = hg;
-    c.fillRect(0, 0, CITY, ROAD_HALF * 2);
-    c.restore();
-  }
-  // lề đường + vạch tim vàng đôi
-  for (const l of ROAD_LINES) {
-    c.fillStyle = 'rgba(210,225,255,.14)';
-    c.fillRect(0, l - ROAD_HALF, CITY, 4);
-    c.fillRect(0, l + ROAD_HALF - 4, CITY, 4);
-    c.fillRect(l - ROAD_HALF, 0, 4, CITY);
-    c.fillRect(l + ROAD_HALF - 4, 0, 4, CITY);
-    c.strokeStyle = 'rgba(255,208,90,.55)';
-    c.lineWidth = 3;
-    c.setLineDash([26, 22]);
-    for (const off of [-5, 5]) {
-      c.beginPath();
-      c.moveTo(0, l + off);
-      c.lineTo(CITY, l + off);
-      c.stroke();
-      c.beginPath();
-      c.moveTo(l + off, 0);
-      c.lineTo(l + off, CITY);
-      c.stroke();
-    }
-    c.setLineDash([]);
-  }
-  // vạch qua đường ở giao lộ
-  c.fillStyle = 'rgba(232,240,255,.5)';
-  for (const lx of ROAD_LINES) {
-    for (const ly of ROAD_LINES) {
-      for (let k = -ROAD_HALF + 10; k < ROAD_HALF - 8; k += 14) {
-        c.fillRect(lx + k, ly - ROAD_HALF + 8, 7, 16);
-        c.fillRect(lx + k, ly + ROAD_HALF - 24, 7, 16);
-        c.fillRect(lx - ROAD_HALF + 8, ly + k, 16, 7);
-        c.fillRect(lx + ROAD_HALF - 24, ly + k, 16, 7);
-      }
-    }
-  }
-  // vòng xuyến sở cảnh sát
-  glow(c, POLICE_POINT.x, POLICE_POINT.y, 130, '60,160,255', 0.3);
-  c.strokeStyle = 'rgba(96,180,255,.5)';
-  c.lineWidth = 4;
-  c.setLineDash([16, 12]);
-  c.beginPath();
-  c.arc(POLICE_POINT.x, POLICE_POINT.y, 40, 0, TAU);
-  c.stroke();
-  c.setLineDash([]);
-
-  // toà nhà
-  const LIT = ['#ffd98a', '#8be9fd', '#ff7ad9', '#ffe6b0'];
-  for (const b of BUILDINGS) {
-    if (b.kind === 'park') {
-      drawPark(c, b);
-      continue;
-    }
-    const hue = b.hue;
-    const neon = `hsl(${hue}, 95%, 62%)`;
-    c.fillStyle = 'rgba(0,0,0,.42)';
-    rr(c, b.x + 12, b.y + 14, b.w, b.h, 10);
-    c.fill();
-    const wg = c.createLinearGradient(b.x, b.y, b.x + 26, b.y + b.h);
-    wg.addColorStop(0, `hsl(${hue}, 42%, 30%)`);
-    wg.addColorStop(1, `hsl(${hue}, 38%, 20%)`);
-    c.fillStyle = wg;
-    rr(c, b.x, b.y, b.w, b.h, 8);
-    c.fill();
-    c.fillStyle = `hsl(${hue}, 34%, 14%)`;
-    rr(c, b.x + 14, b.y + 14, b.w - 28, b.h - 28, 6);
-    c.fill();
-    c.strokeStyle = neon;
-    c.lineWidth = 3;
-    c.shadowColor = neon;
-    c.shadowBlur = 14;
-    rr(c, b.x + 14, b.y + 14, b.w - 28, b.h - 28, 6);
-    c.stroke();
-    c.shadowBlur = 0;
-    // cửa sổ sáng dọc tường
-    c.globalAlpha = 0.85;
-    for (let x = b.x + 24; x < b.x + b.w - 28; x += 26) {
-      if (hash2(x, b.y) < 0.5) {
-        c.fillStyle = LIT[Math.floor(hash2(x * 3, b.y) * LIT.length)];
-        c.fillRect(x, b.y + 4, 12, 6);
-        c.fillRect(x, b.y + b.h - 10, 12, 6);
-      }
-    }
-    for (let y = b.y + 24; y < b.y + b.h - 28; y += 26) {
-      if (hash2(b.x, y) < 0.5) {
-        c.fillStyle = LIT[Math.floor(hash2(b.x, y * 3) * LIT.length)];
-        c.fillRect(b.x + 4, y, 6, 12);
-        c.fillRect(b.x + b.w - 10, y, 6, 12);
-      }
-    }
-    c.globalAlpha = 1;
-    // điều hoà / bồn nước trên mái
-    const n = b.kind === 'tower' ? 3 : 1;
-    for (let i = 0; i < n; i++) {
-      const px = b.x + 30 + hash2(b.x + i, b.y) * (b.w - 96);
-      const py = b.y + 34 + hash2(b.y + i, b.x) * (b.h - 100);
-      c.fillStyle = 'rgba(0,0,0,.35)';
-      rr(c, px + 3, py + 3, 26, 20, 4);
-      c.fill();
-      c.fillStyle = `hsl(${hue}, 22%, 40%)`;
-      rr(c, px, py, 26, 20, 4);
-      c.fill();
-      c.fillStyle = 'rgba(0,0,0,.3)';
-      c.beginPath();
-      c.arc(px + 13, py + 10, 5, 0, TAU);
-      c.fill();
-    }
-    // biển hiệu
-    const label = b.kind === 'police' ? 'POLICE' : b.kind === 'garage' ? 'GARAGE' : b.kind === 'hotel' ? 'HOTEL' : null;
-    if (label) {
-      c.save();
-      c.font = `900 ${b.kind === 'police' ? 36 : 24}px 'Be Vietnam Pro', system-ui, sans-serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.shadowColor = b.kind === 'police' ? '#38bdf8' : '#ff9a3d';
-      c.shadowBlur = 16;
-      c.fillStyle = b.kind === 'police' ? '#c9edff' : '#ffe0a8';
-      c.fillText(label, b.x + b.w / 2, b.y + 46);
-      c.restore();
-    }
-  }
-  // viền bản đồ
-  c.strokeStyle = 'rgba(255,90,140,.5)';
-  c.lineWidth = 14;
-  c.strokeRect(0, 0, CITY, CITY);
-  return cv;
-}
-
-// xe ô tô nhìn từ trên xuống
-function drawCar(c: CanvasRenderingContext2D, x: number, y: number, ang: number, color: string, o: { player?: boolean; night?: number; dead?: boolean; brake?: boolean; t?: number } = {}): void {
-  c.save();
-  c.translate(x, y);
-  c.rotate(ang);
-  const L = 48, Wd = 24;
-  // bóng đổ
-  c.fillStyle = 'rgba(0,0,0,.45)';
-  rr(c, -L / 2 + 3, -Wd / 2 + 5, L, Wd, 7);
-  c.fill();
-  if (o.dead) {
-    c.fillStyle = '#1b1d24';
-    rr(c, -L / 2, -Wd / 2, L, Wd, 7);
-    c.fill();
-    c.strokeStyle = 'rgba(255,120,60,.35)';
-    c.lineWidth = 2;
-    c.stroke();
-    c.restore();
-    return;
-  }
-  if (o.player) {
-    // đèn gầm neon
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    const ug = c.createRadialGradient(0, 0, 4, 0, 0, 52);
-    ug.addColorStop(0, 'rgba(255,60,150,.35)');
-    ug.addColorStop(1, 'rgba(255,60,150,0)');
-    c.fillStyle = ug;
-    c.fillRect(-56, -56, 112, 112);
-    c.restore();
-  }
-  // thân xe
-  const bg = c.createLinearGradient(0, -Wd / 2, 0, Wd / 2);
-  bg.addColorStop(0, color);
-  bg.addColorStop(0.5, '#ffffff22');
-  bg.addColorStop(1, color);
-  c.fillStyle = color;
-  rr(c, -L / 2, -Wd / 2, L, Wd, 7);
-  c.fill();
-  c.fillStyle = bg;
-  rr(c, -L / 2, -Wd / 2, L, Wd, 7);
-  c.fill();
-  c.strokeStyle = 'rgba(0,0,0,.55)';
-  c.lineWidth = 2;
-  c.stroke();
-  // kính trước / sau + nóc
-  c.fillStyle = 'rgba(10,18,36,.85)';
-  rr(c, L / 2 - 15, -Wd / 2 + 3, 9, Wd - 6, 3);
-  c.fill();
-  rr(c, -L / 2 + 6, -Wd / 2 + 4, 7, Wd - 8, 3);
-  c.fill();
-  c.fillStyle = 'rgba(255,255,255,.14)';
-  rr(c, -L / 2 + 16, -Wd / 2 + 4, L - 34, Wd - 8, 4);
-  c.fill();
-  if (o.player) {
-    // sọc đua
-    c.fillStyle = 'rgba(255,255,255,.85)';
-    c.fillRect(-L / 2 + 6, -2, L - 22, 4);
-  }
-  // đèn pha
-  c.fillStyle = '#fff6c8';
-  c.fillRect(L / 2 - 3, -Wd / 2 + 3, 3, 5);
-  c.fillRect(L / 2 - 3, Wd / 2 - 8, 3, 5);
-  // đèn hậu
-  c.fillStyle = o.brake ? '#ff2b3a' : '#a11a26';
-  c.fillRect(-L / 2, -Wd / 2 + 3, 3, 5);
-  c.fillRect(-L / 2, Wd / 2 - 8, 3, 5);
-  // chùm đèn pha ban đêm
-  const nf = o.night ?? 0;
-  if (nf > 0.2 && (o.player || o.player === undefined)) {
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    const beam = c.createLinearGradient(L / 2, 0, L / 2 + 150, 0);
-    beam.addColorStop(0, `rgba(255,240,190,${0.3 * nf})`);
-    beam.addColorStop(1, 'rgba(255,240,190,0)');
-    c.fillStyle = beam;
-    c.beginPath();
-    c.moveTo(L / 2, -Wd / 2 + 4);
-    c.lineTo(L / 2 + 150, -42);
-    c.lineTo(L / 2 + 150, 42);
-    c.lineTo(L / 2, Wd / 2 - 4);
-    c.closePath();
-    c.fill();
-    c.restore();
-  }
-  c.restore();
-  void o.t;
 }
 
 export function mount(host: HTMLElement, standalone = false) {
@@ -408,27 +50,40 @@ export function mount(host: HTMLElement, standalone = false) {
   const parts = new Particles();
   const touch = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
-  let cityCache: HTMLCanvasElement | null = null;
+  let groundCache: HTMLCanvasElement | null = null;
 
   const g = {
     phase: 'menu' as Phase,
     s: newCity() as CityState,
     best: store.get<number>(BEST_KEY, 0),
-    camX: 0, camY: 0,
+    cam: { x: 340, y: 250, yaw: 0, s: 0.92, gy: H * 0.62 } as Cam,
     floats: [] as FloatTxt[],
     shake: 0, endT: 0, banner: '', bannerT: 0, sirenT: 0, beepT: 0, menuT: 0,
     newBest: false, score: 0,
   };
 
   function float(x: number, y: number, text: string, color: string, size = 20) {
-    g.floats.push({ x, y, vy: -58, text, color, size, t: 0, life: 1.1 });
+    g.floats.push({ x, y, text, color, size, t: 0, life: 1.1 });
   }
 
-  function camTarget(): { x: number; y: number } {
+  /** Camera đặt trước nhân vật theo hướng nhìn, có độ trễ nhìn trước khi chạy nhanh. */
+  function camTarget(): { x: number; y: number; s: number; gy: number } {
     const s = g.s;
-    const cx = s.car.occupied ? s.car.x + s.car.vx * 0.25 : s.player.x;
-    const cy = s.car.occupied ? s.car.y + s.car.vy * 0.25 : s.player.y;
-    return { x: clamp(cx - W / 2, 0, CITY - W), y: clamp(cy - H / 2, 0, CITY - H) };
+    const driving = s.car.occupied && !s.car.dead;
+    const px = driving ? s.car.x : s.player.x;
+    const py = driving ? s.car.y : s.player.y;
+    const bias = driving ? 120 + carSpeed(s.car) * 0.1 : 56;
+    return {
+      x: clamp(px + Math.cos(g.cam.yaw) * bias, 40, CITY - 40),
+      y: clamp(py + Math.sin(g.cam.yaw) * bias, 40, CITY - 40),
+      s: driving ? 0.92 : 1.12,
+      gy: driving ? H * 0.62 : H * 0.58,
+    };
+  }
+
+  function snapCam() {
+    const t = camTarget();
+    g.cam.x = t.x; g.cam.y = t.y; g.cam.s = t.s; g.cam.gy = t.gy;
   }
 
   function startNew() {
@@ -437,8 +92,8 @@ export function mount(host: HTMLElement, standalone = false) {
     g.shake = 0; g.endT = 0; g.newBest = false;
     g.banner = '🌆 NEON CITY — NHẬN NHIỆM VỤ ĐẦU TIÊN!';
     g.bannerT = 2.4;
-    const t = camTarget();
-    g.camX = t.x; g.camY = t.y;
+    g.cam.yaw = 0;
+    snapCam();
     g.phase = 'play';
     sfx.unlock();
     [392, 523, 659].forEach((n, i) => sfx.tone(n, 0.14, 'sawtooth', 0.1, undefined, i * 0.09));
@@ -542,29 +197,34 @@ export function mount(host: HTMLElement, standalone = false) {
       return;
     }
     const k = st.keys;
-    let dx = 0, dy = 0;
-    if (k.has('a') || k.has('ArrowLeft')) dx -= 1;
-    if (k.has('d') || k.has('ArrowRight')) dx += 1;
-    if (k.has('w') || k.has('ArrowUp')) dy -= 1;
-    if (k.has('s') || k.has('ArrowDown')) dy += 1;
+    // đầu vào theo màn hình: iy = tiến/lùi, ix = trái/phải; đổi sang hướng thế giới theo góc camera
+    let ix = 0, iy = 0;
+    if (k.has('a') || k.has('ArrowLeft')) ix -= 1;
+    if (k.has('d') || k.has('ArrowRight')) ix += 1;
+    if (k.has('w') || k.has('ArrowUp')) iy += 1;
+    if (k.has('s') || k.has('ArrowDown')) iy -= 1;
     let enterCar = st.pressed.has('f');
     let fire = k.has('j');
     let handbrake = k.has(' ') || k.has('Shift');
     const ptr = st.ptr;
     if (touch && ptr.down) {
-      if (inRect(BTN_U, ptr.x, ptr.y)) dy -= 1;
-      if (inRect(BTN_D, ptr.x, ptr.y)) dy += 1;
-      if (inRect(BTN_L, ptr.x, ptr.y)) dx -= 1;
-      if (inRect(BTN_R, ptr.x, ptr.y)) dx += 1;
+      if (inRect(BTN_U, ptr.x, ptr.y)) iy += 1;
+      if (inRect(BTN_D, ptr.x, ptr.y)) iy -= 1;
+      if (inRect(BTN_L, ptr.x, ptr.y)) ix -= 1;
+      if (inRect(BTN_R, ptr.x, ptr.y)) ix += 1;
       if (inRect(BTN_F, ptr.x, ptr.y)) enterCar = true;
       if (inRect(BTN_J, ptr.x, ptr.y)) fire = true;
       if (inRect(BTN_HB, ptr.x, ptr.y)) handbrake = true;
     }
     if (!touch && ptr.down) fire = true;
-    // ngắm: theo con trỏ (chuột) hoặc hướng gần nhất tới cảnh sát (cảm ứng)
+    const fX = Math.cos(g.cam.yaw), fY = Math.sin(g.cam.yaw);
+    const dx = clamp(fX * iy - fY * ix, -1, 1), dy = clamp(fY * iy + fX * ix, -1, 1);
+    // ngắm: chiếu vị trí chuột xuống mặt đất, hoặc hướng gần nhất tới cảnh sát (cảm ứng)
     let aim = 0;
-    if (!touch) aim = Math.atan2(ptr.y - (s.player.y - g.camY), ptr.x - (s.player.x - g.camX));
-    else {
+    if (!touch) {
+      const w = screenToWorld(g.cam, ptr.x, ptr.y);
+      aim = Math.atan2(w.y - s.player.y, w.x - s.player.x);
+    } else {
       let bd = Infinity;
       for (const c of s.cops) {
         const d = Math.hypot(c.x - s.player.x, c.y - s.player.y);
@@ -586,11 +246,20 @@ export function mount(host: HTMLElement, standalone = false) {
       g.beepT -= dt;
       if (g.beepT <= 0) { g.beepT = 0.5; sfx.tone(1040, 0.05, 'square', 0.05); }
     } else g.beepT = 0;
-    // camera mượt
+    // camera: xoay theo hướng xe (hoặc hướng vận tốc khi drift), tiến/lùi mượt
+    const c = s.car;
+    if (c.occupied && !c.dead) {
+      const yawT = carSpeed(c) > 90 ? Math.atan2(c.vy, c.vx) : c.ang;
+      let d = yawT - g.cam.yaw;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      g.cam.yaw += d * Math.min(1, dt * 4.2);
+    }
     const ct = camTarget();
     const kk = Math.min(1, dt * 6);
-    g.camX += (ct.x - g.camX) * kk;
-    g.camY += (ct.y - g.camY) * kk;
+    g.cam.x += (ct.x - g.cam.x) * kk;
+    g.cam.y += (ct.y - g.cam.y) * kk;
+    g.cam.s += (ct.s - g.cam.s) * kk;
+    g.cam.gy += (ct.gy - g.cam.gy) * kk;
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 2);
     if (s.over) finish();
   }
@@ -617,30 +286,25 @@ export function mount(host: HTMLElement, standalone = false) {
     for (let i = g.floats.length - 1; i >= 0; i--) {
       const f = g.floats[i];
       f.t += dt;
-      f.y += f.vy * dt;
-      f.vy *= 1 - Math.min(1, dt * 2);
       if (f.t >= f.life) g.floats.splice(i, 1);
     }
     parts.update(dt);
 
-    if (!cityCache) cityCache = buildCity();
-    const city = cityCache;
+    if (!groundCache) groundCache = buildGround();
+    const ground = groundCache;
 
-    // nền + thời tiết màu theo giờ trong ngày
     const nf = g.phase === 'menu' ? 0.85 : nightFactor(g.s.clock);
 
     if (g.phase === 'menu') {
-      // camera trôi chậm qua thành phố phía sau menu
-      const mx = 420 + Math.sin(g.menuT * 0.11) * 260;
-      const my = 500 + Math.cos(g.menuT * 0.09) * 240;
-      ctx.drawImage(city, mx, my, W, H, 0, 0, W, H);
-      ctx.fillStyle = 'rgba(6,8,24,.66)';
+      // camera quay chậm quanh trung tâm thành phố phía sau menu
+      drawScene(ctx, orbitCam(g.menuT), t, 0.9, g.s, ground, [], parts);
+      ctx.fillStyle = 'rgba(6,8,24,.52)';
       ctx.fillRect(0, 0, W, H);
     } else if (g.phase === 'play' || g.phase === 'pause') {
-      drawWorld(t, nf, city);
+      drawWorld(t, nf, ground);
     } else {
-      ctx.drawImage(city, g.camX, g.camY, W, H, 0, 0, W, H);
-      ctx.fillStyle = 'rgba(6,8,24,.72)';
+      drawScene(ctx, g.cam, t, nf, g.s, ground, [], parts);
+      ctx.fillStyle = 'rgba(6,8,24,.7)';
       ctx.fillRect(0, 0, W, H);
     }
 
@@ -654,271 +318,22 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.phase === 'play' || g.phase === 'menu') st.endFrame();
   });
 
-  // ================= VẼ THẾ GIỚI =================
-  function drawWorld(t: number, nf: number, city: HTMLCanvasElement) {
-    const s = g.s;
+  // ================= VẼ THẾ GIỚI (2.5D/3D) =================
+  function drawWorld(t: number, nf: number, ground: HTMLCanvasElement) {
     ctx.save();
-    // rung màn
     const sh = g.shake;
-    const ox = sh > 0 ? (Math.random() - 0.5) * 16 * sh : 0;
-    const oy = sh > 0 ? (Math.random() - 0.5) * 16 * sh : 0;
-    ctx.translate(ox, oy);
-    // nền tĩnh blit vùng nhìn thấy
-    const vx = clamp(Math.floor(g.camX), 0, CITY - W - 1);
-    const vy = clamp(Math.floor(g.camY), 0, CITY - H - 1);
-    ctx.fillStyle = '#0c1120';
-    ctx.fillRect(0, 0, W + 20, H + 20);
-    ctx.drawImage(city, vx, vy, W + 2, H + 2, vx - g.camX, vy - g.camY, W + 2, H + 2);
-    ctx.translate(-g.camX, -g.camY);
-
-    // đèn neon & hắt sáng ban đêm quanh người chơi + cảnh sát
-    const cx = g.camX, cy = g.camY;
-    const vis = (x: number, y: number, m = 90) => x > cx - m && x < cx + W + m && y > cy - m && y < cy + H + m;
-
-    // mục tiêu nhiệm vụ (cột sáng + vòng xoay)
-    const m = s.mission;
-    if (vis(m.x, m.y, 160)) {
-      const pulse = 0.7 + 0.3 * Math.sin(t * 4);
-      glow(ctx, m.x, m.y, 120 * pulse, '255,208,80', 0.45);
-      ctx.save();
-      ctx.strokeStyle = `rgba(255,208,80,${0.85 * pulse})`;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 34 + 8 * Math.sin(t * 3), 0, TAU);
-      ctx.stroke();
-      ctx.rotate(t * 0.9);
-      ctx.strokeStyle = 'rgba(255,235,160,.9)';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([12, 10]);
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 50, 0, TAU);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-      const col = ctx.createLinearGradient(m.x, m.y - 150, m.x, m.y);
-      col.addColorStop(0, 'rgba(255,208,80,0)');
-      col.addColorStop(1, `rgba(255,208,80,${0.28 * pulse})`);
-      ctx.fillStyle = col;
-      ctx.fillRect(m.x - 22, m.y - 150, 44, 150);
-      ctx.save();
-      ctx.font = '34px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(s.mission.stage === 0 ? '📦' : '🏁', m.x, m.y - 64);
-      ctx.restore();
-    }
-
-    // giao thông
-    for (const tr of s.traffic) {
-      if (!vis(tr.x, tr.y, 70)) continue;
-      drawCar(ctx, tr.x, tr.y, tr.axis === 0 ? (tr.dir === 1 ? 0 : Math.PI) : tr.dir === 1 ? Math.PI / 2 : -Math.PI / 2, tr.color, { night: nf, t });
-    }
-
-    // người đi bộ
-    for (const p of s.peds) {
-      if (!vis(p.x, p.y)) continue;
-      ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,.4)';
-      ctx.beginPath();
-      ctx.ellipse(p.x + 2, p.y + 6, p.downT > 0 ? 14 : PED_R, p.downT > 0 ? 6 : 5, 0, 0, TAU);
-      ctx.fill();
-      if (p.downT > 0) {
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.vx * 0.01 + p.downT * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = clamp(p.downT, 0, 1);
-        rr(ctx, -11, -5, 22, 10, 5);
-        ctx.fill();
-        ctx.fillStyle = '#ffd9b0';
-        ctx.beginPath();
-        ctx.arc(9, 0, 5, 0, TAU);
-        ctx.fill();
-      } else {
-        const bg = ctx.createRadialGradient(p.x - 3, p.y - 3, 1, p.x, p.y, PED_R + 1);
-        bg.addColorStop(0, '#ffffff');
-        bg.addColorStop(0.4, p.color);
-        bg.addColorStop(1, '#00000066');
-        ctx.fillStyle = bg;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, PED_R, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = '#ffd9b0';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4.2, 0, TAU);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // cảnh sát
-    for (const cop of s.cops) {
-      if (!vis(cop.x, cop.y)) continue;
-      const flashOn = Math.floor(t * 6) % 2 === 0;
-      glow(ctx, cop.x, cop.y, 46, flashOn ? '255,60,70' : '60,130,255', 0.42);
-      ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,.42)';
-      ctx.beginPath();
-      ctx.ellipse(cop.x + 2, cop.y + 9, COP_R, 7, 0, 0, TAU);
-      ctx.fill();
-      const cg = ctx.createRadialGradient(cop.x - 4, cop.y - 5, 2, cop.x, cop.y, COP_R + 1);
-      cg.addColorStop(0, '#bfe3ff');
-      cg.addColorStop(0.5, '#2f6fe0');
-      cg.addColorStop(1, '#122a66');
-      ctx.fillStyle = cop.flash > 0 ? '#ffffff' : cg;
-      ctx.beginPath();
-      ctx.arc(cop.x, cop.y, COP_R, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = flashOn ? '#ff5a6a' : '#7db4ff';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      // mũ cảnh sát
-      ctx.fillStyle = '#0e1b40';
-      rr(ctx, cop.x - 8, cop.y - 8, 16, 7, 3);
-      ctx.fill();
-      // khẩu súng hướng về người chơi
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cop.x + Math.cos(cop.ang) * 8, cop.y + Math.sin(cop.ang) * 8);
-      ctx.lineTo(cop.x + Math.cos(cop.ang) * 20, cop.y + Math.sin(cop.ang) * 20);
-      ctx.stroke();
-      ctx.restore();
-      // thanh máu
-      const k = clamp(cop.hp / 60, 0, 1);
-      ctx.fillStyle = 'rgba(4,8,18,.8)';
-      rr(ctx, cop.x - 18, cop.y - COP_R - 14, 36, 5, 2.5);
-      ctx.fill();
-      ctx.fillStyle = '#60a5fa';
-      rr(ctx, cop.x - 18, cop.y - COP_R - 14, 36 * k, 5, 2.5);
-      ctx.fill();
-    }
-
-    // xe của người chơi
-    const c = s.car;
-    const braking = c.occupied && Math.sign(-s.player.ang) === 0 && false;
-    drawCar(ctx, c.x, c.y, c.ang, c.color, { player: true, night: nf, dead: c.dead, brake: braking, t });
-    if (c.dead) {
-      // khói
-      for (let i = 0; i < 4; i++) {
-        const a = t * 1.3 + i * 1.6;
-        const rr2 = 12 + ((t * 30 + i * 14) % 40);
-        ctx.fillStyle = `rgba(120,120,140,${0.3 * (1 - ((t * 30 + i * 14) % 40) / 40)})`;
-        ctx.beginPath();
-        ctx.arc(c.x + Math.cos(a) * 10, c.y - rr2, 8 + i * 2, 0, TAU);
-        ctx.fill();
-      }
-    } else if (c.occupied) {
-      const dr = driftAmount(c);
-      // vệt bánh khi drift
-      if (dr > 0.25) {
-        ctx.save();
-        ctx.globalAlpha = 0.35 * dr;
-        ctx.fillStyle = '#0a0a0e';
-        for (const sgn of [-1, 1]) {
-          const px = c.x - Math.cos(c.ang) * 20 - Math.sin(c.ang) * 10 * sgn;
-          const py = c.y - Math.sin(c.ang) * 20 + Math.cos(c.ang) * 10 * sgn;
-          rr(ctx, px - 3, py - 3, 6, 6, 3);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-    }
-
-    // người chơi (khi đi bộ)
-    const p = s.player;
-    if (p.onFoot) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,.45)';
-      ctx.beginPath();
-      ctx.ellipse(p.x + 2, p.y + 8, 13, 7, 0, 0, TAU);
-      ctx.fill();
-      glow(ctx, p.x, p.y, 40, '255,60,150', 0.22);
-      // thân
-      const pg = ctx.createRadialGradient(p.x - 4, p.y - 4, 2, p.x, p.y, 14);
-      pg.addColorStop(0, '#ffffff');
-      pg.addColorStop(0.35, '#ffd166');
-      pg.addColorStop(1, '#a3560b');
-      ctx.fillStyle = pg;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 13, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = p.hurtT > 0 ? '#ff5a5a' : '#2a1a08';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      // đầu
-      ctx.fillStyle = '#ffe0bd';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 5.5, 0, TAU);
-      ctx.fill();
-      // súng
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(p.x + Math.cos(p.ang) * 8, p.y + Math.sin(p.ang) * 8);
-      ctx.lineTo(p.x + Math.cos(p.ang) * 22, p.y + Math.sin(p.ang) * 22);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // vệt đạn
-    for (const tr of s.tracers) {
-      const a = 1 - tr.t / tr.life;
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = tr.color;
-      ctx.lineWidth = 2.5;
-      ctx.shadowColor = tr.color;
-      ctx.shadowBlur = 8;
-      ctx.beginPath();
-      ctx.moveTo(tr.x1, tr.y1);
-      ctx.lineTo(tr.x2, tr.y2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    parts.draw(ctx, true);
-
-    // chữ nổi
-    for (const f of g.floats) {
-      const a = clamp(1 - f.t / f.life, 0, 1);
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.font = `900 ${f.size}px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = 'rgba(4,6,16,.85)';
-      ctx.strokeText(f.text, f.x, f.y);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y);
-      ctx.restore();
-    }
+    const ox = sh > 0 ? (Math.random() - 0.5) * 18 * sh : 0;
+    const oy = sh > 0 ? (Math.random() - 0.5) * 14 * sh : 0;
+    if (ox || oy) ctx.translate(ox, oy);
+    drawScene(ctx, g.cam, t, nf, g.s, ground, g.floats, parts);
     ctx.restore();
-
-    // phủ màu hoàng hôn / đêm (nhẹ) + sương đèn neon
+    // phủ màu hoàng hôn / đêm
     if (nf > 0.05) {
       const gr = ctx.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, `rgba(18,10,46,${0.24 * nf})`);
-      gr.addColorStop(1, `rgba(40,12,50,${0.12 * nf})`);
+      gr.addColorStop(0, `rgba(18,10,46,${0.22 * nf})`);
+      gr.addColorStop(1, `rgba(40,12,50,${0.1 * nf})`);
       ctx.fillStyle = gr;
       ctx.fillRect(0, 0, W, H);
-    }
-    // nếu xe đang chạy nhanh: vệt gió ở rìa
-    if (c.occupied && carSpeed(c) > 380) {
-      const sp = (carSpeed(c) - 380) / 160;
-      ctx.save();
-      ctx.globalAlpha = clamp(sp, 0, 1) * 0.35;
-      ctx.strokeStyle = '#cfe6ff';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 10; i++) {
-        const yy = ((i * 83 + t * 900) % H);
-        const xx = (i * 197 + t * 2400) % (W + 200) - 100;
-        ctx.beginPath();
-        ctx.moveTo(xx, yy);
-        ctx.lineTo(xx + 46, yy);
-        ctx.stroke();
-      }
-      ctx.restore();
     }
   }
 
@@ -989,8 +404,8 @@ export function mount(host: HTMLElement, standalone = false) {
     const dist = Math.hypot(m.x - p.x, m.y - p.y);
     ctx.font = `700 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(220,230,255,.82)';
-    const ang = Math.atan2(m.y - p.y, m.x - p.x);
-    const dirIco = Math.abs(ang) < 0.6 ? '➡' : Math.abs(ang) > 2.5 ? '⬅' : ang > 0 ? '⬇' : '⬆';
+    const ang = Math.atan2(m.y - p.y, m.x - p.x) - g.cam.yaw;
+    const dirIco = Math.abs(ang) < 0.6 ? '⬆' : Math.abs(ang) > 2.5 ? '⬇' : ang > 0 ? '➡' : '⬅';
     ctx.fillText(`${dirIco} còn ${Math.round(dist * 0.5)}m · ⏱ ${Math.max(0, m.time).toFixed(1)}s`, 34, 194);
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(200,215,245,.6)';
@@ -1157,7 +572,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(215,225,250,.86)';
-    ctx.fillText('Thành phố mở góc nhìn từ trên xuống — lái xe drift, gây chú ý, bỏ chạy khỏi 5 sao truy nã.', W / 2, 332);
+    ctx.fillText('Thành phố mở góc nhìn 2.5D/3D — lái xe drift, gây chú ý, bỏ chạy khỏi 5 sao truy nã.', W / 2, 332);
     ctx.fillText('Nhận nhiệm vụ giao hàng 2 chặng, kiếm tiền, nâng kỷ lục của bạn.', W / 2, 358);
     // thẻ tính năng
     const feats = ['🚗 Lái xe drift', '🚨 Truy nã 1–5 sao', '📦 Nhiệm vụ giao hàng', '🌆 Ngày / đêm neon'];
@@ -1236,3 +651,6 @@ export function mount(host: HTMLElement, standalone = false) {
 void onRoad;
 void CAR_R;
 void DAY_LEN;
+void PED_R;
+void COP_R;
+void proj;
