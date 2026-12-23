@@ -18,6 +18,8 @@ export interface FloatTxt { x: number; y: number; text: string; color: string; s
 
 const FONT = `'Be Vietnam Pro', system-ui, sans-serif`;
 const LIT = ['#ffd98a', '#8be9fd', '#ff7ad9', '#ffe6b0'];
+/** Chế độ vẽ gọn (nền menu): bớt chi tiết cửa sổ cho nhẹ máy. */
+let LITE = false;
 
 function hash2(x: number, y: number): number {
   let h = (x * 374761393 + y * 668265263) | 0;
@@ -86,6 +88,20 @@ export const LAMPS: Lamp[] = (() => {
       const ox = gx * CELL + 300, oy = gy * CELL + 300;
       for (const [dx, dy] of [[10, 10], [390, 10], [10, 390], [390, 390]]) out.push({ x: ox + dx, y: oy + dy });
       if (gx === 3 && gy === 0) continue;
+    }
+  }
+  return out;
+})();
+
+/** Cột đèn giao thông ở 4 góc mỗi ngã tư; phase đổi nhịp đèn đỏ/xanh. */
+export const SIGNALS: { x: number; y: number; phase: number }[] = (() => {
+  const out: { x: number; y: number; phase: number }[] = [];
+  for (let i = 0; i < ROAD_LINES.length; i++) {
+    for (let j = 0; j < ROAD_LINES.length; j++) {
+      const lx = ROAD_LINES[i], ly = ROAD_LINES[j];
+      const off = ROAD_HALF + 16;
+      out.push({ x: lx + off, y: ly - off, phase: (i + j) % 2 });
+      out.push({ x: lx - off, y: ly + off, phase: (i + j + 1) % 2 });
     }
   }
   return out;
@@ -277,7 +293,7 @@ export function buildGround(): HTMLCanvasElement {
 }
 
 // ---------- vẽ mặt phẳng đất ----------
-function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement) {
+function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number) {
   c.fillStyle = '#0a2140';
   c.fillRect(-120, -120, W + 240, H + 240);
   const pts = [screenToWorld(cam, -20, -20), screenToWorld(cam, W + 20, -20), screenToWorld(cam, W + 20, H + 20), screenToWorld(cam, -20, H + 20)];
@@ -306,6 +322,21 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement) {
       c.moveTo(o, CITY + 16); c.lineTo(o, CITY + 1400);
       c.moveTo(-16, o); c.lineTo(-1400, o);
       c.moveTo(CITY + 16, o); c.lineTo(CITY + 1400, o);
+      c.stroke();
+    }
+    // sóng lấp lánh chạy trên mặt nước
+    c.lineWidth = 5;
+    for (let i = 0; i < (LITE ? 0 : 22); i++) {
+      const o = -330 + i * 128;
+      const ph = (t * 0.7 + i * 0.37) % 1;
+      const a = 0.05 + 0.22 * Math.abs(Math.sin((t * 1.6 + i * 1.3) * 1.4));
+      c.strokeStyle = `rgba(180,230,255,${a})`;
+      const s1 = -520 + ph * 360, s2 = CITY + 520 - ph * 360;
+      c.beginPath();
+      c.moveTo(o, s1); c.lineTo(o, s1 + 70);
+      c.moveTo(o, s2); c.lineTo(o, s2 + 70);
+      c.moveTo(s1, o); c.lineTo(s1 + 70, o);
+      c.moveTo(s2, o); c.lineTo(s2 + 70, o);
       c.stroke();
     }
     c.drawImage(ground, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
@@ -390,33 +421,38 @@ function groundQuad(c: Ctx, cam: Cam, cx: number, cy: number, ang: number, hl: n
 }
 
 // ---------- toà nhà 3D ----------
-function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
-  const b = e.b, h = e.h;
-  const x = b.x, y = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
-  const k = cam.s * KZ;
-  const hue = b.hue;
-  const neon = `hsl(${hue},95%,64%)`;
-  // bóng đổ trên mặt đất (ban ngày rõ, ban đêm mờ)
-  const sa = 0.26 * (1 - nf * 0.75);
-  if (sa > 0.02) {
-    const dx = h * 0.3, dy = h * 0.42;
-    const base = [[x, y], [x1, y], [x1, y1], [x, y1]];
-    const sh = base.map(([px, py]) => proj(cam, px + dx, py + dy, 0));
-    c.fillStyle = `rgba(2,4,12,${sa})`;
-    c.beginPath();
-    sh.forEach((p, i) => (i === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1])));
-    c.closePath();
-    c.fill();
-    for (let i = 0; i < 4; i++) {
-      const a = base[i], b2 = base[(i + 1) % 4];
-      const pa = proj(cam, a[0], a[1], 0), pb = proj(cam, b2[0], b2[1], 0);
-      const sa2 = proj(cam, a[0] + dx, a[1] + dy, 0), sb2 = proj(cam, b2[0] + dx, b2[1] + dy, 0);
-      c.beginPath();
-      c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.lineTo(sb2[0], sb2[1]); c.lineTo(sa2[0], sa2[1]);
-      c.closePath();
-      c.fill();
-    }
+interface Tier { x: number; y: number; w: number; h: number; z0: number; z1: number }
+
+/** Chia toà tháp thành các tầng thu nhỏ dần (bệ → thân → đỉnh) để có dáng skyscraper. */
+function tiersOf(b: Building, h: number): Tier[] {
+  const base: Tier = { x: b.x, y: b.y, w: b.w, h: b.h, z0: 0, z1: h };
+  const mn = Math.min(b.w, b.h);
+  if (b.kind !== 'tower' || mn < 150) return [base];
+  const inset = mn * 0.15;
+  const h1 = h * 0.36, h2 = h * 0.74;
+  const t1: Tier = { x: b.x + inset, y: b.y + inset, w: b.w - inset * 2, h: b.h - inset * 2, z0: h1, z1: h2 };
+  if (mn > 240 && h2 - h1 > 34) {
+    const i2 = inset * 1.9;
+    return [
+      { ...base, z1: h1 },
+      t1,
+      { x: b.x + i2, y: b.y + i2, w: b.w - i2 * 2, h: b.h - i2 * 2, z0: h2, z1: h },
+    ];
   }
+  t1.z1 = h;
+  return [{ ...base, z1: h1 }, t1];
+}
+
+/** Vẽ các mặt tường nhìn thấy của một khối: gradient, lưới kính/cửa sổ, cửa hàng tầng trệt, neon. */
+function drawWalls(
+  c: Ctx, cam: Cam, tier: Tier, hue: number, nf: number, t: number, kind: BuildingKind,
+): { mx: number; my: number } | null {
+  const x = tier.x, y = tier.y, x1 = x + tier.w, y1 = y + tier.h;
+  const z0 = tier.z0, z1 = tier.z1;
+  const k = cam.s * KZ;
+  const range = z1 - z0;
+  const glassy = kind === 'tower' || kind === 'hotel';
+  const neon = `hsl(${hue},95%,64%)`;
   const faces = [
     { ax: x, ay: y, bx: x1, by: y, nx: 0, ny: -1, fi: 0 },
     { ax: x1, ay: y, bx: x1, by: y1, nx: 1, ny: 0, fi: 1 },
@@ -427,10 +463,10 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
   for (const f of faces) {
     const mx = (f.ax + f.bx) / 2, my = (f.ay + f.by) / 2;
     if (f.nx * (cam.x - mx) + f.ny * (cam.y - my) <= 0) continue;
-    const a0 = proj(cam, f.ax, f.ay, 0), b0 = proj(cam, f.bx, f.by, 0);
-    const a1 = proj(cam, f.ax, f.ay, h), b1 = proj(cam, f.bx, f.by, h);
-    const gr = c.createLinearGradient((a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2, (a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2);
+    const a0 = proj(cam, f.ax, f.ay, z0), b0 = proj(cam, f.bx, f.by, z0);
+    const a1 = proj(cam, f.ax, f.ay, z1), b1 = proj(cam, f.bx, f.by, z1);
     const bright = f.fi === 0 || f.fi === 3 ? 1.22 : 1;
+    const gr = c.createLinearGradient((a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2, (a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2);
     gr.addColorStop(0, `hsl(${hue}, 38%, ${Math.round(36 * bright * (1 - nf * 0.3))}%)`);
     gr.addColorStop(0.5, `hsl(${hue}, 34%, ${Math.round(23 * bright * (1 - nf * 0.28))}%)`);
     gr.addColorStop(1, `hsl(${hue}, 30%, ${Math.round(13 * bright * (1 - nf * 0.22))}%)`);
@@ -441,17 +477,16 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
     c.fill();
     if (!signFace) signFace = { mx, my };
 
-    // cửa sổ: lưới ô song song theo mép đứng của mặt
     const L = Math.hypot(f.bx - f.ax, f.by - f.ay);
     const px = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
     if (px > 8) {
-      const cols = clamp(Math.round(L / 38), 1, 10);
-      const floors = clamp(Math.round(h / 20), 2, 9);
+      const cols = clamp(Math.round(L / (glassy ? (LITE ? 44 : 24) : LITE ? 52 : 38)), 1, glassy ? (LITE ? 5 : 12) : LITE ? 5 : 9);
+      const floors = clamp(Math.round(range / (glassy ? (LITE ? 26 : 15) : LITE ? 30 : 20)), 1, LITE ? 5 : 12);
       const dux = (b0[0] - a0[0]) / cols, duy = (b0[1] - a0[1]) / cols;
-      const fh = (h / floors) * k;
-      const ww = 0.56, wh = 0.5;
+      const fh = (range / floors) * k;
+      const ww = glassy ? 0.74 : 0.56, wh = glassy ? 0.62 : 0.5;
       // kính tối
-      c.fillStyle = 'rgba(10,18,40,.7)';
+      c.fillStyle = glassy ? 'rgba(12,26,58,.78)' : 'rgba(10,18,40,.7)';
       c.beginPath();
       for (let i = 0; i < cols; i++) {
         const u0 = i + (1 - ww) / 2, u1 = u0 + ww;
@@ -464,95 +499,252 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
         }
       }
       c.fill();
-      // đèn sáng
-      const p0 = 0.16 + nf * 0.42;
-      for (let i = 0; i < cols; i++) {
-        const u0 = i + (1 - ww) / 2, u1 = u0 + ww;
-        const xa = a0[0] + dux * u0, ya = a0[1] + duy * u0;
-        const xb = a0[0] + dux * u1, yb = a0[1] + duy * u1;
-        for (let j = 0; j < floors; j++) {
-          const hs = hash2(b.x + f.fi * 31 + i * 7, b.y + j * 13 + i);
-          if (hs > p0) continue;
-          const zb = (j + (1 - wh) / 2) * fh, zt = zb + wh * fh;
-          c.globalAlpha = 0.62 + 0.36 * nf;
-          c.fillStyle = LIT[Math.floor(hs * 971) % LIT.length];
-          c.beginPath();
+      // vệt phản chiếu trời trên kính (ban ngày)
+      if (glassy && !LITE) {
+        c.fillStyle = `rgba(170,220,255,${0.1 + 0.06 * (1 - nf)})`;
+        c.beginPath();
+        for (let i = 0; i < cols; i += 2) {
+          const u0 = i + (1 - ww) / 2, u1 = u0 + ww;
+          const xa = a0[0] + dux * u0, ya = a0[1] + duy * u0;
+          const xb = a0[0] + dux * u1, yb = a0[1] + duy * u1;
+          const zb = floors * fh * 0.1, zt = floors * fh * 0.9;
           c.moveTo(xa, ya - zt); c.lineTo(xb, yb - zt); c.lineTo(xb, yb - zb); c.lineTo(xa, ya - zb);
           c.closePath();
+        }
+        c.fill();
+      }
+      // đèn sáng: gom 2 nhóm màu (ấm / lạnh) để chỉ fill 2 lần mỗi mặt
+      const p0 = 0.16 + nf * 0.42;
+      c.globalAlpha = 0.62 + 0.36 * nf;
+      for (let bucket = 0; bucket < 2; bucket++) {
+        let any = false;
+        c.beginPath();
+        for (let i = 0; i < cols; i++) {
+          const u0 = i + (1 - ww) / 2, u1 = u0 + ww;
+          const xa = a0[0] + dux * u0, ya = a0[1] + duy * u0;
+          const xb = a0[0] + dux * u1, yb = a0[1] + duy * u1;
+          for (let j = 0; j < floors; j++) {
+            const hs = hash2(tier.x + f.fi * 31 + i * 7, tier.y + j * 13 + i);
+            if (hs > p0) continue;
+            const warm = (Math.floor(hs * 971) % 4) < 2;
+            if (warm !== (bucket === 0)) continue;
+            const zb = (j + (1 - wh) / 2) * fh, zt = zb + wh * fh;
+            c.moveTo(xa, ya - zt); c.lineTo(xb, yb - zt); c.lineTo(xb, yb - zb); c.lineTo(xa, ya - zb);
+            c.closePath();
+            any = true;
+          }
+        }
+        if (any) {
+          c.fillStyle = bucket === 0 ? LIT[0] : LIT[1];
           c.fill();
         }
       }
       c.globalAlpha = 1;
+
+      // cửa hàng tầng trệt: dải kính lớn ấm + mái hiên neon
+      if (!LITE && z0 === 0 && range > 34) {
+        const hb0 = 2.5 * k, hb1 = Math.min(20, range * 0.26) * k;
+        const e = 0.35;
+        const ux0 = a0[0] + dux * e, uy0 = a0[1] + duy * e;
+        const ux1 = b0[0] - dux * e, uy1 = b0[1] - duy * e;
+        const sg = c.createLinearGradient(0, uy0 - hb1, 0, uy0 - hb0);
+        sg.addColorStop(0, `hsla(${hue}, 92%, 72%, ${0.62 + 0.25 * nf})`);
+        sg.addColorStop(1, `hsla(${(hue + 30) % 360}, 88%, 48%, ${0.5 + 0.25 * nf})`);
+        c.fillStyle = sg;
+        c.beginPath();
+        c.moveTo(ux0, uy0 - hb1); c.lineTo(ux1, uy1 - hb1); c.lineTo(ux1, uy1 - hb0); c.lineTo(ux0, uy0 - hb0);
+        c.closePath();
+        c.fill();
+        // cột chia ô kính
+        c.strokeStyle = 'rgba(8,12,26,.7)';
+        c.lineWidth = 2;
+        c.beginPath();
+        for (let i = 1; i < cols; i++) {
+          const u = i / cols;
+          c.moveTo(a0[0] + dux * u, a0[1] + duy * u - hb1);
+          c.lineTo(a0[0] + dux * u, a0[1] + duy * u - hb0);
+        }
+        c.stroke();
+        // mái hiên neon
+        const midY = (uy0 + uy1) / 2 - hb1 - 4 * k;
+        c.fillStyle = neon;
+        c.globalAlpha = 0.8;
+        c.fillRect(Math.min(ux0, ux1), midY, Math.abs(ux1 - ux0), 4 * k);
+        c.globalAlpha = 1;
+      }
     }
-    // dải neon / mái hiên
-    if (b.kind === 'shop' || b.kind === 'hotel') {
-      const z0 = h * 0.8, z1 = h * 0.9;
-      c.globalAlpha = 0.55 + 0.35 * Math.sin(t * 2 + b.x * 0.01);
+    // dải neon tầng trên (khách sạn / cửa hàng)
+    if ((kind === 'shop' || kind === 'hotel') && z0 > 0) {
+      const r0 = range * 0.78, r1 = range * 0.9;
+      c.globalAlpha = 0.55 + 0.35 * Math.sin(t * 2 + tier.x * 0.01);
       c.fillStyle = neon;
       c.beginPath();
-      c.moveTo(a0[0], a0[1] - z0 * k); c.lineTo(b0[0], b0[1] - z0 * k);
-      c.lineTo(b0[0], b0[1] - z1 * k); c.lineTo(a0[0], a0[1] - z1 * k);
+      c.moveTo(a0[0], a0[1] - r0 * k); c.lineTo(b0[0], b0[1] - r0 * k);
+      c.lineTo(b0[0], b0[1] - r1 * k); c.lineTo(a0[0], a0[1] - r1 * k);
       c.closePath();
       c.fill();
       c.globalAlpha = 1;
     }
-    // đường viền tối + neon góc đứng
+    // viền tối + neon cạnh đứng
     c.strokeStyle = 'rgba(4,6,16,.75)';
     c.lineWidth = 2.4;
     c.beginPath();
     c.moveTo(a0[0], a0[1]); c.lineTo(a1[0], a1[1]);
     c.lineTo(b1[0], b1[1]); c.lineTo(b0[0], b0[1]);
     c.stroke();
-    c.strokeStyle = `hsla(${hue},95%,68%,${0.4 + 0.45 * nf})`;
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.moveTo(a1[0], a1[1]); c.lineTo(b1[0], b1[1]);
-    c.stroke();
+    if (glassy) {
+      c.save();
+      c.strokeStyle = `hsla(${hue},95%,70%,${0.4 + 0.45 * nf})`;
+      c.lineWidth = 2;
+      c.shadowColor = neon;
+      c.shadowBlur = 6 + 10 * nf;
+      c.beginPath();
+      c.moveTo(a1[0], a1[1]); c.lineTo(b1[0], b1[1]);
+      c.moveTo(a0[0], a0[1]); c.lineTo(a1[0], a1[1]);
+      c.stroke();
+      c.restore();
+    } else {
+      c.strokeStyle = `hsla(${hue},95%,68%,${0.4 + 0.45 * nf})`;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(a1[0], a1[1]); c.lineTo(b1[0], b1[1]);
+      c.stroke();
+    }
   }
-  // mái
-  const r0 = proj(cam, x, y, h), r1 = proj(cam, x1, y, h), r2 = proj(cam, x1, y1, h), r3 = proj(cam, x, y1, h);
+  return signFace;
+}
+
+function drawRoof(c: Ctx, cam: Cam, tier: Tier, hue: number, nf: number, topTier: boolean) {
+  const { x, y, w, h } = tier;
+  const x1 = x + w, y1 = y + h;
+  const z = tier.z1;
+  const neon = `hsl(${hue},95%,64%)`;
+  const r0 = proj(cam, x, y, z), r1 = proj(cam, x1, y, z), r2 = proj(cam, x1, y1, z), r3 = proj(cam, x, y1, z);
   c.beginPath();
   c.moveTo(r0[0], r0[1]); c.lineTo(r1[0], r1[1]); c.lineTo(r2[0], r2[1]); c.lineTo(r3[0], r3[1]);
   c.closePath();
-  c.fillStyle = `hsl(${hue}, 26%, ${Math.round(34 * (1 - nf * 0.32))}%)`;
+  c.fillStyle = `hsl(${hue}, 26%, ${Math.round(36 * (1 - nf * 0.32))}%)`;
   c.fill();
   // mái lõm
-  const ins = 12;
-  const q0 = proj(cam, x + ins, y + ins, h), q1 = proj(cam, x1 - ins, y + ins, h);
-  const q2 = proj(cam, x1 - ins, y1 - ins, h), q3 = proj(cam, x + ins, y1 - ins, h);
+  const ins = Math.min(12, Math.min(w, h) * 0.16);
+  const q0 = proj(cam, x + ins, y + ins, z), q1 = proj(cam, x1 - ins, y + ins, z);
+  const q2 = proj(cam, x1 - ins, y1 - ins, z), q3 = proj(cam, x + ins, y1 - ins, z);
   c.beginPath();
   c.moveTo(q0[0], q0[1]); c.lineTo(q1[0], q1[1]); c.lineTo(q2[0], q2[1]); c.lineTo(q3[0], q3[1]);
   c.closePath();
-  c.fillStyle = `hsl(${hue}, 22%, ${Math.round(26 * (1 - nf * 0.32))}%)`;
+  c.fillStyle = `hsl(${hue}, 22%, ${Math.round(27 * (1 - nf * 0.32))}%)`;
   c.fill();
   c.strokeStyle = neon;
-  c.lineWidth = 2;
+  c.lineWidth = topTier ? 2.2 : 1.6;
   c.shadowColor = neon;
-  c.shadowBlur = 8 + 12 * nf;
+  c.shadowBlur = (topTier ? 8 : 4) + 12 * nf;
   c.stroke();
   c.shadowBlur = 0;
-  // bồn nước / điều hoà trên mái
-  const nUnit = b.kind === 'tower' ? 3 : b.kind === 'shop' || b.kind === 'garage' ? 1 : 2;
-  for (let i = 0; i < nUnit; i++) {
-    const ux = x + 34 + hash2(b.x + i, b.y) * Math.max(1, b.w - 96);
-    const uy = y + 34 + hash2(b.y + i, b.x) * Math.max(1, b.h - 96);
-    prism(c, cam, ux, uy, 0, 15, 12, h, h + 15, `hsl(${hue}, 18%, 42%)`, `hsl(${hue}, 16%, 26%)`, `hsl(${hue}, 16%, 18%)`, 'rgba(0,0,0,.4)');
+}
+
+function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
+  const b = e.b, h = e.h;
+  const hue = b.hue;
+  const neon = `hsl(${hue},95%,64%)`;
+  const x = b.x, y = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
+  // bóng đổ trên mặt đất (ban ngày rõ, ban đêm mờ)
+  const sa = 0.26 * (1 - nf * 0.75);
+  if (sa > 0.02 && !LITE) {
+    const dx = h * 0.3, dy = h * 0.42;
+    const base = [[x, y], [x1, y], [x1, y1], [x, y1]];
+    const sh = base.map(([px, py]) => proj(cam, px + dx, py + dy, 0));
+    c.fillStyle = `rgba(2,4,12,${sa})`;
+    c.beginPath();
+    sh.forEach((p, i) => (i === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1])));
+    c.closePath();
+    for (let i = 0; i < 4; i++) {
+      const a = base[i], b2 = base[(i + 1) % 4];
+      const pa = proj(cam, a[0], a[1], 0), pb = proj(cam, b2[0], b2[1], 0);
+      const sa2 = proj(cam, a[0] + dx, a[1] + dy, 0), sb2 = proj(cam, b2[0] + dx, b2[1] + dy, 0);
+      c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.lineTo(sb2[0], sb2[1]); c.lineTo(sa2[0], sa2[1]);
+      c.closePath();
+    }
+    c.fill();
   }
-  // biển hiệu
-  const label = labelOf(b.kind);
+  const tiers = tiersOf(b, h);
+  let signFace: { mx: number; my: number } | null = null;
+  tiers.forEach((tier, i) => {
+    const sf = drawWalls(c, cam, tier, hue, nf, t, b.kind);
+    if (!signFace && sf) signFace = sf;
+    const topTier = i === tiers.length - 1;
+    drawRoof(c, cam, tier, hue, nf, topTier);
+    // bồn nước / điều hoà trên mái tầng trên cùng
+    if (topTier) {
+      const nUnit = b.kind === 'tower' ? 2 : b.kind === 'shop' || b.kind === 'garage' ? 1 : 2;
+      const z = tier.z1;
+      for (let u = 0; u < nUnit; u++) {
+        const ux = tier.x + 26 + hash2(b.x + u, b.y) * Math.max(1, tier.w - 74);
+        const uy = tier.y + 26 + hash2(b.y + u, b.x) * Math.max(1, tier.h - 74);
+        prism(c, cam, ux, uy, 0, 13, 11, z, z + 14, `hsl(${hue}, 18%, 44%)`, `hsl(${hue}, 16%, 26%)`, `hsl(${hue}, 16%, 18%)`, 'rgba(0,0,0,.4)');
+      }
+    }
+  });
+  const top = tiers[tiers.length - 1];
+  const tcx = top.x + top.w / 2, tcy = top.y + top.h / 2;
+  // ăng-ten + đèn báo nhấp nháy trên nóc toà tháp
+  if (b.kind === 'tower') {
+    const a0 = proj(cam, tcx, tcy, top.z1), a1 = proj(cam, tcx, tcy, top.z1 + 52);
+    c.strokeStyle = '#a9b6d6';
+    c.lineWidth = Math.max(1.4, 2.2 * cam.s);
+    c.beginPath();
+    c.moveTo(a0[0], a0[1]);
+    c.lineTo(a1[0], a1[1]);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(a1[0] - 7 * cam.s, a1[1] + 12 * cam.s);
+    c.lineTo(a1[0], a1[1]);
+    c.lineTo(a1[0] + 7 * cam.s, a1[1] + 12 * cam.s);
+    c.stroke();
+    const on = Math.sin(t * 4 + b.x * 0.03) > 0.1;
+    c.save();
+    c.fillStyle = on ? '#ff5a6a' : '#6d1f2c';
+    if (on) {
+      c.shadowColor = '#ff4d5e';
+      c.shadowBlur = 12;
+    }
+    c.beginPath();
+    c.arc(a1[0], a1[1], 3.2 * cam.s, 0, TAU);
+    c.fill();
+    c.restore();
+  }
+  // biển neon trên nóc (khách sạn / tháp)
+  if (b.kind === 'hotel' || b.kind === 'tower') {
+    const sp = proj(cam, tcx, tcy, top.z1 + 16);
+    const txt = b.kind === 'hotel' ? 'HOTEL' : 'NEON';
+    const fs = clamp(16 + h * 0.06, 18, 30) * cam.s;
+    c.save();
+    c.font = `900 ${Math.round(fs)}px ${FONT}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineWidth = 4;
+    c.strokeStyle = 'rgba(6,10,24,.7)';
+    c.strokeText(txt, sp[0], sp[1]);
+    c.shadowColor = neon;
+    c.shadowBlur = 14 + 8 * nf;
+    c.fillStyle = b.kind === 'hotel' ? '#ffd7f2' : '#e9f6ff';
+    c.fillText(txt, sp[0], sp[1]);
+    c.restore();
+  }
+  // biển hiệu trên mặt tường (POLICE / GARAGE)
+  const label = b.kind === 'police' ? 'POLICE' : b.kind === 'garage' ? 'GARAGE' : null;
   if (label && signFace) {
     const sf = signFace as { mx: number; my: number };
-    const sp = proj(cam, sf.mx, sf.my, h * 0.62);
+    const sp = proj(cam, sf.mx, sf.my, h * 0.66);
     const fs = clamp(18 + h * 0.085, 20, 38) * cam.s;
     c.save();
     c.font = `900 ${Math.round(fs)}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    const col = b.kind === 'police' ? '#c9edff' : b.kind === 'garage' ? '#ffe0a8' : b.kind === 'hotel' ? '#ffd7f2' : '#e9f6ff';
+    const col = b.kind === 'police' ? '#c9edff' : '#ffe0a8';
     c.lineWidth = 5;
     c.strokeStyle = 'rgba(6,10,24,.75)';
     c.strokeText(label, sp[0], sp[1]);
-    c.shadowColor = b.kind === 'police' ? '#38bdf8' : b.kind === 'garage' ? '#ff9a3d' : neon;
+    c.shadowColor = b.kind === 'police' ? '#38bdf8' : '#ff9a3d';
     c.shadowBlur = 16;
     c.fillStyle = col;
     c.fillText(label, sp[0], sp[1]);
@@ -560,15 +752,19 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
   }
 }
 
+
 // ---------- xe 3D ----------
 function drawCar3D(
   c: Ctx, cam: Cam, x: number, y: number, ang: number, color: string,
-  o: { player?: boolean; night?: number; dead?: boolean; brake?: boolean; t?: number } = {},
+  o: { player?: boolean; night?: number; dead?: boolean; brake?: boolean; t?: number; style?: 'sedan' | 'van' | 'taxi' } = {},
 ) {
   const nf = o.night ?? 0;
   const ca = Math.cos(ang), sa = Math.sin(ang);
+  const van = o.style === 'van';
+  const hl = van ? 30 : 24;
+  const bodyTop = van ? 17 : 13;
   // bóng đổ
-  groundQuad(c, cam, x, y, ang, 27, 15, 'rgba(0,0,0,.45)');
+  groundQuad(c, cam, x, y, ang, hl + 3, 15, 'rgba(0,0,0,.45)');
   // quầng neon gầm xe người chơi
   if (o.player) {
     const gp = proj(cam, x, y, 0);
@@ -585,7 +781,7 @@ function drawCar3D(
   }
   // chùm đèn pha ban đêm
   if (nf > 0.15 && !o.dead) {
-    const fx = x + ca * 24, fy = y + sa * 24;
+    const fx = x + ca * hl, fy = y + sa * hl;
     const pA = proj(cam, fx - sa * 11, fy + ca * 11, 0), pB = proj(cam, fx + sa * 11, fy - ca * 11, 0);
     const farx = fx + ca * 150, fary = fy + sa * 150;
     const pC = proj(cam, farx + sa * 62, fary - ca * 62, 0), pD = proj(cam, farx - sa * 62, fary + ca * 62, 0);
@@ -609,33 +805,47 @@ function drawCar3D(
     return;
   }
   // bánh xe
-  for (const [lx, ly] of [[15, -12], [15, 12], [-15, -12], [-15, 12]]) {
+  for (const [lx, ly] of [[hl * 0.62, -12], [hl * 0.62, 12], [-hl * 0.62, -12], [-hl * 0.62, 12]]) {
     prism(c, cam, x + lx * ca - ly * sa, y + lx * sa + ly * ca, ang, 6, 3.6, 0, 8, '#0c0e16', '#080a12', '#05060c');
   }
   // thân xe
-  prism(c, cam, x, y, ang, 24, 12, 3, 13, shade(color, 0.22), shade(color, -0.28), shade(color, -0.46), 'rgba(0,0,0,.55)');
-  // nắp ca-pô sáng + sọc đua
+  prism(c, cam, x, y, ang, hl, 12, 3, bodyTop, shade(color, 0.22), shade(color, -0.28), shade(color, -0.46), 'rgba(0,0,0,.55)');
+  // nắp ca-pô sáng + sọc đua (xe người chơi) / sọc taxi
   if (o.player) {
     const fx = x + ca * 16, fy = y + sa * 16;
-    const s0 = proj(cam, fx - sa * 3, fy + ca * 3, 13.4), s1 = proj(cam, fx + sa * 3, fy - ca * 3, 13.4);
+    const s0 = proj(cam, fx - sa * 3, fy + ca * 3, bodyTop + 0.4), s1 = proj(cam, fx + sa * 3, fy - ca * 3, bodyTop + 0.4);
     const bx = x + ca * 2, by = y + sa * 2;
-    const s2 = proj(cam, bx + sa * 3, by - ca * 3, 13.4), s3 = proj(cam, bx - sa * 3, by + ca * 3, 13.4);
+    const s2 = proj(cam, bx + sa * 3, by - ca * 3, bodyTop + 0.4), s3 = proj(cam, bx - sa * 3, by + ca * 3, bodyTop + 0.4);
     c.fillStyle = 'rgba(255,255,255,.85)';
+    c.beginPath();
+    c.moveTo(s0[0], s0[1]); c.lineTo(s1[0], s1[1]); c.lineTo(s2[0], s2[1]); c.lineTo(s3[0], s3[1]);
+    c.closePath();
+    c.fill();
+  } else if (o.style === 'taxi') {
+    const fx = x + ca * (hl - 4), fy = y + sa * (hl - 4);
+    const s0 = proj(cam, fx - sa * 11, fy + ca * 11, bodyTop + 0.4), s1 = proj(cam, fx + sa * 11, fy - ca * 11, bodyTop + 0.4);
+    const s2 = proj(cam, fx - ca * 9 - sa * 11, fy - sa * 9 + ca * 11, bodyTop + 0.4), s3 = proj(cam, fx - ca * 9 + sa * 11, fy - sa * 9 - ca * 11, bodyTop + 0.4);
+    c.fillStyle = '#111827';
     c.beginPath();
     c.moveTo(s0[0], s0[1]); c.lineTo(s1[0], s1[1]); c.lineTo(s2[0], s2[1]); c.lineTo(s3[0], s3[1]);
     c.closePath();
     c.fill();
   }
   // cabin + kính
-  prism(c, cam, x - ca * 3, y - sa * 3, ang, 12, 9.6, 13, 22, '#1c2a4e', '#22375f', '#142445', 'rgba(0,0,0,.5)');
+  const cabOff = van ? 7 : 3, cabL = van ? 17 : 12;
+  prism(c, cam, x - ca * cabOff, y - sa * cabOff, ang, cabL, van ? 10.4 : 9.6, bodyTop, van ? 27 : 22, '#1c2a4e', '#22375f', '#142445', 'rgba(0,0,0,.5)');
+  if (o.style === 'taxi') {
+    // biển TAXI trên nóc
+    prism(c, cam, x - ca * 3, y - sa * 3, ang, 5, 3.4, 22, 27, '#fff3b0', '#facc15', '#eab308');
+  }
   // vầng sáng kính chắn
-  const c0 = proj(cam, x - ca * 3 + ca * 8, y - sa * 3 + sa * 8, 17.5);
+  const c0 = proj(cam, x - ca * cabOff + ca * (cabL - 4), y - sa * cabOff + sa * (cabL - 4), bodyTop + 4.5);
   c.fillStyle = 'rgba(160,215,255,.35)';
   c.beginPath();
   c.ellipse(c0[0], c0[1], 10 * cam.s, 4 * cam.s, 0, 0, TAU);
   c.fill();
   // đèn pha / đèn hậu
-  const flip = proj(cam, x + ca * 24, y + sa * 24, 10.5), blp = proj(cam, x - ca * 24, y - sa * 24, 10.5);
+  const flip = proj(cam, x + ca * hl, y + sa * hl, 10.5), blp = proj(cam, x - ca * hl, y - sa * hl, 10.5);
   c.save();
   c.fillStyle = '#fff6c8';
   c.shadowColor = '#ffe9a0';
@@ -654,7 +864,7 @@ function drawCar3D(
 // ---------- người / cảnh sát dạng billboard ----------
 interface PersonOpts {
   color: string; skin?: string; h?: number; w?: number; cap?: string; alpha?: number;
-  gun?: number; aim?: number; highlight?: string;
+  gun?: number; aim?: number; highlight?: string; walk?: boolean; t?: number; phase?: number;
 }
 function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
   const hgt = o.h ?? 34;
@@ -669,8 +879,20 @@ function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
   c.beginPath();
   c.ellipse(base[0], base[1], ww * 0.85, ww * 0.36, 0, 0, TAU);
   c.fill();
+  // chân bước khi đi bộ + nhấp nhô nhẹ
+  let bob = 0;
+  if (o.walk) {
+    const ph = o.phase ?? (x + y) * 0.05;
+    const sw = Math.sin((o.t ?? 0) * 9 + ph);
+    bob = Math.abs(sw) * 1.8 * cam.s;
+    c.fillStyle = '#1f2937';
+    rr(c, base[0] - ww * 0.42 + sw * 2.2 * cam.s, base[1] - hh * 0.16, ww * 0.3, hh * 0.16, 3);
+    c.fill();
+    rr(c, base[0] + ww * 0.12 - sw * 2.2 * cam.s, base[1] - hh * 0.16, ww * 0.3, hh * 0.16, 3);
+    c.fill();
+  }
   // thân
-  const ty = top[1] + hh * 0.26;
+  const ty = top[1] + hh * 0.26 - bob;
   const bg = c.createLinearGradient(base[0] - ww, 0, base[0] + ww, 0);
   bg.addColorStop(0, shade(o.color, -0.35));
   bg.addColorStop(0.45, o.color);
@@ -777,12 +999,49 @@ function drawLamp(c: Ctx, cam: Cam, l: Lamp, nf: number) {
   }
 }
 
+function drawSignal(c: Ctx, cam: Cam, sg: { x: number; y: number; phase: number }, t: number) {
+  const base = proj(cam, sg.x, sg.y, 0);
+  const top = proj(cam, sg.x, sg.y, 46);
+  const s = cam.s;
+  c.strokeStyle = '#33415f';
+  c.lineWidth = Math.max(1.6, 3.4 * s);
+  c.beginPath();
+  c.moveTo(base[0], base[1]);
+  c.lineTo(top[0], top[1]);
+  c.stroke();
+  // hộp đèn
+  const hw = 6 * s, hh = 15 * s;
+  c.fillStyle = '#0b1020';
+  rr(c, top[0] - hw, top[1] - hh * 1.7, hw * 2, hh * 1.7, 3 * s);
+  c.fill();
+  c.strokeStyle = 'rgba(160,200,255,.4)';
+  c.lineWidth = 1.2;
+  c.stroke();
+  const green = (Math.floor(t * 0.22) + sg.phase) % 2 === 0;
+  const lamps: [string, boolean][] = [['#ff4d5e', !green], ['#fbbf24', false], ['#4ade80', green]];
+  for (let i = 0; i < 3; i++) {
+    const [col, on] = lamps[i];
+    const ly = top[1] - hh * 1.42 + i * hh * 0.47;
+    c.save();
+    c.fillStyle = on ? col : 'rgba(120,140,170,.25)';
+    if (on) {
+      c.shadowColor = col;
+      c.shadowBlur = 10;
+    }
+    c.beginPath();
+    c.arc(top[0], ly, 2.3 * s, 0, TAU);
+    c.fill();
+    c.restore();
+  }
+}
+
 // ---------- toàn cảnh ----------
 export function drawScene(
   c: Ctx, cam: Cam, t: number, nf: number, s: CityState, ground: HTMLCanvasElement,
-  floats: FloatTxt[], parts: Particles,
+  floats: FloatTxt[], parts: Particles, lite = false,
 ) {
-  groundPlane(c, cam, ground);
+  LITE = lite;
+  groundPlane(c, cam, ground, t);
   const k = cam.s * KZ;
 
   // vệt bánh drift + vòng mục tiêu (vẽ trên mặt đất)
@@ -803,6 +1062,23 @@ export function drawScene(
         rr(c, -6, -3.5, 12, 7, 3);
         c.fill();
         c.restore();
+      }
+      c.restore();
+    }
+    // quầng đèn đường trên mặt đất (ban đêm)
+    if (nf > 0.25 && !LITE) {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      for (const l of LAMPS) {
+        const dx = l.x - cam.x, dy = l.y - cam.y;
+        if (dx * dx + dy * dy > 1100 * 1100) continue;
+        const lg = c.createRadialGradient(l.x, l.y, 4, l.x, l.y, 76);
+        lg.addColorStop(0, `rgba(255,214,140,${0.34 * nf})`);
+        lg.addColorStop(1, 'rgba(255,214,140,0)');
+        c.fillStyle = lg;
+        c.beginPath();
+        c.arc(l.x, l.y, 76, 0, TAU);
+        c.fill();
       }
       c.restore();
     }
@@ -856,10 +1132,13 @@ export function drawScene(
 
   // gom actor và sắp xếp xa → gần
   const items: { k: number; f: () => void }[] = [];
+  // giới hạn vùng nhìn thấy thật trên màn hình (kể cả chiều cao nhà) để bớt việc vẽ
+  const fwdMax = cam.gy / (cam.s * KY) + 280 / cam.s;
+  const fwdMin = -(H - cam.gy) / (cam.s * KY) - 140;
   const add = (x: number, y: number, bias: number, f: () => void) => {
     const fw = depthOf(cam, x, y);
     const r = -(x - cam.x) * Math.sin(cam.yaw) + (y - cam.y) * Math.cos(cam.yaw);
-    if (fw < -bias - 220 || fw > 1750 || Math.abs(r) > W * 0.72 + bias + 240) return;
+    if (fw < fwdMin - bias || fw > fwdMax + bias || Math.abs(r) > W / 2 / cam.s + bias + 90) return;
     items.push({ k: fw - bias, f });
   };
 
@@ -869,9 +1148,9 @@ export function drawScene(
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     const rad = Math.max(b.w, b.h) * 0.62;
     const fw = depthOf(cam, cx, cy);
-    if (fw < -rad - 240 || fw > 1750) continue;
+    if (fw < fwdMin - rad || fw > fwdMax + rad) continue;
     const r = -(cx - cam.x) * Math.sin(cam.yaw) + (cy - cam.y) * Math.cos(cam.yaw);
-    if (Math.abs(r) > W * 0.7 + rad + 220) continue;
+    if (Math.abs(r) > W / 2 / cam.s + rad + 90) continue;
     // nhà ở sát camera (che tầm nhìn) → mờ đi
     const near = depthOf(cam, cx, cy) - rad;
     const fade = near < 30 ? clamp(0.5 + (near + 60) / 180, 0.5, 1) : 1;
@@ -886,11 +1165,13 @@ export function drawScene(
   }
   for (const tr of TREES) add(tr.x, tr.y, 10, () => drawTree(c, cam, tr, nf));
   for (const l of LAMPS) add(l.x, l.y, 2, () => drawLamp(c, cam, l, nf));
+  for (const sg of SIGNALS) add(sg.x, sg.y, 4, () => drawSignal(c, cam, sg, t));
 
-  // giao thông
+  // giao thông (sedan / taxi vàng / xe van xám)
   for (const tr of s.traffic) {
     const ang = tr.axis === 0 ? (tr.dir === 1 ? 0 : Math.PI) : tr.dir === 1 ? Math.PI / 2 : -Math.PI / 2;
-    add(tr.x, tr.y, 24, () => drawCar3D(c, cam, tr.x, tr.y, ang, tr.color, { night: nf, t }));
+    const style = tr.color === '#fbbf24' ? 'taxi' : tr.color === '#94a3b8' ? 'van' : 'sedan';
+    add(tr.x, tr.y, style === 'van' ? 30 : 24, () => drawCar3D(c, cam, tr.x, tr.y, ang, tr.color, { night: nf, t, style }));
   }
 
   // người đi bộ
@@ -915,7 +1196,7 @@ export function drawScene(
         c.fill();
         c.restore();
       } else {
-        drawPerson(c, cam, p.x, p.y, { color: p.color, h: 32, w: 14 });
+        drawPerson(c, cam, p.x, p.y, { color: p.color, h: 32, w: 14, walk: true, t, phase: p.x * 0.07 + p.y * 0.03 });
       }
     });
   }
@@ -1061,5 +1342,5 @@ export function drawScene(
 /** Camera xoay chậm quanh trung tâm thành phố cho nền menu. */
 export function orbitCam(t: number): Cam {
   const a = t * 0.07;
-  return { x: 1000 + Math.cos(a) * 470, y: 1000 + Math.sin(a) * 470, yaw: a + Math.PI, s: 0.82, gy: H * 0.5 };
+  return { x: 1000 + Math.cos(a) * 360, y: 1000 + Math.sin(a) * 360, yaw: a + Math.PI, s: 1.02, gy: H * 0.56 };
 }

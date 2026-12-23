@@ -297,7 +297,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     if (g.phase === 'menu') {
       // camera quay chậm quanh trung tâm thành phố phía sau menu
-      drawScene(ctx, orbitCam(g.menuT), t, 0.9, g.s, ground, [], parts);
+      drawScene(ctx, orbitCam(g.menuT), t, 0.9, g.s, ground, [], parts, true);
       ctx.fillStyle = 'rgba(6,8,24,.52)';
       ctx.fillRect(0, 0, W, H);
     } else if (g.phase === 'play' || g.phase === 'pause') {
