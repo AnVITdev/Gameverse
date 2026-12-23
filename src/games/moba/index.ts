@@ -18,6 +18,14 @@ function fmtTime(sec: number): string {
 
 const TEAM_COL: [string, string] = ['#ff6b5c', '#4da3ff'];
 const TEAM_RGB: [string, string] = ['255,107,92', '77,163,255'];
+const TEAM_LIGHT: [string, string] = ['#ffc2b8', '#b9dcff'];
+const TEAM_DARK: [string, string] = ['#8f2620', '#1b4a8f'];
+
+function hash2(x: number, y: number): number {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = (h ^ (h >>> 13)) * 1274126177;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
 
 export function mount(host: HTMLElement, standalone = false) {
   markPlayed('moba');
@@ -288,53 +296,138 @@ export function mount(host: HTMLElement, standalone = false) {
   // ---------- WORLD DRAW ----------
   function drawWorld(t: number) {
     const s = g.s;
-    // ground
+    // ---------- mặt đất: cỏ mảng + bụi cỏ + hoa rải theo ô ----------
     const gr = ctx.createLinearGradient(0, 0, WORLD, WORLD);
-    gr.addColorStop(0, '#13291f');
-    gr.addColorStop(0.5, '#10241d');
-    gr.addColorStop(1, '#0d1c1a');
+    gr.addColorStop(0, '#14301f');
+    gr.addColorStop(0.45, '#10261c');
+    gr.addColorStop(1, '#0b1b19');
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, WORLD, WORLD);
+    const cell = 120;
+    for (let gx = 0; gx < WORLD / cell; gx++) {
+      for (let gy = 0; gy < WORLD / cell; gy++) {
+        const h = hash2(gx, gy);
+        if (h < 0.55) {
+          ctx.fillStyle = `rgba(70,140,90,${0.05 + h * 0.1})`;
+          rr(ctx, gx * cell + h * 44, gy * cell + hash2(gy, gx) * 44, 84, 52, 22);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(160,210,140,${0.08 + h * 0.07})`;
+        for (let k = 0; k < 4; k++) {
+          const px = gx * cell + hash2(gx * 5 + k, gy * 7) * cell;
+          const py = gy * cell + hash2(gx * 3, gy * 11 + k) * cell;
+          ctx.fillRect(px, py, 2, 6);
+        }
+        if (h > 0.93) {
+          const px = gx * cell + hash2(gx * 13, gy) * cell;
+          const py = gy * cell + hash2(gy * 17, gx) * cell;
+          ctx.fillStyle = h > 0.97 ? 'rgba(255,214,120,.75)' : 'rgba(190,160,255,.7)';
+          ctx.beginPath();
+          ctx.arc(px, py, 2.6, 0, TAU);
+          ctx.fill();
+        }
+      }
+    }
 
-    // lanes
+    // ---------- sông chéo: nước xanh + sóng chạy + bờ cỏ ----------
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(8,28,36,.9)';
+    ctx.lineWidth = 106;
+    ctx.beginPath(); ctx.moveTo(150, 150); ctx.lineTo(1450, 1450); ctx.stroke();
+    const riverGrad = ctx.createLinearGradient(150, 150, 1450, 1450);
+    riverGrad.addColorStop(0, 'rgba(26,86,136,.96)');
+    riverGrad.addColorStop(0.5, 'rgba(38,134,196,.96)');
+    riverGrad.addColorStop(1, 'rgba(22,80,126,.96)');
+    ctx.strokeStyle = riverGrad;
+    ctx.lineWidth = 92;
+    ctx.beginPath(); ctx.moveTo(150, 150); ctx.lineTo(1450, 1450); ctx.stroke();
+    // gợn sóng
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(200,238,255,.35)';
+    ctx.setLineDash([26, 34]);
+    ctx.lineDashOffset = -t * 46;
+    ctx.beginPath(); ctx.moveTo(172, 128); ctx.lineTo(1472, 1428); ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,215,255,.22)';
+    ctx.lineDashOffset = t * 38;
+    ctx.beginPath(); ctx.moveTo(128, 172); ctx.lineTo(1428, 1472); ctx.stroke();
+    ctx.setLineDash([]);
+    // bờ cỏ sáng hai bên
+    ctx.strokeStyle = 'rgba(180,225,150,.22)';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(112, 188); ctx.lineTo(1412, 1488); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(188, 112); ctx.lineTo(1488, 1412); ctx.stroke();
+    ctx.restore();
+
+    // ---------- 3 đường: đường đất có viền, lòng đường, vết bánh ----------
     const lanes = s.lanes;
     for (const lane of ['top', 'mid', 'bot'] as const) {
       const p = lanes[lane];
+      const trace = () => {
+        ctx.beginPath();
+        ctx.moveTo(p[0].x, p[0].y);
+        for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+      };
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(120,140,90,.16)';
-      ctx.lineWidth = 104;
-      ctx.beginPath();
-      ctx.moveTo(p[0].x, p[0].y);
-      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+      ctx.strokeStyle = 'rgba(18,26,18,.55)';
+      ctx.lineWidth = 112;
+      trace();
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(200,210,150,.10)';
-      ctx.lineWidth = 60;
+      ctx.strokeStyle = 'rgba(122,108,74,.72)';
+      ctx.lineWidth = 98;
+      trace();
       ctx.stroke();
+      ctx.strokeStyle = 'rgba(162,144,98,.55)';
+      ctx.lineWidth = 66;
+      trace();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(88,76,48,.42)';
+      ctx.lineWidth = 5;
+      ctx.setLineDash([18, 26]);
+      ctx.lineDashOffset = -20;
+      trace();
+      ctx.stroke();
+      trace();
+      ctx.lineDashOffset = 14;
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
-    // river diagonal
-    ctx.save();
-    ctx.strokeStyle = 'rgba(60,150,220,.14)';
-    ctx.lineWidth = 90;
-    ctx.beginPath();
-    ctx.moveTo(150, 150);
-    ctx.lineTo(1450, 1450);
-    ctx.stroke();
-    ctx.restore();
 
-    // base zones
+    // ---------- sàn rune hai nhà chính ----------
     for (const team of [0, 1] as Team[]) {
       const b = team === 0 ? RED_BASE : BLUE_BASE;
-      glow(ctx, b.x, b.y, 230, TEAM_RGB[team], 0.16);
+      glow(ctx, b.x, b.y, 250, TEAM_RGB[team], 0.2);
       ctx.save();
-      ctx.strokeStyle = `rgba(${TEAM_RGB[team]},.4)`;
-      ctx.lineWidth = 4;
-      ctx.setLineDash([14, 10]);
+      ctx.translate(b.x, b.y);
+      ctx.fillStyle = 'rgba(16,20,34,.78)';
       ctx.beginPath();
-      ctx.arc(b.x, b.y, 170, 0, TAU);
+      ctx.arc(0, 0, 150, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${TEAM_RGB[team]},.55)`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 168, 0, TAU);
       ctx.stroke();
+      ctx.rotate(t * (team === 0 ? 0.25 : -0.25));
+      ctx.strokeStyle = `rgba(${TEAM_RGB[team]},.38)`;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([18, 12]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 122, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = `rgba(${TEAM_RGB[team]},.22)`;
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * TAU;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 96, Math.sin(a) * 96);
+        ctx.lineTo(Math.cos(a) * 146, Math.sin(a) * 146);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -342,21 +435,42 @@ export function mount(host: HTMLElement, standalone = false) {
     for (const u of s.units) {
       if (u.kind !== 'camp') continue;
       if (!u.alive) continue;
-      glow(ctx, u.x, u.y, 62, u.buff ? '180,120,255' : '255,190,90', 0.25);
+      glow(ctx, u.x, u.y, 76, u.buff ? '180,120,255' : '255,170,90', 0.3);
       ctx.save();
-      ctx.fillStyle = u.buff ? '#5a2c8f' : '#5a3a1c';
-      ctx.strokeStyle = u.buff ? '#c79bff' : '#ffc46b';
-      ctx.lineWidth = 3;
+      // bãi quái: sàn đất + vòng rune quay
+      ctx.fillStyle = 'rgba(24,20,14,.72)';
+      ctx.beginPath();
+      ctx.arc(u.x, u.y, u.r + 13, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = u.buff ? 'rgba(199,155,255,.55)' : 'rgba(255,196,107,.5)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 8]);
+      ctx.lineDashOffset = u.buff ? -t * 26 : t * 26;
+      ctx.beginPath();
+      ctx.arc(u.x, u.y, u.r + 20, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // bóng + thân quái
+      ctx.fillStyle = 'rgba(0,0,0,.4)';
+      ctx.beginPath();
+      ctx.ellipse(u.x + 4, u.y + u.r * 0.75, u.r * 0.9, u.r * 0.4, 0, 0, TAU);
+      ctx.fill();
+      const cg = ctx.createRadialGradient(u.x - u.r * 0.3, u.y - u.r * 0.4, 3, u.x, u.y, u.r * 1.1);
+      cg.addColorStop(0, u.buff ? '#9a6ae8' : '#b07a40');
+      cg.addColorStop(1, u.buff ? '#3d1f68' : '#4a2c12');
+      ctx.fillStyle = cg;
       ctx.beginPath();
       ctx.arc(u.x, u.y, u.r, 0, TAU);
       ctx.fill();
+      ctx.strokeStyle = u.buff ? '#c79bff' : '#ffc46b';
+      ctx.lineWidth = 3;
       ctx.stroke();
       ctx.font = '26px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(u.buff ? '🐉' : '🐗', u.x, u.y + 1);
       ctx.restore();
-      drawHpBar(u.x, u.y - u.r - 14, 52, 6, u.hp / u.maxHp, u.buff ? '#c79bff' : '#ffc46b');
+      drawHpBar(u.x, u.y - u.r - 22, 52, 6, u.hp / u.maxHp, u.buff ? '#c79bff' : '#ffc46b');
     }
 
     // towers & bases
@@ -364,11 +478,11 @@ export function mount(host: HTMLElement, standalone = false) {
       if ((u.kind !== 'tower' && u.kind !== 'base') || !u.alive) continue;
       const col = TEAM_COL[u.team];
       const rgb = TEAM_RGB[u.team];
-      glow(ctx, u.x, u.y, u.kind === 'base' ? 130 : 80, rgb, 0.3);
-      // range ring for towers
-      if (u.kind === 'tower') {
+      const big = u.kind === 'base';
+      glow(ctx, u.x, u.y, big ? 150 : 88, rgb, 0.3);
+      if (!big) {
         ctx.save();
-        ctx.strokeStyle = `rgba(${rgb},.16)`;
+        ctx.strokeStyle = `rgba(${rgb},.18)`;
         ctx.lineWidth = 2;
         ctx.setLineDash([8, 8]);
         ctx.beginPath();
@@ -377,32 +491,140 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.restore();
       }
       ctx.save();
-      ctx.fillStyle = '#1b2138';
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 4;
-      if (u.kind === 'base') {
-        rr(ctx, u.x - 48, u.y - 48, 96, 96, 18);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = '54px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🏰', u.x, u.y + 2);
-      } else {
+      // bóng đổ
+      ctx.fillStyle = 'rgba(0,0,0,.42)';
+      ctx.beginPath();
+      ctx.ellipse(u.x + 6, u.y + (big ? 26 : 18), big ? 58 : 32, big ? 20 : 12, 0, 0, TAU);
+      ctx.fill();
+      if (big) {
+        // bệ đá bát giác
+        const R = 62;
         ctx.beginPath();
-        ctx.moveTo(u.x, u.y - 40);
-        ctx.lineTo(u.x + 26, u.y + 24);
-        ctx.lineTo(u.x - 26, u.y + 24);
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * TAU + Math.PI / 8;
+          const px = u.x + Math.cos(a) * R, py = u.y + Math.sin(a) * R * 0.86;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        const bg = ctx.createLinearGradient(u.x, u.y - R, u.x, u.y + R);
+        bg.addColorStop(0, '#2b3358');
+        bg.addColorStop(1, '#141a30');
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(${rgb},.45)`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * TAU + Math.PI / 8;
+          ctx.moveTo(u.x + Math.cos(a) * (R - 12), u.y + Math.sin(a) * (R - 12) * 0.86);
+          ctx.lineTo(u.x + Math.cos(a) * (R - 22), u.y + Math.sin(a) * (R - 22) * 0.86);
+        }
+        ctx.stroke();
+        // thành + cổng vòm
+        ctx.fillStyle = '#3a446e';
+        rr(ctx, u.x - 34, u.y - 38, 68, 46, 8);
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#0e1326';
+        rr(ctx, u.x - 11, u.y - 16, 22, 26, 8);
+        ctx.fill();
+        for (const sx of [-24, 24]) {
+          ctx.fillStyle = '#2a3258';
+          rr(ctx, u.x + sx - 8, u.y - 62, 16, 32, 5);
+          ctx.fill();
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(u.x + sx - 10, u.y - 62);
+          ctx.lineTo(u.x + sx, u.y - 78);
+          ctx.lineTo(u.x + sx + 10, u.y - 62);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // tinh thể pha lê trên đỉnh
+        const pulse = 0.75 + 0.25 * Math.sin(t * 3 + u.x);
+        glow(ctx, u.x, u.y - 54, 56 * pulse, rgb, 0.55);
+        const cg2 = ctx.createLinearGradient(u.x, u.y - 100, u.x, u.y - 44);
+        cg2.addColorStop(0, '#ffffff');
+        cg2.addColorStop(0.45, col);
+        cg2.addColorStop(1, '#1a2140');
+        ctx.fillStyle = cg2;
+        ctx.beginPath();
+        ctx.moveTo(u.x, u.y - 104);
+        ctx.lineTo(u.x + 16, u.y - 66);
+        ctx.lineTo(u.x, u.y - 46);
+        ctx.lineTo(u.x - 16, u.y - 66);
         ctx.closePath();
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.7)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.fillStyle = col;
+      } else {
+        // tháp canh: bệ đá + thân trụ + pha lê đội + vết nứt khi yếu
+        const dmgK = clamp(u.hp / u.maxHp, 0, 1);
+        rr(ctx, u.x - 30, u.y - 6, 60, 32, 9);
+        const pg = ctx.createLinearGradient(u.x, u.y - 8, u.x, u.y + 28);
+        pg.addColorStop(0, '#333d68');
+        pg.addColorStop(1, '#151a30');
+        ctx.fillStyle = pg;
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        const tg = ctx.createLinearGradient(u.x - 16, 0, u.x + 16, 0);
+        tg.addColorStop(0, '#3d4776');
+        tg.addColorStop(0.5, '#232a4a');
+        tg.addColorStop(1, '#141930');
+        ctx.fillStyle = tg;
         ctx.beginPath();
-        ctx.arc(u.x, u.y - 6, 8, 0, TAU);
+        ctx.moveTo(u.x - 15, u.y);
+        ctx.lineTo(u.x - 10, u.y - 46);
+        ctx.lineTo(u.x + 10, u.y - 46);
+        ctx.lineTo(u.x + 15, u.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${rgb},.75)`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        if (dmgK < 0.6) {
+          ctx.strokeStyle = 'rgba(0,0,0,.55)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(u.x - 6, u.y - 38);
+          ctx.lineTo(u.x + 2, u.y - 24);
+          ctx.lineTo(u.x - 3, u.y - 10);
+          ctx.moveTo(u.x + 7, u.y - 28);
+          ctx.lineTo(u.x + 2, u.y - 16);
+          ctx.stroke();
+        }
+        const pulse = 0.7 + 0.3 * Math.sin(t * 3.4 + u.y * 0.05);
+        glow(ctx, u.x, u.y - 54, 42 * pulse, rgb, 0.5);
+        const cg3 = ctx.createLinearGradient(u.x, u.y - 74, u.x, u.y - 36);
+        cg3.addColorStop(0, '#ffffff');
+        cg3.addColorStop(0.5, col);
+        cg3.addColorStop(1, '#1a2140');
+        ctx.fillStyle = cg3;
+        ctx.beginPath();
+        ctx.moveTo(u.x, u.y - 76);
+        ctx.lineTo(u.x + 12, u.y - 52);
+        ctx.lineTo(u.x, u.y - 38);
+        ctx.lineTo(u.x - 12, u.y - 52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.65)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.fillStyle = `rgba(${rgb},.9)`;
+        ctx.beginPath();
+        ctx.arc(u.x, u.y - 52, 3.5, 0, TAU);
         ctx.fill();
       }
       ctx.restore();
-      drawHpBar(u.x, u.y - (u.kind === 'base' ? 66 : 52), u.kind === 'base' ? 110 : 68, u.kind === 'base' ? 10 : 7, u.hp / u.maxHp, col);
+      drawHpBar(u.x, u.y - (big ? 118 : 90), big ? 110 : 68, big ? 10 : 7, u.hp / u.maxHp, col);
     }
 
     // aoes
@@ -428,19 +650,32 @@ export function mount(host: HTMLElement, standalone = false) {
       if (u.kind !== 'minion' || !u.alive) continue;
       const col = TEAM_COL[u.team];
       ctx.save();
-      ctx.fillStyle = col;
-      ctx.strokeStyle = 'rgba(0,0,0,.5)';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.beginPath();
+      ctx.ellipse(u.x + 2, u.y + u.r * 0.8, u.r * 0.95, u.r * 0.45, 0, 0, TAU);
+      ctx.fill();
+      const mg = ctx.createRadialGradient(u.x - u.r * 0.35, u.y - u.r * 0.4, 1, u.x, u.y, u.r * 1.15);
+      mg.addColorStop(0, TEAM_LIGHT[u.team]);
+      mg.addColorStop(0.55, col);
+      mg.addColorStop(1, TEAM_DARK[u.team]);
+      ctx.fillStyle = mg;
       ctx.beginPath();
       ctx.arc(u.x, u.y, u.r, 0, TAU);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.55)';
+      ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
       ctx.beginPath();
-      ctx.arc(u.x - 3, u.y - 3, 3.5, 0, TAU);
+      ctx.arc(u.x - 3, u.y - 3, 3.2, 0, TAU);
+      ctx.fill();
+      // nón sắt nhỏ chỉ hướng
+      ctx.fillStyle = 'rgba(255,255,255,.28)';
+      ctx.beginPath();
+      ctx.arc(u.x, u.y, u.r * 0.55, Math.PI * 1.1, Math.PI * 1.9);
       ctx.fill();
       ctx.restore();
-      drawHpBar(u.x, u.y - u.r - 10, 30, 4, u.hp / u.maxHp, col);
+      drawHpBar(u.x, u.y - u.r - 11, 30, 4, u.hp / u.maxHp, col);
     }
 
     // champions
@@ -465,10 +700,22 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.arc(u.x, u.y, u.r + 11, 0, TAU);
         ctx.stroke();
       }
-      ctx.fillStyle = isPlayer ? '#1c2a4a' : '#141c33';
+      // bóng đổ + thân tướng có gradient màu đội
+      ctx.fillStyle = 'rgba(0,0,0,.4)';
+      ctx.beginPath();
+      ctx.ellipse(u.x + 3, u.y + u.r * 0.82, u.r * 0.95, u.r * 0.42, 0, 0, TAU);
+      ctx.fill();
+      const cg2 = ctx.createRadialGradient(u.x - u.r * 0.35, u.y - u.r * 0.4, 2, u.x, u.y, u.r * 1.15);
+      cg2.addColorStop(0, TEAM_LIGHT[u.team]);
+      cg2.addColorStop(0.5, TEAM_COL[u.team]);
+      cg2.addColorStop(1, TEAM_DARK[u.team]);
+      ctx.fillStyle = cg2;
       ctx.beginPath();
       ctx.arc(u.x, u.y, u.r, 0, TAU);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(8,12,24,.75)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
       ctx.font = `${isPlayer ? 26 : 22}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
