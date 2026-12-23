@@ -2,7 +2,7 @@
 // GLSL passes: bright pass -> soft bloom blur -> final grade (RGB split, scanlines,
 // heat shimmer, CRT curve, VHS glitch, film grain, vignette, flash).
 // If WebGL is missing, the layer stays off and the 2D canvas shows as before.
-import { Stage } from './core';
+import type { Stage } from './core';
 
 export interface PostStyle {
   bloom?: number; // bloom strength (0 = off)

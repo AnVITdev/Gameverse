@@ -1,4 +1,6 @@
 // Shared mini engine: canvas stage, input, loop, audio synth, storage, particles, buttons.
+import { postFX, type PostFX } from './gl';
+
 export type Ctx = CanvasRenderingContext2D;
 
 export const TAU = Math.PI * 2;
@@ -349,6 +351,19 @@ export interface Stage {
   destroy(): void;
 }
 
+// Lớp hậu kỳ WebGL mặc định cho game chưa tự bật postFX (bloom nhẹ + vignette + tinh chỉnh màu).
+const AUTO_FX = { bloom: 0.32, thr: 0.72, chroma: 0.2, scan: 0.012, grain: 0.03, vig: 0.14, sat: 1.07, con: 1.035 };
+const autoFxAllowed = (() => {
+  try {
+    if (typeof location !== 'undefined' && /[?&]fx=0/.test(location.search)) return false;
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (typeof navigator !== 'undefined' && typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2) return false;
+  } catch {
+    /* ignore */
+  }
+  return true;
+})();
+
 export function makeStage(host: HTMLElement, w: number, h: number): Stage {
   const wrap = document.createElement('div');
   wrap.className = 'g-wrap';
@@ -360,6 +375,8 @@ export function makeStage(host: HTMLElement, w: number, h: number): Stage {
   host.innerHTML = '';
   host.appendChild(wrap);
   const ctx = canvas.getContext('2d')!;
+  let autoFx: PostFX | null = null;
+  let autoFrames = 0;
 
   const keys = new Set<string>();
   const pressed = new Set<string>();
@@ -419,7 +436,7 @@ export function makeStage(host: HTMLElement, w: number, h: number): Stage {
   canvas.addEventListener('pointercancel', pu);
   canvas.addEventListener('contextmenu', ctxMenu);
 
-  return {
+  const stage: Stage = {
     canvas,
     ctx,
     wrap,
@@ -432,8 +449,16 @@ export function makeStage(host: HTMLElement, w: number, h: number): Stage {
     endFrame() {
       pressed.clear();
       clicks.length = 0;
+      // sau vài khung đầu: game nào chưa tự tạo lớp WebGL thì bật bloom/vignette mặc định
+      if (autoFxAllowed && autoFrames < 3) {
+        autoFrames++;
+        if (autoFrames === 2 && !wrap.querySelector('.g-gl')) autoFx = postFX(stage, AUTO_FX);
+      }
+      if (autoFx && autoFx.on) autoFx.render(performance.now() / 1000);
     },
     destroy() {
+      autoFx?.dispose();
+      autoFx = null;
       ro.disconnect();
       window.removeEventListener('keydown', kd);
       window.removeEventListener('keyup', ku);
@@ -445,6 +470,7 @@ export function makeStage(host: HTMLElement, w: number, h: number): Stage {
       canvas.removeEventListener('contextmenu', ctxMenu);
     },
   };
+  return stage;
 }
 
 export function runLoop(fn: (dt: number, t: number) => void): () => void {
