@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CITY, ROAD_LINES, ROAD_HALF, PLAYER_SPEED, PLAYER_HP, CAR_HP, COP_HP, MAX_WANTED, WANTED_COOLDOWN,
+  CITY, GRID, ROAD_LINES, ROAD_HALF, PLAYER_SPEED, PLAYER_HP, CAR_HP, COP_HP, MAX_WANTED, WANTED_COOLDOWN,
   MISSION_TIME, MISSION_REWARD, BUILDINGS, POLICE_POINT, DRIFT_GRIP,
   newCity, stepCity, onRoad, hitSolid, resolveCircle, nearestRoadPoint, nightFactor, driftAmount, carSpeed, addWanted,
   CityState, StepIn, Cop,
@@ -456,5 +456,26 @@ describe('gta6 — nhiệm vụ & thời gian', () => {
     expect(onRoad(POLICE_POINT.x, POLICE_POINT.y)).toBe(true);
     const police = BUILDINGS.find((b) => b.kind === 'police')!;
     expect(Math.hypot(police.x + police.w / 2 - POLICE_POINT.x, police.y + police.h / 2 - POLICE_POINT.y)).toBeLessThan(340);
+  });
+
+  it('thành phố mở rộng 6×6 ô phố (3000m) với nhiều công viên và gara', () => {
+    expect(GRID).toBe(6);
+    expect(CITY).toBe(3000);
+    expect(ROAD_LINES.length).toBe(6);
+    for (const l of ROAD_LINES) expect(onRoad(l, 1500)).toBe(true);
+    expect(onRoad(1500 + ROAD_HALF + 20, 1500)).toBe(false);
+    const parks = BUILDINGS.filter((b) => b.kind === 'park');
+    const garages = BUILDINGS.filter((b) => b.kind === 'garage');
+    expect(parks.length).toBeGreaterThanOrEqual(3);
+    expect(garages.length).toBeGreaterThanOrEqual(3);
+    // không toà nhà đặc nào chắn đường, kể cả ở nửa bản đồ mới
+    for (const b of BUILDINGS) {
+      if (!b.solid) continue;
+      expect(b.x + b.w).toBeLessThanOrEqual(CITY);
+      expect(b.y + b.h).toBeLessThanOrEqual(CITY);
+      for (const l of ROAD_LINES) {
+        expect(l > b.x && l < b.x + b.w && l > b.y && l < b.y + b.h).toBe(false);
+      }
+    }
   });
 });

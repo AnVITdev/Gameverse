@@ -1,7 +1,7 @@
 // GTA6: Neon City — renderer 2.5D/3D (phép chiếu xiên có xoay): mặt đất là mặt phẳng nghiêng,
 // toà nhà / xe / bồn nước là khối hộp dựng cao theo trục z, người & cây là billboard, có sắp xếp xa→gần.
 import {
-  CITY, CELL, ROAD_LINES, ROAD_HALF, BUILDINGS, POLICE_POINT, PED_R, COP_R,
+  CITY, CELL, GRID, ROAD_LINES, ROAD_HALF, BUILDINGS, POLICE_POINT, PED_R, COP_R,
   type Building, type BuildingKind, type CityState, driftAmount, carSpeed,
 } from './logic';
 import { rr, clamp, TAU, type Particles, type Ctx } from '../../engine/core';
@@ -64,30 +64,29 @@ function depthOf(cam: Cam, x: number, y: number): number {
 export interface Tree { x: number; y: number; r: number }
 export interface Lamp { x: number; y: number }
 
-const PARK = BUILDINGS.find((b) => b.kind === 'park');
-
 export const TREES: Tree[] = (() => {
   const out: Tree[] = [];
-  if (!PARK) return out;
-  const b = PARK;
-  const px = b.x + 112, py = b.y + 112;
-  for (let i = 0; i < 26; i++) {
-    const tx = b.x + 28 + hash2(i * 7 + 1, 3) * (b.w - 56);
-    const ty = b.y + 28 + hash2(5, i * 11 + 2) * (b.h - 56);
-    if (Math.abs(tx - (b.x + b.w / 2)) < 34 || Math.abs(ty - (b.y + b.h / 2)) < 34) continue;
-    if (((tx - px) / 84) ** 2 + ((ty - py) / 62) ** 2 < 1) continue;
-    out.push({ x: tx, y: ty, r: 17 + hash2(tx, ty) * 9 });
+  for (const b of BUILDINGS) {
+    if (b.kind !== 'park') continue;
+    const px = b.x + 112, py = b.y + 112;
+    const seed = b.x * 0.013 + b.y * 0.007;
+    for (let i = 0; i < 26; i++) {
+      const tx = b.x + 28 + hash2(i * 7 + 1 + seed, 3) * (b.w - 56);
+      const ty = b.y + 28 + hash2(5, i * 11 + 2 + seed) * (b.h - 56);
+      if (Math.abs(tx - (b.x + b.w / 2)) < 34 || Math.abs(ty - (b.y + b.h / 2)) < 34) continue;
+      if (((tx - px) / 84) ** 2 + ((ty - py) / 62) ** 2 < 1) continue;
+      out.push({ x: tx, y: ty, r: 17 + hash2(tx, ty) * 9 });
+    }
   }
   return out;
 })();
 
 export const LAMPS: Lamp[] = (() => {
   const out: Lamp[] = [];
-  for (let gy = 0; gy < 4; gy++) {
-    for (let gx = 0; gx < 4; gx++) {
+  for (let gy = 0; gy < GRID - 1; gy++) {
+    for (let gx = 0; gx < GRID - 1; gx++) {
       const ox = gx * CELL + 300, oy = gy * CELL + 300;
       for (const [dx, dy] of [[10, 10], [390, 10], [10, 390], [390, 390]]) out.push({ x: ox + dx, y: oy + dy });
-      if (gx === 3 && gy === 0) continue;
     }
   }
   return out;
@@ -156,9 +155,22 @@ export function buildGround(): HTMLCanvasElement {
   c.fillStyle = '#2a3552';
   c.fillRect(190, 0, 12, CITY);
   c.fillRect(0, 190, CITY, 12);
+  // bến cảng ven biển phía đông và nam
+  const EDGE = (GRID - 1) * CELL + 200;
+  c.fillStyle = '#243050';
+  c.fillRect(EDGE, 0, CITY - EDGE, CITY);
+  c.fillRect(0, EDGE, CITY, CITY - EDGE);
+  c.strokeStyle = 'rgba(160,200,255,.08)';
+  c.lineWidth = 2;
+  for (let k2 = EDGE + 20; k2 < CITY; k2 += 40) {
+    c.beginPath();
+    c.moveTo(k2, 0); c.lineTo(k2, CITY);
+    c.moveTo(0, k2); c.lineTo(CITY, k2);
+    c.stroke();
+  }
   // vỉa hè từng ô phố
-  for (let gy = 0; gy < 4; gy++) {
-    for (let gx = 0; gx < 4; gx++) {
+  for (let gy = 0; gy < GRID - 1; gy++) {
+    for (let gx = 0; gx < GRID - 1; gx++) {
       const ox = gx * CELL + 300, oy = gy * CELL + 300;
       const sg = c.createLinearGradient(ox, oy, ox, oy + 400);
       sg.addColorStop(0, '#2c3554');
@@ -312,21 +324,21 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number) {
     wg.addColorStop(0.5, '#0d3558');
     wg.addColorStop(1, '#082341');
     c.fillStyle = wg;
-    c.fillRect(-1400, -1400, 4800, 4800);
+    c.fillRect(-1600, -1600, 6800, 6800);
     c.strokeStyle = 'rgba(150,215,255,.12)';
     c.lineWidth = 3;
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < (LITE ? 0 : 44); i++) {
       const o = -260 + i * 100;
       c.beginPath();
-      c.moveTo(o, -1400); c.lineTo(o, -16);
-      c.moveTo(o, CITY + 16); c.lineTo(o, CITY + 1400);
-      c.moveTo(-16, o); c.lineTo(-1400, o);
-      c.moveTo(CITY + 16, o); c.lineTo(CITY + 1400, o);
+      c.moveTo(o, -1600); c.lineTo(o, -16);
+      c.moveTo(o, CITY + 16); c.lineTo(o, CITY + 1600);
+      c.moveTo(-16, o); c.lineTo(-1600, o);
+      c.moveTo(CITY + 16, o); c.lineTo(CITY + 1600, o);
       c.stroke();
     }
     // sóng lấp lánh chạy trên mặt nước
     c.lineWidth = 5;
-    for (let i = 0; i < (LITE ? 0 : 22); i++) {
+    for (let i = 0; i < (LITE ? 0 : 31); i++) {
       const o = -330 + i * 128;
       const ph = (t * 0.7 + i * 0.37) % 1;
       const a = 0.05 + 0.22 * Math.abs(Math.sin((t * 1.6 + i * 1.3) * 1.4));
@@ -1038,7 +1050,7 @@ function drawSignal(c: Ctx, cam: Cam, sg: { x: number; y: number; phase: number 
 // ---------- toàn cảnh ----------
 export function drawScene(
   c: Ctx, cam: Cam, t: number, nf: number, s: CityState, ground: HTMLCanvasElement,
-  floats: FloatTxt[], parts: Particles, lite = false,
+  floats: FloatTxt[], parts: Particles, lite = false, rain = 0,
 ) {
   LITE = lite;
   groundPlane(c, cam, ground, t);
@@ -1336,11 +1348,43 @@ export function drawScene(
     }
     c.restore();
   }
+
+  // mưa: vệt mưa xiên + chớp nhẹ
+  if (rain > 0.05) {
+    c.save();
+    c.strokeStyle = `rgba(190,220,255,${0.3 * rain})`;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    const n = Math.round(130 * rain);
+    for (let i = 0; i < n; i++) {
+      const h1 = hash2(i * 7 + 1, 11), h2 = hash2(i * 13 + 5, 3);
+      const sp = 900 + h2 * 500;
+      const yy = ((h1 * H + t * sp) % (H + 80)) - 40;
+      const xx = (((h2 * W - t * 170 + i * 37) % (W + 80)) + (W + 80)) % (W + 80) - 40;
+      c.moveTo(xx, yy);
+      c.lineTo(xx + 5, yy + 22);
+    }
+    c.stroke();
+    if (Math.sin(t * 11.3) * Math.sin(t * 3.7 + 1.3) > 0.93) {
+      c.fillStyle = `rgba(210,230,255,${0.2 * rain})`;
+      c.fillRect(-40, -40, W + 80, H + 80);
+    }
+    c.restore();
+  }
   void k;
+}
+
+/** Cường độ mưa (0..1) theo đồng hồ trong ngày: mưa rào đêm khuya và trưa. */
+export function rainFactor(clock: number): number {
+  const c = ((clock % 1) + 1) % 1;
+  const a = Math.max(0, 1 - Math.abs(c - 0.8) / 0.09);
+  const b = Math.max(0, 1 - Math.abs(c - 0.17) / 0.06);
+  return Math.min(1, Math.max(a, b));
 }
 
 /** Camera xoay chậm quanh trung tâm thành phố cho nền menu. */
 export function orbitCam(t: number): Cam {
   const a = t * 0.07;
-  return { x: 1000 + Math.cos(a) * 360, y: 1000 + Math.sin(a) * 360, yaw: a + Math.PI, s: 1.02, gy: H * 0.56 };
+  const c = CITY / 2;
+  return { x: c + Math.cos(a) * 300, y: c + Math.sin(a) * 300, yaw: a + Math.PI, s: 1.18, gy: H * 0.56 };
 }

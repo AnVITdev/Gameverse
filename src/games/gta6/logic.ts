@@ -1,11 +1,13 @@
 // GTA6: Neon City — logic thuần: thành phố mở top-down 2000m, đi bộ / lái xe có drift,
 // giao thông, người đi bộ, cảnh sát truy đuổi theo mức truy nã 1–5, nhiệm vụ giao hàng 2 chặng.
 
-export const CITY = 2000;
+export const CITY = 3000;
 export const CELL = 500;
+/** Số ô phố mỗi chiều (lưới 6×6). */
+export const GRID = 6;
 export const ROAD_HALF = 50;
-/** Tâm các đường lớn theo trục x và trục y (lưới 4×4 ô phố). */
-export const ROAD_LINES = [250, 750, 1250, 1750];
+/** Tâm các đường lớn theo trục x và trục y (lưới 6×6 ô phố). */
+export const ROAD_LINES = [250, 750, 1250, 1750, 2250, 2750];
 export const PLAYER_R = 12;
 export const CAR_R = 24;
 export const PLAYER_SPEED = 195;
@@ -18,8 +20,8 @@ export const MAX_WANTED = 5;
 /** Khoảng cách từ tim đường tới vỉa hè người đi bộ (đủ trong lòng đường, ngoài toà nhà). */
 export const SIDEWALK = ROAD_HALF - 12;
 export const WANTED_COOLDOWN = 14;
-export const TRAFFIC_COUNT = 10;
-export const PED_COUNT = 22;
+export const TRAFFIC_COUNT = 18;
+export const PED_COUNT = 40;
 export const DAY_LEN = 150;
 export const MISSION_TIME = 42;
 export const MISSION_REWARD = [500, 800, 1200, 1800, 2600];
@@ -50,20 +52,25 @@ function blockOrigin(gx: number, gy: number): { x: number; y: number } {
   return { x: gx * CELL + 300, y: gy * CELL + 300 };
 }
 
+/** Các ô đặc biệt: công viên, sở cảnh sát, gara. */
+const PARKS: [number, number][] = [[1, 1], [4, 1], [1, 4]];
+const GARAGES: [number, number][] = [[0, 3], [3, 4], [4, 4]];
+const POLICE_CELL: [number, number] = [2, 2];
+
 function buildCity(): Building[] {
   const out: Building[] = [];
-  for (let gy = 0; gy < 4; gy++) {
-    for (let gx = 0; gx < 4; gx++) {
+  for (let gy = 0; gy < GRID - 1; gy++) {
+    for (let gx = 0; gx < GRID - 1; gx++) {
       const o = blockOrigin(gx, gy);
-      if (gx === 1 && gy === 1) {
+      if (PARKS.some(([px, py]) => px === gx && py === gy)) {
         out.push({ x: o.x, y: o.y, w: 400, h: 400, kind: 'park', hue: 140, solid: false });
         continue;
       }
-      if (gx === 2 && gy === 2) {
+      if (gx === POLICE_CELL[0] && gy === POLICE_CELL[1]) {
         out.push({ x: o.x, y: o.y, w: 400, h: 300, kind: 'police', hue: 215, solid: true });
         continue;
       }
-      if (gx === 0 && gy === 3) {
+      if (GARAGES.some(([px, py]) => px === gx && py === gy)) {
         out.push({ x: o.x, y: o.y, w: 190, h: 400, kind: 'garage', hue: 30, solid: true });
         out.push({ x: o.x + 210, y: o.y, w: 190, h: 190, kind: 'shop', hue: (gx * 53 + gy * 97 + 210) % 360, solid: true });
         out.push({ x: o.x + 210, y: o.y + 210, w: 190, h: 190, kind: 'tower', hue: (gx * 53 + gy * 97 + 150) % 360, solid: true });

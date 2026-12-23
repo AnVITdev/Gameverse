@@ -5,7 +5,7 @@ Thành phố mở góc nhìn thứ ba 2.5D/3D (phép chiếu xiên có xoay, cam
 gây chú ý để bị cảnh sát truy đuổi 1–5 sao, vừa chạy vừa làm nhiệm vụ giao hàng 2 chặng để kiếm tiền.
 
 ## Logic thuần (`src/games/gta6/logic.ts`)
-- Bản đồ `CITY = 2000`, lưới 4×4 ô phố (`CELL = 500`), 4 đường lớn mỗi trục (`ROAD_LINES = [250, 750, 1250, 1750]`),
+- Bản đồ `CITY = 3000`, `GRID = 6` đường lớn mỗi trục (`ROAD_LINES = [250, 750, 1250, 1750, 2250, 2750]`), 5×5 ô phố (`CELL = 500`), bến cảng ven biển ở cạnh đông và nam.
   lòng đường rộng `ROAD_HALF = 50`.
 - Toà nhà (`BUILDINGS`) dựng theo 4 mẫu bố cục cố định; ô (1,1) là công viên (không va chạm),
   ô (2,2) là sở cảnh sát (`POLICE_POINT = 1250,1250`), ô (0,3) là gara.
@@ -35,7 +35,8 @@ gây chú ý để bị cảnh sát truy đuổi 1–5 sao, vừa chạy vừa l
 - Camera mượt theo người chơi / xe, rung màn khi va chạm, nổ, trúng đạn.
 - Xe có đèn gầm neon, đèn pha chiếu ban đêm, đèn hậu, vệt drift; cảnh sát nhấp nháy đèn đỏ/xanh + thanh máu + còi hú.
 - HUD: tiền mặt + kỷ lục + sao truy nã nhấp nháy + thanh máu; thẻ nhiệm vụ (chặng, thưởng, thanh thời gian, hướng & khoảng cách);
-  minimap (đường, ô phố, công viên, mục tiêu, cảnh sát, người chơi); tốc độ km/h + bền xe + chữ DRIFT!;
+  minimap (đường, ô phố, công viên, gara, mục tiêu, cảnh sát, người chơi); tốc độ km/h + bền xe + chữ DRIFT!;
+  banner tên khu vực (3×3 vùng) khi đi sang vùng mới; mưa rào + chớp theo giờ trong ngày (`rainFactor`);
   banner sự kiện; gợi ý phím; nút cảm ứng cho máy touch.
 - Menu: tiêu đề neon GTA6 — NEON CITY, camera trôi qua thành phố, thẻ tính năng, kỷ lục tiền mặt.
 - Kết thúc: WASTED / BUSTED, thống kê tiền, nhiệm vụ, thời gian, điểm; lưu kỷ lục tiền mặt (`gta6:best`) và `recordScore`.

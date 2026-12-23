@@ -5,15 +5,28 @@ import {
   markPlayed, recordScore, clamp, TAU,
 } from '../../engine/core';
 import {
-  CITY, CELL, ROAD_LINES, ROAD_HALF, MAX_WANTED, MISSION_REWARD,
+  CITY, CELL, GRID, ROAD_LINES, ROAD_HALF, BUILDINGS, MAX_WANTED, MISSION_REWARD,
   PLAYER_HP, DAY_LEN, PED_R, COP_R, CAR_R,
   newCity, stepCity, nightFactor, driftAmount, carSpeed, onRoad,
   CityState, StepIn, StepEvents,
 } from './logic';
 import { glass, glowText, vignette, glow } from '../../engine/fx';
 import {
-  type Cam, type FloatTxt, proj, screenToWorld, buildGround, drawScene, orbitCam,
+  type Cam, type FloatTxt, proj, screenToWorld, buildGround, drawScene, orbitCam, rainFactor,
 } from './render';
+
+// Tên khu vực (3×3 vùng trên bản đồ 3000m) — hiện banner khi đi sang vùng mới
+const DISTRICT_NAMES = [
+  'BẾN CẢNG NEON', 'PHỐ CỔ', 'KHU ĐÔNG',
+  'CÔNG VIÊN TRUNG TÂM', 'TRUNG TÂM THÀNH PHỐ', 'KHU THƯƠNG MẠI',
+  'BỜ TÂY', 'KHU GARA', 'BÃI BIỂN NEON',
+];
+function districtAt(x: number, y: number): number {
+  const d = CITY / 3;
+  const ix = Math.max(0, Math.min(2, Math.floor(x / d)));
+  const iy = Math.max(0, Math.min(2, Math.floor(y / d)));
+  return iy * 3 + ix;
+}
 
 const W = 1280, H = 720;
 const BEST_KEY = 'gta6:best';
@@ -57,6 +70,7 @@ export function mount(host: HTMLElement, standalone = false) {
     s: newCity() as CityState,
     best: store.get<number>(BEST_KEY, 0),
     cam: { x: 340, y: 250, yaw: 0, s: 0.92, gy: H * 0.62 } as Cam,
+    dist: -1,
     floats: [] as FloatTxt[],
     shake: 0, endT: 0, banner: '', bannerT: 0, sirenT: 0, beepT: 0, menuT: 0,
     newBest: false, score: 0,
@@ -93,6 +107,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.banner = '🌆 NEON CITY — NHẬN NHIỆM VỤ ĐẦU TIÊN!';
     g.bannerT = 2.4;
     g.cam.yaw = 0;
+    g.dist = -1;
     snapCam();
     g.phase = 'play';
     sfx.unlock();
@@ -261,6 +276,15 @@ export function mount(host: HTMLElement, standalone = false) {
     g.cam.s += (ct.s - g.cam.s) * kk;
     g.cam.gy += (ct.gy - g.cam.gy) * kk;
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 2);
+    // sang khu vực mới → hiện tên vùng
+    const nd = districtAt(c.occupied ? c.x : s.player.x, c.occupied ? c.y : s.player.y);
+    if (nd !== g.dist) {
+      g.dist = nd;
+      if (g.bannerT < 1.2) {
+        g.banner = `📍 ${DISTRICT_NAMES[nd]}`;
+        g.bannerT = 1.9;
+      }
+    }
     if (s.over) finish();
   }
 
@@ -301,7 +325,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = 'rgba(6,8,24,.52)';
       ctx.fillRect(0, 0, W, H);
     } else if (g.phase === 'play' || g.phase === 'pause') {
-      drawWorld(t, nf, ground);
+      drawWorld(t, nf, ground, rainFactor(g.s.clock));
     } else {
       drawScene(ctx, g.cam, t, nf, g.s, ground, [], parts);
       ctx.fillStyle = 'rgba(6,8,24,.7)';
@@ -319,14 +343,19 @@ export function mount(host: HTMLElement, standalone = false) {
   });
 
   // ================= VẼ THẾ GIỚI (2.5D/3D) =================
-  function drawWorld(t: number, nf: number, ground: HTMLCanvasElement) {
+  function drawWorld(t: number, nf: number, ground: HTMLCanvasElement, rain = 0) {
     ctx.save();
     const sh = g.shake;
     const ox = sh > 0 ? (Math.random() - 0.5) * 18 * sh : 0;
     const oy = sh > 0 ? (Math.random() - 0.5) * 14 * sh : 0;
     if (ox || oy) ctx.translate(ox, oy);
-    drawScene(ctx, g.cam, t, nf, g.s, ground, g.floats, parts);
+    drawScene(ctx, g.cam, t, nf, g.s, ground, g.floats, parts, false, rain);
     ctx.restore();
+    // đường ướt khi mưa
+    if (rain > 0.05) {
+      ctx.fillStyle = `rgba(18,36,78,${0.16 * rain})`;
+      ctx.fillRect(0, 0, W, H);
+    }
     // phủ màu hoàng hôn / đêm
     if (nf > 0.05) {
       const gr = ctx.createLinearGradient(0, 0, 0, H);
@@ -423,9 +452,13 @@ export function mount(host: HTMLElement, standalone = false) {
     const k = MS / CITY;
     // ô phố
     ctx.fillStyle = 'rgba(90,110,160,.3)';
-    for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 4; gx++) ctx.fillRect(MX + (gx * CELL + 300) * k, MY + (gy * CELL + 300) * k, 400 * k, 400 * k);
+    for (let gy = 0; gy < GRID - 1; gy++) for (let gx = 0; gx < GRID - 1; gx++) ctx.fillRect(MX + (gx * CELL + 300) * k, MY + (gy * CELL + 300) * k, 400 * k, 400 * k);
+    // công viên
     ctx.fillStyle = 'rgba(20,160,90,.45)';
-    ctx.fillRect(MX + 800 * k, MY + 800 * k, 400 * k, 400 * k);
+    for (const b of BUILDINGS) if (b.kind === 'park') ctx.fillRect(MX + b.x * k, MY + b.y * k, b.w * k, b.h * k);
+    // gara
+    ctx.fillStyle = 'rgba(255,170,60,.5)';
+    for (const b of BUILDINGS) if (b.kind === 'garage') ctx.fillRect(MX + b.x * k, MY + b.y * k, b.w * k, b.h * k);
     // đường
     ctx.strokeStyle = 'rgba(180,200,240,.45)';
     ctx.lineWidth = Math.max(2, ROAD_HALF * 2 * k);
