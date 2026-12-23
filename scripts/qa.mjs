@@ -44,6 +44,17 @@ const SCRIPTS = {
     { hold: 'Shift', ms: 500 }, { hold: 'a', ms: 600 }, { up: 'a' },
     { key: 'c' }, { wait: 200 }, { hold: ' ', ms: 800 }, { wait: 400 }, { shot: 'pubg-late' },
   ],
+  gta6: [
+    { wait: 700 }, { shot: 'gta6-menu' },
+    { click: [640, 610] }, { wait: 900 }, { shot: 'gta6-play' },
+    { key: 'f' }, { wait: 350 }, { shot: 'gta6-car' },
+    { hold: 'w', ms: 1200 }, { up: 'w' }, { hold: ' ', ms: 150 }, { hold: 'a', ms: 450 }, { up: 'a' }, { wait: 250 }, { shot: 'gta6-drive' },
+    { hold: 'w', ms: 900 }, { up: 'w' }, { key: 'f' }, { wait: 300 },
+    { hold: 'w', ms: 700 }, { up: 'w' },
+    { click: [760, 330] }, { wait: 180 }, { shot: 'gta6-shoot' },
+    { key: 'p' }, { wait: 300 }, { shot: 'gta6-pause' }, { key: 'p' }, { wait: 400 },
+    { hold: 'w', ms: 500 }, { up: 'w' }, { wait: 600 }, { shot: 'gta6-late' },
+  ],
   hub: [
     { wait: 700 }, { shot: 'hub-top' },
     { clickSel: '.chip[data-filter="kinh-di"]' }, { wait: 300 }, { shot: 'hub-filter' },

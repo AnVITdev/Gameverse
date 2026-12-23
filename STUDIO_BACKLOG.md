@@ -15,7 +15,7 @@
 - [ ] `moba` P2: thêm tướng thứ 4, cơ chế hồi sinh trụ phụ, thông báo rung màn khi bị đánh
 - [x] `warrior-h5`: combo 3 đòn, dash i-frame, nộ khí/ulti, 6 đợt + 2 boss pattern, nâng cấp, rớt đồ, bậc chiến binh, lưu tiến trình + 24 test (PLAYABLE)
 - [x] `pubg`: bản đồ 4 vùng địa hình, đạn đạo/tốc độ/tầm/độ giật/độ toả, 4 phụ kiện súng, nạp/đổi súng, stamina chạy nước rút, bo 5 pha, AI nghe tiếng súng/tìm chỗ nấp/hồi máu, minimap ping, kill-feed + 32 test (PLAYABLE)
-- [ ] `gta6`: thành phố chunk, ngày/đêm neon, giao thông/người đi bộ, lái xe drift, Wanted 1–5, nhiệm vụ, minimap + test
+- [x] `gta6` (Neon City): thành phố mở 2000m 16 ô phố, sông ven bờ, ngày/đêm neon 150s, giao thông 10 xe + 22 người đi bộ, đi bộ/lên xuống xe, lái xe drift + đèn pha, truy nã 1–5 sao (15 cảnh sát, còi hú, mất dấu 14s giảm sao), xe nổ & hồi sau 6s, nhiệm vụ giao hàng 2 chặng có thưởng, minimap, kỷ lục tiền mặt + 34 test (PLAYABLE)
 
 ## P2 — Dây chuyền Casual (mục tiêu +6–12 game)
 - [ ] Tower defense
@@ -30,6 +30,9 @@
 - [ ] Mahjong
 
 ## P3 — Nâng cấp 19 game cũ & QA
+- [x] Nâng cấp đồ họa toàn cục: auto post-FX (bloom/chromatic/vignette) cho mọi game, nền aurora + khung glow cho trang game, hero hub có quầng sáng + tia lướt
+- [x] Nâng cảnh MOBA: cỏ mảng, sông có sóng, đường đất, rune nhà chính, tháp pha lê, bãi quái, bóng đổ lính/tướng
+- [x] Tối ưu: cache nền tĩnh PUBG/MOBA vào canvas phụ + `scripts/perf.mjs` đo chi phí mỗi khung hình
 - [ ] Rà soát Playwright QA toàn bộ game online
 - [ ] Thêm touch controls cho game thiếu
 - [ ] Tối ưu FPS các game nhiều hạt (boom, horror)

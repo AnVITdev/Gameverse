@@ -15,6 +15,13 @@
   ],
   "games": [
     {
+      "id": "gta6", "title": "GTA6: Neon City", "emoji": "🌆", "file": "gta6-neon-city.html", "href": "./gta6.html",
+      "genres": ["open-world", "hanh-dong"], "tags": ["gta", "thế giới mở", "lái xe", "truy nã", "drift"],
+      "desc": "Thành phố mở góc nhìn từ trên xuống: đi bộ hoặc lái xe thể thao có drift và đèn pha, giao thông và người đi bộ đông đúc, phạm tội sẽ kích hoạt truy nã 1–5 sao với cảnh sát truy đuổi và nổ súng, nhiệm vụ giao hàng 2 chặng kiếm tiền, chu kỳ ngày/đêm neon, minimap và lưu kỷ lục tiền mặt.",
+      "meta": ["👤 1 người", "🚗 Lái xe drift", "🚨 Truy nã 1–5 sao", "📦 Nhiệm vụ giao hàng"],
+      "badge": "🌆 Flagship", "popularity": 100, "flagship": "gta6"
+    },
+    {
       "id": "moba", "title": "MOBA 3v3", "emoji": "⚔️", "file": "moba-3v3.html", "href": "./moba.html",
       "genres": ["moba", "hanh-dong", "chien-thuat"], "tags": ["moba", "liên quân", "3v3", "đẩy trụ"],
       "desc": "Đấu trường MOBA 3v3: 3 đường, trụ bảo vệ, nhà chính, lính tự sinh, rừng và bùa lợi, 3 tướng (Kiếm Sĩ, Pháp Sư, Xạ Thủ) với bộ kỹ năng Q/W/E/R, đồng đội và địch AI biết đẩy đường, farm và rút lui khi thấp máu, cửa hàng trang bị, minimap và K/D/A.",
