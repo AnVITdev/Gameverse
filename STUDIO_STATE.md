@@ -10,7 +10,7 @@
 
 | id | trạng thái | ghi chú |
 |---|---|---|
-| `freefire` (`survival`) | PLAYABLE | 16 đấu thủ, nhảy dù chọn điểm đáp, loot 46+ món (súng 4 bậc, giáp 3 bậc, mũ 3 bậc, thuốc, tường băng), 3 nhân vật (Alok/Kelly/Chrono) có kỹ năng chủ động, 18 nhà che đạn, máy biết nhặt đồ và né bo, bo 5 pha, minimap, kill-feed, 27 test |
+| `freefire` (`survival`) | PLAYABLE | 16 đấu thủ, nhảy dù chọn điểm đáp, loot 46+ món (súng 4 bậc, giáp 3 bậc, mũ 3 bậc, thuốc, tường băng), 3 nhân vật (Alok/Kelly/Chrono) có kỹ năng chủ động, 18 nhà che đạn dạng khối 2.5D (tường, cửa, cửa sổ sáng, mái băng dốc), máy biết nhặt đồ và né bo, bo 5 pha, minimap, kill-feed, 27 test |
 | `moba` | PLAYABLE | 3 lane, 12 trụ, 2 nhà chính, lính wave 20s, 4 bãi rừng (2 bùa), 3 tướng Q/W/E/R, AI đẩy đường/farm/rút lui, shop 4 món, minimap, K/D/A, kill-feed, pause, 12 test. Đồ họa mới: sông có sóng, đường đất, tháp pha lê, rune nhà chính, bãi quái |
 | `warrior-h5` | PLAYABLE | Action RPG 6 đợt, 2 boss (đập đất → lao húc → gọi đệ, nổi giận 50% máu), combo 3 đòn, lướt i-frame, nộ khí + tuyệt kỹ Q, rớt vàng/máu/nộ, 3 nâng cấp, bậc chiến binh 1–8, lưu/tiếp tục, nút cảm ứng, 24 test |
 | `pubg` | PLAYABLE | Battle royale top-down, bản đồ 2400m 4 vùng, 47 vật cản, 5 súng đạn đạo, 4 phụ kiện, loot 47 món, nạp/đổi súng, stamina, cúi, băng cứu thương, bo 5 pha, 15 AI nghe tiếng súng, minimap ping + kill-feed, nút cảm ứng, 32 test. Nền địa hình cache canvas phụ 2400×2400. Vật cản 2.5D: nhà có tường + mái dốc, thùng gỗ khối hộp, gò đá, cây thân + tán |

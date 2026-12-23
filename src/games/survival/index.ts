@@ -438,35 +438,72 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.strokeRect(sx(-HALF), sy(-HALF), HALF * 2, HALF * 2);
     ctx.setLineDash([]);
 
-    // nhà / tường đá che đạn
-    for (const o of s.obstacles) {
+    // nhà / tường đá che đạn — khối 2.5D: tường trước + cửa + mái băng, vẽ xa → gần
+    const obs = s.obstacles.filter((o) => {
       const hx = sx(o.x), hy = sy(o.y);
-      if (hx > W + 140 || hx + o.w < -140 || hy > H + 140 || hy + o.h < -140) continue;
+      return !(hx > W + 160 || hx + o.w + 24 < -160 || hy > H + 160 || hy + o.h < -160);
+    });
+    obs.sort((a, b) => a.y - b.y);
+    for (const o of obs) {
+      const x = sx(o.x), y = sy(o.y), w = o.w, h = o.h;
+      const Hw = Math.round(26 + Math.min(10, w * 0.05));
       ctx.save();
-      const x = hx, y = hy;
-      ctx.fillStyle = 'rgba(0,0,0,.3)';
-      rr(ctx, x + 5, y + 8, o.w, o.h, 10);
+      // bóng đổ
+      ctx.fillStyle = 'rgba(0,0,0,.32)';
+      rr(ctx, x + 7, y + 9, w, h, 10);
       ctx.fill();
-      const gr = ctx.createLinearGradient(x, y, x, y + o.h);
-      gr.addColorStop(0, '#2f4a70');
-      gr.addColorStop(1, '#1a2c46');
-      rr(ctx, x, y, o.w, o.h, 10);
-      ctx.fillStyle = gr;
+      // tường trước
+      const wg = ctx.createLinearGradient(0, y + h - Hw, 0, y + h);
+      wg.addColorStop(0, '#3a5c88');
+      wg.addColorStop(1, '#16273e');
+      ctx.fillStyle = wg;
+      ctx.fillRect(x, y + h - Hw, w, Hw);
+      ctx.strokeStyle = 'rgba(150,200,255,.5)';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(x, y + h - Hw, w, Hw);
+      // cửa + ô cửa sổ sáng
+      ctx.fillStyle = '#0f1c30';
+      rr(ctx, x + w * 0.42, y + h - Hw * 0.78, w * 0.16, Hw * 0.78, 3);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(150,200,255,.45)';
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = 'rgba(255,224,150,.85)';
+      rr(ctx, x + w * 0.14, y + h - Hw * 0.74, w * 0.16, Hw * 0.34, 2);
+      ctx.fill();
+      rr(ctx, x + w * 0.7, y + h - Hw * 0.74, w * 0.16, Hw * 0.34, 2);
+      ctx.fill();
+      // mái băng: mép dưới (hiên) rộng, nóc trên ngắn
+      const eaveY = y + h + 5 - Hw, ridgeY = y + h * 0.3 - Hw - 10;
+      const rg = ctx.createLinearGradient(x, ridgeY, x, eaveY);
+      rg.addColorStop(0, '#9cc8ee');
+      rg.addColorStop(0.55, '#5b86b4');
+      rg.addColorStop(1, '#2f4d72');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, eaveY);
+      ctx.lineTo(x + w + 6, eaveY);
+      ctx.lineTo(x + w - 8, ridgeY);
+      ctx.lineTo(x + 8, ridgeY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(180,225,255,.65)';
+      ctx.lineWidth = 2.4;
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(160,210,255,.14)';
-      ctx.lineWidth = 2;
-      for (let k = 20; k < o.w; k += 24) {
+      // rãnh mái + nóc sáng
+      ctx.strokeStyle = 'rgba(220,240,255,.25)';
+      ctx.lineWidth = 1.6;
+      for (let k = 1; k < 3; k++) {
+        const yy = ridgeY + ((eaveY - ridgeY) * k) / 3;
+        const inset = 6 * (1 - k / 3) + 2;
         ctx.beginPath();
-        ctx.moveTo(x + k, y + 8);
-        ctx.lineTo(x + k, y + o.h - 8);
+        ctx.moveTo(x - 4 + inset, yy);
+        ctx.lineTo(x + w + 4 - inset, yy);
         ctx.stroke();
       }
-      rr(ctx, x + 8, y + 8, Math.max(4, o.w - 16), 9, 4.5);
-      ctx.fillStyle = 'rgba(190,230,255,.2)';
-      ctx.fill();
+      ctx.strokeStyle = 'rgba(235,250,255,.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 8, ridgeY);
+      ctx.lineTo(x + w - 8, ridgeY);
+      ctx.stroke();
       ctx.restore();
     }
 
