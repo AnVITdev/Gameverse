@@ -22,6 +22,13 @@
       "badge": "⚔️ Flagship", "popularity": 98, "flagship": "moba"
     },
     {
+      "id": "warrior-h5", "title": "Chiến Binh Tối Thượng H5", "emoji": "⚔️", "file": "chien-binh-toi-thuong.html", "href": "./warrior-h5.html",
+      "genres": ["hanh-dong", "chien-thuat"], "tags": ["hành động", "action rpg", "combo", "boss", "warrior"],
+      "desc": "Action RPG tốc độ cao: combo 3 đòn với đòn nặng gây choáng, lướt có i-frame né đòn, nộ khí tích luỹ rồi tung tuyệt kỹ quét sạch quanh người, 6 đợt địch gồm 2 boss có pattern đập đất - lao húc - gọi đệ và nổi giận ở 50% máu, rớt vàng/đồ, nâng cấp vũ khí - giáp - bình máu, thăng bậc chiến binh và tự lưu tiến trình.",
+      "meta": ["👤 1 người", "⚔️ Combo 3 đòn", "👑 2 Boss", "💾 Lưu tiến trình"],
+      "badge": "⚔️ Flagship", "popularity": 97, "flagship": "warrior-h5"
+    },
+    {
       "id": "horror", "title": "Ánh Sáng Cuối Đường", "emoji": "🔦", "file": "anh-sang-cuoi-duong.html", "href": "./horror.html",
       "genres": ["kinh-di", "hanh-dong"], "tags": ["sinh tồn", "mê cung", "kinh dị"],
       "desc": "Mê cung ngẫu nhiên, đèn pin có bóng đổ thật, quái vật đánh hơi theo tiếng bước chân. Tìm đủ 3 Ấn, giữ pin và chạy tới cửa thoát trước khi nỗi sợ nuốt chửng bạn.",

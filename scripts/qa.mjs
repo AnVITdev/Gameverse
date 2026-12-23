@@ -26,6 +26,14 @@ const SCRIPTS = {
     { key: 'b' }, { wait: 400 }, { key: '1' }, { wait: 300 }, { shot: 'moba-shop' },
     { key: 'b' }, { wait: 2500 }, { shot: 'moba-late' },
   ],
+  'warrior-h5': [
+    { wait: 600 }, { shot: 'warrior-menu' },
+    { click: [640, 590] }, { wait: 900 }, { shot: 'warrior-play' },
+    { hold: 'd', ms: 500 }, { up: 'd' },
+    { key: 'j' }, { wait: 180 }, { key: 'j' }, { wait: 180 }, { key: 'j' }, { wait: 450 }, { shot: 'warrior-fight' },
+    { key: 'k' }, { wait: 300 }, { key: 'w' }, { wait: 350 }, { key: 'q' }, { wait: 600 }, { shot: 'warrior-ult' },
+    { hold: 'j', ms: 600 }, { wait: 300 }, { shot: 'warrior-late' },
+  ],
   hub: [
     { wait: 700 }, { shot: 'hub-top' },
     { clickSel: '.chip[data-filter="kinh-di"]' }, { wait: 300 }, { shot: 'hub-filter' },

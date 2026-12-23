@@ -1,5 +1,6 @@
 # STUDIO_LOG — GameVerse
 
+- [10:55] DONE warrior-h5 — flagship mới `src/games/warrior-h5/`: logic thuần (combo 3 đòn, dash i-frame, nộ khí + tuyệt kỹ, 6 đợt, boss slam/charge/summon + enrage, rớt đồ, 3 nâng cấp, bậc chiến binh, snapshot/resume), UI canvas (menu, pha nghỉ nâng cấp, màn kết, nút cảm ứng), 24 unit test, cover, registry, QA script, spec. Check: tsc PASS, vitest 22 file / 311 test PASS, build PASS, qa hub + warrior-h5 PASS, offline warrior-h5 PASS (0 lỗi), ảnh chụp menu/play/fight/ult OK.
 - [00:35] DONE freefire — nâng cấp `survival`: 16 đấu thủ, pha nhảy dù chọn điểm đáp, loot bậc (súng 4 bậc, giáp, mũ, thuốc, tường băng), 3 nhân vật Alok/Kelly/Chrono có kỹ năng E, tường băng F, 18 nhà che đạn, máy biết nhặt đồ, bo 5 pha; menu chọn nhân vật + màn nhảy dù; registry/QA/spec/freefire.md. Check: tsc PASS, vitest 287 PASS, build PASS, qa hub+survival PASS (0 lỗi), ảnh chụp menu/drop/play OK.
 - [21:41] AUDIT baseline — `tsc` PASS, `vitest` 20 file / 262 test PASS, git working tree có thay đổi chưa commit từ phiên trước.
 - [22:15] DONE moba — thêm flagship `moba` (logic.ts thuần + index.ts render/audio/HUD/shop/minimap + 12 unit test + cover + registry + QA script). Check: tsc PASS, vitest moba 12/12 PASS, build PASS, qa moba PASS (0 console error), ảnh chụp menu/play/shop/late có HUD rõ.
