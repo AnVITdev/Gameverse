@@ -11,6 +11,7 @@ import {
   CityState, StepIn, StepEvents,
 } from './logic';
 import { glass, glowText, vignette, glow } from '../../engine/fx';
+import { postFX } from '../../engine/gl';
 import {
   type Cam, type FloatTxt, proj, screenToWorld, buildGround, drawScene, orbitCam, rainFactor,
 } from './render';
@@ -61,6 +62,8 @@ export function mount(host: HTMLElement, standalone = false) {
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
   const parts = new Particles();
+  // hậu kỳ WebGL riêng cho GTA6: bloom mạnh hơn khi đêm, sắc màu neon rực hơn
+  const gfx = postFX(st, { bloom: 0.4, thr: 0.66, chroma: 0.22, scan: 0.012, grain: 0.035, vig: 0.16, sat: 1.1, con: 1.04 });
   const touch = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
   let groundCache: HTMLCanvasElement | null = null;
@@ -339,7 +342,14 @@ export function mount(host: HTMLElement, standalone = false) {
     } else drawOver(t);
 
     vignette(ctx, W, H, 0.4, '4,4,18');
-    if (g.phase === 'play' || g.phase === 'menu') st.endFrame();
+    if (g.phase === 'play' || g.phase === 'menu') {
+      st.endFrame();
+      gfx.render(t, {
+        bloom: 0.36 + nf * 0.24,
+        chroma: 0.2 + Math.min(0.22, g.shake * 0.14),
+        flash: Math.min(0.06, g.shake * 0.03),
+      });
+    }
   });
 
   // ================= VẼ THẾ GIỚI (2.5D/3D) =================
@@ -676,6 +686,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   return () => {
     stop();
+    gfx.dispose();
     st.destroy();
   };
 }

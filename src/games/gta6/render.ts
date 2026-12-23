@@ -477,11 +477,14 @@ function drawWalls(
     if (f.nx * (cam.x - mx) + f.ny * (cam.y - my) <= 0) continue;
     const a0 = proj(cam, f.ax, f.ay, z0), b0 = proj(cam, f.bx, f.by, z0);
     const a1 = proj(cam, f.ax, f.ay, z1), b1 = proj(cam, f.bx, f.by, z1);
-    const bright = f.fi === 0 || f.fi === 3 ? 1.22 : 1;
+    // ánh nắng (ban ngày) chiếu từ hướng đông-nam: mặt hướng nắng sáng và ấm hơn
+    const sun = (f.nx * 0.76 + f.ny * 0.65) * (1 - nf * 0.85);
+    const bright = (f.fi === 0 || f.fi === 3 ? 1.22 : 1) * (1 + 0.2 * sun);
+    const sat = Math.round(38 - sun * 8);
     const gr = c.createLinearGradient((a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2, (a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2);
-    gr.addColorStop(0, `hsl(${hue}, 38%, ${Math.round(36 * bright * (1 - nf * 0.3))}%)`);
-    gr.addColorStop(0.5, `hsl(${hue}, 34%, ${Math.round(23 * bright * (1 - nf * 0.28))}%)`);
-    gr.addColorStop(1, `hsl(${hue}, 30%, ${Math.round(13 * bright * (1 - nf * 0.22))}%)`);
+    gr.addColorStop(0, `hsl(${hue}, ${sat}%, ${Math.round(36 * bright * (1 - nf * 0.3))}%)`);
+    gr.addColorStop(0.5, `hsl(${hue}, ${sat}%, ${Math.round(23 * bright * (1 - nf * 0.28))}%)`);
+    gr.addColorStop(1, `hsl(${hue}, ${sat - 4}%, ${Math.round(13 * bright * (1 - nf * 0.22))}%)`);
     c.beginPath();
     c.moveTo(a0[0], a0[1]); c.lineTo(b0[0], b0[1]); c.lineTo(b1[0], b1[1]); c.lineTo(a1[0], a1[1]);
     c.closePath();
@@ -665,7 +668,12 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
     const dx = h * 0.3, dy = h * 0.42;
     const base = [[x, y], [x1, y], [x1, y1], [x, y1]];
     const sh = base.map(([px, py]) => proj(cam, px + dx, py + dy, 0));
-    c.fillStyle = `rgba(2,4,12,${sa})`;
+    // bóng đổ mềm: đậm sát chân nhà, nhạt dần về phía xa
+    const sA = proj(cam, x + b.w / 2, y + b.h / 2, 0), sB = proj(cam, x + b.w / 2 + dx, y + b.h / 2 + dy, 0);
+    const sg = c.createLinearGradient(sA[0], sA[1], sB[0], sB[1]);
+    sg.addColorStop(0, `rgba(2,4,12,${sa * 1.15})`);
+    sg.addColorStop(1, `rgba(2,4,12,${sa * 0.22})`);
+    c.fillStyle = sg;
     c.beginPath();
     sh.forEach((p, i) => (i === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1])));
     c.closePath();
@@ -1113,6 +1121,41 @@ export function drawScene(
     c.stroke();
     c.restore();
   });
+
+  // hắt neon của toà nhà xuống mặt đường (mạnh khi đêm hoặc mưa ướt)
+  const refl = Math.max(nf * 0.9, rain * 0.8);
+  if (refl > 0.1 && !LITE) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (const e of BLD) {
+      const b = e.b;
+      const cx2 = b.x + b.w / 2, cy2 = b.y + b.h / 2;
+      if (Math.hypot(cx2 - cam.x, cy2 - cam.y) > 1450) continue;
+      const hue = b.hue;
+      const sides: [number, number, number, number, number, number][] = [
+        [b.x, b.y, b.x + b.w, b.y, 0, -1],
+        [b.x + b.w, b.y, b.x + b.w, b.y + b.h, 1, 0],
+        [b.x + b.w, b.y + b.h, b.x, b.y + b.h, 0, 1],
+        [b.x, b.y + b.h, b.x, b.y, -1, 0],
+      ];
+      for (const [ax, ay, bx2, by2, nx, ny] of sides) {
+        const mx = (ax + bx2) / 2, my = (ay + by2) / 2;
+        if (nx * (cam.x - mx) + ny * (cam.y - my) <= 0) continue;
+        const d = 36;
+        const p0 = proj(cam, ax, ay, 0), p1 = proj(cam, bx2, by2, 0);
+        const p2 = proj(cam, bx2 + nx * d, by2 + ny * d, 0), p3 = proj(cam, ax + nx * d, ay + ny * d, 0);
+        const rg = c.createLinearGradient((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p2[0] + p3[0]) / 2, (p2[1] + p3[1]) / 2);
+        rg.addColorStop(0, `hsla(${hue}, 95%, 62%, ${0.26 * refl})`);
+        rg.addColorStop(1, `hsla(${hue}, 95%, 62%, 0)`);
+        c.fillStyle = rg;
+        c.beginPath();
+        c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.lineTo(p3[0], p3[1]);
+        c.closePath();
+        c.fill();
+      }
+    }
+    c.restore();
+  }
 
   // cột sáng mục tiêu (billboard)
   {
