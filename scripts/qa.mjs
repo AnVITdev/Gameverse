@@ -234,6 +234,20 @@ const SCRIPTS = {
     { hold: 'a', ms: 900 }, { hold: 's', ms: 700 }, { wait: 4500 }, { shot: 'roguelike-late' },
     { key: '1' }, { wait: 400 }, { shot: 'roguelike-levelup' },
   ],
+  basketball: [
+    { wait: 700 }, { shot: 'basketball-menu' },
+    { click: [640, 519] }, { wait: 800 }, { shot: 'basketball-ready' },
+    { drag: [200, 590, 112, 706] }, { wait: 350 }, { shot: 'basketball-flight' },
+    { wait: 1100 }, { shot: 'basketball-score' },
+    { drag: [200, 590, 130, 690] }, { wait: 1400 }, { shot: 'basketball-next' },
+  ],
+  drift: [
+    { wait: 700 }, { shot: 'drift-menu' },
+    { click: [640, 519] }, { wait: 500 },
+    { hold: 'w', ms: 900 }, { wait: 200 }, { shot: 'drift-play' },
+    { hold: 'd', ms: 160 }, { hold: 'w', ms: 600 }, { hold: 'd', ms: 200 }, { hold: 'w', ms: 500 }, { shot: 'drift-corner' },
+    { hold: 'd', ms: 160 }, { hold: 'w', ms: 700 }, { hold: 'a', ms: 140 }, { hold: 'w', ms: 600 }, { shot: 'drift-late' },
+  ],
   whack: [
     { wait: 600 }, { shot: 'whack-menu' },
     { click: [640, 552] }, { wait: 1250 },
@@ -280,6 +294,19 @@ for (const id of IDS) {
         const b = await box();
         if (!b) throw new Error('no canvas for click');
         await page.mouse.click(b.l + (step.click[0] / 1280) * b.w, b.t + (step.click[1] / 720) * b.h);
+      }
+      if (step.drag) {
+        const b = await box();
+        if (!b) throw new Error('no canvas for drag');
+        const pt = (p) => [b.l + (p[0] / 1280) * b.w, b.t + (p[1] / 720) * b.h];
+        const [x1, y1] = pt(step.drag);
+        const [x2, y2] = pt(step.drag.slice(2, 4));
+        await page.mouse.move(x1, y1);
+        await page.mouse.down();
+        await page.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 4 });
+        await page.mouse.move(x2, y2, { steps: 6 });
+        await page.waitForTimeout(160);
+        await page.mouse.up();
       }
       if (step.key) await page.keyboard.press(step.key === ' ' ? 'Space' : step.key);
       if (step.hold) {

@@ -947,6 +947,64 @@
       "badge": "🆕 Mới",
       "popularity": 36,
       "added": "2026-12-24"
+    },
+    {
+      "id": "drift",
+      "title": "Đua Xe Drift",
+      "emoji": "🏎️",
+      "file": "dua-xe-drift.html",
+      "href": "./drift.html",
+      "genres": [
+        "arcade",
+        "action"
+      ],
+      "tags": [
+        "đua xe",
+        "drift",
+        "tốc độ",
+        "circuit",
+        "racing"
+      ],
+      "desc": "Đua vòng 3 vòng trên mạch drift 2.5D uốn lượn: giữ ga, vào cua kết hợp phanh tay để trượt đuôi, drift càng lâu combo càng cao. Đi qua các vòng vàng theo thứ tự, tránh ra cỏ mất tốc độ, camera bám xe, vệt lốp, khói drift và minimap.",
+      "meta": [
+        "👤 1 người",
+        "🏁 3 vòng",
+        "💨 Drift combo x5",
+        "🗺 Có minimap"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "basketball",
+      "title": "Bóng Rổ 3 Điểm",
+      "emoji": "🏀",
+      "file": "bong-ro-3-diem.html",
+      "href": "./basketball.html",
+      "genres": [
+        "arcade",
+        "action"
+      ],
+      "tags": [
+        "bóng rổ",
+        "ném bóng",
+        "3 điểm",
+        "swish",
+        "basketball"
+      ],
+      "desc": "Bóng rổ ném rổ 2.5D trong nhà thi đấu: kéo chuột hoặc tay từ quả bóng theo hướng ngược lại rồi thả để ném, đường bóng dự đoán hiện ngay trên sân. Ném từ ngoài vạch 3 điểm được 3 điểm, ném vào sạch không chạm vành là SWISH +1, vào liên tiếp cộng COMBO; 60 giây tính điểm, có bảng rổ, vành, lưới rung và khán đài náo nhiệt.",
+      "meta": [
+        "👤 1 người",
+        "⏱ 60 giây",
+        "🎯 2 & 3 điểm",
+        "🔥 Combo swish"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
     }
+
+
   ]
 }

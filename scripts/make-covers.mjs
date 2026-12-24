@@ -378,6 +378,61 @@ const covers = {
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,3,12,.74) 100%);"></div>
     </body>`;
   })(),
+  drift: (() => {
+    const cars = Array.from({ length: 6 }, (_, i) => {
+      const x = 220 + i * 110 + (i % 2) * 30;
+      const y = 300 + Math.sin(i * 1.3) * 46;
+      const rot = -22 + i * 9;
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:86px;height:44px;border-radius:14px;background:linear-gradient(180deg,#ff7b8f,#d21e3e 45%,#7a0d22);transform:rotate(${rot}deg);box-shadow:0 12px 16px rgba(0,0,0,.55), inset 0 4px 0 rgba(255,255,255,.28);"><div style="position:absolute;left:22px;top:8px;width:24px;height:20px;border-radius:5px;background:#16243c;"></div><div style="position:absolute;left:60px;top:10px;width:8px;height:6px;border-radius:2px;background:#fff8c4;box-shadow:0 18px 0 #fff8c4;"></div></div>`;
+    }).join('');
+    const smoke = Array.from({ length: 12 }, (_, i) => `<div style="position:absolute;left:${900 + i * 10}px;top:${250 + i * 12}px;width:${26 + i * 4}px;height:${22 + i * 3}px;border-radius:50%;background:rgba(232,236,245,${0.5 - i * 0.03});filter:blur(2px);"></div>`).join('');
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:linear-gradient(160deg,#143d20 0%,#2c7a40 48%,#0c2414 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      <div style="position:absolute;left:-120px;top:150px;width:1400px;height:210px;border-radius:120px;background:linear-gradient(180deg,#4b5160,#333844 60%,#282c36);transform:rotate(-8deg);box-shadow:0 0 0 12px #e04a4a, 0 0 0 20px #f6f2e8, 0 30px 50px rgba(0,0,0,.45);"></div>
+      <div style="position:absolute;left:-120px;top:236px;width:1400px;height:6px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 56px);opacity:.55;transform:rotate(-8deg);"></div>
+      <div style="position:absolute;left:60px;top:330px;width:120px;height:34px;border-radius:6px;background:repeating-conic-gradient(#111 0 25%,#f6f2e8 0 50%) 0 0/22px 22px;transform:rotate(-8deg);box-shadow:0 8px 12px rgba(0,0,0,.5);"></div>
+      ${smoke}
+      ${cars}
+      <div style="position:absolute;right:70px;top:70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#7fe0c0,#1f7a52 55%,#0c3a24);border:5px solid #c9b98a;box-shadow:0 24px 34px rgba(0,0,0,.55);"></div>
+      <div style="position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(4,10,8,.82) 0%,rgba(4,10,8,.25) 46%,transparent 70%);"></div>
+      <div style="position:absolute;left:44px;top:34px;font-size:54px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,60,.9),0 5px 0 rgba(110,30,10,.8);">🏎️ ĐUA XE DRIFT</div>
+      <div style="position:absolute;left:50px;top:106px;font-size:21px;font-weight:800;color:#ffc9b0;letter-spacing:3px;">DRIFT CIRCUIT · 3 VÒNG</div>
+      <div style="position:absolute;right:50px;top:300px;font-size:30px;font-weight:900;color:#ffd166;text-shadow:0 0 20px rgba(255,190,60,.9);">DRIFT COMBO x5</div>
+      <div style="position:absolute;right:54px;top:348px;font-size:19px;color:#fff;opacity:.9;text-shadow:0 2px 6px #000;">Camera bám xe · Vệt lốp · Minimap</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,8,6,.68) 100%);"></div>
+    </body>`;
+  })(),
+  basketball: (() => {
+    const ball = (x, y, size, rot) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd08a,#ff8a2a 42%,#c9560c 85%,#8a3606);transform:rotate(${rot}deg);box-shadow:inset -8px -10px 0 rgba(70,20,0,.28),0 10px 18px rgba(0,0,0,.5);"><div style="position:absolute;left:50%;top:0;width:3px;height:100%;background:rgba(70,24,4,.7);"></div><div style="position:absolute;top:50%;left:0;height:3px;width:100%;background:rgba(70,24,4,.7);"></div></div>`;
+    const crowd = Array.from({ length: 46 }, (_, i) => {
+      const x = 20 + ((i * 97) % 920);
+      const y = 120 + ((i * 53) % 120);
+      const col = ['#ff6b8a', '#6ab8ff', '#ffd166', '#8affc4', '#c78aff'][i % 5];
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:14px;height:14px;border-radius:50%;background:${col};opacity:.65;box-shadow:0 0 12px ${col};"></div>`;
+    }).join('');
+    const dots = Array.from({ length: 12 }, (_, i) => `<div style="position:absolute;left:${200 + i * 44}px;top:${360 - i * i * 2.2 - i * 8}px;width:${10 - i * 0.5}px;height:${10 - i * 0.5}px;border-radius:50%;background:${i > 9 ? '#8affc4' : '#6af0dc'};opacity:${0.85 - i * 0.06};"></div>`).join('');
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:linear-gradient(180deg,#140f30 0%,#2a1a4a 46%,#4a2a3a 62%,#2a1408 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      <div style="position:absolute;left:0;top:0;width:100%;height:340px;background:linear-gradient(120deg,rgba(255,220,150,.16),transparent 40%,rgba(160,120,255,.14));"></div>
+      <div style="position:absolute;left:0;top:0;width:100%;height:64px;background:repeating-linear-gradient(90deg,transparent 0 24px,rgba(255,255,255,.06) 24px 26px,transparent 26px 48px,rgba(255,255,255,.04) 48px 50px);"></div>
+      ${crowd}
+      <div style="position:absolute;left:0;top:392px;width:100%;height:44px;background:linear-gradient(90deg,#3a1a6a,#1a2a7a,#6a1a3a);border-top:2px solid rgba(255,255,255,.25);border-bottom:2px solid rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:22px;letter-spacing:3px;display:flex;align-items:center;justify-content:center;">★ GAMEVERSE ARENA ★ 3-POINT SHOOTOUT ★</div>
+      <div style="position:absolute;left:0;top:468px;width:100%;height:120px;background:repeating-linear-gradient(90deg,rgba(255,240,200,.12) 0 60px,rgba(90,40,10,.14) 60px 120px),linear-gradient(180deg,#d7974c,#a86a32);box-shadow:inset 0 8px 20px rgba(0,0,0,.35);"></div>
+      <div style="position:absolute;left:0;top:464px;width:100%;height:10px;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent);"></div>
+      <div style="position:absolute;left:700px;top:474px;width:520px;height:64px;border:5px solid rgba(255,255,255,.85);border-radius:50%;"></div>
+      <div style="position:absolute;right:30px;top:120px;width:34px;height:330px;background:linear-gradient(90deg,#5a6186,#23263c);"></div>
+      <div style="position:absolute;right:22px;top:70px;width:24px;height:170px;background:linear-gradient(180deg,rgba(190,230,255,.55),rgba(120,170,230,.4));border:3px solid rgba(240,248,255,.9);border-radius:4px;box-shadow:-6px 10px 16px rgba(0,0,0,.45);"></div>
+      <div style="position:absolute;right:16px;top:64px;width:12px;height:130px;background:#ff4d3d;opacity:.0;"></div>
+      <div style="position:absolute;right:-24px;top:176px;width:120px;height:26px;border:9px solid #ff4d2e;border-radius:50%;box-shadow:0 0 18px rgba(255,90,40,.7);"></div>
+      <div style="position:absolute;right:-8px;top:200px;width:88px;height:70px;background:repeating-linear-gradient(75deg,transparent 0 9px,rgba(255,255,255,.6) 9px 11px),repeating-linear-gradient(105deg,transparent 0 9px,rgba(255,255,255,.6) 9px 11px);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%);"></div>
+      ${ball(930, 330, 74, -20)}
+      ${ball(150, 420, 96, 14)}
+      ${dots}
+      <div style="position:absolute;left:44px;top:34px;font-size:56px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,50,.9),0 5px 0 rgba(110,40,10,.8);">🏀 BÓNG RỔ 3 ĐIỂM</div>
+      <div style="position:absolute;left:50px;top:108px;font-size:22px;font-weight:800;color:#ffd0a8;letter-spacing:3px;">3-POINT SHOOTOUT · 60 GIÂY</div>
+      <div style="position:absolute;right:150px;top:96px;font-size:30px;font-weight:900;color:#8affc4;text-shadow:0 0 20px rgba(90,240,190,.9);">SWISH! +3</div>
+      <div style="position:absolute;right:150px;top:142px;font-size:18px;color:#fff;opacity:.9;text-shadow:0 2px 6px #000;">Kéo để ném · Combo · Vào liên tiếp</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(6,4,12,.68) 100%);"></div>
+    </body>`;
+  })(),
 };
 
 const only = process.argv.slice(2);
