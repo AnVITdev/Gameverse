@@ -234,6 +234,13 @@ const SCRIPTS = {
     { hold: 'a', ms: 900 }, { hold: 's', ms: 700 }, { wait: 4500 }, { shot: 'roguelike-late' },
     { key: '1' }, { wait: 400 }, { shot: 'roguelike-levelup' },
   ],
+  idle: [
+    { wait: 700 }, { shot: 'idle-menu' },
+    { click: [640, 519] }, { wait: 900 }, { shot: 'idle-start' },
+    { click: [862, 420] }, { wait: 200 }, { click: [862, 420] }, { wait: 200 }, { click: [862, 420] }, { wait: 200 }, { shot: 'idle-hit' },
+    { click: [862, 420] }, { wait: 200 }, { click: [862, 420] }, { wait: 200 }, { click: [862, 420] }, { wait: 350 }, { shot: 'idle-kill' },
+    { key: '1' }, { wait: 300 }, { key: '2' }, { wait: 300 }, { click: [640, 632] }, { wait: 500 }, { shot: 'idle-upgrade' },
+  ],
   basketball: [
     { wait: 700 }, { shot: 'basketball-menu' },
     { click: [640, 519] }, { wait: 800 }, { shot: 'basketball-ready' },

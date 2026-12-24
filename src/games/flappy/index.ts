@@ -8,9 +8,22 @@ import {
 } from './logic';
 import { glass, glowText, grain, motes, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '../../engine/animeChar';
 
 const W = VIEW_W, H = VIEW_H;
 const GROUND_Y = H - GROUND_H;
+
+const PILOT: AnimeCharSpec = (() => {
+  const base = ANIME_PRESETS.find((p) => p.id === 'survival-hero')!;
+  return {
+    ...base,
+    id: 'flappy-pilot',
+    name: 'Bé Phi',
+    title: 'Phi công vỗ cánh',
+    weapon: 'none',
+    colors: { ...base.colors, outfit: '#ffc22e', outfit2: '#a86a0a', accent: '#5ac8ff', hair: '#ff8a3d', hairHi: '#ffd08a' },
+  };
+})();
 
 export function mount(host: HTMLElement, standalone = false) {
   markPlayed('flappy');
@@ -201,6 +214,17 @@ export function mount(host: HTMLElement, standalone = false) {
         const topH = p.gapY - p.gapH / 2;
         const botY = p.gapY + p.gapH / 2;
         const drawPipe = (x: number, y: number, w: number, h: number) => {
+          // 2.5D: mặt bên phải tối + bóng đổ phía sau
+          ctx.save();
+          ctx.fillStyle = 'rgba(8,40,18,.55)';
+          ctx.beginPath();
+          ctx.moveTo(x + w - 4, y + 8);
+          ctx.lineTo(x + w + 14, y + 16);
+          ctx.lineTo(x + w + 14, y + h + 10);
+          ctx.lineTo(x + w - 4, y + h - 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
           const pg = ctx.createLinearGradient(x, 0, x + w, 0);
           pg.addColorStop(0, '#1f7a3c');
           pg.addColorStop(0.22, '#4fd06f');
@@ -216,6 +240,21 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.fillStyle = 'rgba(255,255,255,.25)';
           rr(ctx, x + w * 0.16, y + 8, w * 0.12, Math.max(0, h - 16), 5);
           ctx.fill();
+          // đinh tán dọc thân ống
+          for (let k = 0; k < Math.floor(h / 46); k++) {
+            const ry = y + 26 + k * 46;
+            ctx.fillStyle = 'rgba(10,50,24,.55)';
+            ctx.beginPath(); ctx.arc(x + w * 0.84, ry, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.35)';
+            ctx.beginPath(); ctx.arc(x + w * 0.84 - 1.2, ry - 1.2, 1.6, 0, Math.PI * 2); ctx.fill();
+          }
+          // lá dây leo
+          ctx.strokeStyle = 'rgba(24,110,50,.7)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x + 6, y + 10);
+          for (let k = 0; k < 5 && y + 30 + k * 26 < y + h - 6; k++) ctx.quadraticCurveTo(x + 6 + (k % 2 ? -10 : 16), y + 24 + k * 26, x + 8, y + 38 + k * 26);
+          ctx.stroke();
         };
         const capH = 30;
         const drawCap = (x: number, y: number, w: number) => {
@@ -239,6 +278,22 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.stroke();
           ctx.fillStyle = 'rgba(255,255,255,.3)';
           rr(ctx, x + 12, y + 5, 10, capH - 10, 5);
+          ctx.fill();
+          // mặt trên 2.5D của nắp
+          const tg = ctx.createLinearGradient(0, y, 0, y + 8);
+          tg.addColorStop(0, 'rgba(210,255,220,.85)');
+          tg.addColorStop(1, 'rgba(120,230,150,.25)');
+          ctx.fillStyle = tg;
+          rr(ctx, x + 5, y + 2, w - 10, 7, 3.5);
+          ctx.fill();
+          // mặt bên phải của nắp
+          ctx.fillStyle = 'rgba(8,48,20,.5)';
+          ctx.beginPath();
+          ctx.moveTo(x + w - 4, y + 6);
+          ctx.lineTo(x + w + 12, y + 12);
+          ctx.lineTo(x + w + 12, y + capH + 4);
+          ctx.lineTo(x + w - 4, y + capH - 3);
+          ctx.closePath();
           ctx.fill();
         };
         if (topH > 0) {
@@ -383,15 +438,16 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(String(g.fs.score), W / 2, 132);
       ctx.restore();
       // top-left chip
-      glass(ctx, 24, 20, 250, 56, 14, { top: 'rgba(10,40,70,.72)', fill: 'rgba(8,26,52,.68)', bottom: 'rgba(6,18,40,.78)', border: 'rgba(255,255,255,.3)', shadow: 0 });
+      glass(ctx, 24, 20, 340, 62, 16, { top: 'rgba(10,40,70,.78)', fill: 'rgba(8,26,52,.74)', bottom: 'rgba(6,18,40,.84)', border: 'rgba(255,255,255,.3)', shadow: 0 });
+      drawAnimePortrait(ctx, PILOT, 62, 51, 46, {});
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#fff';
       ctx.font = `900 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('🐤 VƯỢT CHƯỚNG NGẠI', 38, 44);
+      ctx.fillText('🐤 VƯỢT CHƯỚNG NGẠI', 96, 46);
       ctx.fillStyle = '#cfe8ff';
       ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Kỷ lục: ${g.best}  ·  Tốc độ tăng dần`, 38, 64);
+      ctx.fillText(`Kỷ lục: ${g.best}  ·  Tốc độ tăng dần`, 96, 66);
 
       if (g.phase === 'play' && !g.fs.started) {
         ctx.textAlign = 'center';
@@ -412,6 +468,8 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.textBaseline = 'alphabetic';
         glowText(ctx, g.newBest ? '🏆 KỶ LỤC MỚI!' : '💥 VA CHẠM!', W / 2, 228, { size: 46, color: g.newBest ? '#ffd166' : '#fff', glow: g.newBest ? '#ffb020' : '#5ac8ff', blur: 24 });
         const medal = g.fs.score >= 30 ? '🥇' : g.fs.score >= 15 ? '🥈' : g.fs.score >= 5 ? '🥉' : '🐣';
+        drawAnimePortrait(ctx, PILOT, W / 2 - 268, 206, 70, {});
+        drawAnimeChar(ctx, PILOT, W / 2 + 286, 560, 118, { pose: g.newBest ? 'attack' : 'hurt', facing: 'left', t, cache: false });
         ctx.font = `84px system-ui, sans-serif`;
         ctx.fillText(medal, W / 2, 322);
         ctx.fillStyle = '#fff';
@@ -447,7 +505,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowColor = '#ffb020';
     ctx.shadowBlur = 26;
     ctx.fillStyle = tg;
-    ctx.font = `900 60px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.font = `900 52px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('🐤 VƯỢT CHƯỚNG NGẠI', W / 2, 164);
     ctx.restore();
     ctx.fillStyle = '#d6ecff';
@@ -470,6 +528,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(txt, x + 26, y);
     });
+    drawAnimeChar(ctx, PILOT, 122, 610, 178, { pose: 'idle', facing: 'right', t, cache: false });
+    drawAnimeChar(ctx, PILOT, W - 118, 606, 150, { pose: 'idle', facing: 'left', t: t + 0.5, cache: false });
     drawButton(ctx, startBtn, '▶  Chơi ngay', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 23, color: ['#c2691a', '#f59e0b'] });
     ctx.fillStyle = 'rgba(255,255,255,.4)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;

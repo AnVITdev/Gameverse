@@ -8,8 +8,21 @@ import {
   DinoState, Obstacle, newRun, stepDino, speedAt, jumpVelocity, nightAmount, rankFor,
 } from './logic';
 import { glass, glowText, vignette } from '../../engine/fx';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '../../engine/animeChar';
 
 const H = 720;
+
+const RANGER: AnimeCharSpec = (() => {
+  const base = ANIME_PRESETS.find((p) => p.id === 'moba-archer')!;
+  return {
+    ...base,
+    id: 'dino-ranger',
+    name: 'Kira',
+    title: 'Cô gái thuần khủng long',
+    weapon: 'none',
+    colors: { ...base.colors, outfit: '#2f9e6a', outfit2: '#155a3a', accent: '#ffd166', hair: '#ff7a3d', hairHi: '#ffc48a' },
+  };
+})();
 
 type RGB = [number, number, number];
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -192,6 +205,7 @@ export function mount(host: HTMLElement, standalone = false) {
     // khủng long
     drawDino(s, pal, t);
     parts.draw(ctx, false);
+    drawForeground(s, pal);
 
     ctx.restore();
 
@@ -328,6 +342,54 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillRect(x, y, 46 + k * 10, 2);
       }
     }
+  }
+
+  // cảnh tiền cảnh: bụi cỏ và đá lớn lướt nhanh phía trước để tạo chiều sâu 2.5D
+  function drawForeground(s: DinoState, pal: Pal) {
+    const scroll = s.dist * 1.45;
+    const base = GROUND_Y + 66;
+    ctx.save();
+    ctx.globalAlpha = 0.82;
+    for (let k = 0; k < 9; k++) {
+      const step = 360;
+      const x = W + 120 - (((k * step - scroll * 0.85) % (W + step * 2)) + (W + step * 2)) % (W + step * 2);
+      const big = k % 3 === 0;
+      const c1 = css(mix(pal.near, [6, 4, 14] as RGB, 0.55));
+      const c2 = css(mix(pal.near, [0, 0, 6] as RGB, 0.72));
+      if (big) {
+        // cụm đá lớn
+        ctx.fillStyle = c2;
+        ctx.beginPath();
+        ctx.moveTo(x - 70, H + 10);
+        ctx.lineTo(x - 56, base - 20);
+        ctx.quadraticCurveTo(x - 30, base - 70, x + 8, base - 58);
+        ctx.quadraticCurveTo(x + 48, base - 46, x + 70, base + 2);
+        ctx.lineTo(x + 86, H + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = c1;
+        ctx.beginPath();
+        ctx.moveTo(x - 50, base - 8);
+        ctx.quadraticCurveTo(x - 28, base - 56, x + 6, base - 48);
+        ctx.quadraticCurveTo(x + 22, base - 38, x + 30, base - 10);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // bụi cỏ cao
+        ctx.fillStyle = c2;
+        for (let j = 0; j < 6; j++) {
+          const bx = x - 40 + j * 16;
+          const bh = 46 + ((j * 37 + k * 13) % 34);
+          ctx.beginPath();
+          ctx.moveTo(bx - 9, H + 10);
+          ctx.quadraticCurveTo(bx - 6, base + 10, bx + (j % 2 ? 12 : -12), base + 14 - bh);
+          ctx.quadraticCurveTo(bx + 8, base + 6, bx + 12, H + 10);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
   }
 
   function drawObstacle(o: Obstacle, pal: Pal, t: number) {
@@ -633,6 +695,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fill();
     // phải trên: điểm
     plate(W - 322, 16, 300, 96);
+    drawAnimePortrait(ctx, RANGER, W - 282, 64, 60, {});
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8fb0e8';
     ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -697,6 +760,8 @@ export function mount(host: HTMLElement, standalone = false) {
       border: 'rgba(255,180,120,.6)', glow: 'rgba(255,150,90,.3)', sheen: t, shadow: 46,
     });
     glowText(ctx, '🦖 KHỦNG LONG LƯỚT GIÓ', W / 2, 174, { size: 41, color: '#fff3d6', glow: '#ff9d4d', blur: 24 });
+    drawAnimeChar(ctx, RANGER, 158, 618, 196, { pose: 'idle', facing: 'right', t, cache: false });
+    drawAnimeChar(ctx, RANGER, W - 158, 612, 168, { pose: 'attack', facing: 'left', t: t + 0.5, cache: false });
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8dcff';
@@ -767,6 +832,7 @@ export function mount(host: HTMLElement, standalone = false) {
       border: g.newBest ? 'rgba(255,214,110,.75)' : 'rgba(255,150,150,.55)',
       glow: g.newBest ? 'rgba(255,200,90,.4)' : 'rgba(255,110,110,.28)', sheen: t, shadow: 44,
     });
+    drawAnimeChar(ctx, RANGER, W - 140, 610, 160, { pose: g.newBest ? 'attack' : 'hurt', facing: 'left', t, cache: false });
     glowText(ctx, g.newBest ? '🏆 KỶ LỤC MỚI!' : 'ỐI! VẤP NGÃ', W / 2, 196, {
       size: 46, color: g.newBest ? '#ffd166' : '#ffd6d6', glow: g.newBest ? '#ff9d2e' : '#ff6a6a', blur: 24,
     });

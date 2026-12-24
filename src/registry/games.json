@@ -1003,7 +1003,36 @@
       "badge": "🆕 Mới",
       "popularity": 36,
       "added": "2026-12-24"
+    },
+    {
+      "id": "idle",
+      "title": "Anh Hùng Nhàn Rỗi",
+      "emoji": "⚔️",
+      "file": "anh-hung-nhan-roi.html",
+      "href": "./idle.html",
+      "genres": [
+        "arcade",
+        "action"
+      ],
+      "tags": [
+        "idle",
+        "nhàn rỗi",
+        "rpg",
+        "nâng cấp",
+        "leo tầng"
+      ],
+      "desc": "Idle RPG trong hang động 2.5D: anh hùng tự động chém quái theo DPS, bạn click hoặc nhấn Space để chém tay, nhận vàng khi hạ quái rồi mua 4 nâng cấp (Kiếm Sắc, Hào Quang, Giày Gió, Vương Miện). Quái mạnh dần theo tầng, mỗi 10 tầng có trùm và kỷ lục được lưu lại.",
+      "meta": [
+        "👤 1 người",
+        "♾ Vô tận",
+        "⬆ 4 nâng cấp",
+        "👑 Trùm mỗi 10 tầng"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
     }
+
 
 
   ]

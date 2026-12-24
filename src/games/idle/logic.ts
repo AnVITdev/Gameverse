@@ -1,0 +1,205 @@
+// Anh Hùng Nhàn Rỗi (Idle Hero) — logic thuần: tự đánh theo DPS, click chém tay, vàng, nâng cấp, quái theo tầng, trùm mỗi 10 tầng.
+
+export type UpgradeId = 'sword' | 'aura' | 'boots' | 'crown';
+
+export interface Upgrade {
+  id: UpgradeId;
+  name: string;
+  icon: string;
+  desc: string;
+  level: number;
+  baseCost: number;
+  growth: number;
+}
+
+export interface Monster {
+  name: string;
+  icon: string;
+  tier: number; // 0..n-1 (chỉ số ngoại hình)
+  boss: boolean;
+  hp: number;
+  maxHp: number;
+  gold: number;
+}
+
+export interface IdleState {
+  stage: number;
+  kills: number;
+  gold: number;
+  totalGold: number;
+  clicks: number;
+  bossKills: number;
+  monster: Monster;
+  upgrades: Upgrade[];
+  events: string[];
+  lastHitDmg: number;
+  lastKillGold: number;
+  hitFlash: number;
+}
+
+export type Rng = () => number;
+
+export const BOSS_EVERY = 10;
+export const CRIT_CHANCE = 0.15;
+export const CRIT_MULT = 2.2;
+
+const MONSTERS: { name: string; icon: string }[] = [
+  { name: 'Slime Xanh', icon: '🟢' },
+  { name: 'Sói Rừng', icon: '🐺' },
+  { name: 'Yêu Tinh', icon: '👺' },
+  { name: 'Golem Đá', icon: '🗿' },
+  { name: 'Bọ Cạp Lửa', icon: '🦂' },
+  { name: 'Rồng Con', icon: '🐉' },
+  { name: 'Quỷ Bóng Đêm', icon: '👹' },
+];
+const BOSSES: { name: string; icon: string }[] = [
+  { name: 'Vua Slime', icon: '👑' },
+  { name: 'Chúa Sói Bạc', icon: '🐲' },
+  { name: 'Ma Vương Đá', icon: '💀' },
+  { name: 'Rồng Địa Ngục', icon: '🔥' },
+];
+
+export function createGame(): IdleState {
+  const s: IdleState = {
+    stage: 1,
+    kills: 0,
+    gold: 0,
+    totalGold: 0,
+    clicks: 0,
+    bossKills: 0,
+    monster: { name: '', icon: '', tier: 0, boss: false, hp: 1, maxHp: 1, gold: 0 },
+    upgrades: [
+      { id: 'sword', name: 'Kiếm Sắc', icon: '⚔️', desc: '+3 sát thương mỗi cú chém tay', level: 0, baseCost: 12, growth: 1.32 },
+      { id: 'aura', name: 'Hào Quang', icon: '✨', desc: '+4 DPS tự động mỗi giây', level: 0, baseCost: 15, growth: 1.34 },
+      { id: 'boots', name: 'Giày Gió', icon: '👟', desc: '+8% tốc độ đánh tự động', level: 0, baseCost: 30, growth: 1.55 },
+      { id: 'crown', name: 'Vương Miện', icon: '👑', desc: '+15% vàng nhận được', level: 0, baseCost: 40, growth: 1.6 },
+    ],
+    events: [],
+    lastHitDmg: 0,
+    lastKillGold: 0,
+    hitFlash: 0,
+  };
+  s.monster = spawnMonster(s.stage);
+  return s;
+}
+
+export function isBossStage(stage: number): boolean {
+  return stage % BOSS_EVERY === 0;
+}
+
+export function monsterFor(stage: number): { name: string; icon: string; tier: number; boss: boolean; hp: number; gold: number } {
+  const boss = isBossStage(stage);
+  if (boss) {
+    const b = BOSSES[(Math.floor(stage / BOSS_EVERY) - 1) % BOSSES.length];
+    const tier = (Math.floor(stage / BOSS_EVERY) - 1 + BOSSES.length) % BOSSES.length;
+    const hp = Math.round(60 * Math.pow(1.34, stage - 1) * 5);
+    return { name: b.name, icon: b.icon, tier, boss: true, hp, gold: Math.round(14 * Math.pow(1.3, stage - 1) * 4) };
+  }
+  const m = MONSTERS[(stage - 1 + MONSTERS.length) % MONSTERS.length];
+  const tier = Math.floor((stage - 1) / 2) % MONSTERS.length;
+  const hp = Math.round(22 * Math.pow(1.3, stage - 1));
+  return { name: m.name, icon: m.icon, tier, boss: false, hp, gold: Math.round(5 * Math.pow(1.24, stage - 1)) };
+}
+
+export function spawnMonster(stage: number): Monster {
+  const m = monsterFor(stage);
+  return { name: m.name, icon: m.icon, tier: m.tier, boss: m.boss, hp: m.hp, maxHp: m.hp, gold: m.gold };
+}
+
+export function upgradeLevel(s: IdleState, id: UpgradeId): number {
+  return s.upgrades.find((u) => u.id === id)?.level ?? 0;
+}
+
+export function upgradeCost(s: IdleState, id: UpgradeId): number {
+  const u = s.upgrades.find((x) => x.id === id)!;
+  return Math.round(u.baseCost * Math.pow(u.growth, u.level));
+}
+
+export function buyUpgrade(s: IdleState, id: UpgradeId): boolean {
+  const u = s.upgrades.find((x) => x.id === id);
+  if (!u) return false;
+  const cost = upgradeCost(s, id);
+  if (s.gold < cost) return false;
+  s.gold -= cost;
+  u.level++;
+  s.events.push('upgrade');
+  return true;
+}
+
+export function clickDamage(s: IdleState): number {
+  return 5 + upgradeLevel(s, 'sword') * 3 + Math.floor(s.stage * 0.6);
+}
+
+export function baseDps(s: IdleState): number {
+  return 2 + upgradeLevel(s, 'aura') * 4 + s.stage * 0.5;
+}
+
+export function dps(s: IdleState): number {
+  return baseDps(s) * (1 + upgradeLevel(s, 'boots') * 0.08);
+}
+
+export function goldMult(s: IdleState): number {
+  return 1 + upgradeLevel(s, 'crown') * 0.15;
+}
+
+function roll(s: IdleState, dmg: number, rng: Rng, manual: boolean): number {
+  const crit = rng() < CRIT_CHANCE;
+  const out = crit ? dmg * CRIT_MULT : dmg;
+  s.lastHitDmg = out;
+  s.monster.hp = Math.max(0, s.monster.hp - out);
+  s.hitFlash = 1;
+  s.events.push(crit ? (manual ? 'clickcrit' : 'crit') : manual ? 'click' : 'hit');
+  return out;
+}
+
+/** Chém tay (click vào quái). Trả về sát thương gây ra. */
+export function clickHit(s: IdleState, rng: Rng = Math.random): number {
+  if (s.monster.hp <= 0) return 0;
+  s.clicks++;
+  const dmg = roll(s, clickDamage(s), rng, true);
+  checkKill(s);
+  return dmg;
+}
+
+/** Tiến trình tự động: máu quái giảm theo DPS, có thể chí mạng theo từng nhịp 0.25s. */
+export function step(s: IdleState, dt: number, rng: Rng = Math.random): void {
+  s.hitFlash = Math.max(0, s.hitFlash - dt * 4);
+  if (dt <= 0) return;
+  let remain = dt;
+  let guard = 0;
+  while (remain > 0 && guard++ < 20) {
+    const slice = Math.min(remain, 0.25);
+    remain -= slice;
+    if (s.monster.hp > 0) roll(s, dps(s) * slice, rng, false);
+    checkKill(s);
+  }
+}
+
+function checkKill(s: IdleState) {
+  if (s.monster.hp > 0) return;
+  const m = s.monster;
+  const gold = Math.round(m.gold * goldMult(s));
+  s.gold += gold;
+  s.totalGold += gold;
+  s.lastKillGold = gold;
+  s.kills++;
+  if (m.boss) s.bossKills++;
+  s.events.push(m.boss ? 'bosskill' : 'kill');
+  s.stage++;
+  s.monster = spawnMonster(s.stage);
+  if (s.monster.boss) s.events.push('boss');
+}
+
+export function drainEvents(s: IdleState): string[] {
+  const e = s.events;
+  s.events = [];
+  return e;
+}
+
+export function gameScore(s: IdleState): number {
+  return s.totalGold + s.bossKills * 100 + s.stage * 5;
+}
+
+export function stageName(stage: number): string {
+  return stage % BOSS_EVERY === 0 ? `TẦNG ${stage} · TRÙM` : `TẦNG ${stage}`;
+}

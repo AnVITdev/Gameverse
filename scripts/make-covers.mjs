@@ -433,6 +433,32 @@ const covers = {
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(6,4,12,.68) 100%);"></div>
     </body>`;
   })(),
+  idle: (() => {
+    const bricks = Array.from({ length: 26 }, (_, i) => {
+      const x = (i * 53) % 960;
+      const y = 40 + ((i * 37) % 240);
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:78px;height:44px;border-radius:6px;background:rgba(150,130,240,${(0.05 + (i % 4) * 0.02).toFixed(2)});border:1px solid rgba(10,6,26,.35);"></div>`;
+    }).join('');
+    const coin = (x, y, s = 18) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd166 55%,#c8901a);border:3px solid #b8860b;box-shadow:0 0 14px rgba(255,200,80,.8);"></div>`;
+    const slab = `<div style="position:absolute;left:42px;top:388px;width:68px;height:120px;border-radius:14px;background:linear-gradient(180deg,#fff3c4,#ffd166 55%,#c8901a);box-shadow:0 0 34px rgba(255,200,80,.75),inset -8px -14px 0 rgba(120,70,10,.3);"></div><div style="position:absolute;left:42px;top:436px;width:68px;height:8px;background:rgba(120,70,10,.5);"></div><div style="position:absolute;left:72px;top:392px;width:8px;height:112px;background:rgba(120,70,10,.5);"></div>`;
+    const slime = `<div style="position:absolute;left:610px;top:300px;width:200px;height:180px;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 35% 28%,#b8ffc8,#3ac96a 55%,#156a34);box-shadow:inset -18px -22px 0 rgba(0,40,16,.3),0 26px 30px rgba(0,0,0,.55);"><div style="position:absolute;left:48px;top:62px;width:34px;height:40px;border-radius:50%;background:#fff;"></div><div style="position:absolute;left:118px;top:62px;width:34px;height:40px;border-radius:50%;background:#fff;"><div style="position:absolute;left:10px;top:12px;width:16px;height:18px;border-radius:50%;background:#12261a;"></div></div><div style="position:absolute;left:76px;top:118px;width:48px;height:14px;border-radius:8px;background:rgba(10,50,24,.6);"></div></div>`;
+    const boss = `<div style="position:absolute;right:70px;top:230px;width:150px;height:150px;border-radius:50% 50% 44% 44%;background:radial-gradient(circle at 35% 28%,#ff9aa8,#c21e3e 55%,#4a0a1a);box-shadow:inset -14px -18px 0 rgba(30,0,8,.35),0 20px 26px rgba(0,0,0,.55),0 0 40px rgba(255,60,90,.6);"></div><div style="position:absolute;right:118px;top:196px;width:54px;height:44px;background:linear-gradient(180deg,#ffe9a8,#e0a520);clip-path:polygon(0 100%,10% 35%,30% 70%,50% 0,70% 70%,90% 35%,100% 100%);"></div>`;
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:linear-gradient(180deg,#140f2e 0%,#231a4e 52%,#3c316e 62%,#211a44 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      ${bricks}
+      ${slab}
+      <div style="position:absolute;left:0;top:296px;width:${W}px;height:90px;background:linear-gradient(180deg,rgba(76,63,134,.9),rgba(60,49,110,.9));box-shadow:0 4px 0 rgba(190,170,255,.3);"></div>
+      <div style="position:absolute;left:0;top:108px;width:${W}px;height:190px;background:radial-gradient(circle at 20% 40%,rgba(255,180,90,.22),transparent 36%),radial-gradient(circle at 80% 30%,rgba(140,110,255,.25),transparent 40%);"></div>
+      ${slime}
+      ${boss}
+      ${coin(520, 350)}${coin(560, 400)}${coin(700, 380)}${coin(470, 410)}${coin(880, 360)}${coin(930, 400)}
+      <div style="position:absolute;left:44px;top:30px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(180,120,255,.95),0 5px 0 rgba(50,20,110,.9);">⚔️ ANH HÙNG NHÀN RỖI</div>
+      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#d9c8ff;letter-spacing:3px;">IDLE HERO · LEO TẦNG VÔ TẬN</div>
+      <div style="position:absolute;left:50px;top:182px;width:360px;height:56px;border-radius:14px;background:rgba(10,8,24,.72);border:1.5px solid rgba(170,150,255,.45);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-sizing:border-box;"><span>⚔️ Chém tay 14</span><span style="color:#9fe8ff;">✨ 12.5/s</span></div>
+      <div style="position:absolute;left:50px;top:250px;width:360px;height:40px;border-radius:12px;background:rgba(10,8,24,.72);border:1.5px solid rgba(255,200,90,.45);color:#ffd166;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;">🪙 1.280 vàng · TẦNG 12</div>
+      <div style="position:absolute;left:50px;top:442px;width:300px;height:44px;border-radius:12px;background:rgba(10,8,24,.7);border:1.5px solid rgba(138,255,196,.45);color:#8affc4;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;">⚔️ Kiếm Sắc Lv 3 · 🪙 28</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(6,4,18,.72) 100%);"></div>
+    </body>`;
+  })(),
 };
 
 const only = process.argv.slice(2);

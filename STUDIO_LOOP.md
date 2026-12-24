@@ -1,6 +1,6 @@
 # STUDIO_LOOP.md
 
-ITERATION: 11
+ITERATION: 12
 
 ## Score Table (/10)
 | Game | 2.5D Depth | Camera | Anime Art | Gameplay/Audio | Notes |
@@ -31,27 +31,28 @@ ITERATION: 11
 | roguelike | 8 | 7 | 8 | 8 | New game: endless arena survivor, 7 upgrades, boss, cached arena layer |
 | drift | 8 | 8 | 8 | 8 | New game: 3-lap drift circuit, stored track layer, drift combo, skid marks, minimap |
 | basketball | 8 | 6 | 8 | 8 | New game: drag-to-shoot 2.5D arena, 3pt/swish/combo, 60s, sub-stepped physics |
+| idle | 8 | 6 | 8 | 8 | New game: idle RPG, auto DPS + click, 4 upgrades, boss every 10 stages |
 | caro | 8 | 7 | 8 | 7 | 2.5D wood-grain board, 3D stones with cast shadows, kỳ thủ anime |
 | brick | 8 | 7 | 8 | 7 | 2.5D neon crystal bricks, extruded paddle, ball trail, hero anime |
-| flappy | 4 | 4 | 3 | 5 | Flat |
+| flappy | 7 | 6 | 7 | 7 | 2.5D pipes/caps with side faces, vines, rivets, anime pilot mascot/portrait |
 | pikachu | 4 | 4 | 3 | 5 | Flat |
 | sudoku | 4 | 4 | 3 | 5 | Flat |
 | whack | 4 | 4 | 3 | 5 | Flat |
 | pong | 4 | 4 | 3 | 5 | Flat |
-| dino | 4 | 4 | 3 | 5 | Flat |
+| dino | 7 | 6 | 7 | 7 | Foreground parallax silhouettes, anime ranger mascot/portrait |
 | chess | 6 | 5 | 4 | 7 | Board only |
 | ludo | 5 | 4 | 4 | 6 | Flat |
 | oanquan | 5 | 4 | 4 | 6 | Flat |
 | thapcanh | 5 | 4 | 4 | 6 | Flat |
 
 ## Upgraded This Loop
-- Added 2 new games with full pipeline: drift (Đua Xe Drift) and basketball (Bóng Rổ 3 Điểm).
-- No weak-game upgrade this loop; flappy and dino remain at 4/4/3/5.
-- QA/build PASS for drift, basketball, hub.
+- Upgraded weak games: flappy (2.5D pipes, anime pilot) and dino (foreground depth, anime ranger).
+- Added 1 new game with full pipeline: idle (Anh Hùng Nhàn Rỗi).
+- QA/build PASS for idle, flappy, dino, hub.
 
 ## Next Target
-- 2 weak games: flappy, dino (still 4/4/3/5)
-- 1 new game: tower defense or idle RPG
+- 2 weak games: pikachu, sudoku (still 4/4/3/5), then whack/pong
+- 1 new game: tower defense (Tháp Phòng Thủ)
 - Then upgrade ludo AI and chess/oanquan materials.
 
 ## Loop 3 Notes
@@ -103,3 +104,10 @@ ITERATION: 11
 - Fixed drift visuals from QA review: curbs were fully cream because round line caps bulged the dashed white stroke (use butt cap for dashes), camera showed void at world edges (clamp camera to world), drift HUD panel overlapped corner buttons / text misaligned.
 - Fixed basketball visuals from QA review: shooter/ball were floating above the court (moved spots onto the floor), combined the "3 ĐIỂM · KÉO BÓNG ĐỂ NÉM" label, rim gap/ball radius tuned so a centered 3-point arc is a clean swish, physics sub-stepping so headless low-fps keeps the same arc.
 - Checks: tsc PASS, vitest 41 files / 535 tests PASS, build PASS (38 games, new downloads generated), QA PASS for drift, basketball, hub with 0 console errors. Headless game clock still runs slower than wall time, so QA basketball drag shots show the flight but the miss/reset cycle was verified by unit tests, not by a made basket in the browser.
+
+## Loop 12 Notes
+- Upgraded flappy (Vượt Chướng Ngại): pipes and caps now have 2.5D side faces, lit top face, rivets and climbing vines; added anime pilot "Bé Phi" on the menu (both sides), in the HUD chip portrait and on the result panel; menu title resized to fit the panel.
+- Upgraded dino (Khủng Long Lướt Gió): added a fast foreground parallax layer (dark grass tufts and rock clusters) in front of the ground, and anime ranger "Kira" on the menu, HUD portrait and result panel.
+- Added idle (Anh Hùng Nhàn Rỗi) full pipeline: logic.ts (auto DPS ticks with 0.25s crit rolls, manual click/crit, gold + crown multiplier, boss stage every 10 with higher hp/gold, 4 upgrades with growing cost, monster scaling, score) + 16 unit tests; index.ts with cached cavern layer (brick wall, gothic arches, pillars with vines, perspective floor, rune circle), animated torches, anime hero "Rin" vs monster presets/boss, slash arc, monster lunge/hit-flash/die fade, coin physics, damage floats, monster HP bar, 4 upgrade cards with hotkeys 1-4, HUD, menu, SFX; entry, idle.html, registry, QA script, cover, standalone download anh-hung-nhan-roi.html.
+- QA fixes: torch flames were too narrow (looked like cones) and are now layered teardrop flames; flappy menu title overflow fixed.
+- Checks: tsc PASS, vitest 42 files / 551 tests PASS, build PASS (39 games, new download generated), QA PASS for idle, flappy, dino, hub with 0 console errors; screenshots reviewed.
