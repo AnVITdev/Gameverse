@@ -347,6 +347,37 @@ const covers = {
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(3,8,6,.72) 100%);"></div>
     </body>`;
   })(),
+  roguelike: (() => {
+    const gems = Array.from({ length: 22 }, (_, i) => {
+      const a = i * 2.39996;
+      const r = 70 + i * 16;
+      const x = 480 + Math.cos(a) * r * 1.25;
+      const y = 270 + Math.sin(a) * r * 0.72;
+      return `<div style="position:absolute;left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:12px;height:12px;background:${i % 5 === 0 ? '#ffd166' : '#5fe8ff'};transform:rotate(45deg);box-shadow:0 0 14px ${i % 5 === 0 ? '#ffd166' : '#5fe8ff'};border-radius:2px;"></div>`;
+    }).join('');
+    const monsters = Array.from({ length: 7 }, (_, i) => {
+      const a = i * 0.9 + 0.4;
+      const x = 560 + Math.cos(a) * (150 + (i % 3) * 40);
+      const y = 320 + Math.sin(a) * (120 + (i % 2) * 30);
+      return `<div style="position:absolute;left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:44px;height:44px;border-radius:50% 50% 44% 44%;background:radial-gradient(circle at 35% 30%,#8affb0,#1f7a44);box-shadow:inset -6px -8px 0 rgba(0,0,0,.25),0 10px 16px rgba(0,0,0,.45);"><div style="position:absolute;left:9px;top:14px;width:8px;height:10px;border-radius:50%;background:#fff;"></div><div style="position:absolute;left:26px;top:14px;width:8px;height:10px;border-radius:50%;background:#fff;"></div></div>`;
+    }).join('');
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 50% 46%,#241b52,#0b0820 62%,#04040c 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      <div style="position:absolute;left:480px;top:260px;width:0;height:0;">
+        ${gems}
+        <div style="position:absolute;left:-190px;top:10px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe8ff,#2f6bff 60%,#14307a);box-shadow:inset -10px -12px 0 rgba(0,0,0,.25), 0 16px 24px rgba(0,0,0,.55);"></div>
+        <div style="position:absolute;left:-196px;top:-28px;width:92px;height:44px;border-radius:46px 46px 10px 10px;background:linear-gradient(160deg,#fffbe6,#ffe9a8);box-shadow:inset -8px -6px 0 rgba(0,0,0,.12);"></div>
+        <div style="position:absolute;left:-214px;top:26px;width:14px;height:70px;background:linear-gradient(90deg,#fff,#9fd6ff);transform:rotate(-52deg);border-radius:7px;box-shadow:0 0 22px #9fd6ff;"></div>
+        ${monsters}
+        <div style="position:absolute;left:100px;top:-90px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a9a,#8a1a3a 60%,#3a0a1a);box-shadow:0 0 40px rgba(255,60,90,.7), inset -12px -16px 0 rgba(0,0,0,.3);"></div>
+        <div style="position:absolute;left:138px;top:-136px;width:74px;height:52px;border-radius:37px 37px 8px 8px;background:linear-gradient(160deg,#ff5470,#8a0f28);"></div>
+      </div>
+      <div style="position:absolute;left:44px;top:34px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,170,50,.9),0 5px 0 rgba(110,50,10,.8);letter-spacing:1px;">⚔️ ĐẤU TRƯỜNG BẤT TẬN</div>
+      <div style="position:absolute;left:50px;top:103px;font-size:22px;font-weight:800;color:#b9a8ff;letter-spacing:3px;">ROGUELIKE ARENA</div>
+      <div style="position:absolute;right:50px;top:60px;font-size:30px;font-weight:900;color:#6affd6;text-shadow:0 0 20px rgba(80,240,200,.85);">LÊN CẤP · CHỌN 1/3</div>
+      <div style="position:absolute;right:54px;top:110px;font-size:19px;color:#d9c8ff;opacity:.9;">⚔ Sát thương · ✨ Phân thân · 🧲 Nam châm</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,3,12,.74) 100%);"></div>
+    </body>`;
+  })(),
 };
 
 const only = process.argv.slice(2);

@@ -919,6 +919,34 @@
       "badge": "🆕 Mới",
       "popularity": 34,
       "added": "2026-12-24"
+    },
+    {
+      "id": "roguelike",
+      "title": "Đấu Trường Bất Tận",
+      "emoji": "⚔️",
+      "file": "dau-truong-bat-tan.html",
+      "href": "./roguelike.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "roguelike",
+        "sinh tồn",
+        "arena",
+        "survivor",
+        "chạy trốn"
+      ],
+      "desc": "Đấu trường sinh tồn roguelike: nhân vật tự bắn quái, hút ngọc XP, mỗi lần lên cấp chọn 1 trong 3 nâng cấp (sát thương, tia bắn, tốc chạy, nam châm, máu). Sống càng lâu, điểm càng cao; trùm xuất hiện theo thời gian.",
+      "meta": [
+        "👤 1 người",
+        "♾ Bất tận",
+        "⬆ 7 nâng cấp",
+        "👹 Có trùm"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
     }
   ]
 }

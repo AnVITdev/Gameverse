@@ -227,6 +227,13 @@ const SCRIPTS = {
     { hold: 'd', ms: 700 }, { key: ' ' }, { wait: 500 }, { shot: 'football-shot' },
     { hold: 's', ms: 400 }, { hold: 'd', ms: 500 }, { key: ' ' }, { wait: 1200 }, { shot: 'football-play' },
   ],
+  roguelike: [
+    { wait: 700 }, { shot: 'roguelike-menu' },
+    { click: [640, 510] }, { wait: 700 },
+    { hold: 'd', ms: 600 }, { wait: 1800 }, { shot: 'roguelike-play' },
+    { hold: 'a', ms: 900 }, { hold: 's', ms: 700 }, { wait: 4500 }, { shot: 'roguelike-late' },
+    { key: '1' }, { wait: 400 }, { shot: 'roguelike-levelup' },
+  ],
   whack: [
     { wait: 600 }, { shot: 'whack-menu' },
     { click: [640, 552] }, { wait: 1250 },

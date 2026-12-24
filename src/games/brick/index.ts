@@ -1,6 +1,6 @@
 // Phá Gạch — breakout nhiều màn, gạch cứng/thép, vật phẩm bóng tách & thanh dài.
 import {
-  Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles,
+  Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles, TAU,
   markPlayed, recordScore, fmt, rand,
 } from '../../engine/core';
 import {
@@ -9,6 +9,8 @@ import {
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '../../engine/animeChar';
+import { Camera25D } from '../../engine/cam25d';
 import { BG } from './bg';
 
 const W = 1280, H = 720;
@@ -24,6 +26,17 @@ const FIELD_W = FIELD.right - FIELD.left;
 const BRICK_OX = FIELD.left + (FIELD_W - (10 * BRICK_W + 9 * GAP_X)) / 2;
 const BRICK_OY = 128;
 const ROW_COLORS = ['#ff4d8d', '#ffb347', '#3df5ff', '#9d6bff', '#7dffb2', '#ffd166'];
+const HERO: AnimeCharSpec = (() => {
+  const base = ANIME_PRESETS.find((p) => p.id === 'survival-hero')!;
+  return {
+    ...base,
+    id: 'brick-hero',
+    name: 'Phá Gạch',
+    title: 'Chiến binh neon',
+    weapon: 'fist',
+    colors: { ...base.colors, outfit: '#1f8aa8', outfit2: '#0d3b4e', accent: '#3df5ff', hair: '#c9f6ff' },
+  };
+})();
 
 interface Drop { x: number; y: number; type: PowerType; t: number; }
 interface Floater { x: number; y: number; text: string; color: string; t: number; }
@@ -36,6 +49,7 @@ export function mount(host: HTMLElement, standalone = false) {
   addCorner(sfx, st, standalone);
   const fx = postFX(st, { bloom: 0.5, thr: 0.62, chroma: 0.3, scan: 0.03, grain: 0.04, vig: 0.16, sat: 1.1, con: 1.04 });
   const parts = new Particles();
+  const cam = new Camera25D(W, H, { zoom: 1, x: W / 2, y: H / 2 });
 
   type Phase = 'menu' | 'play' | 'pause' | 'over' | 'win';
   const g = {
@@ -56,6 +70,7 @@ export function mount(host: HTMLElement, standalone = false) {
     shake: 0,
     flash: 0,
     epoch: 0,
+    trail: [] as { x: number; y: number }[],
   };
 
   const startBtn: Rect = { x: W / 2 - 170, y: 500, w: 340, h: 62 };
@@ -145,6 +160,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     parts.burst(px, g.paddle.y - 10, 20, { colors: [info.color, '#fff'], speed: 180, size: 4, life: 0.5 });
     sfx.tone(740, 0.09, 'triangle', 0.16, 980);
+    cam.shake(0.16);
   }
 
   function brickColor(b: Brick): [string, string] {
@@ -157,6 +173,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function die() {
     g.lives--;
+    cam.shake(0.55);
     sfx.noise(0.25, 0.26, 320, 0.8);
     if (g.lives <= 0) {
       g.phase = 'over';
@@ -177,6 +194,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function update(dt: number) {
     g.shake = Math.max(0, g.shake - dt * 40);
     g.flash = Math.max(0, g.flash - dt * 3);
+    cam.update(dt);
     parts.update(dt);
     for (const f of g.floats) f.t += dt;
     g.floats = g.floats.filter((f) => f.t < 1.1);
@@ -211,12 +229,19 @@ export function mount(host: HTMLElement, standalone = false) {
       return;
     }
 
+    // ball trail samples
+    if (g.balls.length) {
+      g.trail.push({ x: g.balls[0].x, y: g.balls[0].y });
+      if (g.trail.length > 16) g.trail.shift();
+    }
+
     // balls
     const res = stepBalls(g.balls, g.paddle, g.bricks, FIELD, dt);
     for (const b of g.balls) clampBallSpeed(b, g.speed * (g.slowT > 0 ? 0.68 : 1));
     if (res.paddleHits > 0) {
       sfx.tone(360, 0.05, 'triangle', 0.12, 440);
       g.flash = Math.max(g.flash, 0.25);
+      cam.shake(0.07);
     }
     for (const br of res.hits) {
       if (br.steel) {
@@ -230,6 +255,7 @@ export function mount(host: HTMLElement, standalone = false) {
       g.score += gain;
       g.flash = Math.max(g.flash, 0.5);
       g.shake = Math.max(g.shake, 4);
+      cam.shake(0.1 + (br.maxHp >= 3 ? 0.14 : 0));
       const col = brickColor(br)[0];
       parts.burst(cx, cy, 16, { colors: [col, '#fff', '#ffd166'], speed: 200, size: 4, life: 0.5, grav: 260 });
       if (g.score > g.best) {
@@ -325,6 +351,9 @@ export function mount(host: HTMLElement, standalone = false) {
     update(dt);
 
     ctx.save();
+    ctx.translate(W / 2 + cam.shakeX, H / 2 + cam.shakeY);
+    ctx.rotate(cam.roll);
+    ctx.translate(-W / 2, -H / 2);
     if (g.shake > 0) ctx.translate(rand(-g.shake, g.shake), rand(-g.shake, g.shake));
     drawScene(ctx, BG_IMG, W, H, t, { dim: g.phase === 'menu' ? 0.34 : 0.66 });
     motes(ctx, W, H, t, { colors: ['#3df5ff', '#ff4d8d', '#ffd166'], n: 36, seed: 4, rise: 14 });
@@ -370,6 +399,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm`, W / 2, 612);
+      drawAnimeChar(ctx, HERO, W / 2 + 454, 630, 140, { pose: 'idle', facing: 'left', t, cache: false });
     } else {
       // HUD
       ctx.textAlign = 'left';
@@ -405,49 +435,11 @@ export function mount(host: HTMLElement, standalone = false) {
 
       // field
       glass(ctx, FIELD.left - 10, FIELD.top - 8, FIELD_W + 20, FIELD.bottom - FIELD.top + 18, 16, { top: 'rgba(18,26,66,.94)', fill: 'rgba(8,12,32,.95)', bottom: 'rgba(4,6,18,.97)', border: 'rgba(90,150,255,.35)', shadow: 28 });
-      // bricks
+      // bricks (2.5D neon crystals)
       for (const br of g.bricks) {
         if (!br.alive) continue;
         const [c1, c2] = brickColor(br);
-        rr(ctx, br.x, br.y, br.w, br.h, 7);
-        const gg = ctx.createLinearGradient(br.x, br.y, br.x, br.y + br.h);
-        gg.addColorStop(0, c1);
-        gg.addColorStop(1, c2);
-        ctx.fillStyle = gg;
-        ctx.shadowColor = br.steel ? 'rgba(0,0,0,.5)' : c1;
-        ctx.shadowBlur = br.steel ? 6 : 12;
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = br.steel ? 'rgba(220,230,255,.5)' : 'rgba(255,255,255,.4)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,.32)';
-        rr(ctx, br.x + 5, br.y + 4, br.w - 10, 5, 3);
-        ctx.fill();
-        if (br.steel) {
-          ctx.fillStyle = 'rgba(20,26,44,.7)';
-          for (const [dx, dy] of [[10, 8], [br.w - 10, 8], [10, br.h - 8], [br.w - 10, br.h - 8]]) {
-            ctx.beginPath(); ctx.arc(br.x + dx, br.y + dy, 2.2, 0, Math.PI * 2); ctx.fill();
-          }
-        } else if (br.hp < br.maxHp) {
-          ctx.strokeStyle = 'rgba(0,0,0,.45)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(br.x + br.w * 0.3, br.y + 4);
-          ctx.lineTo(br.x + br.w * 0.42, br.y + br.h * 0.55);
-          ctx.lineTo(br.x + br.w * 0.34, br.y + br.h - 4);
-          ctx.moveTo(br.x + br.w * 0.65, br.y + 3);
-          ctx.lineTo(br.x + br.w * 0.58, br.y + br.h * 0.5);
-          ctx.stroke();
-        }
-        if (!br.steel && br.maxHp > 1) {
-          ctx.fillStyle = 'rgba(20,16,30,.72)';
-          ctx.font = `900 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(br.hp), br.x + br.w - 13, br.y + br.h / 2 + 1);
-        }
+        drawNeonBrick(ctx, br.x, br.y, br.w, br.h, c1, c2, br, t);
       }
       // drops
       for (const d of g.drops) {
@@ -483,6 +475,10 @@ export function mount(host: HTMLElement, standalone = false) {
         pg.addColorStop(0.5, '#3da8ff');
         pg.addColorStop(1, '#1c4fc0');
       }
+      // extruded front thickness
+      ctx.fillStyle = g.wideT > 0 ? '#0f5a36' : '#12336e';
+      rr(ctx, g.paddle.x + 2, g.paddle.y + 7, pw - 4, g.paddle.h - 2, 9);
+      ctx.fill();
       ctx.shadowColor = g.wideT > 0 ? '#3fe08f' : '#4dd6ff';
       ctx.shadowBlur = 20;
       rr(ctx, g.paddle.x, g.paddle.y, pw, g.paddle.h, 9);
@@ -493,6 +489,22 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, g.paddle.x + 6, g.paddle.y + 3, pw - 12, 5, 3);
       ctx.fill();
       ctx.restore();
+      // ball trail
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < g.trail.length; i++) {
+        const tp = g.trail[i];
+        const a = (i / g.trail.length) * 0.35;
+        ctx.fillStyle = g.slowT > 0 ? `rgba(255,220,120,${a.toFixed(3)})` : `rgba(110,225,255,${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, 2 + (i / g.trail.length) * 7, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      // paddle cast shadow on the floor
+      ctx.fillStyle = 'rgba(0,0,0,.4)';
+      rr(ctx, g.paddle.x + 6, g.paddle.y + g.paddle.h + 5, pw - 6, 8, 5);
+      ctx.fill();
       // balls
       for (const b of g.balls) {
         ctx.save();
@@ -556,6 +568,8 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         glowText(ctx, win ? '🏆 PHÁ ĐẢO TẤT CẢ MÀN!' : '💥 HẾT MẠNG!', W / 2, 268, { size: 44, color: win ? '#ffd166' : '#fff', glow: win ? '#ffb020' : '#ff5a6a', blur: 24 });
+        drawAnimePortrait(ctx, HERO, W / 2 - 256, 300, 88, {});
+        drawAnimeChar(ctx, HERO, W / 2 + 256, 350, 120, { pose: win ? 'attack' : 'hurt', facing: 'left', t, cache: false });
         ctx.fillStyle = '#c9d2ff';
         ctx.font = `700 24px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.fillText(`${fmt(g.score)} điểm`, W / 2, 326);
@@ -579,4 +593,107 @@ export function mount(host: HTMLElement, standalone = false) {
     st.destroy();
   };
   void startBtn;
+}
+
+
+/** 2.5D neon crystal brick: contact shadow, dark side face, glossy top, inner light, cracks, rivets. */
+function drawNeonBrick(ctx: Ctx, x: number, y: number, w: number, h: number, c1: string, c2: string, br: Brick, t: number) {
+  const th = 6;
+  const rad = 7;
+  // contact shadow
+  ctx.fillStyle = 'rgba(0,0,0,.45)';
+  rr(ctx, x + 3, y + h - 2, w - 2, 6, 5);
+  ctx.fill();
+
+  // side face (extrusion)
+  const side = ctx.createLinearGradient(0, y + h - th, 0, y + h + 2);
+  side.addColorStop(0, c2);
+  side.addColorStop(1, 'rgba(6,8,22,.9)');
+  rr(ctx, x, y + h - th - 3, w, th + 5, rad * 0.8);
+  ctx.fillStyle = side;
+  ctx.fill();
+
+  // top face
+  const topH = h - th;
+  rr(ctx, x, y, w, topH, rad);
+  const gg = ctx.createLinearGradient(x, y, x, y + topH);
+  gg.addColorStop(0, c1);
+  gg.addColorStop(0.55, c2);
+  gg.addColorStop(1, c2);
+  ctx.save();
+  ctx.shadowColor = br.steel ? 'rgba(160,180,230,.5)' : c1;
+  ctx.shadowBlur = br.steel ? 6 : 14;
+  ctx.fillStyle = gg;
+  ctx.fill();
+  ctx.restore();
+
+  // glossy top band + sheen sweep
+  ctx.save();
+  rr(ctx, x, y, w, topH, rad);
+  ctx.clip();
+  const hi = ctx.createLinearGradient(0, y, 0, y + topH * 0.55);
+  hi.addColorStop(0, 'rgba(255,255,255,.42)');
+  hi.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hi;
+  ctx.fillRect(x, y, w, topH * 0.55);
+  const k = ((Math.sin(t * 1.6 + x * 0.02 + y * 0.05) + 1) / 2) * 1.4 - 0.2;
+  ctx.fillStyle = 'rgba(255,255,255,.14)';
+  ctx.beginPath();
+  ctx.moveTo(x + w * k, y);
+  ctx.lineTo(x + w * (k + 0.14), y);
+  ctx.lineTo(x + w * (k - 0.1), y + topH);
+  ctx.lineTo(x + w * (k - 0.24), y + topH);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // bevel border
+  ctx.strokeStyle = br.steel ? 'rgba(220,230,255,.6)' : 'rgba(255,255,255,.45)';
+  ctx.lineWidth = 1.5;
+  rr(ctx, x + 0.75, y + 0.75, w - 1.5, topH - 1.5, rad);
+  ctx.stroke();
+
+  if (br.steel) {
+    // metal plate rivets
+    ctx.fillStyle = 'rgba(20,26,44,.75)';
+    for (const [dx, dy] of [[9, 7], [w - 9, 7], [9, topH - 7], [w - 9, topH - 7]]) {
+      ctx.beginPath(); ctx.arc(x + dx, y + dy, 2.2, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    for (const [dx, dy] of [[8.4, 6.4], [w - 9.6, 6.4]]) {
+      ctx.beginPath(); ctx.arc(x + dx, y + dy, 0.9, 0, TAU); ctx.fill();
+    }
+  } else if (br.hp < br.maxHp) {
+    // cracks
+    ctx.strokeStyle = 'rgba(10,8,20,.6)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.3, y + 3);
+    ctx.lineTo(x + w * 0.42, y + topH * 0.55);
+    ctx.lineTo(x + w * 0.34, y + topH - 3);
+    ctx.moveTo(x + w * 0.65, y + 2);
+    ctx.lineTo(x + w * 0.58, y + topH * 0.5);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.3 + 1.2, y + 3.5);
+    ctx.lineTo(x + w * 0.42 + 1.2, y + topH * 0.55);
+    ctx.stroke();
+  }
+  if (!br.steel && br.maxHp > 1) {
+    // hp pip badge
+    ctx.fillStyle = 'rgba(16,12,28,.78)';
+    ctx.beginPath();
+    ctx.arc(x + w - 13, y + topH / 2, 9, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = `900 12px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(br.hp), x + w - 13, y + topH / 2 + 0.5);
+  }
 }

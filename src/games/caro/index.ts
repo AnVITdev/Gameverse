@@ -1,11 +1,13 @@
 // Cờ Ca-rô 5 ô — bàn 15×15, đấu máy (AI đánh chặn + tấn công) hoặc 2 người chơi.
 import {
-  Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles,
+  Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles, TAU,
   markPlayed, recordScore,
 } from '../../engine/core';
 import { CARO_SIZE, WIN_LEN, newBoard, place, winningLine, isFull, aiChoose } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '../../engine/animeChar';
+import { Camera25D } from '../../engine/cam25d';
 import { BG } from './bg';
 
 const W = 1280, H = 720;
@@ -14,6 +16,17 @@ const SIZE = CARO_SIZE;
 const CELL = 34;
 const BX = (W - SIZE * CELL) / 2;
 const BY = 122;
+const MASTER: AnimeCharSpec = (() => {
+  const base = ANIME_PRESETS.find((p) => p.id === 'moba-archer')!;
+  return {
+    ...base,
+    id: 'caro-master',
+    name: 'Kỳ Thủ',
+    title: 'Bậc thầy ca-rô',
+    weapon: 'fist',
+    colors: { ...base.colors, outfit: '#9c3a7a', outfit2: '#4a153a', accent: '#ffd166', hair: '#3a1a12' },
+  };
+})();
 
 export function mount(host: HTMLElement, standalone = false) {
   markPlayed('caro');
@@ -23,6 +36,7 @@ export function mount(host: HTMLElement, standalone = false) {
   addCorner(sfx, st, standalone);
   const fx = postFX(st, { bloom: 0.38, thr: 0.62, chroma: 0.16, scan: 0.02, grain: 0.04, vig: 0.16, sat: 1.08, con: 1.04 });
   const parts = new Particles();
+  const cam = new Camera25D(W, H, { zoom: 1, x: W / 2, y: H / 2 });
 
   type Phase = 'menu' | 'play' | 'win' | 'draw';
   const g = {
@@ -77,7 +91,9 @@ export function mount(host: HTMLElement, standalone = false) {
     const pos = stonePos(i);
     parts.burst(pos.x, pos.y, 12, { colors: p === 1 ? ['#6fd3ff', '#fff'] : ['#ffd166', '#fff'], speed: 140, size: 3.5, life: 0.4 });
     sfx.tone(p === 1 ? 480 : 560, 0.06, 'triangle', 0.14);
+    cam.shake(p === 2 && g.mode === 1 ? 0.12 : 0.08);
     if (line) {
+      cam.shake(0.55);
       g.winner = p;
       g.winCells = line;
       g.phase = 'win';
@@ -125,6 +141,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.shake = Math.max(0, g.shake - dt * 30);
     g.flash = Math.max(0, g.flash - dt * 2.4);
     g.placeT = Math.max(0, g.placeT - dt * 5);
+    cam.update(dt);
     parts.update(dt);
 
     // hover cell
@@ -165,6 +182,9 @@ export function mount(host: HTMLElement, standalone = false) {
     }
 
     ctx.save();
+    ctx.translate(W / 2 + cam.shakeX, H / 2 + cam.shakeY);
+    ctx.rotate(cam.roll);
+    ctx.translate(-W / 2, -H / 2);
     if (g.shake > 0) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
     drawScene(ctx, BG_IMG, W, H, t, { dim: g.phase === 'menu' ? 0.3 : 0.72 });
     motes(ctx, W, H, t, { colors: ['#ffd166', '#ffb347', '#6fd3ff'], n: 28, seed: 5, rise: 9 });
@@ -201,6 +221,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#ffd166';
       ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(`🏆 Đã thắng máy: ${g.wins} ván  ·  🤝 Hòa: ${g.draws} ván`, W / 2, 510);
+      drawAnimeChar(ctx, MASTER, W / 2 + 444, 620, 140, { pose: 'idle', facing: 'left', t, cache: false });
     } else {
       // HUD
       ctx.textAlign = 'left';
@@ -222,23 +243,21 @@ export function mount(host: HTMLElement, standalone = false) {
       // board
       const bs = SIZE * CELL;
       glass(ctx, BX - 22, BY - 18, bs + 44, bs + 36, 18, { top: 'rgba(96,60,26,.94)', fill: 'rgba(46,28,12,.94)', bottom: 'rgba(28,16,7,.96)', border: 'rgba(255,200,120,.4)', shadow: 30 });
-      const wood = ctx.createLinearGradient(BX, BY, BX + bs, BY + bs);
-      wood.addColorStop(0, '#e2ad61');
-      wood.addColorStop(0.5, '#c78c3e');
-      wood.addColorStop(1, '#9a6426');
-      rr(ctx, BX - 8, BY - 8, bs + 16, bs + 16, 8);
-      ctx.fillStyle = wood;
-      ctx.fill();
+      drawCaroBoard(ctx, BX - 8, BY - 8, bs + 16, bs + 16);
       // grid lines
       ctx.save();
-      ctx.strokeStyle = 'rgba(56,30,10,.6)';
+      ctx.strokeStyle = 'rgba(56,30,10,.55)';
       ctx.lineWidth = 1.4;
+      ctx.shadowColor = 'rgba(255,230,180,.35)';
+      ctx.shadowOffsetY = 1;
+      ctx.shadowBlur = 0;
       for (let k = 0; k < SIZE; k++) {
         const px = BX + k * CELL + CELL / 2;
         ctx.beginPath(); ctx.moveTo(px, BY); ctx.lineTo(px, BY + bs); ctx.stroke();
         const py = BY + k * CELL + CELL / 2;
         ctx.beginPath(); ctx.moveTo(BX, py); ctx.lineTo(BX + bs, py); ctx.stroke();
       }
+      ctx.shadowColor = 'transparent';
       ctx.restore();
       // star points
       ctx.fillStyle = 'rgba(60,32,10,.85)';
@@ -263,6 +282,11 @@ export function mount(host: HTMLElement, standalone = false) {
         const r = CELL * 0.42;
         const isLast = i === g.lastIdx;
         const inWin = g.winCells.includes(i);
+        // cast shadow (sun from top-left)
+        ctx.fillStyle = 'rgba(20,10,4,.4)';
+        ctx.beginPath();
+        ctx.ellipse(x + 4, y + 5, r * 1.0, r * 0.62, 0, 0, TAU);
+        ctx.fill();
         ctx.save();
         if (isLast) {
           ctx.scale(1 + 0.12 * g.placeT, 1 + 0.12 * g.placeT);
@@ -327,6 +351,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         glowText(ctx, title, W / 2, 268, { size: 46, color: g.phase === 'draw' ? '#e8ecff' : '#ffd166', glow: g.phase === 'draw' ? '#6fd3ff' : '#ffb020', blur: 24 });
+        drawAnimePortrait(ctx, MASTER, W / 2 - 248, 296, 84, {});
         ctx.fillStyle = '#c9d2ff';
         ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.fillText(g.phase === 'draw' ? 'Bàn cờ đã kín, không ai tạo được 5 quân liên tiếp.' : '5 quân liên tiếp trên một hàng!', W / 2, 318);
@@ -346,4 +371,94 @@ export function mount(host: HTMLElement, standalone = false) {
     fx.dispose();
     st.destroy();
   };
+}
+
+
+/** 2.5D wooden goban: shadow, thickness face, top face with procedural wood grain and bevel. */
+function drawCaroBoard(ctx: Ctx, x: number, y: number, w: number, h: number) {
+  const th = 18;
+  // drop shadow
+  ctx.fillStyle = 'rgba(0,0,0,.45)';
+  rr(ctx, x + 6, y + th + 6, w, h - 4, 12);
+  ctx.fill();
+  // front thickness face
+  const front = ctx.createLinearGradient(0, y + h - 8, 0, y + h + th);
+  front.addColorStop(0, '#a56a28');
+  front.addColorStop(0.5, '#7a4a18');
+  front.addColorStop(1, '#4a2a0c');
+  rr(ctx, x, y + h - 12, w, th + 4, 12);
+  ctx.fillStyle = front;
+  ctx.fill();
+  // grain on the front face
+  ctx.strokeStyle = 'rgba(40,20,6,.35)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 5; i++) {
+    const gy = y + h - 6 + i * 4;
+    ctx.beginPath();
+    ctx.moveTo(x + 14, gy);
+    ctx.quadraticCurveTo(x + w * 0.3, gy + (i % 2 ? 2 : -2), x + w * 0.6, gy);
+    ctx.quadraticCurveTo(x + w * 0.8, gy + (i % 2 ? -2 : 2), x + w - 14, gy);
+    ctx.stroke();
+  }
+
+  // top face
+  const top = ctx.createLinearGradient(x, y, x + w, y + h);
+  top.addColorStop(0, '#efbd6f');
+  top.addColorStop(0.35, '#d79f4c');
+  top.addColorStop(0.7, '#b87f34');
+  top.addColorStop(1, '#8f5e24');
+  rr(ctx, x, y, w, h - 4, 10);
+  ctx.fillStyle = top;
+  ctx.fill();
+  // wood grain: long wavy lines + knots
+  ctx.save();
+  rr(ctx, x, y, w, h - 4, 10);
+  ctx.clip();
+  for (let i = 0; i < 22; i++) {
+    const gy = y + 10 + i * ((h - 20) / 22);
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(255,235,190,.16)' : 'rgba(90,50,16,.14)';
+    ctx.lineWidth = i % 4 === 0 ? 2 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x, gy);
+    for (let k = 1; k <= 8; k++) {
+      const px = x + (w * k) / 8;
+      const py = gy + Math.sin(i * 1.7 + k * 1.3) * 3.2;
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  for (const [kx, ky, kr] of [[0.18, 0.8, 16], [0.68, 0.16, 12], [0.84, 0.62, 20]] as const) {
+    for (let ring = 3; ring >= 1; ring--) {
+      ctx.strokeStyle = `rgba(90,50,16,${0.1 + ring * 0.05})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(x + w * kx, y + h * ky, kr * ring * 0.4, kr * ring * 0.22, 0.3, 0, TAU);
+      ctx.stroke();
+    }
+  }
+  // sun sheen from top-left and bottom shading
+  const sheen = ctx.createLinearGradient(x, y, x + w * 0.8, y + h * 0.8);
+  sheen.addColorStop(0, 'rgba(255,245,210,.3)');
+  sheen.addColorStop(0.4, 'rgba(255,245,210,0)');
+  sheen.addColorStop(1, 'rgba(30,12,0,.22)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+
+  // bevel edges
+  ctx.strokeStyle = 'rgba(255,240,200,.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 10, y + 1.5);
+  ctx.lineTo(x + w - 10, y + 1.5);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(60,30,8,.5)';
+  ctx.beginPath();
+  ctx.moveTo(x + 1.5, y + 10);
+  ctx.lineTo(x + 1.5, y + h - 14);
+  ctx.stroke();
+  rr(ctx, x, y, w, h - 4, 10);
+  ctx.strokeStyle = 'rgba(255,210,130,.4)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 }
