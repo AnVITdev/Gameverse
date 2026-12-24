@@ -12,6 +12,18 @@ export const BALL_SPEED_MAX = 860;
 export const WIN_SCORE = 7;
 export const SERVE_DELAY = 1.1;
 
+export type AiLevel = 'easy' | 'normal' | 'hard';
+export const AI_LEVELS: { id: AiLevel; label: string; speed: number; err: number }[] = [
+  { id: 'easy', label: 'Dễ', speed: 330, err: 70 },
+  { id: 'normal', label: 'Thường', speed: 470, err: 26 },
+  { id: 'hard', label: 'Khó', speed: 620, err: 8 },
+];
+
+export function aiParams(level: AiLevel): { speed: number; err: number } {
+  const l = AI_LEVELS.find((x) => x.id === level) ?? AI_LEVELS[1];
+  return { speed: l.speed, err: l.err };
+}
+
 export interface Ball { x: number; y: number; vx: number; vy: number; }
 export interface Paddle { y: number; }
 export interface PongState {
@@ -86,11 +98,11 @@ export function aiDir(s: PongState, side: 'left' | 'right', rng: () => number = 
 }
 
 /** Một bước mô phỏng. `p1dir`/`p2dir`: -1 lên, 1 xuống, 0 đứng yên. */
-export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number, rng: () => number = Math.random): StepOut {
+export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number, rng: () => number = Math.random, aiSpeed: number = AI_SPEED): StepOut {
   const out: StepOut = { hit: 0, scored: 0, wall: false };
   if (s.over) return out;
   movePaddle(s.left, p1dir, dt);
-  movePaddle(s.right, p2dir, dt, AI_SPEED);
+  movePaddle(s.right, p2dir, dt, aiSpeed);
   if (s.serveT > 0) {
     s.serveT -= dt;
     if (s.serveT <= 0) serveBall(s, s.serveDir === -1 ? -1 : 1, rng);

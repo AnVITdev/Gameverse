@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FIELD_W, FIELD_H, BALL_R, PADDLE_H, PADDLE_X, PADDLE_W, BALL_SPEED0, BALL_SPEED_MAX, AI_SPEED,
   WIN_SCORE, SERVE_DELAY, newPong, movePaddle, aiDir, stepPong, ballSpeed, keyDir, PongState,
+  AI_LEVELS, aiParams,
 } from '../src/games/pong/logic';
 
 function fresh(): PongState {
@@ -147,5 +148,26 @@ describe('pong logic', () => {
     expect(keyDir(['w', 's'], ['w'], ['s'])).toBe(0);
     expect(keyDir(new Set(['ArrowUp']), ['w', 'ArrowUp'], ['s', 'ArrowDown'])).toBe(-1);
     expect(keyDir([], ['w'], ['s'])).toBe(0);
+  });
+
+  it('AI difficulty levels get faster and more accurate', () => {
+    expect(AI_LEVELS.map((l) => l.id)).toEqual(['easy', 'normal', 'hard']);
+    expect(aiParams('easy').speed).toBeLessThan(aiParams('normal').speed);
+    expect(aiParams('normal').speed).toBeLessThan(aiParams('hard').speed);
+    expect(aiParams('hard').err).toBeLessThan(aiParams('easy').err);
+    expect(aiParams('normal')).toEqual({ speed: AI_SPEED, err: 26 });
+  });
+
+  it('stepPong uses the given AI paddle speed', () => {
+    const slow = fresh();
+    const fast = fresh();
+    slow.right.y = 100;
+    fast.right.y = 100;
+    slow.ball = { x: 500, y: 300, vx: 100, vy: 0 };
+    fast.ball = { x: 500, y: 300, vx: 100, vy: 0 };
+    stepPong(slow, 0.1, 0, 1, () => 0.5, 200);
+    stepPong(fast, 0.1, 0, 1, () => 0.5, 600);
+    expect(slow.right.y).toBeCloseTo(120);
+    expect(fast.right.y).toBeCloseTo(160);
   });
 });

@@ -8,6 +8,7 @@ import {
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
 import { BG } from './bg';
 
 const W = 1280, H = 720;
@@ -54,6 +55,7 @@ export function mount(host: HTMLElement, standalone = false) {
     epoch: 0,
     swipe: null as { x: number; y: number } | null,
     pulses: [] as { x: number; y: number; r: number; color: string; t: number }[],
+    heartT: 0,
   };
   const timers: { t: number; fn: () => void; ep: number }[] = [];
   const schedule = (sec: number, fn: () => void) => timers.push({ t: sec, fn, ep: g.epoch });
@@ -262,6 +264,8 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
     g.shake = Math.max(0, g.shake - dt * 40);
+    g.heartT = Math.max(0, g.heartT - dt);
+    if (g.phase === 'play' && g.combo >= 4 && g.heartT <= 0) { g.heartT = 0.8; sfx.tone(110, 0.08, 'sine', 0.1, 90); }
     parts.update(dt);
     for (const f of g.floats) f.t += dt;
     g.floats = g.floats.filter((f) => f.t < 1.2);
@@ -711,6 +715,8 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(255,255,255,.3)';
     ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm  ·  📅 Hôm nay: ${fmt(store.get<number>(dailyBestKey(), 0)) || '—'}  ·  Top 5: ${g.top.length ? g.top.map((v) => fmt(v)).join(' · ') : '—'}`, W / 2, y + ph - 24);
+    const mascot = ANIME_PRESETS.find((p) => p.id === 'arcade-monster')!;
+    drawAnimeChar(ctx, mascot, W / 2 + 250, y + ph - 70, 90, { pose: 'idle', facing: 'left', t, cache: false });
     ctx.restore();
     void startBtn;
     void t;

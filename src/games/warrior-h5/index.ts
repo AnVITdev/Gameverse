@@ -10,6 +10,8 @@ import {
   newRun, stepWarrior, nextWave, buyUpgrade, upgradeCost, snapshotRun, resumeRun, rankName, StepIn,
 } from './logic';
 import { glass, glowText, vignette } from '../../engine/fx';
+import { Camera25D } from '../../engine/cam25d';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, type AnimeCharSpec } from '../../engine/animeChar';
 
 const W = 1280, H = 720;
 const SAVE_KEY = 'warrior-h5:save';
@@ -62,6 +64,15 @@ export function mount(host: HTMLElement, standalone = false) {
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
   const parts = new Particles();
+  const cam = new Camera25D(W, H, { scaleY: 0.78, followDamping: 7, lookAheadTime: 0.12 });
+  const heroSpec: AnimeCharSpec = { id: 'warrior-hero', name: 'Chiến Binh', weapon: 'greatsword', colors: { outfit: '#1d4ed8', outfit2: '#122a6b', accent: '#ffd166', hair: '#1a1a2e', hairHi: '#4a4a6a' } };
+  function enemySpec(e: any): AnimeCharSpec {
+    const kind = e.kind;
+    if (kind === 'grunt') return { id: 'grunt', name: e.name, weapon: 'fist', colors: { outfit: '#d84040', outfit2: '#7f1d1d', accent: '#fde68a', hair: '#3a0a0a' } };
+    if (kind === 'archer') return { id: 'archer', name: e.name, weapon: 'bow', colors: { outfit: '#2f9e5a', outfit2: '#14532d', accent: '#fbbf24', hair: '#1a3a1a' } };
+    if (kind === 'brute') return { id: 'brute', name: e.name, weapon: 'greatsword', colors: { outfit: '#8b5cf6', outfit2: '#3b0764', accent: '#e9d5ff', hair: '#2a1a3a' } };
+    return { id: 'boss', name: e.name, weapon: 'spear', colors: { outfit: '#7e22ce', outfit2: '#2e1065', accent: e.enraged ? '#ff5d6c' : '#e9d5ff', hair: '#1e1b4b' } };
+  }
 
   const g = {
     phase: 'menu' as Phase,
@@ -267,6 +278,21 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.noise(0.4, 0.2, 200, 0.6);
         }
         if (ev.enemyShot) sfx.tone(480, 0.07, 'triangle', 0.08, 240);
+        // camera 2.5D dynamic
+        const bossNow = s.enemies.find((e: any) => e.boss && !e.dead);
+        const camTargetX = bossNow ? (p.x + bossNow.x) / 2 : p.x;
+        const camTargetY = GROUND_Y - 40;
+        const vx = (p as any).vx ?? 0;
+        cam.follow(camTargetX, camTargetY, vx, 0, dt);
+        const ultActive = p.ultT > 0;
+        const comboHigh = p.combo >= 2;
+        const bossClose = !!bossNow && Math.abs(bossNow.x - p.x) < 260;
+        const wantZoom = ultActive ? 1.35 : (comboHigh || bossClose ? 1.12 : 1.0);
+        cam.zoomTo(wantZoom, dt);
+        if (s.shake > 0) cam.shake(s.shake * 0.6);
+        if (ev.ult) { cam.shake(0.9); cam.focusAt(p.x, camTargetY, 1.45, 0.25); }
+        if (ev.heavyHit) cam.shake(0.35);
+
         if (ev.waveCleared) {
           if (s.phase === 'rest') enterRest();
           else if (s.phase === 'win') enterWin();
@@ -318,9 +344,14 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // ---------- vẽ ----------
     ctx.save();
-    if ((g.phase === 'play' || g.phase === 'pause') && g.s.shake > 0) {
-      const kk = g.s.shake;
-      ctx.translate((Math.random() - 0.5) * 22 * kk, (Math.random() - 0.5) * 16 * kk);
+    // camera 2.5D transform (zoom + roll + shake)
+    if (g.phase === 'play' || g.phase === 'pause') {
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(cam.roll);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-W / 2 + (W / 2 - cam.x) * 0, -H / 2 + (H / 2 - (GROUND_Y - 40)) * 0);
+      const kk = Math.max(g.s.shake, cam.trauma);
+      if (kk > 0) ctx.translate((Math.random() - 0.5) * 22 * kk + cam.shakeX, (Math.random() - 0.5) * 16 * kk + cam.shakeY);
     }
     drawBackdrop(t);
     if (g.phase !== 'menu') drawScene(t);
@@ -523,7 +554,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function drawHero(p: Player, t: number) {
     const px = p.x, py = GROUND_Y - p.y;
-    // bóng
+    // bóng tiếp xúc
     const sh = clamp(1 - p.y / 280, 0.35, 1);
     ctx.save();
     ctx.fillStyle = `rgba(0,0,0,${0.42 * sh})`;
@@ -542,7 +573,6 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, p.facing > 0 ? px - 120 : px, py - 88, 120, 84, 30);
       ctx.fill();
       ctx.restore();
-      parts.burst(px - p.facing * 20, py - 40, 1, { colors: ['#9fe8ff', '#ffffff'], speed: 60, size: 4, life: 0.25 });
     }
     // hào quang tuyệt kỹ
     if (p.ultT > 0) {
@@ -557,7 +587,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.stroke();
       ctx.restore();
     }
-    // lấp lánh khi bất tử (i-frame)
+    // i-frame
     if (p.iframeT > 0 && p.dashT <= 0) {
       ctx.save();
       ctx.strokeStyle = `rgba(150,230,255,${0.4 + 0.3 * Math.sin(t * 30)})`;
@@ -568,131 +598,30 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
+    const pose = p.dashT > 0 ? 'dash' : p.hurtT > 0 ? 'hurt' : p.ultT > 0 ? 'attack' : p.swingT > 0 ? 'attack' : (Math.abs((p as any).vx ?? 0) > 10 ? 'run' : 'idle');
+    const facing = p.facing > 0 ? 'right' : 'left';
     ctx.save();
-    ctx.translate(px, py);
     if (p.hurtT > 0) ctx.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin(t * 40));
-    ctx.scale(p.facing, 1);
+    drawAnimeChar(ctx, heroSpec, px, py, 108, { pose, facing, t, cache: false });
+    ctx.restore();
 
-    // áo choàng
-    const flap = Math.sin(t * 5) * 5;
-    ctx.fillStyle = '#122a6b';
-    ctx.beginPath();
-    ctx.moveTo(-10, -62);
-    ctx.quadraticCurveTo(-40 - flap, -40, -34 + flap, -8);
-    ctx.lineTo(-8, -22);
-    ctx.closePath();
-    ctx.fill();
-
-    // chân
-    const step = Math.sin(t * 4) * 2;
-    ctx.fillStyle = '#1c3f7a';
-    rr(ctx, -12, -26, 10, 24 + step, 4);
-    ctx.fill();
-    rr(ctx, 3, -26, 10, 24 - step, 4);
-    ctx.fill();
-    ctx.fillStyle = '#0f2247';
-    rr(ctx, -14, -6, 13, 7, 3);
-    ctx.fill();
-    rr(ctx, 2, -6, 13, 7, 3);
-    ctx.fill();
-
-    // thân giáp
-    const bg = ctx.createLinearGradient(0, -64, 0, -24);
-    bg.addColorStop(0, '#4b93f0');
-    bg.addColorStop(1, '#1d4ed8');
-    rr(ctx, -16, -64, 32, 40, 9);
-    ctx.fillStyle = bg;
-    ctx.fill();
-    ctx.strokeStyle = '#9fd8ff';
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-    ctx.fillStyle = '#ffd166';
-    rr(ctx, -17, -31, 34, 6, 3);
-    ctx.fill();
-    // giáp vai
-    ctx.fillStyle = '#7fd8ff';
-    ctx.beginPath(); ctx.arc(-15, -61, 9, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.arc(15, -61, 9, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#1d4ed8';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // đầu + mũ
-    ctx.fillStyle = '#ffd9b0';
-    ctx.beginPath(); ctx.arc(0, -80, 13, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#9fd8ff';
-    ctx.beginPath();
-    ctx.arc(0, -81, 14.5, Math.PI * 1.02, Math.PI * 1.98);
-    ctx.lineTo(-10, -86);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#ff5d6c';
-    ctx.beginPath();
-    ctx.ellipse(-8, -96, 10, 5, -0.5, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#1a1a2e';
-    ctx.beginPath(); ctx.arc(5, -78, 2.4, 0, TAU); ctx.fill();
-
-    // kiếm + tay
-    let ang = -0.6;
-    let k = 0;
+    // vệt chém crescent
     if (p.swingT > 0) {
-      k = clamp(1 - p.swingT / Math.max(0.001, p.swingT0), 0, 1);
-      ang = (-2.1 + 3.25 * (1 - Math.pow(1 - k, 2)));
-    } else if (p.ultT > 0) {
-      ang = -1.4;
+      const k = clamp(1 - p.swingT / Math.max(0.001, p.swingT0), 0, 1);
+      if (k > 0.1 && k < 0.85) {
+        ctx.save();
+        ctx.strokeStyle = p.combo === 2 ? 'rgba(255,214,110,.85)' : 'rgba(160,230,255,.8)';
+        ctx.shadowColor = p.combo === 2 ? '#ffb703' : '#7fd8ff';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = p.combo === 2 ? 12 : 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(px + p.facing * 10, py - 50, 68, -2.1, -2.1 + 3.25 * (1 - Math.pow(1 - k, 2)), p.facing > 0);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
-    const hx = 14 + Math.cos(ang) * 14;
-    const hy = -52 + Math.sin(ang) * 10;
-    ctx.strokeStyle = '#ffd9b0';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(12, -56);
-    ctx.lineTo(hx, hy);
-    ctx.stroke();
-    ctx.save();
-    ctx.translate(hx, hy);
-    ctx.rotate(ang);
-    // chuôi + chắn
-    ctx.fillStyle = '#7c4a1e';
-    rr(ctx, -8, -3, 16, 6, 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffd166';
-    rr(ctx, 8, -8, 6, 16, 2);
-    ctx.fill();
-    // lưỡi kiếm
-    const blade = ctx.createLinearGradient(14, 0, 66, 0);
-    blade.addColorStop(0, '#dff6ff');
-    blade.addColorStop(1, '#8fd0ff');
-    ctx.fillStyle = blade;
-    ctx.shadowColor = '#8fd0ff';
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.moveTo(14, -5);
-    ctx.lineTo(58, -4);
-    ctx.lineTo(70, 0);
-    ctx.lineTo(58, 4);
-    ctx.lineTo(14, 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    // vệt chém
-    if (p.swingT > 0 && k > 0.1 && k < 0.85) {
-      const from = -2.1;
-      ctx.save();
-      ctx.strokeStyle = p.combo === 2 ? 'rgba(255,214,110,.85)' : 'rgba(160,230,255,.8)';
-      ctx.shadowColor = p.combo === 2 ? '#ffb703' : '#7fd8ff';
-      ctx.shadowBlur = 18;
-      ctx.lineWidth = p.combo === 2 ? 12 : 8;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(10, -50, 68, from, ang, false);
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.restore();
+    return;
   }
 
   function drawEnemyTelegraphs(t: number) {
@@ -746,178 +675,65 @@ export function mount(host: HTMLElement, standalone = false) {
   }
 
   function drawEnemy(e: Enemy, t: number) {
-    const sc = e.kind === 'boss' ? 2.0 : e.kind === 'brute' ? 1.45 : 1;
-    const ey = GROUND_Y;
+    if (e.dead) return;
+    const sc = e.kind === 'boss' ? 1.9 : e.kind === 'brute' ? 1.35 : 1;
     const spawnA = e.state === 'spawn' ? clamp(1 - e.t / 0.55, 0.15, 1) : 1;
+    // bóng tiếp xúc
     ctx.save();
-    // bóng
+    ctx.globalAlpha = spawnA;
     ctx.fillStyle = 'rgba(0,0,0,.4)';
     ctx.beginPath();
-    ctx.ellipse(e.x, ey + 6, 26 * sc, 8 * sc * 0.7, 0, 0, TAU);
+    ctx.ellipse(e.x, GROUND_Y + 6, 26 * sc, 8 * sc * 0.7, 0, 0, TAU);
     ctx.fill();
-    if (e.state === 'spawn') {
-      ctx.strokeStyle = 'rgba(255,120,140,.7)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(e.x, ey, 40 * sc * spawnA, 12 * sc * spawnA, 0, 0, TAU);
-      ctx.stroke();
-    }
-    // nổi giận của boss
     if (e.boss && e.enraged) {
-      ctx.save();
-      const rg = ctx.createRadialGradient(e.x, ey - 70 * sc * 0.5, 20, e.x, ey - 70 * sc * 0.5, 130);
+      const rg = ctx.createRadialGradient(e.x, GROUND_Y - 70 * sc * 0.5, 20, e.x, GROUND_Y - 70 * sc * 0.5, 130);
       rg.addColorStop(0, 'rgba(255,60,60,.35)');
       rg.addColorStop(1, 'rgba(255,60,60,0)');
       ctx.fillStyle = rg;
-      ctx.fillRect(e.x - 140, ey - 210, 280, 240);
-      ctx.restore();
+      ctx.fillRect(e.x - 140, GROUND_Y - 210, 280, 240);
     }
-    ctx.translate(e.x, ey);
-    ctx.scale(e.facing * sc, sc);
+    const spec = enemySpec(e);
+    const pose = e.state === 'windup' ? 'attack' : e.state === 'stagger' ? 'hurt' : e.state === 'spawn' ? 'idle' : (Math.abs(e.x - (g.s.player.x)) > 0 ? 'run' : 'idle');
+    const facing = e.facing > 0 ? 'right' : 'left';
+    ctx.translate(e.x, GROUND_Y);
+    ctx.scale(sc, sc);
     if (e.state === 'spawn') ctx.globalAlpha = spawnA;
-    if (e.state === 'stagger') ctx.rotate(-0.2);
-    if (e.kind === 'boss' && e.enraged) ctx.rotate(Math.sin(t * 30) * 0.015);
-
-    const bodyCol = e.kind === 'grunt' ? ['#d84040', '#7f1d1d']
-      : e.kind === 'archer' ? ['#2f9e5a', '#14532d']
-      : e.kind === 'brute' ? ['#8b5cf6', '#3b0764']
-      : ['#7e22ce', '#2e1065'];
-    const trim = e.kind === 'boss' ? (e.enraged ? '#ff5d6c' : '#e9d5ff') : '#fde68a';
-    // chân
-    ctx.fillStyle = bodyCol[1];
-    rr(ctx, -13, -24, 10, 24, 3);
-    ctx.fill();
-    rr(ctx, 3, -24, 10, 24, 3);
-    ctx.fill();
-    // áo choàng boss
-    if (e.boss) {
-      ctx.fillStyle = 'rgba(10,4,24,.92)';
-      ctx.beginPath();
-      ctx.moveTo(-12, -60);
-      ctx.quadraticCurveTo(-42, -30, -30 + Math.sin(t * 4) * 4, -4);
-      ctx.lineTo(-6, -20);
-      ctx.closePath();
-      ctx.fill();
-    }
-    // thân
-    const bg = ctx.createLinearGradient(0, -60, 0, -22);
-    bg.addColorStop(0, bodyCol[0]);
-    bg.addColorStop(1, bodyCol[1]);
-    rr(ctx, -17, -60, 34, 38, 9);
-    ctx.fillStyle = bg;
-    ctx.fill();
-    ctx.strokeStyle = trim;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    // đầu
-    if (e.kind === 'archer') {
-      // mũ trùm nhọn
-      ctx.fillStyle = '#14532d';
-      ctx.beginPath();
-      ctx.moveTo(-16, -60);
-      ctx.quadraticCurveTo(0, -104, 16, -60);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath();
-      ctx.arc(5, -74, 4, 0, TAU);
-      ctx.fill();
-      // cung
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(18, -46, 19, -1.05, 1.05);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,240,200,.8)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(27, -62);
-      ctx.lineTo(27, -30);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = e.kind === 'grunt' ? '#9f1239' : e.kind === 'brute' ? '#5b21b6' : '#1e1b4b';
-      ctx.beginPath();
-      ctx.arc(0, -76, 14, 0, TAU);
-      ctx.fill();
-      // mắt đỏ
-      ctx.fillStyle = e.kind === 'boss' ? '#ff4d5e' : '#fed7aa';
-      ctx.beginPath(); ctx.arc(5, -76, e.kind === 'boss' ? 3.6 : 2.6, 0, TAU); ctx.fill();
-      if (e.kind === 'grunt') {
-        // sừng
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath(); ctx.moveTo(-8, -86); ctx.lineTo(-14, -102); ctx.lineTo(-2, -90); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(8, -86); ctx.lineTo(14, -102); ctx.lineTo(2, -90); ctx.closePath(); ctx.fill();
-      }
-      if (e.kind === 'brute') {
-        ctx.fillStyle = '#fde68a';
-        rr(ctx, -16, -92, 32, 7, 3);
-        ctx.fill();
-      }
-      if (e.kind === 'boss') {
-        // vương miện
-        ctx.fillStyle = '#ffd166';
-        ctx.beginPath();
-        ctx.moveTo(-15, -90);
-        ctx.lineTo(-17, -108);
-        ctx.lineTo(-7, -98);
-        ctx.lineTo(0, -112);
-        ctx.lineTo(7, -98);
-        ctx.lineTo(17, -108);
-        ctx.lineTo(15, -90);
-        ctx.closePath();
-        ctx.fill();
-      }
-      // vũ khí: chùy / búa / rìu
+    if (e.state === 'stagger') ctx.rotate(-0.15);
+    // telegraph đỏ khi gồng đòn
+    if (e.state === 'windup') {
       ctx.save();
-      ctx.translate(14, -46);
-      const wa = e.state === 'windup' ? -1.5 : e.state === 'recover' ? 0.5 : -0.35;
-      ctx.rotate(wa);
-      ctx.fillStyle = '#7c4a1e';
-      rr(ctx, 0, -3, e.kind === 'boss' ? 40 : 26, 6, 3);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 22);
+      ctx.fillStyle = '#ff4d5e';
+      ctx.beginPath();
+      ctx.ellipse(0, -40, 46, 60, 0, 0, TAU);
       ctx.fill();
-      ctx.fillStyle = e.kind === 'grunt' ? '#b45309' : e.kind === 'brute' ? '#cbd5e1' : '#e5e7eb';
-      const hw = e.kind === 'boss' ? 24 : e.kind === 'brute' ? 20 : 12;
-      rr(ctx, e.kind === 'boss' ? 34 : 22, -hw / 2 - 4, e.kind === 'boss' ? 12 : 1 + hw * 0.6, hw + 8, 4);
-      ctx.fill();
-      if (e.kind === 'boss') {
-        ctx.fillStyle = '#a855f7';
-        ctx.beginPath();
-        ctx.moveTo(34, -hw / 2);
-        ctx.lineTo(62, -hw / 2 - 8);
-        ctx.lineTo(62, hw / 2 + 8);
-        ctx.lineTo(34, hw / 2 + 4);
-        ctx.closePath();
-        ctx.fill();
-      }
       ctx.restore();
     }
-    // nhấp nháy khi trúng đòn
+    drawAnimeChar(ctx, spec, 0, 0, 96, { pose, facing, t, cache: false });
+    // hit flash
     if (e.hitFlash > 0) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = `rgba(255,255,255,${clamp(e.hitFlash * 4, 0, 0.85)})`;
-      rr(ctx, -20, -92, 40, 92, 12);
+      rr(ctx, -24, -96, 48, 96, 14);
       ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
     }
-    ctx.restore();
-
-    // dấu ! khi gồng đòn
-    if (e.state === 'windup') {
+    // boss crown glow
+    if (e.boss) {
       ctx.save();
-      const bob = Math.sin(t * 24) * 3;
-      const ty = ey - 112 * sc - 18 + bob;
-      ctx.font = `900 ${e.boss ? 40 : 30}px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = 'rgba(4,6,16,.9)';
-      ctx.strokeText('!', e.x, ty);
-      ctx.fillStyle = e.action === 'summon' ? '#c9a7ff' : '#ff6b6b';
-      ctx.fillText('!', e.x, ty);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = e.enraged ? 0.35 : 0.18;
+      ctx.fillStyle = e.enraged ? '#ff5d6c' : '#a855f7';
+      ctx.beginPath();
+      ctx.arc(0, -92, 26, 0, TAU);
+      ctx.fill();
       ctx.restore();
     }
-    // thanh máu + tên (bỏ qua boss vì có thanh riêng trên HUD)
+    ctx.restore();
+    // thanh máu cho enemy nhỏ
     if (!e.boss) {
-      const bw = 46 * Math.min(sc, 1.45), by = ey - 100 * sc;
+      const bw = 46 * Math.min(sc, 1.45), by = GROUND_Y - 100 * sc;
       ctx.save();
       rr(ctx, e.x - bw / 2, by, bw, 7, 3.5);
       ctx.fillStyle = 'rgba(4,8,18,.82)';
@@ -935,6 +751,20 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillStyle = '#ffd9c9';
         ctx.fillText(e.name, e.x, by - 8);
       }
+      ctx.restore();
+    }
+    // dấu ! khi gồng
+    if (e.state === 'windup') {
+      ctx.save();
+      const bob = Math.sin(t * 24) * 3;
+      const ty = GROUND_Y - 112 * sc - 18 + bob;
+      ctx.font = `900 ${e.boss ? 40 : 30}px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(4,6,16,.9)';
+      ctx.strokeText('!', e.x, ty);
+      ctx.fillStyle = e.action === 'summon' ? '#c9a7ff' : '#ff6b6b';
+      ctx.fillText('!', e.x, ty);
       ctx.restore();
     }
   }
@@ -1073,6 +903,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // trên trái: tên + bậc + máu
     plate(20, 16, 392, 82);
+    drawAnimePortrait(ctx, heroSpec, 62, 57, 52);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
     ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -1119,10 +950,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`Kỷ lục: đợt ${g.best}`, W - 38, 58);
 
     // thanh máu boss
-    const boss = s.enemies.find((e) => e.boss && !e.dead);
-    if (boss) {
-      const bw = 560, bx = W / 2 - bw / 2, by = 88;
-      plate(bx - 16, by - 28, bw + 32, 62, 16);
+          const boss = s.enemies.find((e) => e.boss && !e.dead);
+      if (boss) {
+        const bw = 560, bx = W / 2 - bw / 2, by = 88;
+        plate(bx - 16, by - 28, bw + 32, 62, 16);
+        drawAnimePortrait(ctx, enemySpec(boss), bx - 8, by + 10, 52);
       ctx.textAlign = 'center';
       ctx.fillStyle = boss.enraged ? '#ff8f9a' : '#e9d5ff';
       ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;

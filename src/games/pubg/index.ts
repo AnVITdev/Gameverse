@@ -10,6 +10,8 @@ import {
   newMatch, stepPubg, visibleToPlayer, aliveBots, currentWeapon, magCapacity,
 } from './logic';
 import { glass, glowText, vignette } from '../../engine/fx';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
+import { Camera25D } from '../../engine/cam25d';
 
 const W = 1280, H = 720;
 const BEST_KEY = 'pubg:best';
@@ -67,6 +69,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
   const parts = new Particles();
+  const cam25 = new Camera25D(W, H);
   const touch = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
   const g = {
@@ -81,6 +84,8 @@ export function mount(host: HTMLElement, standalone = false) {
     banner: '',
     bannerT: 0,
     hitMarkT: 0,
+    hitStop: 0,
+    heartT: 0,
     endT: 0,
     newBest: false,
     sprintToggle: false,
@@ -171,6 +176,11 @@ export function mount(host: HTMLElement, standalone = false) {
   function updatePlay(dt: number, _t: number) {
     const s = g.s;
     const p = s.player;
+    if (g.hitStop > 0) {
+      g.hitStop = Math.max(0, g.hitStop - dt);
+      cam25.update(dt);
+      return;
+    }
     if (st.pressed.has('p')) {
       g.phase = 'pause';
       sfx.tone(300, 0.06, 'sine', 0.1);
@@ -213,8 +223,14 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     const inp: StepIn = { dx, dy, aim, fire, sprint, crouch, reload, switchW, heal };
     const ev = stepPubg(s, dt, inp);
-    g.camX = clamp(p.x - W / 2, 0, MAP - W);
-    g.camY = clamp(p.y - H / 2, 0, MAP - H);
+    const look = p.sprinting ? 110 : 70;
+    const wantX = clamp(p.x + Math.cos(p.aim) * look - W / 2, 0, MAP - W);
+    const wantY = clamp(p.y + Math.sin(p.aim) * look - H / 2, 0, MAP - H);
+    g.camX += (wantX - g.camX) * (1 - Math.pow(0.001, dt));
+    g.camY += (wantY - g.camY) * (1 - Math.pow(0.001, dt));
+    cam25.x = g.camX; cam25.y = g.camY;
+    cam25.update(dt);
+    if (g.shake > 0) cam25.shake(g.shake);
 
     if (ev.shot && ev.shotWeapon) {
       playShot(ev.shotWeapon);
@@ -228,12 +244,14 @@ export function mount(host: HTMLElement, standalone = false) {
       sfx.tone(1300, 0.045, 'triangle', 0.12, 1700);
     }
     if (ev.killed) {
+      g.hitStop = Math.max(g.hitStop, 0.1);
       float(p.x, p.y - 44, `HẠ ${ev.killedName}!`, '#ffd166', 22);
       sfx.tone(660, 0.08, 'triangle', 0.14);
       sfx.tone(990, 0.12, 'triangle', 0.14, undefined, 0.07);
       g.shake = Math.max(g.shake, 0.18);
     }
     if (ev.hurt) {
+      g.hitStop = Math.max(g.hitStop, 0.06);
       g.shake = Math.max(g.shake, 0.42);
       sfx.noise(0.12, 0.2, 380, 0.8);
       sfx.tone(130, 0.12, 'square', 0.12, 80);
@@ -284,6 +302,10 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
+    if (p.hp > 0 && p.hp < 35) {
+      g.heartT -= dt;
+      if (g.heartT <= 0) { g.heartT = 0.75; sfx.tone(90, 0.08, 'sine', 0.08, 70); }
+    } else g.heartT = 0;
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 1.8);
     if (s.phase === 'win' || s.phase === 'over') finish();
   }
@@ -694,7 +716,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
   }
 
-  function drawBots(cx: number, cy: number) {
+  function drawBots(cx: number, cy: number, t = 0) {
     const s = g.s;
     for (const b of s.bots) {
       if (b.dead) continue;
@@ -714,33 +736,12 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.arc(b.x, b.y, 24, 0, TAU);
         ctx.stroke();
       }
-      // thân
-      const bg = ctx.createRadialGradient(b.x - 5, b.y - 6, 3, b.x, b.y, 20);
-      bg.addColorStop(0, b.hitT > 0 ? '#ffd9d9' : '#e05a66');
-      bg.addColorStop(1, b.hitT > 0 ? '#ff9a9a' : '#8c2333');
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, 16, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = '#2a0a12';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      // mũ
-      ctx.fillStyle = '#3a1c22';
-      ctx.beginPath();
-      ctx.arc(b.x - 2, b.y - 2, 7, 0, TAU);
-      ctx.fill();
-      // súng
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      ctx.rotate(b.aim);
-      ctx.fillStyle = '#1f2937';
-      rr(ctx, 8, -3, b.weapon === 'sniper' || b.weapon === 'ar' ? 26 : 18, 6, 2);
-      ctx.fill();
-      ctx.fillStyle = '#cbd5e1';
-      rr(ctx, 8 + (b.weapon === 'sniper' || b.weapon === 'ar' ? 20 : 12), -2, 8, 4, 1.5);
-      ctx.fill();
-      ctx.restore();
+      // nhân vật anime
+      const botWeapon = b.weapon === 'sniper' ? 'sniper' : b.weapon === 'pistol' ? 'dual_pistol' : 'rifle';
+      const botSpecBase = ANIME_PRESETS.find((pp) => pp.id === 'pubg-soldier')!;
+      const botSpec = { ...botSpecBase, id: 'pubg-bot', colors: { ...botSpecBase.colors!, outfit: b.hitT > 0 ? '#ff9a9a' : '#b91c1c', outfit2: '#5a1a1a', accent: '#fca5a5', hair: '#1a0a0a' }, weapon: botWeapon as any };
+      const botFacing = Math.cos(b.aim) >= 0 ? 'right' : 'left';
+      drawAnimeChar(ctx, botSpec, b.x, b.y, 40, { pose: 'idle', facing: botFacing, t: t, cache: false });
       // tên + thanh máu
       const bw = 44, bx = b.x - bw / 2, by = b.y - 34;
       rr(ctx, bx, by, bw, 5, 2.5);
@@ -777,67 +778,50 @@ export function mount(host: HTMLElement, standalone = false) {
       gl.addColorStop(1, 'rgba(120,200,255,0)');
       ctx.fillStyle = gl;
       ctx.fillRect(p.x - 54, p.y - 54, 108, 108);
-      ctx.save();
       const sc = p.crouch ? 0.84 : 1;
+      ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(sc, sc);
-      // thân
-      const bg = ctx.createRadialGradient(-5, -6, 3, 0, 0, 21);
-      bg.addColorStop(0, p.hurtT > 0 ? '#ffd0d0' : '#8fd0ff');
-      bg.addColorStop(1, p.hurtT > 0 ? '#ff8a8a' : '#2563eb');
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.arc(0, 0, 17, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = '#0b1a3a';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      // giáp (vành khi có giáp)
+      // nhân vật anime
+      const w = currentWeapon(p);
+      const wd = w ? WEAPONS[w.id] : null;
+      const animeWeapon = wd ? (wd.id === 'sniper' ? 'sniper' : wd.id === 'pistol' ? 'dual_pistol' : 'rifle') : 'fist';
+      const playerSpecBase = ANIME_PRESETS.find((pp) => pp.id === 'pubg-soldier')!;
+      const playerSpec = { ...playerSpecBase, id: 'pubg-player', weapon: animeWeapon as any, colors: { ...playerSpecBase.colors!, outfit: p.hurtT > 0 ? '#ff8a8a' : '#2563eb', outfit2: '#1e3a8a', accent: '#93c5fd', hair: '#1a1a2e' } };
+      const playerFacing = Math.cos(p.aim) >= 0 ? 'right' : 'left';
+      // draw at origin (already translated)
+      ctx.save();
+      ctx.scale(1 / sc, 1 / sc);
+      drawAnimeChar(ctx, playerSpec, 0, 0, 42 * sc, { pose: 'idle', facing: playerFacing, t, cache: false });
+      ctx.restore();
+      // giáp vành
       if (p.vest > 0) {
         ctx.strokeStyle = p.vest === 2 ? '#fbbf24' : '#93c5fd';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, TAU);
+        ctx.arc(0, 0, 12 * sc, 0, TAU);
         ctx.stroke();
-      }
-      // mũ
-      ctx.fillStyle = '#0f2a5c';
-      ctx.beginPath();
-      ctx.arc(-2, -2, 7.5, 0, TAU);
-      ctx.fill();
-      // súng quay theo hướng ngắm
-      const w = currentWeapon(p);
-      const wd = w ? WEAPONS[w.id] : null;
-      const len = wd ? (wd.id === 'pistol' ? 18 : wd.id === 'smg' ? 23 : wd.id === 'sniper' ? 34 : wd.id === 'shotgun' ? 27 : 28) : 6;
-      ctx.rotate(p.aim);
-      ctx.fillStyle = '#111827';
-      rr(ctx, 8, -3.5, len, 7, 2.5);
-      ctx.fill();
-      if (wd) {
-        ctx.fillStyle = wd.color;
-        rr(ctx, 8 + len - 6, -2.5, 7, 5, 1.5);
-        ctx.fill();
       }
       // chớp lửa đầu nòng
       if (p.flashT > 0) {
         const a = clamp(p.flashT / 0.07, 0, 1);
+        const len = wd ? (wd.id === 'pistol' ? 18 : wd.id === 'smg' ? 23 : wd.id === 'sniper' ? 34 : wd.id === 'shotgun' ? 27 : 28) : 6;
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = `rgba(255,220,120,${a})`;
         ctx.beginPath();
-        ctx.moveTo(8 + len + 16, 0);
-        ctx.lineTo(8 + len, -7);
-        ctx.lineTo(8 + len + 5, 0);
-        ctx.lineTo(8 + len, 7);
+        ctx.moveTo(Math.cos(p.aim) * (8 + len + 16) * sc, Math.sin(p.aim) * (8 + len + 16) * sc);
+        ctx.lineTo(Math.cos(p.aim) * (8 + len) * sc, Math.sin(p.aim) * (8 + len) * sc - 7 * sc);
+        ctx.lineTo(Math.cos(p.aim) * (8 + len + 5) * sc, Math.sin(p.aim) * (8 + len + 5) * sc);
+        ctx.lineTo(Math.cos(p.aim) * (8 + len) * sc, Math.sin(p.aim) * (8 + len) * sc + 7 * sc);
         ctx.closePath();
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(8 + len + 2, 0, 9 * a, 0, TAU);
+        ctx.arc(Math.cos(p.aim) * (8 + len + 2) * sc, Math.sin(p.aim) * (8 + len + 2) * sc, 9 * a * sc, 0, TAU);
         ctx.fill();
         ctx.restore();
       }
       ctx.restore();
-
       // vòng vàng nhặt đồ gần
       for (const l of s.loot) {
         if (l.taken) continue;
@@ -904,6 +888,8 @@ export function mount(host: HTMLElement, standalone = false) {
       oy = (Math.random() - 0.5) * 14 * g.shake;
     }
     ctx.save();
+    ctx.rotate(cam25.roll);
+    ctx.translate(cam25.shakeX, cam25.shakeY);
     ctx.translate(ox, oy);
     ctx.save();
     ctx.translate(-g.camX, -g.camY);
@@ -922,7 +908,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.stroke();
     }
     drawObstacles(g.camX, g.camY);
-    drawBots(g.camX, g.camY);
+    drawBots(g.camX, g.camY, t);
     drawPlayerAndBullets(t);
     parts.draw(ctx, true);
     // chữ nổi

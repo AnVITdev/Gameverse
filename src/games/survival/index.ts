@@ -10,6 +10,8 @@ import {
   beginDrop, landAt,
 } from './logic';
 import { glass, glowText, vignette } from '../../engine/fx';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
+import { Camera25D } from '../../engine/cam25d';
 
 const W = 1280, H = 720;
 
@@ -65,6 +67,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
   const parts = new Particles();
+  const cam25 = new Camera25D(W, H);
 
   type Phase = 'menu' | 'drop' | 'play' | 'pause' | 'over';
   const g = {
@@ -74,6 +77,8 @@ export function mount(host: HTMLElement, standalone = false) {
     cam: { x: 0, y: 0 },
     hurt: 0,
     shake: 0,
+    hitStop: 0,
+    heartT: 0,
     toast: '',
     toastT: 0,
     toastColor: '#7dffb2',
@@ -183,7 +188,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.pressed.has('p')) {
         g.phase = 'pause';
         sfx.tone(300, 0.06, 'sine', 0.1);
-      } else {
+      } else if (g.hitStop <= 0) {
         const k = st.keys;
         let mx = 0, my = 0;
         if (k.has('a') || k.has('ArrowLeft')) mx -= 1;
@@ -206,6 +211,7 @@ export function mount(host: HTMLElement, standalone = false) {
         }
         if (ev.playerHit) sfx.tone(1150, 0.05, 'triangle', 0.09, 760);
         if (ev.playerHurt) {
+          g.hitStop = Math.max(g.hitStop, 0.06);
           g.hurt = 0.26;
           g.shake = Math.max(g.shake, 0.16);
           sfx.noise(0.08, 0.16, 500, 0.8);
@@ -213,6 +219,7 @@ export function mount(host: HTMLElement, standalone = false) {
           parts.burst(p.x, p.y, 8, { colors: ['#ff6b6b', '#ffb3b3'], speed: 180, size: 3.6, life: 0.35 });
         }
         if (ev.playerKilled) {
+          g.hitStop = Math.max(g.hitStop, 0.1);
           const kf = g.s.feed[0];
           toast(kf ? kf.text : 'Hạ gục!', '#7dffb2');
           sfx.tone(880, 0.08, 'triangle', 0.13, 1320);
@@ -301,16 +308,27 @@ export function mount(host: HTMLElement, standalone = false) {
     // camera bám người chơi
     const pl = g.s.fighters[0];
     const lerpK = 1 - Math.pow(0.001, dt);
-    g.cam.x += (pl.x - g.cam.x) * lerpK;
-    g.cam.y += (pl.y - g.cam.y) * lerpK;
+    g.cam.x += (pl.x + Math.cos(pl.angle) * 70 - g.cam.x) * lerpK;
+    g.cam.y += (pl.y + Math.sin(pl.angle) * 70 - g.cam.y) * lerpK;
+    cam25.x = g.cam.x; cam25.y = g.cam.y;
+    cam25.update(dt);
+    if (g.shake > 0) cam25.shake(g.shake);
     if (g.hurt > 0) g.hurt = Math.max(0, g.hurt - dt);
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt);
     if (g.toastT > 0) g.toastT = Math.max(0, g.toastT - dt);
+    if (g.hitStop > 0) g.hitStop = Math.max(0, g.hitStop - dt);
+    const _p = g.s.fighters[0];
+    if (_p && _p.hp > 0 && _p.hp < 35) {
+      g.heartT -= dt;
+      if (g.heartT <= 0) { g.heartT = 0.8; sfx.tone(90, 0.08, 'sine', 0.08, 70); }
+    } else g.heartT = 0;
     parts.update(dt);
 
     // ---------- vẽ ----------
     if (g.phase === 'play' || g.phase === 'pause' || g.phase === 'over') {
       ctx.save();
+      ctx.rotate(cam25.roll);
+      ctx.translate(cam25.shakeX, cam25.shakeY);
       if (g.shake > 0) {
         const kk = g.shake / 0.16;
         ctx.translate((Math.random() - 0.5) * 12 * kk, (Math.random() - 0.5) * 10 * kk);
@@ -690,18 +708,12 @@ export function mount(host: HTMLElement, standalone = false) {
     rr(ctx, 30, -4, 12, 8, 3);
     ctx.fill();
     ctx.restore();
-    // thân
-    const body = ctx.createRadialGradient(-6, -8, 3, 0, 0, FIGHTER_R + 2);
-    body.addColorStop(0, flash ? '#ffffff' : '#ffffffcc');
-    body.addColorStop(0.35, flash ? '#ffd0d0' : f.hue);
-    body.addColorStop(1, f.hue);
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.arc(0, 0, FIGHTER_R, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = isP ? '#0b3a52' : 'rgba(10,10,20,.65)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    // nhân vật anime
+    const specBase = ANIME_PRESETS.find((pp) => pp.id === (f.id === 0 ? 'survival-hero' : 'gta-civilian'))!;
+    const charColors = isP ? { outfit: f.hue, outfit2: '#1a3a2e', accent: '#6affd6', hair: '#ff3a6a' } : { outfit: f.hue, outfit2: '#2a1a1a', accent: '#fca5a5', hair: '#1a1a1a' };
+    const spec = { ...specBase, id: 'survival-fighter-' + f.id, colors: { ...specBase.colors!, ...charColors } };
+    const facing = Math.cos(f.angle) >= 0 ? 'right' : 'left';
+    drawAnimeChar(ctx, spec, 0, 0, FIGHTER_R * 2.6, { pose: 'idle', facing, t, cache: false });
     // mũ bảo hiểm: vành mũ tím nhạt
     if (f.helmet > 0) {
       ctx.strokeStyle = 'rgba(200,170,255,.9)';
@@ -710,16 +722,6 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.arc(0, 0, FIGHTER_R - 4, Math.PI * 1.08, Math.PI * 1.92);
       ctx.stroke();
     }
-    // mắt nhìn theo hướng ngắm
-    const ex = Math.cos(f.angle) * 8, ey = Math.sin(f.angle) * 8;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(ex - 2, ey - 2, 6, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#101018';
-    ctx.beginPath();
-    ctx.arc(ex + 1, ey - 1, 3, 0, TAU);
-    ctx.fill();
     // thanh máu + giáp + tên (vẽ không xoay)
     const bw = 52, bh = 7, by = -FIGHTER_R - 18;
     rr(ctx, -bw / 2, by, bw, bh, 3.5);

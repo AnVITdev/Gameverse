@@ -1,8 +1,9 @@
-// MOBA logic thuần: bản đồ 3 đường, trụ, nhà chính, lính, rừng/bùa, 3 tướng Q/W/E/R, AI, trang bị.
+// MOBA logic thuần: bản đồ 3 đường, trụ, nhà chính, lính, rừng/bùa, 4 tướng Q/W/E/R, AI, trang bị.
 // Không phụ thuộc DOM — test được bằng vitest.
 export type Team = 0 | 1;
 export type Lane = 'top' | 'mid' | 'bot';
-export type ChampKind = 'kiem' | 'phap' | 'xathu';
+export type ChampKind = 'kiem' | 'phap' | 'xathu' | 'satthu';
+export const ALL_KINDS: ChampKind[] = ['kiem', 'phap', 'xathu', 'satthu'];
 export type UnitKind = 'champ' | 'minion' | 'tower' | 'base' | 'camp';
 
 export const WORLD = 1600;
@@ -65,6 +66,16 @@ export const CHAMPS: Record<ChampKind, ChampDef> = {
       { key: 'W', name: 'Tăng Tốc', icon: '⚡', cd: 9, mp: 25, range: 0, dmg: 0, desc: 'Tăng tốc chạy 40% trong 3 giây.' },
       { key: 'E', name: 'Lùi Bước', icon: '👟', cd: 9, mp: 35, range: 140, dmg: 0, desc: 'Lùi nhanh về phía sau để thoát thân.' },
       { key: 'R', name: 'Mưa Tên', icon: '🏹', cd: 36, mp: 90, range: 300, dmg: 68, desc: 'Trút mưa tên lên vùng chỉ định.' },
+    ],
+  },
+  satthu: {
+    name: 'Sát Thủ', emoji: '🗡️', color: '#ffd166', role: 'Ám sát',
+    hp: 560, mp: 240, atk: 64, def: 11, range: 88, speed: 180,
+    skills: [
+      { key: 'Q', name: 'Ám Ảnh', icon: '🗡️', cd: 3.5, mp: 30, range: 120, dmg: 40, desc: 'Lao tới kẻ địch rồi chém mạnh quanh thân.' },
+      { key: 'W', name: 'Phi Tiêu', icon: '🎯', cd: 5, mp: 30, range: 320, dmg: 34, desc: 'Bắn phi tiêu xuyên qua nhiều mục tiêu.' },
+      { key: 'E', name: 'Ẩn Thân', icon: '🌫️', cd: 12, mp: 40, range: 0, dmg: 0, desc: 'Tan vào bóng tối: tăng tốc và hồi máu.' },
+      { key: 'R', name: 'Trảm Hồn', icon: '💀', cd: 34, mp: 90, range: 110, dmg: 95, desc: 'Nhát chém cực mạnh quanh thân, làm chậm kẻ địch.' },
     ],
   },
 };
@@ -295,14 +306,14 @@ export function newMoba(seed = 1234567, playerKind: ChampKind = 'kiem'): MobaSta
   const player = makeChamp(s, 0, playerKind, 'mid', true);
   s.units.push(player);
   s.laneOf[player.id] = 'mid';
-  const allyKinds: ChampKind[] = playerKind === 'kiem' ? ['phap', 'xathu'] : playerKind === 'phap' ? ['kiem', 'xathu'] : ['kiem', 'phap'];
+  const allyKinds: ChampKind[] = ALL_KINDS.filter((k) => k !== playerKind);
   for (let i = 0; i < 2; i++) {
     const lane: Lane = i === 0 ? 'top' : 'bot';
     const u = makeChamp(s, 0, allyKinds[i], lane, false);
     s.units.push(u);
     s.laneOf[u.id] = lane;
   }
-  const enemyPlan: [ChampKind, Lane][] = [['kiem', 'top'], ['phap', 'mid'], ['xathu', 'bot']];
+  const enemyPlan: [ChampKind, Lane][] = [['kiem', 'top'], ['phap', 'mid'], ['satthu', 'bot']];
   for (const [kind, lane] of enemyPlan) {
     const u = makeChamp(s, 1, kind, lane, false);
     s.units.push(u);
@@ -475,7 +486,7 @@ export function castSkill(s: MobaState, u: Unit, slot: number, tx: number, ty: n
       const at = { x: clamp(u.x + dir.x * r, 30, WORLD - 30), y: clamp(u.y + dir.y * r, 30, WORLD - 30) };
       s.aoes.push({ x: at.x, y: at.y, r: 140, team: u.team, owner: u.id, dmg: baseDmg, life: 0.55, maxLife: 0.55, color: '#b14bff', slow: 0 });
     }
-  } else {
+  } else if (u.champ === 'xathu') {
     if (slot === 0) {
       s.projectiles.push({ x: u.x, y: u.y, vx: dir.x * 640, vy: dir.y * 640, team: u.team, owner: u.id, dmg: baseDmg, life: 0.58, r: 8, color: '#4de2ff', pierce: true, hit: [] });
     } else if (slot === 1) u.speedT = 3;
@@ -485,6 +496,17 @@ export function castSkill(s: MobaState, u: Unit, slot: number, tx: number, ty: n
       const at = { x: clamp(u.x + dir.x * r, 30, WORLD - 30), y: clamp(u.y + dir.y * r, 30, WORLD - 30) };
       s.aoes.push({ x: at.x, y: at.y, r: 130, team: u.team, owner: u.id, dmg: baseDmg, life: 0.55, maxLife: 0.55, color: '#3df5ff', slow: 0 });
     }
+  } else {
+    // Sát Thủ: Ám Ảnh (lao tới + chém), Phi Tiêu (xuyên), Ẩn Thân (tăng tốc + hồi máu), Trảm Hồn (diện rộng + làm chậm)
+    if (slot === 0) {
+      dash(s, u, dir.x, dir.y, 105);
+      hits(80, baseDmg, u);
+    } else if (slot === 1) {
+      s.projectiles.push({ x: u.x, y: u.y, vx: dir.x * 620, vy: dir.y * 620, team: u.team, owner: u.id, dmg: baseDmg, life: 0.52, r: 7, color: '#ffd166', pierce: true, hit: [] });
+    } else if (slot === 2) {
+      u.speedT = 3.6;
+      u.hp = Math.min(u.maxHp, u.hp + 50 + lvl * 12);
+    } else hits(120, baseDmg, u, 1.6);
   }
   emit(s, { type: 'skill', unit: u.id, slot });
   return true;
@@ -631,6 +653,8 @@ function updateChamp(s: MobaState, u: Unit, dt: number, input: MobaInput | null)
         else if (u.champ === 'xathu') {
           if ((u.skills?.[2] ?? 0) <= 0 && (u.mp ?? 0) >= 35) castSkill(s, u, 2, u.x + away.x * 100, u.y + away.y * 100);
           else if ((u.skills?.[1] ?? 0) <= 0 && (u.mp ?? 0) >= 25) castSkill(s, u, 1, u.x + away.x * 100, u.y + away.y * 100);
+        } else if (u.champ === 'satthu') {
+          if ((u.skills?.[2] ?? 0) <= 0 && (u.mp ?? 0) >= 40) castSkill(s, u, 2, u.x + away.x * 100, u.y + away.y * 100);
         }
       }
     } else {
@@ -723,7 +747,7 @@ function updateChamp(s: MobaState, u: Unit, dt: number, input: MobaInput | null)
   // basic attack
   if (u.atkCd > 0) u.atkCd -= dt;
   if (target && target.alive && target.team !== u.team && u.atkCd <= 0 && dist(u, target) - target.r <= u.range) {
-    u.atkCd = u.champ === 'xathu' ? 0.85 : u.champ === 'kiem' ? 0.95 : 1.05;
+    u.atkCd = u.champ === 'satthu' ? 0.8 : u.champ === 'xathu' ? 0.85 : u.champ === 'kiem' ? 0.95 : 1.05;
     basicAttack(s, u, target);
   }
   // facing for rendering

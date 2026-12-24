@@ -57,7 +57,7 @@ const SCRIPTS = {
   ],
   hub: [
     { wait: 700 }, { shot: 'hub-top' },
-    { clickSel: '.chip[data-filter="kinh-di"]' }, { wait: 300 }, { shot: 'hub-filter' },
+    { clickSel: '.chip[data-filter="arcade"]' }, { wait: 300 }, { shot: 'hub-filter' },
     { clickSel: '.chip[data-filter="all"]' },
     { scrollSel: '#grid' }, { wait: 500 }, { shot: 'hub-cards' },
   ],
@@ -116,7 +116,7 @@ const SCRIPTS = {
   ],
   minesweeper: [
     { wait: 600 }, { shot: 'minesweeper-menu' },
-    { click: [520, 354] }, { wait: 500 },
+    { click: [640, 358] }, { wait: 500 },
     { click: [400, 148] }, { wait: 600 }, { shot: 'minesweeper-play' },
   ],
   '2048': [
@@ -134,6 +134,30 @@ const SCRIPTS = {
     { wait: 600 }, { shot: 'brick-menu' },
     { click: [640, 531] }, { wait: 700 },
     { key: ' ' }, { wait: 800 }, { hold: 'ArrowLeft', ms: 300 }, { wait: 300 }, { shot: 'brick-play' },
+  ],
+  mecung: [
+    { wait: 600 }, { shot: 'mecung-menu' },
+    { click: [640, 547] }, { wait: 700 },
+    { hold: 'ArrowLeft', ms: 900 }, { up: 'ArrowLeft' }, { wait: 200 },
+    { hold: 'ArrowUp', ms: 700 }, { up: 'ArrowUp' }, { wait: 200 }, { shot: 'mecung-play' },
+    { hold: 'ArrowRight', ms: 600 }, { up: 'ArrowRight' }, { key: 'p' }, { wait: 300 }, { shot: 'mecung-pause' }, { key: 'p' }, { wait: 400 },
+    { hold: 'ArrowDown', ms: 800 }, { up: 'ArrowDown' }, { wait: 500 }, { shot: 'mecung-late' },
+  ],
+  sudoku: [
+    { wait: 600 }, { shot: 'sudoku-menu' },
+    { click: [412, 440] }, { wait: 800 }, { shot: 'sudoku-play' },
+    { click: [336, 374] }, { wait: 250 }, { key: '5' }, { wait: 350 }, { shot: 'sudoku-wrong' },
+    { key: 'h' }, { wait: 350 }, { key: 'ArrowRight' }, { key: 'h' }, { wait: 350 },
+    { click: [1101, 370] }, { wait: 350 }, { shot: 'sudoku-hint' },
+    { key: 'p' }, { wait: 300 }, { shot: 'sudoku-pause' }, { key: 'p' }, { wait: 300 },
+    { key: 'Escape' }, { wait: 400 }, { click: [640, 527] }, { wait: 700 }, { shot: 'sudoku-daily' },
+  ],
+  thapcanh: [
+    { wait: 700 }, { shot: 'thapcanh-menu' },
+    { click: [300, 245] }, { wait: 900 }, { shot: 'thapcanh-play' },
+    { click: [1060, 143] }, { wait: 200 }, { click: [200, 200] }, { wait: 400 }, { shot: 'thapcanh-place' },
+    { key: 'q' }, { wait: 300 }, { key: '2' }, { wait: 200 }, { key: 'n' }, { wait: 400 }, { shot: 'thapcanh-wave' },
+    { key: 'Escape' }, { wait: 300 },
   ],
   flappy: [
     { wait: 600 }, { shot: 'flappy-menu' },
@@ -163,6 +187,46 @@ const SCRIPTS = {
     { click: [512, 424] }, { wait: 1900 },
     { hold: 'ArrowDown', ms: 500 }, { wait: 900 }, { shot: 'pong-play' },
   ],
+  blackjack: [
+    { wait: 600 }, { shot: 'blackjack-menu' },
+    { click: [640, 520] }, { wait: 400 }, { shot: 'blackjack-play' },
+  ],
+  dice: [
+    { wait: 600 }, { shot: 'dice-menu' },
+    { click: [640, 520] }, { wait: 400 }, { shot: 'dice-play' },
+  ],
+  connect4: [
+    { wait: 600 }, { shot: 'connect4-menu' },
+    { click: [640, 580] }, { wait: 500 }, { shot: 'connect4-play' },
+    { click: [640, 360] }, { wait: 400 }, { shot: 'connect4-drop' },
+  ],
+  battleship: [
+    { wait: 600 }, { shot: 'battleship-menu' },
+    { click: [640, 560] }, { wait: 500 }, { shot: 'battleship-play' },
+    { click: [400, 300] }, { wait: 400 }, { shot: 'battleship-fire' },
+  ],
+  slingshot: [
+    { wait: 600 }, { shot: 'slingshot-menu' },
+    { click: [640, 560] }, { wait: 500 }, { shot: 'slingshot-play' },
+  ],
+  rhythm: [
+    { wait: 600 }, { shot: 'rhythm-menu' },
+    { click: [640, 560] }, { wait: 500 }, { shot: 'rhythm-play' },
+  ],
+  mahjong: [
+    { wait: 600 }, { shot: 'mahjong-menu' },
+    { click: [640, 560] }, { wait: 500 }, { shot: 'mahjong-play' },
+  ],
+  zombie: [
+    { wait: 600 }, { shot: 'zombie-menu' },
+    { click: [640, 560] }, { wait: 500 }, { shot: 'zombie-play' },
+  ],
+  football: [
+    { wait: 700 }, { shot: 'football-menu' },
+    { click: [640, 525] }, { wait: 500 }, { shot: 'football-kickoff' },
+    { hold: 'd', ms: 700 }, { key: ' ' }, { wait: 500 }, { shot: 'football-shot' },
+    { hold: 's', ms: 400 }, { hold: 'd', ms: 500 }, { key: ' ' }, { wait: 1200 }, { shot: 'football-play' },
+  ],
   whack: [
     { wait: 600 }, { shot: 'whack-menu' },
     { click: [640, 552] }, { wait: 1250 },
@@ -189,7 +253,10 @@ for (const id of IDS) {
     ? 'file:///' + path.resolve('public/downloads', OFFLINE_FILES[id]).replace(/\\/g, '/')
     : `${base}/${id === 'hub' ? '' : id + '.html'}`;
   try {
-    await page.goto(url, { waitUntil: 'load', timeout: 15000 });
+    // domcontentloaded: không chờ font/CSS ngoài (Google Fonts chậm có thể làm timeout cả loạt trang)
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForSelector('canvas', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(250);
     const box = async () =>
       page.evaluate(() => {
         const c = document.querySelector('canvas');

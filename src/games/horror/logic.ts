@@ -123,3 +123,22 @@ export function slowFactor(slowT: number) {
 export function tickSlow(slowT: number, dt: number) {
   return Math.max(0, slowT - dt);
 }
+
+// ---------- nhiều tầng mê cung ----------
+/** Số tầng của một lượt chơi: qua hết tầng cuối mới thắng. */
+export const MAX_FLOORS = 3;
+
+/** Quái nhanh hơn ở tầng sâu hơn: tầng 1 = ×1, tầng 2 = ×1.15, tầng 3 = ×1.3. */
+export function floorSpeedScale(floor: number): number {
+  return 1 + Math.max(0, Math.min(MAX_FLOORS - 1, floor - 1)) * 0.15;
+}
+
+/** Pin đèn mang sang tầng sau: hồi thêm 35%, tối đa 100%. */
+export function nextFloorBattery(battery: number): number {
+  return Math.min(100, Math.max(0, battery) + 35);
+}
+
+/** Điểm thưởng khi thoát khỏi mê cung: tầng càng sâu càng nhiều điểm. */
+export function winScore(floor: number): number {
+  return 1000 + Math.max(0, floor - 1) * 500;
+}

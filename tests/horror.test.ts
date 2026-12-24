@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TAU } from '../src/engine/core';
-import { COLS, ROWS, genMaze, bfs, bfsPath, angDiff, TS, WW, WH, Z, W, H, CHARM_TIME, CHARM_FACTOR, slowFactor, tickSlow } from '../src/games/horror/logic';
+import { COLS, ROWS, genMaze, bfs, bfsPath, angDiff, TS, WW, WH, Z, W, H, CHARM_TIME, CHARM_FACTOR, slowFactor, tickSlow, MAX_FLOORS, floorSpeedScale, nextFloorBattery, winScore } from '../src/games/horror/logic';
 
 const at = (grid: Uint8Array, x: number, y: number) => grid[y * COLS + x];
 
@@ -119,6 +119,20 @@ describe('horror — pathfinding', () => {
     let t = CHARM_TIME;
     while (t > 0) t = tickSlow(t, 0.25);
     expect(slowFactor(t)).toBe(1);
+  });
+
+  it('multi-floor rules: speed grows per floor, battery carries over, score grows', () => {
+    expect(MAX_FLOORS).toBeGreaterThanOrEqual(3);
+    expect(floorSpeedScale(1)).toBe(1);
+    expect(floorSpeedScale(2)).toBeCloseTo(1.15);
+    expect(floorSpeedScale(3)).toBeCloseTo(1.3);
+    expect(floorSpeedScale(99)).toBeCloseTo(floorSpeedScale(MAX_FLOORS));
+    expect(floorSpeedScale(0)).toBe(1);
+    expect(nextFloorBattery(0)).toBe(35);
+    expect(nextFloorBattery(80)).toBe(100);
+    expect(nextFloorBattery(100)).toBe(100);
+    expect(winScore(1)).toBe(1000);
+    expect(winScore(MAX_FLOORS)).toBe(1000 + (MAX_FLOORS - 1) * 500);
   });
 
   it('angDiff wraps angles into [-PI, PI]', () => {

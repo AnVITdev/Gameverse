@@ -364,6 +364,29 @@ export function outcome(s: CState, keys: string[]): Outcome {
   return { over: false, reason: 'playing', winner: -1, check, repeats };
 }
 
+// ---------- đồng hồ ván cờ ----------
+export interface TimeOption { label: string; secs: number; }
+export const TIME_OPTIONS: TimeOption[] = [
+  { label: 'Không giờ', secs: 0 },
+  { label: 'Rapid 10p', secs: 600 },
+  { label: 'Blitz 3p', secs: 180 },
+];
+export type Clock = [number, number];
+
+/** Trừ thời gian của bên đang đi. `flag` = bên vừa hết giờ, hoặc -1 nếu chưa hết. */
+export function clockTick(clock: Clock, turn: number, dt: number): { clock: Clock; flag: number } {
+  if (clock[0] <= 0 || clock[1] <= 0) return { clock, flag: -1 };
+  const next: Clock = [clock[0], clock[1]];
+  const side = turn === 1 ? 1 : 0;
+  next[side] = Math.max(0, next[side] - Math.max(0, dt));
+  return { clock: next, flag: next[side] <= 0 ? side : -1 };
+}
+
+export function fmtClock(sec: number): string {
+  const s = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 export function toSan(s: CState, m: Move, after: CState): string {
   const p = s.b[m.from]!;
   if (m.castle !== undefined) return m.castle === 1 ? 'O-O' : 'O-O-O';

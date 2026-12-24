@@ -2,10 +2,11 @@
 // toà nhà / xe / bồn nước là khối hộp dựng cao theo trục z, người & cây là billboard, có sắp xếp xa→gần.
 import {
   CITY, CELL, GRID, ROAD_LINES, ROAD_HALF, BUILDINGS, POLICE_POINT, PED_R, COP_R,
-  type Building, type BuildingKind, type CityState, driftAmount, carSpeed,
+  type Building, type BuildingKind, type CityState, driftAmount, carSpeed, onRoad,
 } from './logic';
 import { rr, clamp, TAU, type Particles, type Ctx } from '../../engine/core';
 import { glow } from '../../engine/fx';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
 
 export const W = 1280, H = 720;
 /** Hệ số nén trục dọc của mặt đất (góc nhìn nghiêng ~ 52°). */
@@ -58,6 +59,19 @@ export function screenToWorld(cam: Cam, sx: number, sy: number): { x: number; y:
 
 function depthOf(cam: Cam, x: number, y: number): number {
   return (x - cam.x) * Math.cos(cam.yaw) + (y - cam.y) * Math.sin(cam.yaw);
+}
+
+// ---------- màu sương chân trời theo giờ ----------
+type RGB = [number, number, number];
+function mixRgb(a: RGB, b: RGB, k: number): RGB {
+  return [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)];
+}
+const HAZE_DAY: RGB = [132, 184, 236];
+const HAZE_DUSK: RGB = [222, 120, 110];
+const HAZE_NIGHT: RGB = [32, 20, 74];
+/** Màu sương phía xa theo mức đêm 0..1: ngày → hoàng hôn → đêm. */
+function hazeRgb(nf: number): RGB {
+  return nf < 0.5 ? mixRgb(HAZE_DAY, HAZE_DUSK, nf * 2) : mixRgb(HAZE_DUSK, HAZE_NIGHT, (nf - 0.5) * 2);
 }
 
 // ---------- dữ liệu trang trí tĩnh ----------
@@ -244,6 +258,31 @@ export function buildGround(): HTMLCanvasElement {
       }
     }
   }
+  // chi tiết mặt đường: mũi tên làn xe, nắp cống, vết dầu
+  for (const l of ROAD_LINES) {
+    for (let p = 120; p < CITY; p += 250) {
+      if (ROAD_LINES.some((v) => Math.abs(v - p) < ROAD_HALF + 26)) continue;
+      for (const off of [-25, 25]) {
+        c.fillStyle = 'rgba(230,238,255,.3)';
+        c.save();
+        c.translate(p, l + off);
+        c.beginPath(); c.moveTo(15, 0); c.lineTo(-8, -7); c.lineTo(-8, 7); c.closePath(); c.fill();
+        c.restore();
+        c.save();
+        c.translate(l - off, p);
+        c.rotate(Math.PI / 2);
+        c.beginPath(); c.moveTo(15, 0); c.lineTo(-8, -7); c.lineTo(-8, 7); c.closePath(); c.fill();
+        c.restore();
+      }
+    }
+    for (let p = 250; p < CITY; p += 500) {
+      c.fillStyle = 'rgba(8,12,24,.62)';
+      c.beginPath(); c.arc(p + 36, l - 20, 9, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(130,160,210,.28)'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = 'rgba(6,8,16,.35)';
+      c.beginPath(); c.ellipse(p + 70, l + 24, 26, 8, 0.4, 0, TAU); c.fill();
+    }
+  }
   // vòng xuyến sở cảnh sát
   glow(c, POLICE_POINT.x, POLICE_POINT.y, 130, '60,160,255', 0.3);
   c.strokeStyle = 'rgba(96,180,255,.5)';
@@ -305,7 +344,7 @@ export function buildGround(): HTMLCanvasElement {
 }
 
 // ---------- vẽ mặt phẳng đất ----------
-function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number) {
+function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf: number) {
   c.fillStyle = '#0a2140';
   c.fillRect(-120, -120, W + 240, H + 240);
   const pts = [screenToWorld(cam, -20, -20), screenToWorld(cam, W + 20, -20), screenToWorld(cam, W + 20, H + 20), screenToWorld(cam, -20, H + 20)];
@@ -353,12 +392,44 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number) {
     }
     c.drawImage(ground, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
   });
-  // rìa tối phía xa
-  const far = c.createLinearGradient(0, 0, 0, cam.gy * 0.9);
-  far.addColorStop(0, 'rgba(6,10,26,.85)');
-  far.addColorStop(1, 'rgba(6,10,26,0)');
+  // sương chân trời theo giờ (ngày xanh nhạt → hoàng hôn cam → đêm tím) + vầng mặt trời / mặt trăng
+  const hz = hazeRgb(nf);
+  const farH = Math.max(cam.gy * 0.95, 150);
+  const far = c.createLinearGradient(0, 0, 0, farH);
+  far.addColorStop(0, `rgba(${hz[0]},${hz[1]},${hz[2]},${0.86 - nf * 0.2})`);
+  far.addColorStop(0.42, `rgba(${hz[0]},${hz[1]},${hz[2]},${0.34 - nf * 0.12})`);
+  far.addColorStop(1, `rgba(${hz[0]},${hz[1]},${hz[2]},0)`);
   c.fillStyle = far;
-  c.fillRect(0, 0, W, cam.gy * 0.9);
+  c.fillRect(0, 0, W, farH);
+  let da = 2.2 - cam.yaw;
+  da = Math.atan2(Math.sin(da), Math.cos(da));
+  if (Math.abs(da) < 1.35) {
+    const cx = W / 2 + Math.sin(da) * 860;
+    const cy = farH * 0.26;
+    const disc: RGB = nf < 0.5 ? mixRgb([255, 244, 196], [255, 148, 92], nf * 2) : mixRgb([255, 148, 92], [222, 232, 255], (nf - 0.5) * 2);
+    const rad = nf < 0.5 ? 40 - nf * 8 : 26;
+    const halo = 250 + 70 * (1 - nf);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    const hg = c.createRadialGradient(cx, cy, 4, cx, cy, halo);
+    hg.addColorStop(0, `rgba(${disc[0]},${disc[1]},${disc[2]},0.42)`);
+    hg.addColorStop(0.35, `rgba(${disc[0]},${disc[1]},${disc[2]},0.16)`);
+    hg.addColorStop(1, `rgba(${disc[0]},${disc[1]},${disc[2]},0)`);
+    c.fillStyle = hg;
+    c.beginPath();
+    c.arc(cx, cy, halo, 0, TAU);
+    c.fill();
+    c.restore();
+    c.save();
+    c.globalAlpha = 0.86;
+    c.fillStyle = `rgb(${disc[0]},${disc[1]},${disc[2]})`;
+    c.shadowColor = `rgba(${disc[0]},${disc[1]},${disc[2]},.95)`;
+    c.shadowBlur = 34;
+    c.beginPath();
+    c.arc(cx, cy, rad, 0, TAU);
+    c.fill();
+    c.restore();
+  }
 }
 
 function withGround(c: Ctx, cam: Cam, fn: () => void) {
@@ -555,6 +626,18 @@ function drawWalls(
         }
       }
       c.globalAlpha = 1;
+      // đường phân tầng giữa các dãy cửa sổ
+      if (floors > 1) {
+        c.strokeStyle = 'rgba(4,8,20,.32)';
+        c.lineWidth = Math.max(1, 1.4 * cam.s);
+        c.beginPath();
+        for (let j = 1; j < floors; j++) {
+          const yy = j * fh;
+          c.moveTo(a0[0], a0[1] - yy);
+          c.lineTo(b0[0], b0[1] - yy);
+        }
+        c.stroke();
+      }
 
       // cửa hàng tầng trệt: dải kính lớn ấm + mái hiên neon
       if (!LITE && z0 === 0 && range > 34) {
@@ -853,7 +936,14 @@ function drawCar3D(
   }
   // cabin + kính
   const cabOff = van ? 7 : 3, cabL = van ? 17 : 12;
-  prism(c, cam, x - ca * cabOff, y - sa * cabOff, ang, cabL, van ? 10.4 : 9.6, bodyTop, van ? 27 : 22, '#1c2a4e', '#22375f', '#142445', 'rgba(0,0,0,.5)');
+  const roofZ = van ? 27 : 22;
+  prism(c, cam, x - ca * cabOff, y - sa * cabOff, ang, cabL, van ? 10.4 : 9.6, bodyTop, roofZ, '#1c2a4e', '#22375f', '#142445', 'rgba(0,0,0,.5)');
+  // nóc bóng phản chiếu trời
+  prism(c, cam, x - ca * cabOff, y - sa * cabOff, ang, cabL - 3.5, van ? 7.4 : 6.8, roofZ, roofZ + 1.1, 'rgba(190,224,255,.3)', 'rgba(150,190,255,.16)', 'rgba(130,170,255,.12)');
+  // cánh gió sau (xe người chơi)
+  if (o.player) {
+    prism(c, cam, x - ca * (hl - 3), y - sa * (hl - 3), ang, 3.6, 13, bodyTop + 1, bodyTop + 8, shade(color, 0.3), shade(color, -0.35), shade(color, -0.5), 'rgba(0,0,0,.6)');
+  }
   if (o.style === 'taxi') {
     // biển TAXI trên nóc
     prism(c, cam, x - ca * 3, y - sa * 3, ang, 5, 3.4, 22, 27, '#fff3b0', '#facc15', '#eab308');
@@ -867,13 +957,19 @@ function drawCar3D(
   // đèn pha / đèn hậu
   const flip = proj(cam, x + ca * hl, y + sa * hl, 10.5), blp = proj(cam, x - ca * hl, y - sa * hl, 10.5);
   c.save();
+  c.globalCompositeOperation = 'lighter';
+  glow(c, flip[0], flip[1], (15 + 14 * nf) * cam.s, '255,236,170', 0.3 + 0.28 * nf);
+  if (o.brake || nf > 0.35) glow(c, blp[0], blp[1], (11 + 9 * nf) * cam.s, '255,60,80', o.brake ? 0.6 : 0.28 + 0.2 * nf);
+  c.restore();
+  c.save();
   c.fillStyle = '#fff6c8';
   c.shadowColor = '#ffe9a0';
   c.shadowBlur = 6 + 8 * nf;
   c.beginPath();
   c.arc(flip[0], flip[1], 3.2 * cam.s, 0, TAU);
   c.fill();
-  c.shadowBlur = 0;
+  c.shadowBlur = o.brake ? 14 : nf > 0.35 ? 8 : 0;
+  c.shadowColor = '#ff2b3a';
   c.fillStyle = o.brake ? '#ff2b3a' : '#a11a26';
   c.beginPath();
   c.arc(blp[0], blp[1], 3 * cam.s, 0, TAU);
@@ -889,68 +985,40 @@ interface PersonOpts {
 function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
   const hgt = o.h ?? 34;
   const base = proj(cam, x, y, 0);
-  const top = proj(cam, x, y, hgt);
-  const hh = Math.max(8, base[1] - top[1]);
-  const ww = (o.w ?? 15) * cam.s;
+  // bóng
   c.save();
   if (o.alpha !== undefined) c.globalAlpha = o.alpha;
-  // bóng
   c.fillStyle = 'rgba(0,0,0,.45)';
   c.beginPath();
-  c.ellipse(base[0], base[1], ww * 0.85, ww * 0.36, 0, 0, TAU);
+  c.ellipse(base[0], base[1], (o.w ?? 15) * cam.s * 0.85, (o.w ?? 15) * cam.s * 0.36, 0, 0, TAU);
   c.fill();
-  // chân bước khi đi bộ + nhấp nhô nhẹ
-  let bob = 0;
-  if (o.walk) {
-    const ph = o.phase ?? (x + y) * 0.05;
-    const sw = Math.sin((o.t ?? 0) * 9 + ph);
-    bob = Math.abs(sw) * 1.8 * cam.s;
-    c.fillStyle = '#1f2937';
-    rr(c, base[0] - ww * 0.42 + sw * 2.2 * cam.s, base[1] - hh * 0.16, ww * 0.3, hh * 0.16, 3);
-    c.fill();
-    rr(c, base[0] + ww * 0.12 - sw * 2.2 * cam.s, base[1] - hh * 0.16, ww * 0.3, hh * 0.16, 3);
-    c.fill();
-  }
-  // thân
-  const ty = top[1] + hh * 0.26 - bob;
-  const bg = c.createLinearGradient(base[0] - ww, 0, base[0] + ww, 0);
-  bg.addColorStop(0, shade(o.color, -0.35));
-  bg.addColorStop(0.45, o.color);
-  bg.addColorStop(1, shade(o.color, -0.5));
-  c.fillStyle = bg;
-  rr(c, base[0] - ww * 0.5, ty, ww, base[1] - ty - hh * 0.02, ww * 0.34);
-  c.fill();
-  c.strokeStyle = 'rgba(0,0,0,.45)';
-  c.lineWidth = 1.4;
-  c.stroke();
-  if (o.highlight) {
-    c.fillStyle = o.highlight;
-    rr(c, base[0] - ww * 0.28, ty + hh * 0.08, ww * 0.56, hh * 0.16, ww * 0.14);
-    c.fill();
-  }
-  // đầu
-  const hy = top[1] + hh * 0.14;
-  const hr = ww * 0.36;
-  c.fillStyle = o.skin ?? '#ffd9b0';
-  c.beginPath();
-  c.arc(base[0], hy, hr, 0, TAU);
-  c.fill();
-  c.strokeStyle = 'rgba(0,0,0,.4)';
-  c.lineWidth = 1.2;
-  c.stroke();
-  if (o.cap) {
-    c.fillStyle = o.cap;
-    c.beginPath();
-    c.arc(base[0], hy - hr * 0.12, hr * 1.06, Math.PI, TAU);
-    c.fill();
-    c.fillRect(base[0] - hr * 1.25, hy - hr * 0.2, hr * 2.5, hr * 0.42);
-  }
-  // súng ngắm theo hướng aim (toạ độ thế giới)
-  if (o.gun !== undefined && o.aim !== undefined) {
-    const aim = o.aim;
+  const isCop = !!o.cap;
+  const presetId = isCop ? 'gta-police' : 'gta-civilian';
+  const baseSpec = ANIME_PRESETS.find((pp) => pp.id === presetId)!;
+  const bc = baseSpec.colors!;
+  const outfit = o.color || bc.outfit || '#888';
+  const spec = {
+    ...baseSpec,
+    id: baseSpec.id + (o.color || ''),
+    colors: {
+      ...bc,
+      outfit,
+      outfit2: shade(outfit, -0.4),
+      accent: o.highlight || bc.accent,
+      skin: o.skin || bc.skin,
+    },
+  };
+  const size = hgt * cam.s * 1.35;
+  const aim = o.aim;
+  const facing = aim !== undefined ? (Math.cos(aim - cam.yaw) >= 0 ? 'right' : 'left') : (o.walk ? 'right' : 'right');
+  const pose = o.walk ? 'run' : 'idle';
+  drawAnimeChar(c, spec, base[0], base[1], size, { pose, facing, t: o.t ?? 0, cache: false });
+  // súng ngắm theo hướng aim
+  if (o.gun !== undefined && aim !== undefined) {
     const chest = proj(cam, x, y, hgt * 0.52);
     const grip = proj(cam, x + Math.cos(aim) * 10, y + Math.sin(aim) * 10, hgt * 0.55);
     const tip = proj(cam, x + Math.cos(aim) * 34, y + Math.sin(aim) * 34, hgt * 0.55);
+    c.save();
     c.strokeStyle = o.gun > 0.5 ? '#ffffff' : '#cbd5e1';
     c.lineWidth = Math.max(2, 3.4 * cam.s);
     c.lineCap = 'round';
@@ -959,6 +1027,7 @@ function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
     c.lineTo(grip[0], grip[1]);
     c.lineTo(tip[0], tip[1]);
     c.stroke();
+    c.restore();
   }
   c.restore();
 }
@@ -1061,7 +1130,7 @@ export function drawScene(
   floats: FloatTxt[], parts: Particles, lite = false, rain = 0,
 ) {
   LITE = lite;
-  groundPlane(c, cam, ground, t);
+  groundPlane(c, cam, ground, t, nf);
   const k = cam.s * KZ;
 
   // vệt bánh drift + vòng mục tiêu (vẽ trên mặt đất)
@@ -1082,6 +1151,40 @@ export function drawScene(
         rr(c, -6, -3.5, 12, 7, 3);
         c.fill();
         c.restore();
+      }
+      c.restore();
+    }
+    // vũng nước phản chiếu trời + vòng mưa bắn toé trên đường
+    if (rain > 0.06 && !LITE) {
+      c.save();
+      for (let i = 0; i < 26; i++) {
+        const h1 = hash2(i * 5 + 1, 17), h2 = hash2(i * 9 + 3, 29);
+        const lineIdx = i % ROAD_LINES.length;
+        const along = ((((i % 2 === 0 ? cam.x : cam.y) + (h1 - 0.5) * 1100) % CITY) + CITY) % CITY;
+        const px = i % 2 === 0 ? along : ROAD_LINES[lineIdx] + (h2 - 0.5) * 64;
+        const py = i % 2 === 0 ? ROAD_LINES[lineIdx] + (h2 - 0.5) * 64 : along;
+        if (!onRoad(px, py) || Math.hypot(px - cam.x, py - cam.y) > 950) continue;
+        const pr = 26 + h1 * 34;
+        const pg = c.createRadialGradient(px, py, 2, px, py, pr);
+        pg.addColorStop(0, `rgba(170,214,255,${0.3 * rain})`);
+        pg.addColorStop(0.55, `rgba(255,120,200,${0.1 * rain})`);
+        pg.addColorStop(1, 'rgba(170,214,255,0)');
+        c.fillStyle = pg;
+        c.beginPath();
+        c.ellipse(px, py, pr, pr * 0.5, 0, 0, TAU);
+        c.fill();
+      }
+      for (let i = 0; i < 34; i++) {
+        const h1 = hash2(i * 11 + 7, 5), h2 = hash2(i * 3 + 2, 41);
+        const ph = (t * 2.2 + h1 * 5) % 1;
+        const px = cam.x + (h2 - 0.5) * 900 + Math.cos(i * 1.7) * 120;
+        const py = cam.y + (h1 - 0.5) * 900 + Math.sin(i * 2.3) * 120;
+        const rad = 4 + ph * 14;
+        c.strokeStyle = `rgba(190,225,255,${(1 - ph) * 0.36 * rain})`;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.ellipse(px, py, rad, rad * 0.55, 0, 0, TAU);
+        c.stroke();
       }
       c.restore();
     }

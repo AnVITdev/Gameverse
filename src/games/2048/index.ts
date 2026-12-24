@@ -1,16 +1,29 @@
 // Ghép Số 2048 — bàn 4×4 & 5×5, vuốt/phím, hoàn tác 1 bước, kỷ lục cục bộ.
 import {
-  Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles,
+  Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles, TAU,
   markPlayed, recordScore, recordDaily, seededRng, seedForDate,
 } from '../../engine/core';
 import { Dir, newBoard, moveBoard, spawnTile, canMove, hasWon, maxTile } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '../../engine/animeChar';
+import { Camera25D } from '../../engine/cam25d';
 import { BG } from './bg';
 
 const W = 1280, H = 720;
 const BG_IMG = sceneImg(BG);
 const BOARD_PX = 548;
+const MAGE: AnimeCharSpec = (() => {
+  const base = ANIME_PRESETS.find((p) => p.id === 'moba-mage')!;
+  return {
+    ...base,
+    id: '2048-mage',
+    name: 'Pháp Sư Số',
+    title: 'Người ghép số',
+    weapon: 'fist',
+    colors: { ...base.colors, outfit: '#e0a52b', outfit2: '#8a5a10', accent: '#fff3c4', hair: '#ffe9a8', hairHi: '#fffbe0' },
+  };
+})();
 
 const TILE_COLORS: Record<number, [string, string, string]> = {
   2: ['#f3e9da', '#e6d6bd', '#5c534a'],
@@ -37,8 +50,9 @@ export function mount(host: HTMLElement, standalone = false) {
   const ctx = st.ctx;
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
-  const fx = postFX(st, { bloom: 0.42, thr: 0.62, chroma: 0.18, scan: 0.02, grain: 0.04, vig: 0.16, sat: 1.1, con: 1.04 });
+  const fx = postFX(st, { bloom: 0.2, thr: 0.84, chroma: 0.16, scan: 0.02, grain: 0.04, vig: 0.16, sat: 1.08, con: 1.04 });
   const parts = new Particles();
+  const cam = new Camera25D(W, H, { zoom: 1, x: W / 2, y: H / 2 });
 
   type Phase = 'menu' | 'play' | 'win' | 'over';
   const g = {
@@ -104,6 +118,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const res = moveBoard(g.board, g.size, dir);
     if (!res.moved) {
       g.shake = Math.min(6, g.shake + 3);
+      cam.shake(0.14);
       sfx.tone(160, 0.04, 'sine', 0.06);
       return;
     }
@@ -114,6 +129,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (res.gained > 0) {
       g.pulse = 1;
       const tier = clamp(Math.log2(Math.max(2, res.gained)) / 11, 0, 1);
+      cam.shake(0.1 + tier * 0.28);
       sfx.tone(480 + tier * 420, 0.09, 'triangle', 0.16);
       parts.burst(W / 2, 410, 16, { colors: ['#ffd166', '#fff', '#ff9f6b'], speed: 180 + tier * 140, size: 4.5, life: 0.5 });
     } else {
@@ -123,6 +139,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (!g.wonShown && hasWon(g.board, g.target)) {
       g.wonShown = true;
       g.phase = 'win';
+      cam.shake(0.45);
       if (g.daily && !g.dailyRecorded) { g.dailyRecorded = true; recordDaily(); }
       sfx.tone(523, 0.14, 'triangle', 0.18);
       sfx.tone(659, 0.14, 'triangle', 0.18, undefined, 0.12);
@@ -149,6 +166,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const stop = runLoop((dt, t) => {
     g.shake = Math.max(0, g.shake - dt * 30);
     g.pulse = Math.max(0, g.pulse - dt * 2.2);
+    cam.update(dt);
     parts.update(dt);
 
     // keyboard
@@ -197,6 +215,9 @@ export function mount(host: HTMLElement, standalone = false) {
     }
 
     ctx.save();
+    ctx.translate(W / 2 + cam.shakeX, H / 2 + cam.shakeY);
+    ctx.rotate(cam.roll);
+    ctx.translate(-W / 2, -H / 2);
     if (g.shake > 0) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
     drawScene(ctx, BG_IMG, W, H, t, { dim: g.phase === 'menu' ? 0.3 : 0.68 });
     motes(ctx, W, H, t, { colors: ['#ffd166', '#ff9f6b', '#d48bff'], n: 36, seed: 21, rise: 12 });
@@ -237,6 +258,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = 'rgba(255,255,255,.45)';
       ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(`Kỷ lục 4×4: ${store.get<number>('2048:best4', 0)}  ·  Kỷ lục 5×5: ${store.get<number>('2048:best5', 0)}`, W / 2, 548);
+      drawAnimeChar(ctx, MAGE, W / 2 + 432, 590, 128, { pose: 'idle', facing: 'left', t, cache: false });
     } else {
       // HUD
       ctx.textAlign = 'left';
@@ -275,44 +297,30 @@ export function mount(host: HTMLElement, standalone = false) {
         const r = Math.floor(i / g.size), c = i % g.size;
         const x = ox + c * (cell + gap);
         const y = oy + r * (cell + gap);
-        rr(ctx, x, y, cell, cell, 12);
-        ctx.fillStyle = 'rgba(255,255,255,.07)';
-        ctx.fill();
+        // recessed socket for each cell
         const v = g.board[i];
+        rr(ctx, x, y + 2, cell, cell - 3, 12);
+        ctx.fillStyle = 'rgba(0,0,0,.35)';
+        ctx.fill();
+        rr(ctx, x, y, cell, cell - 3, 12);
+        const well = ctx.createLinearGradient(0, y, 0, y + cell);
+        well.addColorStop(0, 'rgba(255,255,255,.08)');
+        well.addColorStop(1, 'rgba(255,255,255,.02)');
+        ctx.fillStyle = well;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,220,150,.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
         if (v === 0) continue;
         const [c1, c2, fg] = tileColors(v);
-        const digits = String(v).length;
-        const fs = digits <= 2 ? cell * 0.46 : digits === 3 ? cell * 0.37 : digits === 4 ? cell * 0.29 : cell * 0.24;
         ctx.save();
         if (g.pulse > 0) {
-          const s = 1 + 0.025 * g.pulse;
+          const s = 1 + 0.03 * g.pulse;
           ctx.translate(x + cell / 2, y + cell / 2);
           ctx.scale(s, s);
           ctx.translate(-(x + cell / 2), -(y + cell / 2));
         }
-        rr(ctx, x, y, cell, cell, 12);
-        const gg = ctx.createLinearGradient(x, y, x + cell, y + cell);
-        gg.addColorStop(0, c1);
-        gg.addColorStop(1, c2);
-        ctx.fillStyle = gg;
-        ctx.shadowColor = v >= 128 ? 'rgba(255,190,60,.65)' : 'rgba(0,0,0,.4)';
-        ctx.shadowBlur = v >= 128 ? 18 : 8;
-        ctx.shadowOffsetY = 4;
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,.35)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,.3)';
-        rr(ctx, x + 7, y + 6, cell - 14, cell * 0.16, 6);
-        ctx.fill();
-        ctx.fillStyle = fg;
-        ctx.font = `900 ${Math.floor(fs)}px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(v), x + cell / 2, y + cell / 2 + 2);
+        drawCrystalTile(ctx, x, y, cell, v, c1, c2, fg, t);
         ctx.restore();
       }
       parts.draw(ctx);
@@ -324,6 +332,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         glowText(ctx, '🏆 GHÉP ĐƯỢC 2048!', W / 2, 262, { size: 46, color: '#ffd166', glow: '#ffb020', blur: 24 });
+        drawAnimePortrait(ctx, MAGE, W / 2 - 214, 300, 82, {});
         ctx.fillStyle = '#f1d9b0';
         ctx.font = `700 20px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.fillText(`Điểm: ${g.score}  ·  Ô lớn nhất: ${maxTile(g.board)}`, W / 2, 320);
@@ -342,6 +351,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         glowText(ctx, '💥 HẾT NƯỚC ĐI!', W / 2, 262, { size: 46, color: '#fff', glow: '#ff5a6a', blur: 22 });
+        drawAnimePortrait(ctx, MAGE, W / 2 - 214, 300, 82, {});
         ctx.fillStyle = '#f1d9b0';
         ctx.font = `700 22px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.fillText(`${g.score} điểm  ·  Ô lớn nhất: ${maxTile(g.board)}`, W / 2, 322);
@@ -355,7 +365,7 @@ export function mount(host: HTMLElement, standalone = false) {
     vignette(ctx, W, H, g.phase === 'menu' ? 0.4 : 0.5);
     grain(ctx, W, H, t, 0.5);
     ctx.restore();
-    fx.render(t, { bloom: 0.42 + g.pulse * 0.12, chroma: 0.18, flash: clamp(g.shake / 6, 0, 1) * 0.08, glitch: 0 });
+    fx.render(t, { bloom: 0.2 + g.pulse * 0.08, chroma: 0.16, flash: clamp(g.shake / 6, 0, 1) * 0.08, glitch: 0 });
     st.endFrame();
   });
 
@@ -364,4 +374,93 @@ export function mount(host: HTMLElement, standalone = false) {
     fx.dispose();
     st.destroy();
   };
+}
+
+/** Extruded 2.5D crystal tile: dark side face, glossy top, glow for high values. */
+function drawCrystalTile(ctx: Ctx, x: number, y: number, cell: number, v: number, c1: string, c2: string, fg: string, t: number) {
+  const th = Math.max(6, cell * 0.1);
+  const topH = cell - th - 2;
+  const rad = Math.max(8, cell * 0.16);
+  const cx = x + cell / 2;
+  const cy = y + topH / 2;
+  const hot = v >= 128;
+
+  // aura for big tiles
+  if (hot) {
+    const pulse = 0.28 + 0.1 * Math.sin(t * 3 + v);
+    const gl = ctx.createRadialGradient(cx, cy, 4, cx, cy, cell * 0.95);
+    gl.addColorStop(0, `rgba(255,205,90,${pulse})`);
+    gl.addColorStop(1, 'rgba(255,205,90,0)');
+    ctx.fillStyle = gl;
+    ctx.fillRect(x - cell * 0.4, y - cell * 0.4, cell * 1.8, cell * 1.8);
+  }
+
+  // contact shadow
+  ctx.fillStyle = 'rgba(0,0,0,.42)';
+  rr(ctx, x + 3, y + topH - 4, cell - 4, th + 8, rad);
+  ctx.fill();
+
+  // side face (extrusion)
+  const side = ctx.createLinearGradient(0, y + topH - 4, 0, y + cell);
+  side.addColorStop(0, c2);
+  side.addColorStop(1, 'rgba(20,10,6,.95)');
+  rr(ctx, x, y + topH - 4, cell, th + 5, rad * 0.85);
+  ctx.fillStyle = side;
+  ctx.fill();
+
+  // top face
+  rr(ctx, x, y, cell, topH, rad);
+  const gg = ctx.createLinearGradient(x, y, x + cell, y + topH);
+  gg.addColorStop(0, c1);
+  gg.addColorStop(0.45, c2);
+  gg.addColorStop(1, c2);
+  ctx.fillStyle = gg;
+  ctx.fill();
+
+  // glossy top band + inner bevel
+  ctx.save();
+  rr(ctx, x, y, cell, topH, rad);
+  ctx.clip();
+  const hi = ctx.createLinearGradient(0, y, 0, y + topH * 0.5);
+  hi.addColorStop(0, 'rgba(255,255,255,.24)');
+  hi.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hi;
+  ctx.fillRect(x, y, cell, topH * 0.5);
+  // diagonal sheen sweep
+  const k = ((Math.sin(t * 1.2 + x * 0.02 + y * 0.03) + 1) / 2) * 1.6 - 0.3;
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  ctx.beginPath();
+  ctx.moveTo(x + cell * k, y);
+  ctx.lineTo(x + cell * (k + 0.16), y);
+  ctx.lineTo(x + cell * (k - 0.14), y + topH);
+  ctx.lineTo(x + cell * (k - 0.3), y + topH);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(255,255,255,.5)';
+  ctx.lineWidth = 1.4;
+  rr(ctx, x + 0.7, y + 0.7, cell - 1.4, topH - 1.4, rad);
+  ctx.stroke();
+
+  // gem facet marks on big tiles
+  if (hot) {
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    for (const [dx, dy, r] of [[0.18, 0.2, 0.06], [0.82, 0.26, 0.045], [0.74, 0.78, 0.035]] as const) {
+      ctx.beginPath();
+      ctx.arc(x + cell * dx, y + topH * dy, cell * r, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // value
+  const digits = String(v).length;
+  const fs = digits <= 2 ? topH * 0.5 : digits === 3 ? topH * 0.4 : digits === 4 ? topH * 0.31 : topH * 0.26;
+  ctx.font = `900 ${Math.floor(fs)}px 'Be Vietnam Pro', system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.fillText(String(v), cx, cy + 3.5);
+  ctx.fillStyle = fg;
+  ctx.fillText(String(v), cx, cy + 1.5);
 }

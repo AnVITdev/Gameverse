@@ -162,6 +162,25 @@ section { padding: 26px 0; }
 .recent-item .r-play { margin-left: auto; color: var(--cyan); font-size: 13px; }
 
 /* Filters */
+.daily { margin: 0 0 18px; padding: 14px 16px; border-radius: 18px; background: linear-gradient(120deg, rgba(120, 80, 30, 0.22), rgba(15, 19, 44, 0.7) 55%); border: 1px solid rgba(255, 200, 110, 0.28); }
+.daily-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+.daily-title { font-weight: 900; font-size: 15px; color: #ffe9a8; }
+.daily-title small { font-weight: 600; font-size: 12.5px; color: #c4cdf5; margin-left: 6px; text-transform: capitalize; }
+.daily-tip { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+.daily-done { margin-left: auto; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #b8ffd9; background: rgba(30, 160, 110, 0.2); border: 1px solid rgba(61, 220, 151, 0.4); }
+.daily-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.daily-card {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 14px; text-decoration: none; flex: 1 1 300px;
+  background: rgba(10, 13, 32, 0.72); border: 1px solid var(--line); transition: transform 0.18s, border-color 0.18s;
+}
+.daily-card:hover { transform: translateY(-2px); border-color: rgba(255, 209, 102, 0.55); }
+.daily-card .d-ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-size: 19px; background: rgba(255, 200, 110, 0.14); }
+.daily-card .d-txt { display: flex; flex-direction: column; min-width: 0; }
+.daily-card .d-txt strong { font-size: 14.5px; color: #fff; }
+.daily-card .d-txt small { font-size: 12px; color: var(--muted); }
+.daily-card .d-best { margin-left: auto; font-size: 12.5px; font-weight: 800; color: #ffe9a8; white-space: nowrap; }
+.daily-card .d-play { font-size: 12.5px; font-weight: 800; color: var(--cyan); white-space: nowrap; }
+
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {

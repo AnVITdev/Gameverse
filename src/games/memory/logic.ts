@@ -27,3 +27,24 @@ export function isMatch(a: number, b: number): boolean {
 export function scoreForMatch(moves: number, pairs: number): number {
   return Math.max(10, 100 - moves) * pairs;
 }
+
+export type LevelId = 'easy' | 'normal' | 'hard';
+export const LEVELS: { id: LevelId; pairs: number; label: string }[] = [
+  { id: 'easy', pairs: 6, label: 'Dễ · 6 cặp' },
+  { id: 'normal', pairs: 8, label: 'Thường · 8 cặp' },
+  { id: 'hard', pairs: 12, label: 'Khó · 12 cặp' },
+];
+
+export function pairsForLevel(id: LevelId): number {
+  return LEVELS.find((l) => l.id === id)?.pairs ?? 8;
+}
+
+/** Points for one matched pair, growing with the current streak of correct matches. */
+export function matchPoints(streak: number): number {
+  return 100 + Math.max(0, Math.min(streak - 1, 5)) * 40;
+}
+
+/** Final bonus for finishing quickly: up to 300 points that fade with elapsed seconds. */
+export function timeBonus(seconds: number): number {
+  return Math.max(0, Math.round(300 - Math.max(0, seconds) * 6));
+}

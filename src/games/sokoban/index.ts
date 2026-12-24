@@ -5,6 +5,7 @@ import {
 } from '../../engine/core';
 import { LevelDef, LEVELS, starsFor, cellKey, hintMove } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
 import { postFX } from '../../engine/gl';
 import { BG } from './bg';
 
@@ -339,40 +340,9 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.beginPath();
       ctx.ellipse(cx, cy + C * 0.3, C * 0.26, C * 0.1, 0, 0, TAU);
       ctx.fill();
-      // body
-      rr(ctx, cx - C * 0.22, cy - C * 0.08 + bob, C * 0.44, C * 0.38, C * 0.14);
-      const bgr = ctx.createLinearGradient(cx, cy - C * 0.1, cx, cy + C * 0.3);
-      bgr.addColorStop(0, '#66b3ff');
-      bgr.addColorStop(1, '#2a62c8');
-      ctx.fillStyle = bgr;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.55)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      // head
-      ctx.beginPath();
-      ctx.arc(cx, cy - C * 0.14 + bob, C * 0.17, 0, TAU);
-      ctx.fillStyle = '#f2cfae';
-      ctx.fill();
-      // helmet
-      ctx.beginPath();
-      ctx.arc(cx, cy - C * 0.17 + bob, C * 0.18, Math.PI, 0);
-      ctx.closePath();
-      ctx.fillStyle = '#ffcf3d';
-      ctx.fill();
-      ctx.strokeStyle = '#c98a12';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      rr(ctx, cx + (g.face === 2 ? -C * 0.26 : g.face === 3 ? C * 0.12 : -C * 0.14), cy - C * 0.19 + bob, C * 0.28, C * 0.05, 3);
-      ctx.fillStyle = '#ffcf3d';
-      ctx.fill();
-      // eyes
-      const ex = (g.face === 2 ? -3 : g.face === 3 ? 3 : 0);
-      ctx.fillStyle = '#1c2030';
-      ctx.beginPath();
-      ctx.arc(cx - C * 0.06 + ex, cy - C * 0.11 + bob, C * 0.028, 0, TAU);
-      ctx.arc(cx + C * 0.06 + ex, cy - C * 0.11 + bob, C * 0.028, 0, TAU);
-      ctx.fill();
+      const sokSpec = ANIME_PRESETS.find((pp) => pp.id === 'gta-civilian')!;
+      const facing = g.face === 2 ? 'left' : 'right';
+      drawAnimeChar(ctx, sokSpec, cx, cy + C * 0.05, C * 0.75, { pose: 'idle', facing, t, cache: false });
       ctx.restore();
     }
     parts.draw(ctx);

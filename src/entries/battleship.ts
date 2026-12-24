@@ -1,0 +1,3 @@
+import { mount } from '../games/battleship';
+import '../engine/ui.css';
+mount(document.getElementById('app')!, true);

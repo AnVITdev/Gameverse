@@ -1,5 +1,5 @@
 import './style.css';
-import { BADGES } from '../engine/core';
+import { BADGES, store, seedForDate } from '../engine/core';
 import { GAMES, GENRES, GAME_BY_ID, coverOf, downloadOf, genreLabel, type GameMeta } from '../registry';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
@@ -89,7 +89,7 @@ function initRecent() {
     .join('');
 }
 
-interface StatsData { totalPlays?: number; high?: Record<string, number>; stars?: number; badges?: string[]; plays?: Record<string, number>; streak?: number; }
+interface StatsData { totalPlays?: number; high?: Record<string, number>; stars?: number; badges?: string[]; plays?: Record<string, number>; streak?: number; dailyDone?: string; }
 function readStats(): StatsData | null {
   try {
     const raw = localStorage.getItem('gv:stats');
@@ -121,6 +121,42 @@ function initStats() {
   } catch {
     /* ignore bad data */
   }
+}
+
+function initDaily() {
+  const box = document.getElementById('daily');
+  if (!box) return;
+  const seed = seedForDate();
+  const now = new Date();
+  const dayTxt = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const s = readStats();
+  const doneToday = s?.dailyDone === todayKey;
+  const items = [
+    { id: '2048', icon: '🔢', note: 'Bàn 4×4 giống nhau cho mọi người' },
+    { id: 'snake', icon: '🐍', note: 'Cùng bản đồ, cùng vị trí mồi' },
+    { id: 'sudoku', icon: '🧩', note: 'Cùng một đề 9×9 hôm nay' },
+  ];
+  const cards = items
+    .map((it) => {
+      const g = GAME_BY_ID[it.id];
+      if (!g) return '';
+      const best = store.get<number>(`${it.id}:daily:${seed}`, 0);
+      return `<a class="daily-card" href="${g.href}">
+        <span class="d-ico">${it.icon}</span>
+        <span class="d-txt"><strong>${esc(g.title)}</strong><small>${esc(it.note)}</small></span>
+        <span class="d-best">${best > 0 ? `🏆 ${best.toLocaleString('vi-VN')}` : 'Chưa chơi'}</span>
+        <span class="d-play">▶ Chơi</span>
+      </a>`;
+    })
+    .join('');
+  box.innerHTML =
+    `<div class="daily-head"><span class="daily-title">📅 Thử thách hôm nay <small>${esc(dayTxt)}</small></span>` +
+    (doneToday
+      ? '<span class="daily-done">✅ Đã hoàn thành hôm nay</span>'
+      : '<span class="daily-tip">Mở game, bấm “📅 Thử thách hôm nay” để vào bàn chung</span>') +
+    `</div><div class="daily-cards">${cards}</div>`;
+  box.hidden = false;
 }
 
 function initCardBests() {
@@ -260,5 +296,6 @@ initCounts();
 initRandom();
 initRecent();
 initStats();
+initDaily();
 initCardBests();
 initFilters();

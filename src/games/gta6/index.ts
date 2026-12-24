@@ -44,9 +44,25 @@ const BTN_D: Rect = { x: 84, y: 648, w: 68, h: 46 };
 const BTN_F: Rect = { x: W - 158, y: H - 168, w: 116, h: 116 };
 const BTN_J: Rect = { x: W - 270, y: H - 96, w: 68, h: 68 };
 const BTN_HB: Rect = { x: W - 270, y: H - 176, w: 68, h: 68 };
+const BTN_CAM: Rect = { x: W - 158, y: 246, w: 68, h: 56 };
 const TOUCH_BTNS: { r: Rect; icon: string }[] = [
   { r: BTN_U, icon: '▲' }, { r: BTN_L, icon: '◀' }, { r: BTN_R, icon: '▶' }, { r: BTN_D, icon: '▼' },
-  { r: BTN_F, icon: '🚗' }, { r: BTN_J, icon: '🔫' }, { r: BTN_HB, icon: '🅿' },
+  { r: BTN_F, icon: '🚗' }, { r: BTN_J, icon: '🔫' }, { r: BTN_HB, icon: '🅿' }, { r: BTN_CAM, icon: '🎥' },
+];
+
+/** Các góc quay: đổi bằng phím C (hoặc nút 🎥 trên cảm ứng). */
+interface CamMode {
+  name: string; icon: string;
+  sDrive: number; sFoot: number;
+  gyDrive: number; gyFoot: number;
+  biasDrive: number; biasFoot: number;
+  yawLag: number;
+}
+const CAM_MODES: CamMode[] = [
+  { name: 'THỨ BA', icon: '🎥', sDrive: 0.92, sFoot: 1.12, gyDrive: H * 0.62, gyFoot: H * 0.58, biasDrive: 130, biasFoot: 56, yawLag: 4.2 },
+  { name: 'NÓC XE', icon: '🏎️', sDrive: 1.42, sFoot: 1.46, gyDrive: H * 0.67, gyFoot: H * 0.63, biasDrive: 40, biasFoot: 26, yawLag: 6.5 },
+  { name: 'ĐIỆN ẢNH', icon: '🎬', sDrive: 0.76, sFoot: 0.84, gyDrive: H * 0.54, gyFoot: H * 0.52, biasDrive: 200, biasFoot: 86, yawLag: 1.5 },
+  { name: 'TOÀN CẢNH', icon: '🌆', sDrive: 0.60, sFoot: 0.68, gyDrive: H * 0.56, gyFoot: H * 0.54, biasDrive: 170, biasFoot: 74, yawLag: 2.8 },
 ];
 
 type Phase = 'menu' | 'play' | 'pause' | 'over';
@@ -73,9 +89,10 @@ export function mount(host: HTMLElement, standalone = false) {
     s: newCity() as CityState,
     best: store.get<number>(BEST_KEY, 0),
     cam: { x: 340, y: 250, yaw: 0, s: 0.92, gy: H * 0.62 } as Cam,
+    camMode: 0,
     dist: -1,
     floats: [] as FloatTxt[],
-    shake: 0, endT: 0, banner: '', bannerT: 0, sirenT: 0, beepT: 0, menuT: 0,
+    shake: 0, hitStop: 0, heartT: 0, endT: 0, banner: '', bannerT: 0, sirenT: 0, beepT: 0, menuT: 0,
     newBest: false, score: 0,
   };
 
@@ -86,15 +103,16 @@ export function mount(host: HTMLElement, standalone = false) {
   /** Camera đặt trước nhân vật theo hướng nhìn, có độ trễ nhìn trước khi chạy nhanh. */
   function camTarget(): { x: number; y: number; s: number; gy: number } {
     const s = g.s;
+    const m = CAM_MODES[g.camMode];
     const driving = s.car.occupied && !s.car.dead;
     const px = driving ? s.car.x : s.player.x;
     const py = driving ? s.car.y : s.player.y;
-    const bias = driving ? 120 + carSpeed(s.car) * 0.1 : 56;
+    const bias = driving ? m.biasDrive + carSpeed(s.car) * 0.1 : m.biasFoot;
     return {
       x: clamp(px + Math.cos(g.cam.yaw) * bias, 40, CITY - 40),
       y: clamp(py + Math.sin(g.cam.yaw) * bias, 40, CITY - 40),
-      s: driving ? 0.92 : 1.12,
-      gy: driving ? H * 0.62 : H * 0.58,
+      s: driving ? m.sDrive : m.sFoot,
+      gy: driving ? m.gyDrive : m.gyFoot,
     };
   }
 
@@ -142,23 +160,27 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     if (ev.hitCop) sfx.tone(880, 0.05, 'square', 0.1);
     if (ev.killedCop) {
+      g.hitStop = Math.max(g.hitStop, 0.05);
       sfx.tone(520, 0.1, 'triangle', 0.14);
       sfx.tone(260, 0.2, 'triangle', 0.12, undefined, 0.08);
       float(p.x, p.y - 40, 'HẠ GỤC!', '#ffd166', 22);
       parts.burst(p.x + Math.cos(p.ang) * 60, p.y + Math.sin(p.ang) * 60, 14, { colors: ['#7dd3fc', '#fff'], speed: 180, size: 4, life: 0.5 });
     }
     if (ev.pedHit) {
+      g.hitStop = Math.max(g.hitStop, 0.08);
       sfx.tone(140, 0.12, 'sawtooth', 0.18, 70);
       sfx.noise(0.12, 0.2, 600, 0.7);
       g.shake = Math.max(g.shake, 0.4);
     }
     if (ev.crash) {
+      g.hitStop = Math.max(g.hitStop, 0.12);
       sfx.noise(0.22, 0.3, 500, 0.6);
       sfx.tone(120, 0.15, 'square', 0.14, 60);
       g.shake = Math.max(g.shake, 0.6);
       parts.burst(s.car.x, s.car.y, 10, { colors: ['#ffd166', '#fff', '#ff8a3d'], speed: 160, size: 3.5, life: 0.4 });
     }
     if (ev.explode) {
+      g.hitStop = Math.max(g.hitStop, 0.2);
       sfx.noise(0.5, 0.4, 300, 0.5);
       sfx.tone(80, 0.5, 'sawtooth', 0.2, 30);
       g.shake = 1.2;
@@ -196,6 +218,7 @@ export function mount(host: HTMLElement, standalone = false) {
       float(p.x, p.y - 44, '↓ MẤT DẤU', '#9fd6ff', 18);
     }
     if (ev.hurt) {
+      g.hitStop = Math.max(g.hitStop, 0.06);
       sfx.noise(0.08, 0.26, 900, 1);
       sfx.tone(160, 0.1, 'sawtooth', 0.14, 80);
       g.shake = Math.max(g.shake, 0.45);
@@ -225,6 +248,16 @@ export function mount(host: HTMLElement, standalone = false) {
     let fire = k.has('j');
     let handbrake = k.has(' ') || k.has('Shift');
     const ptr = st.ptr;
+    // đổi góc quay: phím C/V hoặc chạm nút 🎥
+    let camCycle = st.pressed.has('c') || st.pressed.has('v');
+    if (touch) for (const cl of st.clicks) if (inRect(BTN_CAM, cl.x, cl.y)) camCycle = true;
+    if (camCycle) {
+      g.camMode = (g.camMode + 1) % CAM_MODES.length;
+      const m = CAM_MODES[g.camMode];
+      g.banner = `${m.icon} GÓC QUAY: ${m.name}`;
+      g.bannerT = 1.4;
+      sfx.tone(560, 0.06, 'triangle', 0.09);
+    }
     if (touch && ptr.down) {
       if (inRect(BTN_U, ptr.x, ptr.y)) iy += 1;
       if (inRect(BTN_D, ptr.x, ptr.y)) iy -= 1;
@@ -250,8 +283,9 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
     const inp: StepIn = { dx: clamp(dx, -1, 1), dy: clamp(dy, -1, 1), aim, fire, enterCar, handbrake };
-    const ev = stepCity(s, inp, dt, Math.random);
-    handleEvents(ev);
+    let ev: StepEvents | null = null;
+    if (g.hitStop <= 0) ev = stepCity(s, inp, dt, Math.random);
+    if (ev) handleEvents(ev);
     // còi hú + tiếng đếm giờ nhiệm vụ
     if (s.wanted > 0) {
       g.sirenT -= dt;
@@ -270,7 +304,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const yawT = carSpeed(c) > 90 ? Math.atan2(c.vy, c.vx) : c.ang;
       let d = yawT - g.cam.yaw;
       d = Math.atan2(Math.sin(d), Math.cos(d));
-      g.cam.yaw += d * Math.min(1, dt * 4.2);
+      g.cam.yaw += d * Math.min(1, dt * CAM_MODES[g.camMode].yawLag);
     }
     const ct = camTarget();
     const kk = Math.min(1, dt * 6);
@@ -279,6 +313,11 @@ export function mount(host: HTMLElement, standalone = false) {
     g.cam.s += (ct.s - g.cam.s) * kk;
     g.cam.gy += (ct.gy - g.cam.gy) * kk;
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 2);
+    const _hp = s.player.hp;
+    if (_hp > 0 && _hp < 35) {
+      g.heartT -= dt;
+      if (g.heartT <= 0) { g.heartT = 0.75; sfx.tone(90, 0.08, 'sine', 0.08, 70); }
+    } else g.heartT = 0;
     // sang khu vực mới → hiện tên vùng
     const nd = districtAt(c.occupied ? c.x : s.player.x, c.occupied ? c.y : s.player.y);
     if (nd !== g.dist) {
@@ -288,7 +327,8 @@ export function mount(host: HTMLElement, standalone = false) {
         g.bannerT = 1.9;
       }
     }
-    if (s.over) finish();
+    if (g.hitStop <= 0 && s.over) finish();
+    if (g.hitStop > 0) g.hitStop = Math.max(0, g.hitStop - dt);
   }
 
   const stop = runLoop((dt, t) => {
@@ -537,10 +577,20 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
+    // --- góc quay hiện tại ---
+    const cm = CAM_MODES[g.camMode];
+    glass(ctx, W / 2 - 150, 16, 300, 40, 12, { border: 'rgba(127,227,255,.34)', fill: 'rgba(10,14,30,.82)', shadow: 8 });
+    ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#cfefff';
+    ctx.fillText(`${cm.icon} ${cm.name} · C đổi góc quay`, W / 2, 37);
+    ctx.textBaseline = 'alphabetic';
+
     // --- gợi ý phím ---
     const hint = c.occupied
-      ? 'W/S ga & phanh · A/D lái · SPACE phanh tay (drift) · F xuống xe · P tạm dừng'
-      : 'WASD đi bộ · F lên xe · Chuột/J bắn · P tạm dừng';
+      ? 'W/S ga & phanh · A/D lái · SPACE phanh tay (drift) · F xuống xe · C góc quay · P tạm dừng'
+      : 'WASD đi bộ · F lên xe · Chuột/J bắn · C góc quay · P tạm dừng';
     glass(ctx, W / 2 - 330, H - 46, 660, 34, 12, { fill: 'rgba(8,10,24,.8)', shadow: 8 });
     ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
@@ -575,6 +625,28 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillText(b.icon, b.r.x + b.r.w / 2, b.r.y + b.r.h / 2);
         ctx.restore();
       }
+    }
+    // viền góc màn hình nhấp nháy xanh-đỏ khi truy nã
+    if (s.wanted > 0) {
+      const blink = Math.sin(t * 7) > 0;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const corners = [
+        { x: 0, y: 0, c1: blink ? '60,130,255' : '255,60,70', c2: blink ? '255,60,70' : '60,130,255' },
+        { x: W, y: 0, c1: blink ? '255,60,70' : '60,130,255', c2: blink ? '60,130,255' : '255,60,70' },
+        { x: 0, y: H, c1: blink ? '255,60,70' : '60,130,255', c2: blink ? '60,130,255' : '255,60,70' },
+        { x: W, y: H, c1: blink ? '60,130,255' : '255,60,70', c2: blink ? '255,60,70' : '60,130,255' },
+      ];
+      for (const cr of corners) {
+        const g1 = ctx.createRadialGradient(cr.x, cr.y, 0, cr.x, cr.y, 230);
+        g1.addColorStop(0, `rgba(${cr.c1},.22)`);
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1;
+        const rx = cr.x === 0 ? 0 : cr.x - 230;
+        const ry = cr.y === 0 ? 0 : cr.y - 230;
+        ctx.fillRect(rx, ry, 230, 230);
+      }
+      ctx.restore();
     }
     ctx.restore();
     void nf;
@@ -631,7 +703,7 @@ export function mount(host: HTMLElement, standalone = false) {
     drawButton(ctx, startBtn, '▶  BẮT ĐẦU CHƠI', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 25, color: ['#c026d3', '#f43f8e'] });
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(190,205,235,.75)';
-    ctx.fillText('Space / Enter để bắt đầu · WASD đi & lái · F lên/xuống xe · Chuột bắn · P tạm dừng', W / 2, 678);
+    ctx.fillText('Space / Enter bắt đầu · WASD đi & lái · F lên/xuống xe · Chuột bắn · C đổi góc quay · P tạm dừng', W / 2, 678);
     ctx.fillStyle = 'rgba(190,205,235,.5)';
     ctx.fillText('Nhấn F ngay khi vào game để lên xe — xe đậu sát bên trái bạn.', W / 2, 702);
     ctx.restore();

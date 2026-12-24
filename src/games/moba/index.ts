@@ -4,6 +4,8 @@ import {
   markPlayed, recordScore, clamp, TAU, fmt,
 } from '../../engine/core';
 import { glass, glowText, vignette, glow } from '../../engine/fx';
+import { Camera25D } from '../../engine/cam25d';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS } from '../../engine/animeChar';
 import {
   MobaState, Unit, Team, ChampKind, CHAMPS, ITEMS, WORLD, RED_BASE, BLUE_BASE,
   newMoba, stepMoba, playerUnit, bases, champs, emptyInput, buyItem,
@@ -34,6 +36,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
   const parts = new Particles();
+  const cam = new Camera25D(W, H, { scaleY: 1, followDamping: 8, lookAheadTime: 0.1 });
 
   type Phase = 'menu' | 'play' | 'pause' | 'over';
   const g = {
@@ -42,6 +45,8 @@ export function mount(host: HTMLElement, standalone = false) {
     s: newMoba(1, 'kiem'),
     cam: { x: 0, y: 0 },
     shake: 0,
+    hitStop: 0,
+    heartT: 0,
     hurt: 0,
     shop: false,
     toast: '',
@@ -59,9 +64,10 @@ export function mount(host: HTMLElement, standalone = false) {
   const againBtn: Rect = { x: W / 2 - 250, y: 540, w: 230, h: 60 };
   const menuBtn: Rect = { x: W / 2 + 20, y: 540, w: 230, h: 60 };
   const pickRects: { kind: ChampKind; r: Rect }[] = [
-    { kind: 'kiem', r: { x: 250, y: 240, w: 240, h: 306 } },
-    { kind: 'phap', r: { x: 520, y: 240, w: 240, h: 306 } },
-    { kind: 'xathu', r: { x: 790, y: 240, w: 240, h: 306 } },
+    { kind: 'kiem', r: { x: 124, y: 240, w: 240, h: 306 } },
+    { kind: 'phap', r: { x: 388, y: 240, w: 240, h: 306 } },
+    { kind: 'xathu', r: { x: 652, y: 240, w: 240, h: 306 } },
+    { kind: 'satthu', r: { x: 916, y: 240, w: 240, h: 306 } },
   ];
   const skillRects: Rect[] = [0, 1, 2, 3].map((i) => ({ x: W / 2 - 150 + i * 78, y: H - 88, w: 64, h: 64 }));
   const shopRects: Rect[] = [0, 1, 2, 3].map((i) => ({ x: W / 2 - 260, y: 240 + i * 62, w: 520, h: 52 }));
@@ -109,7 +115,7 @@ export function mount(host: HTMLElement, standalone = false) {
   }
 
   // ---------- screen <-> world ----------
-  const toWorld = (sx: number, sy: number) => ({ x: sx + g.cam.x, y: sy + g.cam.y });
+  const toWorld = (sx: number, sy: number) => ({ x: sx + cam.x, y: sy + cam.y });
 
   function pointerAim(p: Unit): { x: number; y: number } {
     if (st.ptr.x >= 0 && (st.ptr.down || st.ptr.x < W - 220)) {
@@ -140,8 +146,8 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.noise(0.18, 0.14, 800, 0.8);
           const v = s.units.find((u) => u.id === ev.victim);
           if (v) parts.burst(v.x, v.y, 26, { colors: ['#ffd166', '#ff6b5c', '#fff'], speed: 240, life: 0.7, size: 5 });
-          if (ev.victim === s.playerId) g.hurt = 1;
-          if (ev.killer === s.playerId) toast('Hạ gục đối thủ! +300 vàng', '#ffd166');
+          if (ev.victim === s.playerId) { g.hurt = 1; g.hitStop = Math.max(g.hitStop, 0.08); cam.shake(0.25); }
+          if (ev.killer === s.playerId) { toast('Hạ gục đối thủ! +300 vàng', '#ffd166'); cam.shake(0.15); }
         }
       } else if (ev.type === 'tower') {
         addFeed(ev.msg, ev.team === 1 ? '#7dffb2' : '#ff9d8a');
@@ -149,6 +155,7 @@ export function mount(host: HTMLElement, standalone = false) {
         sfx.tone(180, 0.35, 'sawtooth', 0.16, 70);
         sfx.noise(0.4, 0.2, 240, 0.6);
         g.shake = 1;
+        g.hitStop = Math.max(g.hitStop, 0.12);
       } else if (ev.type === 'camp') {
         if (ev.team === 0) addFeed(ev.msg, '#7dffb2');
       } else if (ev.type === 'level') {
@@ -160,13 +167,14 @@ export function mount(host: HTMLElement, standalone = false) {
           parts.burst(p.x, p.y, 18, { colors: ['#ffe27a', '#fff'], speed: 170, life: 0.7, size: 3 });
         }
       } else if (ev.type === 'base') {
+        g.hitStop = Math.max(g.hitStop, 0.2);
         addFeed(ev.msg, '#fff');
         finish();
       } else if (ev.type === 'skill') {
         if (ev.unit === s.playerId) {
           const sk = CHAMPS[g.pick].skills[ev.slot];
           sfx.tone(ev.slot === 3 ? 300 : 480, ev.slot === 3 ? 0.3 : 0.1, 'sawtooth', 0.11, ev.slot === 3 ? 90 : 220);
-          if (ev.slot === 3) g.shake = Math.max(g.shake, 0.6);
+          if (ev.slot === 3) { g.shake = Math.max(g.shake, 0.6); g.hitStop = Math.max(g.hitStop, 0.08); }
         }
       }
     }
@@ -233,19 +241,31 @@ export function mount(host: HTMLElement, standalone = false) {
           if (!onSkill) moveTo = toWorld(st.ptr.x, st.ptr.y);
         }
         const beforeHp = p.hp;
-        const events = stepMoba(s, dt, { mx, my, aimX: aim.x, aimY: aim.y, cast, moveTo });
-        if (p.hp < beforeHp - 0.5) {
-          g.hurt = Math.min(1, g.hurt + (beforeHp - p.hp) / p.maxHp * 4);
+        let events: any[] = [];
+        if (g.hitStop <= 0) {
+          events = stepMoba(s, dt, { mx, my, aimX: aim.x, aimY: aim.y, cast, moveTo });
+          if (p.hp < beforeHp - 0.5) {
+            g.hurt = Math.min(1, g.hurt + (beforeHp - p.hp) / p.maxHp * 4);
+          }
+          handleEvents();
         }
-        handleEvents();
         for (const ev of events) void ev;
-        // camera
+        // camera dynamic
         const tx = clamp(p.x - W / 2, 0, WORLD - W);
         const ty = clamp(p.y - H / 2, 0, WORLD - H);
-        g.cam.x += (tx - g.cam.x) * Math.min(1, dt * 6);
-        g.cam.y += (ty - g.cam.y) * Math.min(1, dt * 6);
+        cam.follow(tx + W / 2, ty + H / 2, (p as any).vx ?? 0, (p as any).vy ?? 0, dt);
+        const enemiesNear = s.units.filter((u) => u.kind === 'champ' && u.team !== p.team && u.alive && Math.hypot(u.x - p.x, u.y - p.y) < 420).length;
+        const skillActive = s.aoes.length > 0;
+        cam.zoomTo(skillActive || enemiesNear >= 2 ? 1.12 : 1.0, dt);
+        if (g.shake > 0) cam.shake(g.shake * 0.5);
         g.shake = Math.max(0, g.shake - dt * 2.2);
         g.hurt = Math.max(0, g.hurt - dt * 1.6);
+        if (g.hitStop > 0) g.hitStop = Math.max(0, g.hitStop - dt);
+        const _pl = playerUnit(s);
+        if (_pl && _pl.hp > 0 && _pl.hp < _pl.maxHp * 0.35) {
+          g.heartT -= dt;
+          if (g.heartT <= 0) { g.heartT = 0.8; sfx.tone(90, 0.08, 'sine', 0.08, 70); }
+        } else g.heartT = 0;
         if (g.toastT > 0) g.toastT -= dt;
         for (const f of g.feed) f.t -= dt;
         g.feed = g.feed.filter((f) => f.t > 0);
@@ -276,8 +296,12 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     const s = g.s;
     ctx.save();
-    const sh = g.shake > 0 ? 10 * g.shake : 0;
-    ctx.translate((Math.random() - 0.5) * sh - g.cam.x, (Math.random() - 0.5) * sh - g.cam.y);
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(cam.roll);
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-W / 2 - cam.x, -H / 2 - cam.y);
+    const sh = Math.max(g.shake, cam.trauma);
+    if (sh > 0) ctx.translate((Math.random() - 0.5) * 10 * sh + cam.shakeX, (Math.random() - 0.5) * 10 * sh + cam.shakeY);
     drawWorld(t);
     ctx.restore();
     drawHud(t);
@@ -486,25 +510,16 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.arc(u.x, u.y, u.r + 20, 0, TAU);
       ctx.stroke();
       ctx.setLineDash([]);
-      // bóng + thân quái
+      // bóng + thân quái anime
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath();
       ctx.ellipse(u.x + 4, u.y + u.r * 0.75, u.r * 0.9, u.r * 0.4, 0, 0, TAU);
       ctx.fill();
-      const cg = ctx.createRadialGradient(u.x - u.r * 0.3, u.y - u.r * 0.4, 3, u.x, u.y, u.r * 1.1);
-      cg.addColorStop(0, u.buff ? '#9a6ae8' : '#b07a40');
-      cg.addColorStop(1, u.buff ? '#3d1f68' : '#4a2c12');
-      ctx.fillStyle = cg;
-      ctx.beginPath();
-      ctx.arc(u.x, u.y, u.r, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = u.buff ? '#c79bff' : '#ffc46b';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.font = '26px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(u.buff ? '🐉' : '🐗', u.x, u.y + 1);
+      const campSpec = ANIME_PRESETS.find((p) => p.id === 'arcade-monster')!;
+      ctx.save();
+      if (u.buff) { ctx.shadowColor = '#c79bff'; ctx.shadowBlur = 18; }
+      drawAnimeChar(ctx, campSpec, u.x, u.y, u.r * 2.4, { pose: 'idle', facing: 'right', t, cache: false });
+      ctx.restore();
       ctx.restore();
       drawHpBar(u.x, u.y - u.r - 22, 52, 6, u.hp / u.maxHp, u.buff ? '#c79bff' : '#ffc46b');
     }
@@ -690,26 +705,9 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.beginPath();
       ctx.ellipse(u.x + 2, u.y + u.r * 0.8, u.r * 0.95, u.r * 0.45, 0, 0, TAU);
       ctx.fill();
-      const mg = ctx.createRadialGradient(u.x - u.r * 0.35, u.y - u.r * 0.4, 1, u.x, u.y, u.r * 1.15);
-      mg.addColorStop(0, TEAM_LIGHT[u.team]);
-      mg.addColorStop(0.55, col);
-      mg.addColorStop(1, TEAM_DARK[u.team]);
-      ctx.fillStyle = mg;
-      ctx.beginPath();
-      ctx.arc(u.x, u.y, u.r, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,.55)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.8)';
-      ctx.beginPath();
-      ctx.arc(u.x - 3, u.y - 3, 3.2, 0, TAU);
-      ctx.fill();
-      // nón sắt nhỏ chỉ hướng
-      ctx.fillStyle = 'rgba(255,255,255,.28)';
-      ctx.beginPath();
-      ctx.arc(u.x, u.y, u.r * 0.55, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.fill();
+      const baseMinion = ANIME_PRESETS.find((p) => p.id === 'pubg-soldier')!;
+      const minionSpec = { ...baseMinion, id: 'moba-minion-' + u.team, colors: { ...baseMinion.colors, outfit: col, outfit2: TEAM_DARK[u.team], accent: TEAM_LIGHT[u.team] } };
+      drawAnimeChar(ctx, minionSpec, u.x, u.y, u.r * 2.2, { pose: 'run', facing: u.team === 0 ? 'right' : 'left', t, cache: false });
       ctx.restore();
       drawHpBar(u.x, u.y - u.r - 11, 30, 4, u.hp / u.maxHp, col);
     }
@@ -736,26 +734,20 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.arc(u.x, u.y, u.r + 11, 0, TAU);
         ctx.stroke();
       }
-      // bóng đổ + thân tướng có gradient màu đội
+      // bóng đổ
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath();
       ctx.ellipse(u.x + 3, u.y + u.r * 0.82, u.r * 0.95, u.r * 0.42, 0, 0, TAU);
       ctx.fill();
-      const cg2 = ctx.createRadialGradient(u.x - u.r * 0.35, u.y - u.r * 0.4, 2, u.x, u.y, u.r * 1.15);
-      cg2.addColorStop(0, TEAM_LIGHT[u.team]);
-      cg2.addColorStop(0.5, TEAM_COL[u.team]);
-      cg2.addColorStop(1, TEAM_DARK[u.team]);
-      ctx.fillStyle = cg2;
-      ctx.beginPath();
-      ctx.arc(u.x, u.y, u.r, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(8,12,24,.75)';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.font = `${isPlayer ? 26 : 22}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(def.emoji, u.x, u.y + 1);
+      // nhân vật anime
+      const champPresetId = u.champ === 'kiem' ? 'moba-fighter' : u.champ === 'phap' ? 'moba-mage' : u.champ === 'xathu' ? 'moba-archer' : 'moba-assassin';
+      const champSpec = ANIME_PRESETS.find((p) => p.id === champPresetId)!;
+      // tô màu đội cho outfit
+      const ccols = champSpec.colors!;
+      const teamSpec = { ...champSpec, id: champSpec.id + '-' + u.team, colors: { ...ccols, outfit: isPlayer ? ccols.outfit : (u.team === 0 ? '#b84040' : ccols.outfit), outfit2: isPlayer ? ccols.outfit2 : (u.team === 0 ? '#5a1a1a' : ccols.outfit2) } };
+      const pose = (u as any).casting ? 'attack' : 'idle';
+      const facing = (u.faceX ?? 1) >= 0 ? 'right' : 'left';
+      drawAnimeChar(ctx, teamSpec, u.x, u.y, u.r * 2.2, { pose, facing, t, cache: false });
       if (u.buffT && u.buffT > 0) {
         ctx.fillStyle = '#c79bff';
         ctx.beginPath();
@@ -860,6 +852,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (p) {
       glass(ctx, 18, H - 104, 300, 88, 16, { top: 'rgba(24,34,72,.92)', fill: 'rgba(10,14,34,.92)', bottom: 'rgba(6,8,20,.94)' });
       const def = CHAMPS[p.champ!];
+      const portraitSpec = ANIME_PRESETS.find((pp) => pp.id === (p.champ === 'kiem' ? 'moba-fighter' : p.champ === 'phap' ? 'moba-mage' : p.champ === 'xathu' ? 'moba-archer' : 'moba-assassin'))!;
       ctx.save();
       ctx.fillStyle = '#1c2a4a';
       ctx.beginPath();
@@ -868,11 +861,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.strokeStyle = '#ffe27a';
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.font = '28px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(def.emoji, 56, H - 58);
       ctx.restore();
+      drawAnimePortrait(ctx, portraitSpec, 56, H - 60, 44, { t: _t });
       glowText(ctx, `${def.name} · Lv.${p.lvl}`, 92, H - 86, { size: 14, color: '#fff', align: 'left' });
       drawHpBar(92 + 100, H - 68, 200, 12, p.hp / p.maxHp, '#7dffb2');
       drawHpBar(92 + 100, H - 49, 200, 8, (p.mp ?? 0) / (p.maxMp ?? 1), '#4de2ff');
@@ -1083,7 +1073,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
 
     glowText(ctx, '⚔️ GAMEVERSE MOBA', W / 2, 112, { size: 54, color: '#fff', glow: 'rgba(120,160,255,.8)' });
-    glowText(ctx, '3 đường · trụ · lính · rừng · 3 tướng Q/W/E/R · 3v3', W / 2, 158, { size: 18, color: '#b9c8ff', weight: 600 });
+    glowText(ctx, '3 đường · trụ · lính · rừng · 4 tướng Q/W/E/R · 3v3', W / 2, 158, { size: 18, color: '#b9c8ff', weight: 600 });
     glowText(ctx, 'Chọn tướng của bạn', W / 2, 228, { size: 20, color: '#ffe27a', weight: 800 });
 
     for (const pr of pickRects) {
@@ -1097,7 +1087,7 @@ export function mount(host: HTMLElement, standalone = false) {
         glow: sel ? 'rgba(255,210,90,.5)' : undefined,
       });
       const cy = r.y + (sel ? -8 : 0);
-      glow(ctx, r.x + r.w / 2, cy + 74, 80, pr.kind === 'kiem' ? '255,122,89' : pr.kind === 'phap' ? '157,107,255' : '77,226,255', 0.35);
+      glow(ctx, r.x + r.w / 2, cy + 74, 80, pr.kind === 'kiem' ? '255,122,89' : pr.kind === 'phap' ? '157,107,255' : pr.kind === 'xathu' ? '77,226,255' : '255,209,102', 0.35);
       ctx.save();
       ctx.font = '64px system-ui, sans-serif';
       ctx.textAlign = 'center';

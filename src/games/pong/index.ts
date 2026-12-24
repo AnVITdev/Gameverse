@@ -5,7 +5,7 @@ import {
 } from '../../engine/core';
 import {
   FIELD_W, FIELD_H, BALL_R, PADDLE_W, PADDLE_H, PADDLE_X, WIN_SCORE,
-  PongState, newPong, stepPong, aiDir, keyDir, ballSpeed,
+  PongState, newPong, stepPong, aiDir, keyDir, ballSpeed, AI_LEVELS, aiParams, type AiLevel,
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
@@ -27,6 +27,7 @@ export function mount(host: HTMLElement, standalone = false) {
     phase: 'menu' as Phase,
     p: newPong(1),
     twoP: false,
+    level: store.get<AiLevel>('pong:level', 'normal'),
     paused: false,
     serveT: 0,
     trail: [] as { x: number; y: number }[],
@@ -43,6 +44,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const twoBtn: Rect = { x: W / 2 + 20, y: 392, w: 250, h: 64 };
   const againBtn: Rect = { x: W / 2 - 240, y: 532, w: 220, h: 58 };
   const menuBtn: Rect = { x: W / 2 + 20, y: 532, w: 220, h: 58 };
+  const levelBtn = (i: number): Rect => ({ x: W / 2 - 231 + i * 160, y: 344, w: 144, h: 38 });
 
   function start(twoP: boolean) {
     g.twoP = twoP;
@@ -95,9 +97,10 @@ export function mount(host: HTMLElement, standalone = false) {
         if (Math.abs(diff) < 4 || d1 !== 0) g.ptrTarget = null;
         else d1 = diff > 0 ? 1 : -1;
       }
-      const d2 = g.twoP ? keyDir(st.keys, ['ArrowUp'], ['ArrowDown']) : aiDir(p, 'right');
+      const ap = aiParams(g.level);
+      const d2 = g.twoP ? keyDir(st.keys, ['ArrowUp'], ['ArrowDown']) : aiDir(p, 'right', Math.random, ap.err);
       const before = p.serveT;
-      const ev = stepPong(p, dt, d1, d2);
+      const ev = stepPong(p, dt, d1, d2, Math.random, ap.speed);
       if (before > 0 && p.serveT <= 0) sfx.tone(440, 0.07, 'sine', 0.1);
       if (ev.wall) {
         sfx.tone(300, 0.04, 'square', 0.07);
@@ -144,6 +147,16 @@ export function mount(host: HTMLElement, standalone = false) {
       if (g.phase === 'menu') {
         if (inRect(oneBtn, c.x, c.y)) start(false);
         else if (inRect(twoBtn, c.x, c.y)) start(true);
+        else {
+          for (let i = 0; i < AI_LEVELS.length; i++) {
+            if (inRect(levelBtn(i), c.x, c.y)) {
+              g.level = AI_LEVELS[i].id;
+              store.set('pong:level', g.level);
+              sfx.unlock();
+              sfx.tone(440 + i * 90, 0.06, 'triangle', 0.1);
+            }
+          }
+        }
       } else if (g.phase === 'pause') {
         g.phase = 'play';
       } else if (g.phase === 'over') {
@@ -329,7 +342,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText('Chế độ 2 người: người 1 dùng W/S, người 2 dùng ↑/↓', W / 2, 288);
     ctx.fillStyle = '#7fd0ff';
     ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`🏆 Đã thắng máy: ${g.wins} ván   ·   🔥 Kỷ lục chuỗi đỡ: ${g.bestRally}`, W / 2, 338);
+    ctx.fillText(`🏆 Đã thắng máy: ${g.wins} ván   ·   🔥 Kỷ lục chuỗi đỡ: ${g.bestRally}`, W / 2, 324);
+    AI_LEVELS.forEach((lv, i) => {
+      drawButton(ctx, levelBtn(i), `🤖 ${lv.label}`, { active: g.level === lv.id, hover: inRect(levelBtn(i), st.ptr.x, st.ptr.y), size: 15, color: ['#2b3a8a', '#4a63e8'] });
+    });
     drawButton(ctx, oneBtn, '🤖 1 người vs Máy', { hover: inRect(oneBtn, st.ptr.x, st.ptr.y), color: ['#0f6fa8', '#2bb8ff'], size: 20 });
     drawButton(ctx, twoBtn, '👥 2 người chơi', { hover: inRect(twoBtn, st.ptr.x, st.ptr.y), color: ['#a8431f', '#ff8a4c'], size: 20 });
     ctx.fillStyle = '#6f84b5';

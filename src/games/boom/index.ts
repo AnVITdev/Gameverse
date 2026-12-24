@@ -9,6 +9,7 @@ import {
   ArenaId, ARENAS, ARENA_NAMES,
 } from './logic';
 import { drawScene, glass, glow, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
 import { postFX } from '../../engine/gl';
 import { BG } from './bg';
 
@@ -42,6 +43,7 @@ export function mount(host: HTMLElement, standalone = false) {
     showRules: false,
     epoch: 0,
     time: 0,
+    heartT: 0,
   };
   const timers: { t: number; fn: () => void; ep: number }[] = [];
   const schedule = (sec: number, fn: () => void) => timers.push({ t: sec, fn, ep: g.epoch });
@@ -417,6 +419,11 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     if (g.phase !== 'play') return;
     g.time += dt;
+    const playerEnt = g.ents[0];
+    if (playerEnt && playerEnt.lives <= 1 && playerEnt.alive) {
+      g.heartT -= dt;
+      if (g.heartT <= 0) { g.heartT = 0.9; sfx.tone(90, 0.08, 'sine', 0.1, 70); }
+    } else g.heartT = 0;
     updateEnts(dt);
     // bombs
     for (const b of g.bombs) {
@@ -582,29 +589,13 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.beginPath();
       ctx.ellipse(cx, cy + 15, 15, 6, 0, 0, TAU);
       ctx.fill();
-      // body
+      // body anime
       const by2 = cy - bob;
-      const bg = ctx.createRadialGradient(cx - 6, by2 - 8, 2, cx, by2, 19);
-      bg.addColorStop(0, '#ffffff');
-      bg.addColorStop(0.22, COLORS[e.id]);
-      bg.addColorStop(1, COLORS_D[e.id]);
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.ellipse(cx, by2, 15, 17, 0, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.55)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      // visor
-      const vx = DIRS[e.dir][0] * 4, vy = DIRS[e.dir][1] * 3 - 2;
-      rr(ctx, cx - 10 + vx, by2 - 9 + vy, 20, 10, 5);
-      ctx.fillStyle = '#101528';
-      ctx.fill();
-      ctx.fillStyle = '#eaf3ff';
-      ctx.beginPath();
-      ctx.arc(cx - 4 + vx + DIRS[e.dir][0] * 2, by2 - 4 + vy + DIRS[e.dir][1] * 1.5, 2.3, 0, TAU);
-      ctx.arc(cx + 4 + vx + DIRS[e.dir][0] * 2, by2 - 4 + vy + DIRS[e.dir][1] * 1.5, 2.3, 0, TAU);
-      ctx.fill();
+      const boomSpec = ANIME_PRESETS.find((pp) => pp.id === 'arcade-monster')!;
+      ctx.save();
+      if (e.invuln > 0 && (t*12)%2==0) ctx.globalAlpha = 0.45;
+      drawAnimeChar(ctx, boomSpec, cx, by2, 30, { pose: 'idle', facing: DIRS[e.dir][0] >= 0 ? 'right' : 'left', t, cache: false });
+      ctx.restore();
       // shield ring
       if (e.shield) {
         ctx.strokeStyle = `rgba(140, 215, 255, ${0.6 + 0.3 * Math.sin(t * 6)})`;

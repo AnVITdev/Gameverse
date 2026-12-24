@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   newMoba, stepMoba, castSkill, buyItem, applyDamage, playerUnit, bases, towers, champs,
-  pointAt, buildLanes, emptyInput, ITEMS, WORLD, RED_BASE, BLUE_BASE,
+  pointAt, buildLanes, emptyInput, ITEMS, WORLD, RED_BASE, BLUE_BASE, CHAMPS, ALL_KINDS,
 } from '../src/games/moba/logic';
 
 describe('moba — bản đồ & khởi tạo', () => {
@@ -77,6 +77,37 @@ describe('moba — kỹ năng & hồi chiêu', () => {
     stepMoba(s, 0.05, null);
     for (let i = 0; i < 39; i++) stepMoba(s, 0.05, null);
     expect(p.skills![2]).toBeLessThan(cd);
+  });
+
+  it('Sát Thủ (tướng thứ 4): Q lao tới gây sát thương, E hồi máu + tăng tốc, W bắn phi tiêu xuyên', () => {
+    expect(ALL_KINDS).toHaveLength(4);
+    expect(CHAMPS.satthu.skills).toHaveLength(4);
+    expect(Object.keys(CHAMPS).sort()).toEqual([...ALL_KINDS].sort());
+    const s = newMoba(13, 'satthu');
+    const p = playerUnit(s);
+    expect(p.champ).toBe('satthu');
+    p.mp = 999;
+    const enemy = champs(s, 1)[0];
+    enemy.x = p.x + 60;
+    enemy.y = p.y;
+    const hp0 = enemy.hp;
+    // Q: Ám Ảnh
+    expect(castSkill(s, p, 0, enemy.x, enemy.y)).toBe(true);
+    expect(enemy.hp).toBeLessThan(hp0);
+    // E: Ẩn Thân hồi máu + tăng tốc
+    p.hp = 100;
+    const before = p.hp;
+    expect(castSkill(s, p, 2, p.x + 10, p.y)).toBe(true);
+    expect(p.hp).toBeGreaterThan(before);
+    expect(p.speedT).toBeGreaterThan(0);
+    // W: Phi Tiêu tạo đạn xuyên
+    const nProj = s.projectiles.length;
+    p.skills![1] = 0;
+    expect(castSkill(s, p, 1, enemy.x, enemy.y)).toBe(true);
+    expect(s.projectiles.length).toBe(nProj + 1);
+    expect(s.projectiles[s.projectiles.length - 1].pierce).toBe(true);
+    // chọn Sát Thủ thì đồng đội không trùng tướng
+    expect(s.units.filter((u) => u.kind === 'champ' && u.team === 0 && u.champ === 'satthu')).toHaveLength(1);
   });
 
   it('Pháp Sư R tạo thiên thạch gây sát thương vùng', () => {

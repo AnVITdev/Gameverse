@@ -6,8 +6,10 @@ import {
 } from '../../engine/core';
 import {
   W, H, TS, COLS, ROWS, WW, WH, Z, VW, VH, ORTH, TILE, genMaze, bfs, bfsPath, angDiff, Sigil, Bat, CHARM_TIME, slowFactor, tickSlow,
+  MAX_FLOORS, floorSpeedScale, nextFloorBattery, winScore,
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, vignette } from '../../engine/fx';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
 import { postFX } from '../../engine/gl';
 import { BG } from './bg';
 
@@ -65,6 +67,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ent: { x: 0, y: 0, path: [] as [number, number][], pi: 0, repath: 0, alertT: 0, wander: null as [number, number] | null, anim: 0 },
     fear: 0,
     sigilsGot: 0,
+    floor: 1,
     time: 0,
     camX: 0,
     camY: 0,
@@ -75,6 +78,7 @@ export function mount(host: HTMLElement, standalone = false) {
     whisperCd: 0,
     noiseT: 0,
     beatT: 0,
+    battBeepT: 0,
     stepT: 0,
     toast: '',
     toastT: 0,
@@ -237,9 +241,11 @@ export function mount(host: HTMLElement, standalone = false) {
     return cv;
   }
 
-  function newGame() {
+  function newGame(nextFloor = false) {
     g.epoch++;
     timers.length = 0;
+    if (!nextFloor) g.floor = 1;
+    const keptBattery = nextFloor ? nextFloorBattery(g.player.battery) : 100;
     g.grid = genMaze();
     g.floors = [];
     for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) if (g.grid[y * COLS + x] === 0) g.floors.push([x, y]);
@@ -307,11 +313,11 @@ export function mount(host: HTMLElement, standalone = false) {
         break;
       }
     }
-    g.player = { x: (start[0] + 0.5) * TS, y: (start[1] + 0.5) * TS, dir: face, stamina: 100, battery: 100 };
+    g.player = { x: (start[0] + 0.5) * TS, y: (start[1] + 0.5) * TS, dir: face, stamina: 100, battery: keptBattery };
     g.fear = 0;
     g.sigilsGot = 0;
     g.slowT = 0;
-    g.time = 0;
+    if (!nextFloor) g.time = 0;
     g.shake = 0;
     g.scareT = 0;
     g.whisper.t = 0;
@@ -329,7 +335,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.camX = clamp(g.player.x - VW / 2, 0, WW - VW);
     g.camY = clamp(g.player.y - VH / 2, 0, WH - VH);
     g.world = buildWorld();
-    toast('Tìm 3 Ấn để mở cửa thoát. Đừng để Nó chạm vào bạn.', 4.5);
+    if (!nextFloor) toast('Tìm 3 Ấn để mở cửa thoát. Đừng để Nó chạm vào bạn.', 4.5);
   }
 
   function toast(s: string, dur = 2.4) {
@@ -365,7 +371,7 @@ export function mount(host: HTMLElement, standalone = false) {
       });
     } else {
       g.phase = 'lose';
-      recordScore('horror', 50 + g.sigilsGot * 100);
+      recordScore('horror', 50 + g.sigilsGot * 100 + (g.floor - 1) * 150);
       sfx.noise(0.6, 0.3, 500, 0.8);
       sfx.tone(200, 0.6, 'sine', 0.2, 70);
     }
@@ -373,7 +379,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function win() {
     g.phase = 'win';
-    recordScore('horror', 1000);
+    recordScore('horror', winScore(g.floor));
     g.epoch++;
     timers.length = 0;
     sfx.drone(false);
@@ -464,6 +470,12 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     // battery
     p.battery = Math.max(0, p.battery - dt * 1.5);
+    g.battBeepT = Math.max(0, g.battBeepT - dt);
+    if (p.battery > 0 && p.battery < 20 && g.battBeepT <= 0) {
+      g.battBeepT = 1.2;
+      sfx.tone(1040, 0.06, 'square', 0.08);
+      sfx.tone(880, 0.06, 'square', 0.06, undefined, 0.1);
+    }
     // camera
     const tx = clamp(p.x - VW / 2, 0, WW - VW), ty = clamp(p.y - VH / 2, 0, WH - VH);
     g.camX += (tx - g.camX) * Math.min(1, dt * 6);
@@ -554,7 +566,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ent.pi = 0;
       }
     }
-    const esp = (ent.alertT > 0 ? 136 + g.sigilsGot * 12 : 58) * (1 + 0.1 * Math.sin(ent.anim * 5)) * slowFactor(g.slowT);
+    const esp = (ent.alertT > 0 ? 136 + g.sigilsGot * 12 : 58) * (1 + 0.1 * Math.sin(ent.anim * 5)) * slowFactor(g.slowT) * floorSpeedScale(g.floor);
     if (ent.pi < ent.path.length) {
       const [tx2, ty2] = ent.path[ent.pi];
       const cx = (tx2 + 0.5) * TS, cy = (ty2 + 0.5) * TS;
@@ -627,6 +639,16 @@ export function mount(host: HTMLElement, standalone = false) {
     // exit
     if (Math.hypot(g.exit.x - p.x, g.exit.y - p.y) < 38) {
       if (g.sigilsGot >= 3) {
+        if (g.floor < MAX_FLOORS) {
+          // qua cửa thoát → xuống tầng sâu hơn: mê cung mới, quái nhanh hơn
+          g.floor++;
+          newGame(true);
+          g.flash = 1;
+          sfx.tone(523, 0.12, 'triangle', 0.16);
+          sfx.tone(659, 0.14, 'triangle', 0.16, undefined, 0.1);
+          toast(`Tầng ${g.floor}/${MAX_FLOORS} — Nó nhanh hơn! Tìm 3 Ấn mới.`, 3.4);
+          return;
+        }
         win();
         return;
       } else if (st.pressed.has('e')) {
@@ -791,57 +813,19 @@ export function mount(host: HTMLElement, standalone = false) {
     const wob = Math.sin(t * 7) * 2;
     ctx.save();
     ctx.translate(ex, ey);
-    ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.beginPath();
-    ctx.ellipse(0, 16, 20, 9, 0, 0, TAU);
-    ctx.fill();
-    // wispy body
-    for (let k = 0; k < 5; k++) {
-      const ox = Math.sin(t * 3 + k * 1.7) * 7;
-      const oy = Math.cos(t * 2.4 + k) * 6;
-      ctx.fillStyle = k === 0 ? '#050508' : 'rgba(6, 6, 12, .85)';
-      ctx.beginPath();
-      ctx.ellipse(ox, -10 + oy - k * 4 + wob, 15 - k * 1.6, 15 - k * 1.2, 0, 0, TAU);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#06060b';
-    ctx.beginPath();
-    ctx.ellipse(0, -16 + wob, 13, 22, 0, 0, TAU);
-    ctx.fill();
+    const monsterSpec = ANIME_PRESETS.find((pp) => pp.id === 'arcade-monster')!;
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    drawAnimeChar(ctx, monsterSpec, 0, 0, 46, { pose: 'idle', facing: 'right', t, cache: false });
+    ctx.restore();
     ctx.restore();
 
     // player
     ctx.save();
     ctx.translate(px, py);
-    ctx.fillStyle = 'rgba(0,0,0,.5)';
-    ctx.beginPath();
-    ctx.ellipse(0, 8, 13, 6, 0, 0, TAU);
-    ctx.fill();
-    ctx.rotate(p.dir);
-    // flashlight beam origin
-    ctx.shadowColor = 'rgba(160, 200, 255, .8)';
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = '#6f9cf0';
-    ctx.beginPath();
-    ctx.arc(0, 0, 13, 0, TAU);
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = 'rgba(230, 240, 255, .85)';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    // arms + torch
-    ctx.fillStyle = '#3d4c74';
-    rr(ctx, 2, -13, 9, 7, 3);
-    ctx.fill();
-    rr(ctx, 2, 6, 9, 7, 3);
-    ctx.fill();
-    ctx.fillStyle = '#ffe9a8';
-    rr(ctx, 11, -4, 9, 8, 2);
-    ctx.fill();
-    ctx.fillStyle = '#f2d3b0';
-    ctx.beginPath();
-    ctx.arc(2, 0, 7.5, 0, TAU);
-    ctx.fill();
+    const playerSpec = ANIME_PRESETS.find((pp) => pp.id === 'gta-civilian')!;
+    drawAnimeChar(ctx, playerSpec, 0, 0, 26, { pose: 'idle', facing: 'right', t, cache: false });
+    ctx.restore();
     ctx.restore();
   }
 
@@ -1115,7 +1099,8 @@ export function mount(host: HTMLElement, standalone = false) {
     // objective
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const obj = g.sigilsGot < 3 ? `Tìm 3 Ấn để mở cửa thoát  ·  ${g.sigilsGot}/3` : 'ĐỦ 3 ẤN — chạy tới cửa thoát!';
+    const floorTag = `Tầng ${g.floor}/${MAX_FLOORS}  ·  `;
+    const obj = floorTag + (g.sigilsGot < 3 ? `Tìm 3 Ấn để mở cửa thoát  ·  ${g.sigilsGot}/3` : 'ĐỦ 3 ẤN — chạy tới cửa thoát!');
     ctx.font = `700 17px 'Be Vietnam Pro', system-ui, sans-serif`;
     const tw = ctx.measureText(obj).width + 36;
     const done = g.sigilsGot >= 3;
@@ -1300,7 +1285,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     const mm = Math.floor(g.time / 60), ss = Math.floor(g.time % 60);
-    ctx.fillText(`Thời gian: ${mm}:${String(ss).padStart(2, '0')}  ·  Ấn đã lấy: ${g.sigilsGot}/3  ·  Pin còn: ${Math.round(g.player.battery)}%`, W / 2, 336);
+    ctx.fillText(`Thời gian: ${mm}:${String(ss).padStart(2, '0')}  ·  Tầng ${g.floor}/${MAX_FLOORS}  ·  Ấn đã lấy: ${g.sigilsGot}/3  ·  Pin còn: ${Math.round(g.player.battery)}%`, W / 2, 336);
     drawButton(ctx, againBtn, won ? '🔁  Chơi lại' : '🔁  Thử lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: won ? ['#7a5a12', '#d8a020'] : ['#7a1d1d', '#d83a3a'], size: 19 });
     drawButton(ctx, menuBtn, '🏠  Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 19 });
     ctx.restore();

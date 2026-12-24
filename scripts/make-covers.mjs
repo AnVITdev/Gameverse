@@ -237,6 +237,116 @@ const covers = {
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(3,8,18,.74) 100%);"></div>
     </body>`;
   })(),
+
+  mecung: (() => {
+    const rows = [
+      '###################', '#........#........#', '#o##.###.#.###.##o#', '#.................#',
+      '#.##.#.#####.#.##.#', '#....#...#...#....#', '####.###.#.###.####', '####.#.......#.####',
+      '#.................#', '#o..#.........#..o#', '####.#.#####.#.####',
+    ];
+    const cell = 30, ox = 54, oy = 96;
+    const parts = [];
+    rows.forEach((r, y) => [...r].forEach((c, x) => {
+      const l = ox + x * cell, t = oy + y * cell;
+      if (c === '#') parts.push(`<div style="position:absolute;left:${l}px;top:${t}px;width:${cell - 3}px;height:${cell - 3}px;border-radius:6px;background:linear-gradient(180deg,#2c4bd6,#101d64);border:1px solid rgba(140,170,255,.55);"></div>`);
+      else if (c === '.') parts.push(`<div style="position:absolute;left:${l + 12}px;top:${t + 12}px;width:6px;height:6px;border-radius:50%;background:#ffe9b8;"></div>`);
+      else if (c === 'o') parts.push(`<div style="position:absolute;left:${l + 7}px;top:${t + 7}px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe0,#ffd166 55%,#ff9a1f);box-shadow:0 0 18px #ffd166;"></div>`);
+    }));
+    const ghost = (x, y, c, flip) => `<div style="position:absolute;left:${x}px;top:${y}px;width:84px;height:92px;border-radius:42px 42px 16px 16px;background:radial-gradient(circle at 34% 26%,#ffffff55,${c} 46%,${c});box-shadow:0 0 38px ${c}aa,0 10px 22px rgba(0,0,0,.5);"><div style="position:absolute;left:18px;top:28px;width:20px;height:24px;border-radius:50%;background:#fff;"><div style="position:absolute;left:${flip ? 3 : 8}px;top:7px;width:10px;height:12px;border-radius:50%;background:#1b2bb0;"></div></div><div style="position:absolute;left:46px;top:28px;width:20px;height:24px;border-radius:50%;background:#fff;"><div style="position:absolute;left:${flip ? 3 : 8}px;top:7px;width:10px;height:12px;border-radius:50%;background:#1b2bb0;"></div></div></div>`;
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#16205c 0%,#0a0f2c 55%,#04060f 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(120,150,255,.06) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(120,150,255,.06) 0 1px,transparent 1px 40px);"></div>
+      <div style="position:absolute;left:30px;top:70px;width:618px;height:358px;border-radius:22px;background:rgba(8,12,34,.72);border:1px solid rgba(130,160,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.55);"></div>
+      ${parts.join('')}
+      <div style="position:absolute;left:${ox + 9 * cell + 1}px;top:${oy + 6 * cell + 1}px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff8b0,#ffe02e 55%,#e8a800);box-shadow:0 0 20px #ffd23d;clip-path:polygon(100% 50%,50% 50%,72% 8%,100% 0,100% 100%,72% 92%,50% 50%);"></div>
+      ${ghost(700, 120, '#ff4d5e', true)}${ghost(806, 168, '#ff8ad8', false)}${ghost(676, 268, '#4de2ff', true)}${ghost(798, 300, '#ffb24d', false)}
+      <div style="position:absolute;left:54px;top:26px;font-weight:900;font-size:44px;letter-spacing:2px;color:#ffe27a;text-shadow:0 0 22px rgba(255,180,50,.8),0 4px 0 rgba(90,50,10,.6);">👻 MÊ CUNG KINH ĐIỂN</div>
+      <div style="position:absolute;right:44px;top:52px;font-weight:900;font-size:28px;color:#fff;opacity:.9;">+200</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(3,5,14,.72) 100%);"></div>
+    </body>`;
+  })(),
+
+  sudoku: (() => {
+    const sol = [
+      [5, 3, 4, 6, 7, 8, 9, 1, 2], [6, 7, 2, 1, 9, 5, 3, 4, 8], [1, 9, 8, 3, 4, 2, 5, 6, 7],
+      [8, 5, 9, 7, 6, 1, 4, 2, 3], [4, 2, 6, 8, 5, 3, 7, 9, 1], [7, 1, 3, 9, 2, 4, 8, 5, 6],
+      [9, 6, 1, 5, 3, 7, 2, 8, 4], [2, 8, 7, 4, 1, 9, 6, 3, 5], [3, 4, 5, 2, 8, 6, 1, 7, 9],
+    ];
+    const given = [
+      '530070000', '600195000', '098000060', '800060003', '400803001', '700020006', '060000280',
+      '000419005', '000080079',
+    ];
+    const cell = 42, ox = 46, oy = 66;
+    let html = '';
+    const blue = [1, 2, 5];
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const l = ox + c * cell, tp = oy + r * cell;
+        const box = (Math.floor(r / 3) + Math.floor(c / 3)) % 2 === 0;
+        const isGiven = given[r][c] !== '0';
+        const v = sol[r][c];
+        html += `<div style="position:absolute;left:${l}px;top:${tp}px;width:${cell - 2}px;height:${cell - 2}px;border-radius:6px;background:${box ? 'rgba(28,42,112,.92)' : 'rgba(14,22,64,.92)'};display:grid;place-items:center;font-weight:${isGiven ? 800 : 700};font-size:24px;color:${isGiven ? '#dfe8ff' : '#ffe27a'};box-shadow:inset 0 0 0 1px rgba(140,170,255,${(r % 3 === 0 || c % 3 === 0) ? '.38' : '.12'});">${(r === 4 && c === 4) ? '' : v}</div>`;
+      }
+    }
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 40% 45%,#16205c 0%,#0a0f2c 55%,#04060f 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(120,150,255,.06) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(120,150,255,.06) 0 1px,transparent 1px 40px);"></div>
+      <div style="position:absolute;left:28px;top:46px;width:412px;height:412px;border-radius:20px;background:rgba(8,12,34,.7);border:1px solid rgba(130,160,255,.3);box-shadow:0 24px 60px rgba(0,0,0,.55);"></div>
+      ${html}
+      <div style="position:absolute;left:${ox + 4 * cell + 2}px;top:${oy + 4 * cell + 2}px;width:${cell - 6}px;height:${cell - 6}px;border-radius:8px;border:3px solid #4de2ff;box-shadow:0 0 18px #4de2ff;"></div>
+      <div style="position:absolute;left:490px;top:44px;font-weight:900;font-size:46px;letter-spacing:1px;color:#a8dcff;text-shadow:0 0 24px rgba(80,160,255,.85),0 4px 0 rgba(20,40,110,.7);">🧩 SUDOKU</div>
+      <div style="position:absolute;left:494px;top:116px;display:grid;grid-template-columns:repeat(3,104px);gap:10px;">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => `<div style="width:104px;height:62px;border-radius:14px;background:linear-gradient(145deg,#4a6bff,#2444c8);display:grid;place-items:center;font-weight:900;font-size:30px;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.28);">${v}</div>`).join('')}
+      </div>
+      <div style="position:absolute;left:494px;top:356px;display:flex;gap:10px;">
+        <div style="width:160px;height:46px;border-radius:12px;background:linear-gradient(145deg,#56688c,#3a4a68);display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;">⌫ Xóa</div>
+        <div style="width:166px;height:46px;border-radius:12px;background:linear-gradient(145deg,#e09a2b,#a85a12);display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;">💡 Gợi ý</div>
+      </div>
+      <div style="position:absolute;left:494px;top:424px;font-size:22px;color:#ffe27a;">🏆 1000 · ⏱ 05:12</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 54%,rgba(3,5,14,.72) 100%);"></div>
+    </body>`;
+  })(),
+
+  thapcanh: (() => {
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a1a0a,#0a0604 80%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,180,80,.05) 0 2px,transparent 2px 26px);"></div>
+      <div style="position:absolute;left:80px;top:60px;width:700px;height:400px;border-radius:24px;background:linear-gradient(135deg,rgba(60,40,20,.7),rgba(20,12,6,.85));border:2px solid rgba(255,180,80,.3);box-shadow:0 30px 70px rgba(0,0,0,.6);overflow:hidden;">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,200,100,.06) 0 2px,transparent 2px 56px),repeating-linear-gradient(90deg,rgba(255,200,100,.06) 0 2px,transparent 2px 56px);"></div>
+        <div style="position:absolute;left:40px;top:40px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#ffd166 55%,#b87a10);box-shadow:0 0 24px #ffd166;"></div>
+        <div style="position:absolute;left:208px;top:152px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#ff9f6b 55%,#b84a10);box-shadow:0 0 24px #ff9f6b;"></div>
+        <div style="position:absolute;left:376px;top:264px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#9fc0ff 55%,#2a4a8a);box-shadow:0 0 24px #9fc0ff;"></div>
+        <div style="position:absolute;left:544px;top:96px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#ff7a3d 55%,#a83a10);box-shadow:0 0 24px #ff7a3d;"></div>
+        <div style="position:absolute;left:152px;top:300px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#ffe27a 55%,#a87a10);box-shadow:0 0 24px #ffe27a;"></div>
+        <div style="position:absolute;left:280px;top:40px;font-size:64px;filter:drop-shadow(0 0 24px #ff6b8a);">👹</div>
+        <div style="position:absolute;left:448px;top:152px;font-size:64px;filter:drop-shadow(0 0 24px #ff3b5c);">💀</div>
+        <div style="position:absolute;left:616px;top:264px;font-size:64px;filter:drop-shadow(0 0 24px #ff8a9b);">👿</div>
+      </div>
+      <div style="position:absolute;right:60px;top:90px;font-size:150px;font-weight:900;color:#ffe27a;text-shadow:0 0 40px rgba(255,180,50,.9),0 6px 0 rgba(120,70,10,.6);transform:rotate(6deg);letter-spacing:-2px;">🏰</div>
+      <div style="position:absolute;right:90px;top:270px;font-size:44px;font-weight:800;color:#ff9f6b;text-shadow:0 0 22px rgba(255,120,80,.8);transform:rotate(-8deg);">Tháp Canh</div>
+      <div style="position:absolute;right:90px;top:330px;font-size:22px;color:#cfe0ff;opacity:.85;">12 màn · 5 tháp × 3 cấp</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 48%,rgba(4,3,2,.72) 100%);"></div>
+    </body>`;
+  })(),
+
+  football: (() => {
+    const stripes = Array.from({ length: 10 }, (_, i) => `<div style="position:absolute;left:${i * 96}px;top:0;width:96px;height:100%;background:${i % 2 === 0 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'};"></div>`).join('');
+    const dots = Array.from({ length: 60 }, (_, i) => `<div style="position:absolute;left:${(i * 157) % 960}px;top:${i % 2 === 0 ? 10 + ((i * 37) % 56) : H - 22 - ((i * 53) % 50)}px;width:5px;height:5px;border-radius:50%;background:${i % 3 === 0 ? '#ffd166' : i % 3 === 1 ? '#7fb8ff' : '#fff'};opacity:.75;"></div>`).join('');
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#123a24,#050d14 78%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      ${dots}
+      <div style="position:absolute;left:40px;top:70px;width:880px;height:380px;border-radius:26px;background:linear-gradient(180deg,#46b45f,#2a8343 55%,#216b36);box-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 0 0 4px rgba(255,255,255,.5);overflow:hidden;transform:perspective(900px) rotateX(18deg);">
+        ${stripes}
+        <div style="position:absolute;left:50%;top:0;width:4px;height:100%;background:rgba(255,255,255,.75);transform:translateX(-50%);"></div>
+        <div style="position:absolute;left:50%;top:50%;width:150px;height:150px;border-radius:50%;border:4px solid rgba(255,255,255,.75);transform:translate(-50%,-50%);"></div>
+        <div style="position:absolute;left:-4px;top:50%;width:130px;height:220px;border:4px solid rgba(255,255,255,.8);transform:translateY(-50%);border-left:none;"></div>
+        <div style="position:absolute;right:-4px;top:50%;width:130px;height:220px;border:4px solid rgba(255,255,255,.8);transform:translateY(-50%);border-right:none;"></div>
+        <div style="position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe8f5 60%,#8a9ab2);transform:translate(-50%,-50%);box-shadow:0 8px 14px rgba(0,0,0,.5);"></div>
+        <div style="position:absolute;left:120px;top:110px;width:0;height:0;"><div style="position:absolute;width:54px;height:84px;border-radius:50% 50% 42% 42%;background:linear-gradient(160deg,#ff7272,#b82020);box-shadow:inset -8px -10px 0 rgba(0,0,0,.22), 0 8px 12px rgba(0,0,0,.4);"></div><div style="position:absolute;left:14px;top:-36px;width:30px;height:32px;border-radius:50%;background:#ffd9b8;box-shadow:inset -6px -4px 0 rgba(0,0,0,.15);"></div><div style="position:absolute;left:10px;top:-44px;width:38px;height:24px;border-radius:24px 24px 8px 8px;background:#2a1a12;"></div></div>
+        <div style="position:absolute;left:700px;top:190px;width:0;height:0;"><div style="position:absolute;width:54px;height:84px;border-radius:50% 50% 42% 42%;background:linear-gradient(160deg,#6aa4ff,#1a40a8);box-shadow:inset -8px -10px 0 rgba(0,0,0,.22), 0 8px 12px rgba(0,0,0,.4);"></div><div style="position:absolute;left:14px;top:-36px;width:30px;height:32px;border-radius:50%;background:#f0c8a0;box-shadow:inset -6px -4px 0 rgba(0,0,0,.15);"></div><div style="position:absolute;left:10px;top:-44px;width:38px;height:24px;border-radius:24px 24px 8px 8px;background:#1a1a2a;"></div></div>
+      </div>
+      <div style="position:absolute;left:60px;top:34px;font-size:58px;font-weight:900;color:#fff;text-shadow:0 0 30px rgba(80,230,140,.85),0 5px 0 rgba(10,60,30,.9);letter-spacing:1px;">⚽ BÓNG ĐÁ SÂN CỎ</div>
+      <div style="position:absolute;right:70px;top:52px;font-size:40px;font-weight:900;color:#ffd166;text-shadow:0 0 22px rgba(255,190,60,.9);">4v4 ANIME</div>
+      <div style="position:absolute;right:74px;top:106px;font-size:20px;color:#c8ffd8;opacity:.9;">Ghi bàn · 90 giây · Camera bám bóng</div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(3,8,6,.72) 100%);"></div>
+    </body>`;
+  })(),
 };
 
 const only = process.argv.slice(2);

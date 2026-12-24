@@ -164,3 +164,47 @@ Tạo và cập nhật gọn nhẹ (mỗi file súc tích, không viết tiểu 
 > Đọc `FREEBUFF_CEO_DIRECTIVE.md` và lập tức kích hoạt **Chế độ Công ty Game Tự hành (Autonomous Marathon Mode)** trong **5–6 tiếng liên tục**.  
 > Bạn là Studio Head của GameVerse. Hãy tự lập `STUDIO_STATE.md`, `STUDIO_BACKLOG.md`, `STUDIO_LOG.md`, `STUDIO_BLOCKERS.md`, tự nghiên cứu, chia subagent song song nếu công cụ hỗ trợ (hoặc chạy hàng đợi nội bộ nếu không), liên tục xây dựng/nâng cấp theo lộ trình Giờ 1 → Giờ 6: kiến trúc cổng Y8 + 5 flagship (`freefire`/`survival`, `moba`, `warrior-h5`, `pubg`, `gta6`) + sản xuất thêm game mới theo dây chuyền + test/QA tự động.  
 > **Luật tối cao:** TUYỆT ĐỐI KHÔNG dừng lại hỏi tôi giữa chừng. Gặp quyết định thì tự chọn phương án tốt nhất. Gặp lỗi quá 3 lần thì cô lập vào `STUDIO_BLOCKERS.md` rồi chuyển ngay sang task tiếp theo. Luôn giữ `tsc`/unit test/build xanh ở mỗi checkpoint và tiếp tục vòng lặp cho tới khi hết mục tiêu/thời lượng ca chạy. Bắt đầu ngay từ Giờ 1.
+
+---
+
+## 9. HIẾN PHÁP ĐỒ HỌA 2.5D, GÓC QUAY CAMERA & MỸ THUẬT ANIME (BẮT BUỘC — KHÔNG NGOẠI LỆ)
+
+Sau đợt rà soát thực tế của CEO, các bản game đầu **chưa đạt chuẩn thị giác**: còn phẳng, thiếu góc quay camera, nhân vật đơn giản như hình khối/người que. Từ giờ **mọi game mới và mọi đợt đại tu** BẮT BUỘC tuân thủ Hiến pháp Đồ họa sau:
+
+### 9.1. Danh sách CẤM TUYỆT ĐỐI (Vi phạm = FAIL ngay lập tức)
+- **CẤM người que (stick figure):** không vẽ chân/tay bằng `ctx.lineTo` mỏng 1 nét, không dùng 1 hình tròn + 2 đường gạch làm người.
+- **CẤM chấm tròn / ô vuông trơ** làm tướng, chiến binh, NPC, cảnh sát, quái vật, boss hay động vật.
+- **CẤM bản đồ 1 màu phẳng:** không để nền đất là 1 `fillRect` đơn điệu; không vẽ tòa nhà/trụ/tường bằng hình chữ nhật 2D phẳng không có mặt đứng, mái và bóng đổ.
+- **CẤM camera chết cứng:** các game hành động/flagship bắt buộc có camera động phản ứng theo gameplay.
+
+### 9.2. Chuẩn 2.5D & Góc Quay Camera (Tất cả Flagship + Arcade chính)
+1. **Phối cảnh 2.5D Oblique / Isometric:** Mọi công trình, tường, trụ, đá, cây, thùng hàng phải có:
+   - Mặt mái/đỉnh + mặt đứng có chiều cao (`wallH`) + viền sáng cạnh trên.
+   - Bóng đổ mềm theo **1 hướng nắng thống nhất** + bóng tiếp xúc (contact shadow) dưới chân mọi thực thể.
+   - **Y-sorting** chuẩn theo tọa độ `groundY` để nhân vật đi trước/sau công trình đúng chiều sâu.
+2. **Môi trường nhiều lớp (Parallax & Depth):** Tối thiểu 3–4 lớp nền parallax cho game side-view (`warrior-h5`, `dino`, `flappy`); tile họa tiết + cỏ/nước/bụi bay có chuyển động cho game top-down 2.5D (`moba`, `gta6`, `pubg`, `survival`).
+3. **Camera động có cảm xúc (Dùng chung `src/engine/cam25d.ts`):**
+   - `follow` mượt có `look-ahead` theo hướng di chuyển/ngắm bắn.
+   - `zoom` động theo tình huống (lái xe nhanh → zoom xa, ADS ngắm súng → zoom dịch về tâm ngắm, nhảy dù → zoom từ bầu trời xuống đảo, ulti/hạ boss → zoom sát + speed lines).
+   - `shake(trauma)` có góc xoay nhẹ (roll) + `hit-stop` ngắn ở đòn chí mạng.
+
+### 9.3. Chuẩn Nhân Vật Anime Cel-Shaded (Dùng chung `src/engine/animeChar.ts`)
+Mọi nhân vật chính, tướng, kẻ địch, NPC, cảnh sát phải đạt chuẩn tối thiểu:
+- **Tỷ lệ anime/chibi đẹp mắt** (rõ đầu, cổ, vai, thân, hông, bắp tay/chân có khối), **render & cache ở độ phân giải 2× (HiDPI)** trên OffscreenCanvas.
+- **Tóc nhiều lớp:** lớp tóc sau, tóc mai, mái trước nhọn, dải sáng sheen cắt ngang.
+- **Khuôn mặt có hồn:** mống mắt gradient, đồng tử, 2 đốm sáng highlight, lông mày đổi theo trạng thái (`idle`/`attack`/`hurt`/`ulti`).
+- **Trang phục/giáp & phụ kiện nhiều lớp:** cổ áo, giáp vai, thắt lưng, áo choàng/khăn bay theo pha thời gian hoặc vận tốc, giày/bốt, balo/mũ giáp rõ nét.
+- **Đổ bóng Cel-Shading 2–3 bậc** + viền ink tối hài hòa + **rim light** ngược sáng + vũ khí chi tiết + smear/afterimage khi chém hoặc lướt.
+- **Portrait anime** đồng bộ trên HUD / màn chọn nhân vật / thanh máu boss.
+
+### 9.4. Cổng Kiểm Định Thị Giác (Visual QA Gate)
+- Trước khi đánh dấu một game là `DONE`, bắt buộc chạy Playwright QA (`$env:QA_ONLY="<id>"; npm run qa`), kiểm tra **ảnh chụp thực tế** (1280×720) với 4 câu hỏi:
+  1. Nhìn ảnh có thấy **chiều sâu 2.5D** (mặt đứng + bóng đổ + Y-sort/parallax) không?
+  2. Có thấy **nhân vật chi tiết phong cách anime**, tuyệt đối không phải người que/hình tròn không?
+  3. **Góc quay camera / ánh sáng / VFX** có làm khung hình sống động, đáng chơi như game studio không?
+  4. Có bất kỳ **console error / pageerror / chữ đè nhau** nào không?
+- Nếu bất kỳ câu nào là **"CHƯA"** → **tự chấm FAIL** và tiếp tục nâng cấp trước khi sang task mới.
+
+### 9.5. Chế độ Pre-Prompt (Thay thế cho 1 prompt 6 tiếng)
+Khi nền tảng không chạy liên tục 5–6 tiếng trong 1 prompt, sử dụng bộ **12 Pre-Prompt chuyên sâu** tại `FREEBUFF_PREPROMPTS.md` (P01 → P12), mỗi prompt khóa 1 mục tiêu sắc bén để Freebuff làm **cực sâu và cực đẹp**, không dàn trải hời hợt.
+

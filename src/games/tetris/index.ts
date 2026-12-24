@@ -8,6 +8,7 @@ import {
 } from './logic';
 import { drawScene, glass, glow, glowText, grain, motes, sceneImg, sheen, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
+import { drawAnimeChar, ANIME_PRESETS } from '../../engine/animeChar';
 import { BG } from './bg';
 
 const W = 1280, H = 720;
@@ -61,6 +62,7 @@ export function mount(host: HTMLElement, standalone = false) {
     epoch: 0,
     floaters: [] as { x: number; y: number; text: string; t: number; color: string }[],
     softPts: 0,
+    heartT: 0,
   };
 
   const startBtn: Rect = { x: W / 2 - 170, y: 500, w: 340, h: 64 };
@@ -300,6 +302,12 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function update(dt: number, t: number) {
     g.shake = Math.max(0, g.shake - dt * 40);
+    g.heartT = Math.max(0, g.heartT - dt);
+    if (g.phase === 'play') {
+      let high = false;
+      for (let x = 0; x < COLS; x++) if (g.board[0][x] >= 0 || g.board[1][x] >= 0) high = true;
+      if (high && g.heartT <= 0) { g.heartT = 0.9; sfx.tone(90, 0.08, 'sine', 0.1, 70); }
+    }
     parts.update(dt);
     for (const f of g.floaters) f.t += dt;
     g.floaters = g.floaters.filter((f) => f.t < 1.2);
@@ -750,6 +758,8 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(255,255,255,.35)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm`, W / 2, y + ph - 24);
+    const mascot = ANIME_PRESETS.find((p) => p.id === 'arcade-monster')!;
+    drawAnimeChar(ctx, mascot, W / 2 + 260, y + ph - 70, 90, { pose: 'idle', facing: 'left', t, cache: false });
     ctx.restore();
     void startBtn;
   }

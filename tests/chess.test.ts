@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyMove, genMoves, initState, inCheck, bestMove, toSan, sqName, positionKey, insufficientMaterial, outcome, CState, Move, PT, isHumanTurn, aiToMove } from '../src/games/chess/logic';
+import { applyMove, genMoves, initState, inCheck, bestMove, toSan, sqName, positionKey, insufficientMaterial, outcome, CState, Move, PT, isHumanTurn, aiToMove, TIME_OPTIONS, clockTick, fmtClock } from '../src/games/chess/logic';
 
 function fen(f: string): CState {
   const [pos, turn, castle, ep] = f.split(' ');
@@ -310,5 +310,33 @@ describe('chess — rules', () => {
     const mate = fen('6k1/5ppp/8/8/8/8/8/R5K1 w - -');
     const mm = bestMove(mate, 2, 0)!;
     expect(sqName(mm.from) + sqName(mm.to)).toBe('a1a8');
+  });
+
+  it('clock counts down only for the side to move and flags at zero', () => {
+    expect(TIME_OPTIONS.map((o) => o.secs)).toEqual([0, 600, 180]);
+    let r = clockTick([600, 600], 0, 2.5);
+    expect(r.clock).toEqual([597.5, 600]);
+    expect(r.flag).toBe(-1);
+    r = clockTick(r.clock, 1, 1.5);
+    expect(r.clock).toEqual([597.5, 598.5]);
+    // hết giờ bên Đen
+    r = clockTick([10, 0.4], 1, 1);
+    expect(r.clock[1]).toBe(0);
+    expect(r.flag).toBe(1);
+    // không giờ (0) thì không bao giờ hết giờ
+    r = clockTick([0, 0], 0, 5);
+    expect(r.clock).toEqual([0, 0]);
+    expect(r.flag).toBe(-1);
+    // âm thời gian không làm tăng đồng hồ
+    r = clockTick([30, 30], 0, -5);
+    expect(r.clock[0]).toBe(30);
+  });
+
+  it('fmtClock prints m:ss and rounds up to whole seconds', () => {
+    expect(fmtClock(600)).toBe('10:00');
+    expect(fmtClock(65)).toBe('1:05');
+    expect(fmtClock(0.2)).toBe('0:01');
+    expect(fmtClock(0)).toBe('0:00');
+    expect(fmtClock(-3)).toBe('0:00');
   });
 });
