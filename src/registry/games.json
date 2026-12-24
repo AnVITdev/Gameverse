@@ -1031,7 +1031,36 @@
       "badge": "🆕 Mới",
       "popularity": 36,
       "added": "2026-12-24"
+    },
+    {
+      "id": "td",
+      "title": "Tháp Phòng Thủ",
+      "emoji": "🏰",
+      "file": "thap-phong-thu.html",
+      "href": "./td.html",
+      "genres": [
+        "strategy",
+        "arcade"
+      ],
+      "tags": [
+        "tower defense",
+        "phòng thủ",
+        "xây tháp",
+        "chiến thuật",
+        "đợt quái"
+      ],
+      "desc": "Tower defense 2.5D trên cánh đồng cỏ: quái đi theo đường mòn tới cổng thành, bạn đặt 3 loại tháp (Tháp Cung, Pháo Lửa, Tháp Băng) lên 12 bệ đá để chặn chúng. Giữ 20 mạng qua 10 đợt quái, hạ quái nhận vàng, hết đợt được thưởng thêm; có quái nhanh, quái trâu và trùm ở đợt 5, 10.",
+      "meta": [
+        "👤 1 người",
+        "🌊 10 đợt",
+        "🏹 3 loại tháp",
+        "❤ 20 mạng"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
     }
+
 
 
 

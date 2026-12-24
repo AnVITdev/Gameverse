@@ -1,6 +1,6 @@
 # STUDIO_LOOP.md
 
-ITERATION: 12
+ITERATION: 13
 
 ## Score Table (/10)
 | Game | 2.5D Depth | Camera | Anime Art | Gameplay/Audio | Notes |
@@ -32,11 +32,12 @@ ITERATION: 12
 | drift | 8 | 8 | 8 | 8 | New game: 3-lap drift circuit, stored track layer, drift combo, skid marks, minimap |
 | basketball | 8 | 6 | 8 | 8 | New game: drag-to-shoot 2.5D arena, 3pt/swish/combo, 60s, sub-stepped physics |
 | idle | 8 | 6 | 8 | 8 | New game: idle RPG, auto DPS + click, 4 upgrades, boss every 10 stages |
+| td | 8 | 6 | 8 | 8 | New game: tower defense, 10 waves, 3 towers, 12 pads, boss waves |
 | caro | 8 | 7 | 8 | 7 | 2.5D wood-grain board, 3D stones with cast shadows, kỳ thủ anime |
 | brick | 8 | 7 | 8 | 7 | 2.5D neon crystal bricks, extruded paddle, ball trail, hero anime |
 | flappy | 7 | 6 | 7 | 7 | 2.5D pipes/caps with side faces, vines, rivets, anime pilot mascot/portrait |
-| pikachu | 4 | 4 | 3 | 5 | Flat |
-| sudoku | 4 | 4 | 3 | 5 | Flat |
+| pikachu | 7 | 6 | 7 | 7 | 2.5D extruded link tiles, lifted selected tile, anime link mage mascot/portrait |
+| sudoku | 7 | 6 | 7 | 7 | 2.5D board slab with front face, bevel light, rivets, anime number sage mascot/portrait |
 | whack | 4 | 4 | 3 | 5 | Flat |
 | pong | 4 | 4 | 3 | 5 | Flat |
 | dino | 7 | 6 | 7 | 7 | Foreground parallax silhouettes, anime ranger mascot/portrait |
@@ -46,13 +47,13 @@ ITERATION: 12
 | thapcanh | 5 | 4 | 4 | 6 | Flat |
 
 ## Upgraded This Loop
-- Upgraded weak games: flappy (2.5D pipes, anime pilot) and dino (foreground depth, anime ranger).
-- Added 1 new game with full pipeline: idle (Anh Hùng Nhàn Rỗi).
-- QA/build PASS for idle, flappy, dino, hub.
+- Upgraded weak games: pikachu (2.5D link tiles, anime link mage) and sudoku (2.5D board slab, anime number sage).
+- Added 1 new game with full pipeline: td (Tháp Phòng Thủ).
+- QA/build PASS for td, pikachu, sudoku, hub.
 
 ## Next Target
-- 2 weak games: pikachu, sudoku (still 4/4/3/5), then whack/pong
-- 1 new game: tower defense (Tháp Phòng Thủ)
+- 2 weak games: whack, pong (still 4/4/3/5), then chess/ludo
+- 1 new game: 2-player tank or racing mini
 - Then upgrade ludo AI and chess/oanquan materials.
 
 ## Loop 3 Notes
@@ -111,3 +112,10 @@ ITERATION: 12
 - Added idle (Anh Hùng Nhàn Rỗi) full pipeline: logic.ts (auto DPS ticks with 0.25s crit rolls, manual click/crit, gold + crown multiplier, boss stage every 10 with higher hp/gold, 4 upgrades with growing cost, monster scaling, score) + 16 unit tests; index.ts with cached cavern layer (brick wall, gothic arches, pillars with vines, perspective floor, rune circle), animated torches, anime hero "Rin" vs monster presets/boss, slash arc, monster lunge/hit-flash/die fade, coin physics, damage floats, monster HP bar, 4 upgrade cards with hotkeys 1-4, HUD, menu, SFX; entry, idle.html, registry, QA script, cover, standalone download anh-hung-nhan-roi.html.
 - QA fixes: torch flames were too narrow (looked like cones) and are now layered teardrop flames; flappy menu title overflow fixed.
 - Checks: tsc PASS, vitest 42 files / 551 tests PASS, build PASS (39 games, new download generated), QA PASS for idle, flappy, dino, hub with 0 console errors; screenshots reviewed.
+
+## Loop 13 Notes
+- Upgraded pikachu (Kết Nối): link tiles are now 2.5D blocks (front face with gradient + outline, top face with lit rim, lifted selected tile, cast shadow), added anime link mage "Nối" on menu (both sides), HUD portrait next to title and on result panel.
+- Upgraded sudoku (Điền Số Sudoku): board is a 2.5D slab (cast shadow, thick front face, top bevel highlight, corner rivets), added anime number sage "Mina" on menu, top-left HUD portrait and moved it off the stats row that it overlapped.
+- Added td (Tháp Phòng Thủ) full pipeline: logic.ts (polyline path + posAt, 12 build spots, 3 tower defs arrow/cannon/frost, 10 waves with runner/tank/boss composition, hp/gold scaling, homing shots with splash and slow, leak/lives/lose, win after last wave, score) + 20 unit tests; index.ts (cached field layer with road, trees, flowers, castle gate; 2.5D pads with rune and hover range/ghost preview; 2.5D towers with rotating/recoting turrets; 2.5D blob enemies with eyes, boss crown, slow frost tint, HP bars; projectiles, explosions, coin/leak floats, red leak vignette, top HUD with lives/gold/wave/score, bottom bar with 3 tower cards + wave button, hotkeys 1-3/Space, menu and win/lose overlays with anime warden "Elora"); entry, td.html, registry, QA script, cover, standalone download thap-phong-thu.html.
+- QA fixes: bottom tower bar was clipped (moved up to BOT=606), two pads sat under the bar / on the castle (moved), menu button overlapped the corner sound button (moved left), sudoku portrait overlapped the record text (moved to top-left).
+- Checks: tsc PASS, vitest 43 files / 571 tests PASS, build PASS (40 games, new download generated), QA PASS for td, pikachu, sudoku, hub with 0 console errors; screenshots reviewed.

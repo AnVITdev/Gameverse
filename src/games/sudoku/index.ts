@@ -8,10 +8,24 @@ import {
   type SudokuState, type DiffId,
 } from './logic';
 import { glass, glowText, grain, motes, vignette } from '../../engine/fx';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '../../engine/animeChar';
 
 const W = 1280, H = 720;
 const TILE = 60;
 const GX = 66, GY = 104;
+const SLAB = 16; // độ dày mặt trước bàn 2.5D
+
+const SAGE: AnimeCharSpec = (() => {
+  const base = ANIME_PRESETS.find((p) => p.id === 'moba-mage')!;
+  return {
+    ...base,
+    id: 'sudoku-sage',
+    name: 'Mina',
+    title: 'Hiền triết số học',
+    weapon: 'staff',
+    colors: { ...base.colors, outfit: '#2a4fc4', outfit2: '#13246a', accent: '#4de2ff', hair: '#9fe8ff', hairHi: '#e6f8ff' },
+  };
+})();
 const PANEL_X = 632, PANEL_W = 624;
 
 const fmtTime = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
@@ -224,13 +238,43 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawGrid(t: number) {
     const s = g.s;
     const cellAtXY = (idx: number) => ({ x: GX + (idx % 9) * TILE, y: GY + Math.floor(idx / 9) * TILE });
-    // nền bàn
+    // nền bàn 2.5D: bóng đổ, mặt trước dày, mặt trên
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    rr(ctx, GX - 4, GY + SLAB + 8, TILE * 9 + 24, TILE * 9 + 16, 16);
+    ctx.fill();
+    ctx.restore();
+    const front = ctx.createLinearGradient(0, GY + TILE * 9, 0, GY + TILE * 9 + SLAB + 8);
+    front.addColorStop(0, '#1b2a6e');
+    front.addColorStop(1, '#070a1e');
+    ctx.fillStyle = front;
+    rr(ctx, GX - 8, GY - 8 + SLAB, TILE * 9 + 16, TILE * 9 + 16, 16);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.4)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     const board = ctx.createLinearGradient(0, GY, 0, GY + TILE * 9);
-    board.addColorStop(0, 'rgba(16,24,64,.92)');
-    board.addColorStop(1, 'rgba(8,12,36,.95)');
+    board.addColorStop(0, 'rgba(22,34,88,.96)');
+    board.addColorStop(1, 'rgba(10,16,46,.97)');
     ctx.fillStyle = board;
     rr(ctx, GX - 8, GY - 8, TILE * 9 + 16, TILE * 9 + 16, 16);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(150,180,255,.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // cạnh sáng trên + đinh tán 4 góc
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(GX + 10, GY - 6.5);
+    ctx.lineTo(GX + TILE * 9 - 4, GY - 6.5);
+    ctx.stroke();
+    for (const [rx, ry] of [[GX - 1, GY - 1], [GX + TILE * 9 - 11, GY - 1], [GX - 1, GY + TILE * 9 - 11], [GX + TILE * 9 - 11, GY + TILE * 9 - 11]]) {
+      ctx.fillStyle = 'rgba(160,190,255,.55)';
+      ctx.beginPath(); ctx.arc(rx, ry, 3.4, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.65)';
+      ctx.beginPath(); ctx.arc(rx - 1, ry - 1, 1.3, 0, TAU); ctx.fill();
+    }
     // tô sáng hàng / cột / khối của ô đang chọn
     const cur = s.cursor;
     const cr = Math.floor(cur / 9), cc = cur % 9;
@@ -309,6 +353,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#fff';
     ctx.font = `900 20px ${font}`;
     ctx.fillText('🧩 ĐIỀN SỐ SUDOKU', PANEL_X + 18, 52);
+    drawAnimePortrait(ctx, SAGE, 36, 44, 58, {});
     const d = diffDef(s.diff);
     ctx.fillStyle = '#ffe27a';
     ctx.font = `700 14px ${font}`;
@@ -394,6 +439,8 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = tg;
     ctx.font = `900 54px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('🧩 ĐIỀN SỐ SUDOKU', W / 2, 156);
+    drawAnimeChar(ctx, SAGE, 134, 620, 196, { pose: 'idle', facing: 'right', t, cache: false });
+    drawAnimeChar(ctx, SAGE, W - 134, 614, 170, { pose: 'attack', facing: 'left', t: t + 0.4, cache: false });
     ctx.restore();
     ctx.fillStyle = '#d6e4ff';
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;

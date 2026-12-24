@@ -9,6 +9,7 @@ import {
 } from './logic';
 import { drawScene, glass, glowText, grain, motes, sceneImg, vignette } from '../../engine/fx';
 import { postFX } from '../../engine/gl';
+import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '../../engine/animeChar';
 import { BG } from './bg';
 
 const W = 1280, H = 720;
@@ -27,6 +28,18 @@ const SIZE_LIST: { id: SizeId; label: string }[] = [
   { id: 'normal', label: 'THƯỜNG · 8×12' },
   { id: 'hard', label: 'KHÓ · 10×14' },
 ];
+
+const LINKER: AnimeCharSpec = (() => {
+  const base = ANIME_PRESETS.find((p) => p.id === 'moba-mage')!;
+  return {
+    ...base,
+    id: 'link-mage',
+    name: 'Nối',
+    title: 'Pháp sư kết nối',
+    weapon: 'staff',
+    colors: { ...base.colors, outfit: '#3a6ae0', outfit2: '#1c2f7a', accent: '#ffd166', hair: '#ffe27a', hairHi: '#fff6c9' },
+  };
+})();
 
 export function mount(host: HTMLElement, standalone = false) {
   markPlayed('pikachu');
@@ -321,6 +334,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = 'rgba(255,255,255,.32)';
       ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText('Phím 1 / 2 / 3 để bắt đầu nhanh', W / 2, 588);
+      drawAnimeChar(ctx, LINKER, 150, 606, 196, { pose: 'idle', facing: 'right', t, cache: false });
+      drawAnimeChar(ctx, LINKER, W - 150, 600, 170, { pose: 'attack', facing: 'left', t: t + 0.4, cache: false });
     } else {
       // ---------- HUD ----------
       ctx.textAlign = 'left';
@@ -329,6 +344,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#fff';
       ctx.font = `900 28px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText('🔗 KẾT NỐI', 226, 52);
+      drawAnimePortrait(ctx, LINKER, 1072, 50, 48, {});
       ctx.fillStyle = '#aeb8e8';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       const sizeName = g.size === 'easy' ? 'Dễ' : g.size === 'normal' ? 'Thường' : 'Khó';
@@ -371,28 +387,54 @@ export function mount(host: HTMLElement, standalone = false) {
           const hue = HUES[v % HUES.length];
           const isSel = !!g.sel && g.sel.r === r && g.sel.c === c;
           const isHint = !!g.hint && g.hintT > 0 && ((g.hint[0].r === r && g.hint[0].c === c) || (g.hint[1].r === r && g.hint[1].c === c));
+          const rad = Math.max(8, g.cs * 0.2);
+          const depth = Math.max(5, Math.round(g.cs * 0.13));
+          const lift = isSel ? -Math.max(3, Math.round(g.cs * 0.08)) : 0;
+          const ty = y + lift;
           ctx.save();
-          rr(ctx, x, y, s, s, Math.max(8, g.cs * 0.2));
-          const gg = ctx.createLinearGradient(x, y, x, y + s);
+          // bóng đổ dưới chân khối
+          ctx.fillStyle = 'rgba(0,0,0,.42)';
+          rr(ctx, x + 3, ty + depth + 4, s, s, rad);
+          ctx.fill();
+          // mặt trước khối 2.5D
+          const faceG = ctx.createLinearGradient(0, ty + s - 10, 0, ty + s + depth);
+          faceG.addColorStop(0, hue[1]);
+          faceG.addColorStop(1, '#0c0f24');
+          ctx.fillStyle = faceG;
+          rr(ctx, x, ty + depth, s, s, rad);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(0,0,0,.35)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          // mặt trên khối
+          rr(ctx, x, ty, s, s, rad);
+          const gg = ctx.createLinearGradient(x, ty, x, ty + s);
           gg.addColorStop(0, hue[0]);
           gg.addColorStop(1, hue[1]);
           ctx.fillStyle = gg;
-          ctx.shadowColor = isSel ? '#ffffff' : isHint ? '#ffd166' : 'rgba(0,0,0,.45)';
+          ctx.shadowColor = isSel ? '#ffffff' : isHint ? '#ffd166' : 'rgba(0,0,0,.4)';
           ctx.shadowBlur = isSel ? 18 : isHint ? 16 : 6;
           ctx.fill();
           ctx.shadowColor = 'transparent';
           ctx.shadowBlur = 0;
           ctx.lineWidth = isSel ? 3 : 1.5;
-          ctx.strokeStyle = isSel ? '#ffffff' : isHint ? '#ffd166' : 'rgba(255,255,255,.28)';
+          ctx.strokeStyle = isSel ? '#ffffff' : isHint ? '#ffd166' : 'rgba(255,255,255,.35)';
+          ctx.stroke();
+          // cạnh sáng phía trên
+          ctx.strokeStyle = 'rgba(255,255,255,.5)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x + rad * 0.7, ty + 1.6);
+          ctx.lineTo(x + s - rad * 0.7, ty + 1.6);
           ctx.stroke();
           // bóng sáng phía trên
-          rr(ctx, x + s * 0.12, y + s * 0.07, s * 0.76, s * 0.26, s * 0.12);
-          ctx.fillStyle = 'rgba(255,255,255,.18)';
+          rr(ctx, x + s * 0.12, ty + s * 0.07, s * 0.76, s * 0.26, s * 0.12);
+          ctx.fillStyle = 'rgba(255,255,255,.2)';
           ctx.fill();
           ctx.font = `${Math.floor(s * 0.56)}px system-ui, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ICONS[v % ICONS.length], x + s / 2, y + s / 2 + s * 0.03);
+          ctx.fillText(ICONS[v % ICONS.length], x + s / 2, ty + s / 2 + s * 0.03);
           if (isHint) {
             ctx.strokeStyle = 'rgba(255,209,102,' + (0.55 + 0.45 * Math.sin(t * 10)) + ')';
             ctx.lineWidth = 3;
@@ -486,6 +528,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.save();
       ctx.fillStyle = 'rgba(4,6,16,.62)';
       ctx.fillRect(0, 0, W, H);
+      drawAnimePortrait(ctx, LINKER, W / 2 - 292, H / 2 - 168, 62, {});
       glass(ctx, W / 2 - 330, H / 2 - 200, 660, 400, 26, win
         ? { top: 'rgba(84,62,24,.9)', fill: 'rgba(14,14,22,.9)', bottom: 'rgba(6,6,10,.95)', border: 'rgba(255,210,100,.7)', glow: 'rgba(255,200,90,.4)', shadow: 38 }
         : { top: 'rgba(74,26,36,.9)', fill: 'rgba(16,10,14,.9)', bottom: 'rgba(8,4,8,.95)', border: 'rgba(255,120,130,.6)', glow: 'rgba(255,90,110,.3)', shadow: 38 });

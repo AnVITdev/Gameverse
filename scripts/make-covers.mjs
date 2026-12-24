@@ -459,6 +459,35 @@ const covers = {
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(6,4,18,.72) 100%);"></div>
     </body>`;
   })(),
+  td: (() => {
+    const trees = Array.from({ length: 7 }, (_, i) => {
+      const x = 40 + ((i * 173) % 880);
+      const y = 140 + ((i * 97) % 240);
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9de896,#3fa653 55%,#1c6a34);box-shadow:0 10px 14px rgba(0,0,0,.5);"></div>`;
+    }).join('');
+    const tower = (x, y, kind) => {
+      if (kind === 'arrow') return `<div style="position:absolute;left:${x}px;top:${y}px;width:58px;height:70px;"><div style="position:absolute;left:6px;top:26px;width:46px;height:42px;border-radius:8px;background:linear-gradient(180deg,#b0753f,#6b4423);box-shadow:0 10px 14px rgba(0,0,0,.5);"></div><div style="position:absolute;left:0;top:0;width:58px;height:34px;background:#c21e3e;clip-path:polygon(50% 0,100% 100%,0 100%);"></div></div>`;
+      if (kind === 'cannon') return `<div style="position:absolute;left:${x}px;top:${y}px;width:64px;height:64px;"><div style="position:absolute;left:4px;top:30px;width:56px;height:26px;border-radius:8px;background:linear-gradient(180deg,#aab2c8,#3a4058);box-shadow:0 10px 14px rgba(0,0,0,.5);"></div><div style="position:absolute;left:20px;top:6px;width:46px;height:20px;border-radius:8px;background:linear-gradient(180deg,#6a7290,#14161f);transform:rotate(-30deg);transform-origin:12px 10px;"></div><div style="position:absolute;left:52px;top:2px;width:12px;height:12px;border-radius:50%;background:#ffb020;box-shadow:0 0 12px #ffb020;"></div></div>`;
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:54px;height:76px;"><div style="position:absolute;left:4px;top:40px;width:46px;height:30px;border-radius:8px;background:linear-gradient(180deg,#7fd6ff,#2a5fc4);box-shadow:0 10px 14px rgba(0,0,0,.5);"></div><div style="position:absolute;left:14px;top:0;width:26px;height:52px;background:linear-gradient(180deg,#e6f8ff,#2a5fc4);clip-path:polygon(50% 0,100% 72%,50% 100%,0 72%);box-shadow:0 0 18px rgba(140,220,255,.9);"></div></div>`;
+    };
+    const enemy = (x, y, s, c1, c2, crown) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;border-radius:50% 50% 44% 44%;background:radial-gradient(circle at 35% 28%,#fff,${c1} 24%,${c2} 82%,#0a0a14);box-shadow:0 12px 16px rgba(0,0,0,.55);"><div style="position:absolute;left:${s * 0.22}px;top:${s * 0.3}px;width:${s * 0.2}px;height:${s * 0.24}px;border-radius:50%;background:#fff;"></div><div style="position:absolute;left:${s * 0.56}px;top:${s * 0.3}px;width:${s * 0.2}px;height:${s * 0.24}px;border-radius:50%;background:#fff;"><div style="position:absolute;left:30%;top:30%;width:40%;height:42%;border-radius:50%;background:#141428;"></div></div>${crown ? `<div style="position:absolute;left:${s * 0.24}px;top:${-s * 0.24}px;width:${s * 0.52}px;height:${s * 0.28}px;background:linear-gradient(180deg,#ffe9a8,#e0a520);clip-path:polygon(0 100%,12% 30%,32% 70%,50% 0,68% 70%,88% 30%,100% 100%);"></div>` : ''}</div>`;
+    return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:linear-gradient(180deg,#3f8a56 0%,#357a4c 55%,#28623c 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+      <div style="position:absolute;left:0;top:0;width:100%;height:100%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 80px,transparent 80px 160px);"></div>
+      <div style="position:absolute;left:-60px;top:300px;width:1100px;height:74px;background:linear-gradient(180deg,#a08a5c 0 40%,#8a744c 40% 80%,#5a4a2c);transform:rotate(-8deg);box-shadow:0 16px 24px rgba(0,0,0,.35);border-radius:8px;"></div>
+      ${trees}
+      ${tower(120, 250, 'arrow')}
+      ${tower(300, 430, 'cannon')}
+      ${tower(520, 250, 'frost')}
+      ${enemy(720, 330, 64, '#3ac96a', '#156a34', false)}
+      ${enemy(810, 356, 50, '#b06aff', '#4a1e8a', false)}
+      ${enemy(890, 300, 96, '#ff4d6a', '#6a0f22', true)}
+      <div style="position:absolute;right:0;top:250px;width:96px;height:240px;background:linear-gradient(180deg,#c9c3d6,#55506e);border-radius:10px 0 0 10px;box-shadow:-10px 10px 20px rgba(0,0,0,.5);"><div style="position:absolute;left:22px;top:110px;width:52px;height:120px;border-radius:26px 26px 0 0;background:#1a1430;border:3px solid #ffd166;"></div></div>
+      <div style="position:absolute;left:44px;top:30px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,50,.9),0 5px 0 rgba(60,40,10,.8);">🏰 THÁP PHÒNG THỦ</div>
+      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#c9ffd8;letter-spacing:3px;">TOWER DEFENSE · 10 ĐỢT · 20 MẠNG</div>
+      <div style="position:absolute;right:50px;top:120px;width:200px;height:52px;border-radius:14px;background:rgba(10,14,26,.78);border:1.5px solid rgba(140,255,120,.5);color:#8affc4;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;">❤ 20 · 🪙 150</div>
+      <div style="position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(6,10,6,.72) 100%);"></div>
+    </body>`;
+  })(),
 };
 
 const only = process.argv.slice(2);

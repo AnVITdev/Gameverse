@@ -234,6 +234,14 @@ const SCRIPTS = {
     { hold: 'a', ms: 900 }, { hold: 's', ms: 700 }, { wait: 4500 }, { shot: 'roguelike-late' },
     { key: '1' }, { wait: 400 }, { shot: 'roguelike-levelup' },
   ],
+  td: [
+    { wait: 700 }, { shot: 'td-menu' },
+    { click: [640, 519] }, { wait: 800 }, { shot: 'td-start' },
+    { click: [150, 130] }, { wait: 250 }, { key: '3' }, { click: [390, 370] }, { wait: 250 },
+    { key: '2' }, { click: [660, 340] }, { wait: 300 }, { shot: 'td-built' },
+    { key: ' ' }, { wait: 2600 }, { shot: 'td-wave1' },
+    { click: [1145, 690] }, { wait: 2800 }, { shot: 'td-wave2' },
+  ],
   idle: [
     { wait: 700 }, { shot: 'idle-menu' },
     { click: [640, 519] }, { wait: 900 }, { shot: 'idle-start' },
