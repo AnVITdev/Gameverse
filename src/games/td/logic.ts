@@ -56,6 +56,7 @@ export type EnemyKind = 'slime' | 'runner' | 'tank' | 'boss';
 export interface Enemy {
   id: number; kind: EnemyKind; hp: number; maxHp: number; speed: number; s: number;
   slowT: number; slow: number; reward: number; leak: number; // số mạng bị trừ nếu lọt
+  hitT: number; // thời gian còn lại của hiệu ứng chớp trúng đòn
 }
 
 export interface Tower {
@@ -88,6 +89,8 @@ export interface TDState {
   events: string[];
   leakFlash: number;
   buildFlash: number;
+  /** vị trí quái vừa chết để vẽ hiệu ứng tiền vàng (UI tự xóa sau khi đọc) */
+  killFx: { x: number; y: number; gold: number; boss: boolean }[];
 }
 
 export function waveComposition(wave: number): { kind: EnemyKind; count: number; gap: number }[] {
@@ -113,7 +116,7 @@ export function createGame(): TDState {
   return {
     phase: 'play', gold: START_GOLD, lives: LIVES, wave: 0, waveActive: false,
     spawnQueue: [], spawnT: 0, enemies: [], towers: [], occupied: SPOTS.map(() => null), shots: [],
-    kills: 0, leaked: 0, nextId: 1, time: 0, events: [], leakFlash: 0, buildFlash: 0,
+    kills: 0, leaked: 0, nextId: 1, time: 0, events: [], leakFlash: 0, buildFlash: 0, killFx: [],
   };
 }
 
@@ -161,7 +164,7 @@ export function startWave(s: TDState): boolean {
 
 export function spawnEnemy(s: TDState, kind: EnemyKind): Enemy {
   const st = enemyStats(kind, s.wave);
-  const e: Enemy = { id: s.nextId++, kind, hp: st.hp, maxHp: st.hp, speed: st.speed, s: 0, slowT: 0, slow: 0, reward: st.reward, leak: st.leak };
+  const e: Enemy = { id: s.nextId++, kind, hp: st.hp, maxHp: st.hp, speed: st.speed, s: 0, slowT: 0, slow: 0, reward: st.reward, leak: st.leak, hitT: 0 };
   s.enemies.push(e);
   return e;
 }
@@ -169,11 +172,15 @@ export function spawnEnemy(s: TDState, kind: EnemyKind): Enemy {
 export function damageEnemy(s: TDState, e: Enemy, dmg: number, slow = 0, slowT = 0, towerId = 0) {
   if (e.hp <= 0) return;
   e.hp -= dmg;
+  e.hitT = Math.min(0.14, e.hitT + 0.14);
   if (slow > 0) { e.slowT = Math.max(e.slowT, slowT); e.slow = Math.max(e.slow, slow); }
   if (e.hp <= 0) {
     e.hp = 0;
     s.gold += e.reward;
     s.kills++;
+    const p = posAt(e.s);
+    s.killFx.push({ x: p.x, y: p.y, gold: e.reward, boss: e.kind === 'boss' });
+    if (s.killFx.length > 24) s.killFx.shift();
     s.events.push('kill');
     if (towerId) {
       const t = s.towers.find((x) => x.id === towerId);
@@ -214,6 +221,7 @@ export function step(s: TDState, dt: number) {
   // di chuyển quái
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
+    e.hitT = Math.max(0, e.hitT - dt);
     if (e.slowT > 0) {
       e.slowT = Math.max(0, e.slowT - dt);
       if (e.slowT === 0) e.slow = 0;

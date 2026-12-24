@@ -1,6 +1,6 @@
 # STUDIO_LOOP.md
 
-ITERATION: 13
+ITERATION: 14
 
 ## Score Table (/10)
 | Game | 2.5D Depth | Camera | Anime Art | Gameplay/Audio | Notes |
@@ -31,8 +31,8 @@ ITERATION: 13
 | roguelike | 8 | 7 | 8 | 8 | New game: endless arena survivor, 7 upgrades, boss, cached arena layer |
 | drift | 8 | 8 | 8 | 8 | New game: 3-lap drift circuit, stored track layer, drift combo, skid marks, minimap |
 | basketball | 8 | 6 | 8 | 8 | New game: drag-to-shoot 2.5D arena, 3pt/swish/combo, 60s, sub-stepped physics |
-| idle | 8 | 6 | 8 | 8 | New game: idle RPG, auto DPS + click, 4 upgrades, boss every 10 stages |
-| td | 8 | 6 | 8 | 8 | New game: tower defense, 10 waves, 3 towers, 12 pads, boss waves |
+| idle | 9 | 6 | 8 | 8 | New game: idle RPG; in-game polish: ember motes, floor mist and light sweep |
+| td | 9 | 6 | 9 | 8 | New game: tower defense, 10 waves, 3 towers; in-game polish: ambient layer, hit flash, coin fly, muzzle glow |
 | caro | 8 | 7 | 8 | 7 | 2.5D wood-grain board, 3D stones with cast shadows, kỳ thủ anime |
 | brick | 8 | 7 | 8 | 7 | 2.5D neon crystal bricks, extruded paddle, ball trail, hero anime |
 | flappy | 7 | 6 | 7 | 7 | 2.5D pipes/caps with side faces, vines, rivets, anime pilot mascot/portrait |
@@ -119,3 +119,9 @@ ITERATION: 13
 - Added td (Tháp Phòng Thủ) full pipeline: logic.ts (polyline path + posAt, 12 build spots, 3 tower defs arrow/cannon/frost, 10 waves with runner/tank/boss composition, hp/gold scaling, homing shots with splash and slow, leak/lives/lose, win after last wave, score) + 20 unit tests; index.ts (cached field layer with road, trees, flowers, castle gate; 2.5D pads with rune and hover range/ghost preview; 2.5D towers with rotating/recoting turrets; 2.5D blob enemies with eyes, boss crown, slow frost tint, HP bars; projectiles, explosions, coin/leak floats, red leak vignette, top HUD with lives/gold/wave/score, bottom bar with 3 tower cards + wave button, hotkeys 1-3/Space, menu and win/lose overlays with anime warden "Elora"); entry, td.html, registry, QA script, cover, standalone download thap-phong-thu.html.
 - QA fixes: bottom tower bar was clipped (moved up to BOT=606), two pads sat under the bar / on the castle (moved), menu button overlapped the corner sound button (moved left), sudoku portrait overlapped the record text (moved to top-left).
 - Checks: tsc PASS, vitest 43 files / 571 tests PASS, build PASS (40 games, new download generated), QA PASS for td, pikachu, sudoku, hub with 0 console errors; screenshots reviewed.
+
+## Loop 14 Notes (in-game graphics polish)
+- td in-game graphics: added animated ambient layer (drifting cloud shadows, 4 additive sun beams, ~170 swaying grass tufts that avoid road/pads, 7 fluttering butterflies with shadows); enemies now show a hit flash, runner speed afterimages, slime/tank squash, tank rock cracks and moss, boss red pulsing aura + crown flames; towers got a rotating rune ring under the base, orbiting snowflakes on the frost tower and a muzzle glow when firing; kill effects now burst coins that fly along a bezier into the HUD gold counter plus a "+N vàng" float; logic tracks per-enemy hitT and a killFx queue (no test changes needed).
+- idle in-game graphics: added rising ember motes in the cavern, a low floor mist gradient and drifting light sweeps across the stone floor.
+- Checks: tsc PASS, vitest 43 files / 571 tests PASS, build PASS, QA PASS for td and idle with 0 console errors; screenshots reviewed (ambient, grass, sun beams, butterflies, coin fly, idle mist/embers).
+- Next Target: whack, pong upgrades; new game tank 2-player or mini racing.

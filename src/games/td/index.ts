@@ -175,6 +175,94 @@ function buildBg(): HTMLCanvasElement {
   return c;
 }
 
+let AMB: { x: number; y: number; h: number; ph: number; c: string }[] | null = null;
+function grassTufts() {
+  if (AMB) return AMB;
+  const out: { x: number; y: number; h: number; ph: number; c: string }[] = [];
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let y = TOP + 26; y < H - 12; y += 26) {
+    for (let x = 18; x < W - 8; x += 34) {
+      const px = x + rnd() * 24, py = y + rnd() * 16;
+      let ok = true;
+      for (let s = 0; s <= 1900; s += 60) {
+        const p = posAt(s);
+        if (Math.hypot(p.x - px, p.y - py) < 54) { ok = false; break; }
+      }
+      if (!ok) continue;
+      for (const sp of SPOTS) if (Math.hypot(sp.x - px, sp.y - py) < 46) { ok = false; break; }
+      if (!ok) continue;
+      out.push({ x: px, y: py, h: 9 + rnd() * 9, ph: rnd() * 6.28, c: rnd() > 0.5 ? 'rgba(150,230,150,.55)' : 'rgba(30,96,52,.6)' });
+      if (out.length >= 170) { AMB = out; return out; }
+    }
+  }
+  AMB = out;
+  return out;
+}
+
+/** Lớp không khí động: bóng mây trôi, tia nắng, cỏ đung đưa, bướm bay. */
+function drawAmbient(ctx: Ctx, t: number) {
+  // bóng mây lớn trôi ngang cánh đồng
+  for (let i = 0; i < 3; i++) {
+    const cx = ((t * 20 + i * 560) % (W + 760)) - 380;
+    const cy = 220 + i * 150;
+    const cg = ctx.createRadialGradient(cx, cy, 30, cx, cy, 290);
+    cg.addColorStop(0, 'rgba(8,24,14,.15)');
+    cg.addColorStop(1, 'rgba(8,24,14,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 290, 140, 0, 0, TAU); ctx.fill();
+  }
+  // tia nắng chéo
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) {
+    const x = 780 + i * 128 + Math.sin(t * 0.3 + i) * 22;
+    const a = 0.05 + 0.025 * Math.sin(t * 0.7 + i * 1.4);
+    const sg = ctx.createLinearGradient(x, 0, x - 180, 560);
+    sg.addColorStop(0, `rgba(255,246,205,${a * 2})`);
+    sg.addColorStop(1, 'rgba(255,246,205,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.moveTo(x - 18, 0); ctx.lineTo(x + 24, 0); ctx.lineTo(x - 150, 560); ctx.lineTo(x - 214, 560);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  // cỏ đung đưa
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const tf of grassTufts()) {
+    const sway = Math.sin(t * 1.8 + tf.ph) * 2.4;
+    ctx.strokeStyle = tf.c;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tf.x, tf.y);
+    ctx.quadraticCurveTo(tf.x + sway * 0.5, tf.y - tf.h * 0.6, tf.x + sway, tf.y - tf.h);
+    ctx.moveTo(tf.x - 4, tf.y);
+    ctx.quadraticCurveTo(tf.x - 4 + sway * 0.4, tf.y - tf.h * 0.5, tf.x - 6 + sway, tf.y - tf.h * 0.8);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // bướm bay lượn
+  for (let i = 0; i < 7; i++) {
+    const ax = 120 + ((i * 193) % 1000), ay = 150 + ((i * 97) % 400);
+    const x = ax + Math.sin(t * 0.55 + i * 1.7) * 72 + Math.sin(t * 1.3 + i) * 14;
+    const y = ay + Math.cos(t * 0.7 + i * 1.1) * 46 + Math.sin(t * 2.1 + i) * 8;
+    const fl = Math.abs(Math.sin(t * 14 + i * 2));
+    const col = ['#ffe27a', '#ff9fc0', '#9fe8ff', '#ffffff'][i % 4];
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.16)';
+    ctx.beginPath(); ctx.ellipse(4, 22, 6, 2.4, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.ellipse(-4.5, 0, 5.6, 2 + 5.2 * fl, -0.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(4.5, 0, 5.6, 2 + 5.2 * fl, 0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(30,24,40,.85)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 1.4, 4, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+
 function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number) {
   const bob = Math.sin(t * 6 + e.id) * 3;
   const slowed = e.slowT > 0;
@@ -183,12 +271,38 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
   else if (e.kind === 'tank') { r = 25; body = '#8f96b0'; body2 = '#343a52'; name = 'tank'; }
   else if (e.kind === 'boss') { r = 34; body = '#ff4d6a'; body2 = '#6a0f22'; name = 'boss'; }
   const x = pos.x, y = pos.y;
+  // vệt tốc độ cho quái nhanh
+  if (e.kind === 'runner') {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 3; k >= 1; k--) {
+      const p = posAt(e.s - k * 15);
+      ctx.fillStyle = `rgba(190,120,255,${0.16 - k * 0.035})`;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y - r * 0.25, r * 0.9, r * 0.8, 0, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // hào quang cho trùm
+  if (e.kind === 'boss') {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const pulse = 1 + 0.08 * Math.sin(t * 5 + e.id);
+    const ag = ctx.createRadialGradient(x, y - r * 0.3, 4, x, y - r * 0.3, r * 2.4 * pulse);
+    ag.addColorStop(0, 'rgba(255,90,110,.42)');
+    ag.addColorStop(0.5, 'rgba(255,60,90,.16)');
+    ag.addColorStop(1, 'rgba(255,60,90,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath(); ctx.arc(x, y - r * 0.3, r * 2.4 * pulse, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
   // shadow
-  ctx.fillStyle = 'rgba(0,0,0,.36)';
-  ctx.beginPath(); ctx.ellipse(x + 4, y + r * 0.75, r * 1.0, r * 0.36, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.38)';
+  ctx.beginPath(); ctx.ellipse(x + 4, y + r * 0.75, r * 1.02, r * 0.36, 0, 0, TAU); ctx.fill();
   // body 2.5D blob
   ctx.save();
   ctx.translate(x, y - r * 0.25 + bob);
+  const sq = 1 + Math.sin(t * 8 + e.id) * (e.kind === 'tank' ? 0.015 : 0.045);
+  ctx.scale(1 / sq, sq);
   const bg = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.15, 0, 0, r * 1.1);
   bg.addColorStop(0, '#ffffff');
   bg.addColorStop(0.18, body);
@@ -206,6 +320,49 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
   ctx.strokeStyle = 'rgba(8,8,20,.5)';
   ctx.lineWidth = 2;
   ctx.stroke();
+  // vết nứt đá cho quái trâu
+  if (e.kind === 'tank') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(20,24,42,.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.5, -r * 0.55); ctx.lineTo(-r * 0.22, -r * 0.3); ctx.lineTo(-r * 0.36, -r * 0.05);
+    ctx.moveTo(r * 0.45, r * 0.2); ctx.lineTo(r * 0.2, r * 0.05); ctx.lineTo(r * 0.3, -r * 0.25);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(110,200,120,.55)';
+    ctx.beginPath(); ctx.ellipse(-r * 0.55, r * 0.42, r * 0.26, r * 0.12, -0.3, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  // lửa trên đầu trùm
+  if (e.kind === 'boss') {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = -1; k <= 1; k++) {
+      const fh = r * (0.75 + 0.25 * Math.sin(t * 11 + k * 2 + e.id));
+      const fx = k * r * 0.36;
+      ctx.fillStyle = 'rgba(255,140,50,.8)';
+      ctx.beginPath();
+      ctx.moveTo(fx - r * 0.2, -r * 1.05);
+      ctx.quadraticCurveTo(fx - r * 0.1, -r * 1.05 - fh * 0.6, fx + Math.sin(t * 9 + k) * 4, -r * 1.05 - fh);
+      ctx.quadraticCurveTo(fx + r * 0.14, -r * 1.05 - fh * 0.5, fx + r * 0.2, -r * 1.05);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,230,140,.85)';
+      ctx.beginPath();
+      ctx.ellipse(fx, -r * 1.2 - fh * 0.25, r * 0.08, fh * 0.3, 0, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // chớp trắng khi trúng đòn
+  if ((e.hitT ?? 0) > 0.02) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.75, e.hitT * 6);
+    ctx.fillStyle = '#fff6e0';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.02, r * 1.05, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
   // eyes
   const ex = r * 0.34, ey = -r * 0.2;
   for (const sgn of [-1, 1]) {
@@ -265,8 +422,19 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
 function drawTower(ctx: Ctx, type: TowerType, x: number, y: number, angle: number, recoil: number, t: number, ghost = false) {
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.62;
+  // vòng phép xoay dưới chân tháp
+  ctx.save();
+  ctx.translate(x, y + 14);
+  ctx.scale(1, 0.42);
+  ctx.rotate(ghost ? 0 : t * 0.6);
+  ctx.strokeStyle = ghost ? 'rgba(255,255,255,.35)' : type === 'arrow' ? 'rgba(255,210,100,.55)' : type === 'cannon' ? 'rgba(255,140,80,.5)' : 'rgba(130,220,255,.55)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 10]);
+  ctx.beginPath(); ctx.arc(0, 0, 38, 0, TAU); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
   // shadow
-  ctx.fillStyle = 'rgba(0,0,0,.36)';
+  ctx.fillStyle = 'rgba(0,0,0,.38)';
   ctx.beginPath(); ctx.ellipse(x + 6, y + 20, 34, 13, 0, 0, TAU); ctx.fill();
   // stone base 2.5D: front face + top
   if (type === 'arrow') {
@@ -357,6 +525,28 @@ function drawTower(ctx: Ctx, type: TowerType, x: number, y: number, angle: numbe
     orb.addColorStop(1, 'rgba(60,140,255,0)');
     ctx.fillStyle = orb;
     ctx.beginPath(); ctx.arc(x, y - 44, 20 + Math.sin(t * 4 + x) * 3, 0, TAU); ctx.fill();
+    // bông tuyết bay quanh tháp băng
+    if (!ghost) {
+      for (let k = 0; k < 3; k++) {
+        const a = t * 1.8 + k * 2.1 + x;
+        const sx = x + Math.cos(a) * 30, sy = y - 34 + Math.sin(a) * 12;
+        ctx.fillStyle = 'rgba(210,245,255,.85)';
+        ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, TAU); ctx.fill();
+      }
+    }
+  }
+  // ánh lửa ở nòng khi vừa bắn
+  if (!ghost && recoil > 0.45) {
+    const fxp = x + Math.cos(angle) * 30, fyp = y - 16 + Math.sin(angle) * 30;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const fg = ctx.createRadialGradient(fxp, fyp, 1, fxp, fyp, 26 * recoil);
+    fg.addColorStop(0, `rgba(255,240,180,${0.9 * recoil})`);
+    fg.addColorStop(0.5, `rgba(255,150,60,${0.5 * recoil})`);
+    fg.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(fxp, fyp, 26 * recoil, 0, TAU); ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -382,6 +572,7 @@ export function mount(host: HTMLElement, standalone = false) {
     selSpot: -1,
     floats: [] as FloatTxt[],
     booms: [] as Boom[],
+    coins: [] as { sx: number; sy: number; ox: number; oy: number; t: number }[],
     banner: '',
     bannerT: 0,
     flash: 0,
@@ -445,6 +636,10 @@ export function mount(host: HTMLElement, standalone = false) {
     for (let i = g.booms.length - 1; i >= 0; i--) {
       g.booms[i].t += dt;
       if (g.booms[i].t >= g.booms[i].max) g.booms.splice(i, 1);
+    }
+    for (let i = g.coins.length - 1; i >= 0; i--) {
+      g.coins[i].t += dt;
+      if (g.coins[i].t >= 0.8) g.coins.splice(i, 1);
     }
 
     const s = g.s;
@@ -536,6 +731,19 @@ export function mount(host: HTMLElement, standalone = false) {
           finish(s, false);
         }
       }
+      // hiệu ứng hạ quái: tiền vàng bắn ra rồi bay về góc HUD
+      if (s.killFx.length) {
+        for (const kf of s.killFx) {
+          addFloat(kf.x, kf.y - 30, `+${kf.gold} 🪙`, '#ffd166', kf.boss ? 30 : 20);
+          const n = kf.boss ? 12 : 5;
+          for (let i = 0; i < n; i++) {
+            g.coins.push({ sx: kf.x, sy: kf.y, ox: rand(-56, 56), oy: rand(-80, -24), t: -i * 0.04 });
+          }
+          parts.burst(kf.x, kf.y, kf.boss ? 26 : 10, { colors: ['#ffd166', '#fff3c4', '#ffb020'], speed: kf.boss ? 320 : 200, size: 5, life: 0.55, grav: 260 });
+          if (kf.boss) cam.shake(0.3);
+        }
+        s.killFx.length = 0;
+      }
       // boom visuals from shots (approx: particle bursts where enemies get hit)
       for (const sh of s.shots) {
         if (sh.splash > 0 && g.shootSfxT <= 0 && sh.life > 2) {
@@ -558,6 +766,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.translate(cam.shakeX, cam.shakeY);
     ctx.drawImage(BG, 0, 0);
+    drawAmbient(ctx, t);
     motes(ctx, W, H, t, { colors: ['#ffe27a', '#9fe8ff', '#c9ffd8'], n: 24, seed: 33, rise: 8 });
 
     if (g.phase === 'menu' || !s) {
@@ -681,6 +890,28 @@ export function mount(host: HTMLElement, standalone = false) {
       }
 
       parts.draw(ctx);
+
+      // tiền vàng bay về HUD
+      for (const c of g.coins) {
+        if (c.t < 0) continue;
+        const k = clamp(c.t / 0.8, 0, 1);
+        const e = k * k * (3 - 2 * k);
+        const cx = c.sx + c.ox, cy = c.sy + c.oy;
+        const x = (1 - e) * (1 - e) * c.sx + 2 * (1 - e) * e * cx + e * e * 104;
+        const y = (1 - e) * (1 - e) * c.sy + 2 * (1 - e) * e * cy + e * e * 44;
+        const r = 9 * (1 - e * 0.45);
+        ctx.save();
+        ctx.globalAlpha = clamp((1 - k) * 3, 0, 1);
+        const sq = 0.45 + 0.55 * Math.abs(Math.cos(t * 12 + c.ox));
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.ellipse(x, y, r * sq, r, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#b8860b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.7)';
+        ctx.beginPath(); ctx.ellipse(x - r * 0.25 * sq, y - r * 0.3, r * 0.28 * sq, r * 0.28, 0, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
 
       // floating texts
       for (const f of g.floats) {
@@ -858,8 +1089,8 @@ export function mount(host: HTMLElement, standalone = false) {
     drawTower(ctx, 'arrow', W / 2 - 70, 440, -0.5, 0, t);
     drawTower(ctx, 'cannon', W / 2 + 30, 440, -0.7, 0, t);
     drawTower(ctx, 'frost', W / 2 + 128, 444, 0, 0, t);
-    drawEnemy(ctx, { id: 1, kind: 'boss', hp: 60, maxHp: 100, speed: 0, s: 0, slowT: 0, slow: 0, reward: 0, leak: 0 }, { x: W / 2 + 268, y: 420 }, t);
-    drawEnemy(ctx, { id: 2, kind: 'slime', hp: 10, maxHp: 20, speed: 0, s: 0, slowT: 0, slow: 0, reward: 0, leak: 0 }, { x: W / 2 + 200, y: 452 }, t);
+    drawEnemy(ctx, { id: 1, kind: 'boss', hp: 60, maxHp: 100, speed: 0, s: 0, slowT: 0, slow: 0, reward: 0, leak: 0, hitT: 0 }, { x: W / 2 + 268, y: 420 }, t);
+    drawEnemy(ctx, { id: 2, kind: 'slime', hp: 10, maxHp: 20, speed: 0, s: 0, slowT: 0, slow: 0, reward: 0, leak: 0, hitT: 0 }, { x: W / 2 + 200, y: 452 }, t);
 
     drawButton(ctx, PLAY_BTN, '▶  Bắt đầu bảo vệ', { hover: inRect(PLAY_BTN, px, py), size: 24, color: ['#2a7a3e', '#4fc46a'] });
     ctx.fillStyle = 'rgba(255,255,255,.46)';

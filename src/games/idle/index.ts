@@ -372,6 +372,24 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.translate(cam.shakeX + cam.roll * 120, cam.shakeY);
     ctx.drawImage(BG, 0, 0);
+    // lớp không khí động trong hang: tàn lửa bay lên + sương mỏng mặt sàn
+    motes(ctx, W, H, t, { colors: ['#ffb066', '#ffe27a', '#9f8fff'], n: 28, seed: 9, rise: 16, area: [0, 90, W, 520] });
+    if (g.phase === 'play') {
+      const mist = ctx.createLinearGradient(0, 520, 0, 690);
+      mist.addColorStop(0, 'rgba(130,110,230,0)');
+      mist.addColorStop(1, 'rgba(130,110,230,.22)');
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, 520, W, 190);
+      // vệt sáng lướt qua sàn tạo chiều sâu
+      for (let k = 0; k < 3; k++) {
+        const sx = ((t * 26 + k * 470) % (W + 420)) - 210;
+        const sg = ctx.createRadialGradient(sx, 640, 10, sx, 640, 200);
+        sg.addColorStop(0, 'rgba(180,160,255,.10)');
+        sg.addColorStop(1, 'rgba(180,160,255,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.ellipse(sx, 640, 200, 46, 0, 0, TAU); ctx.fill();
+      }
+    }
 
     // torches on the wall (animated)
     for (const tx of [180, 640, 1100]) {
