@@ -1,0 +1,1491 @@
+{
+  "genres": [
+    {
+      "id": "all",
+      "label": "Tất cả"
+    },
+    {
+      "id": "flagship",
+      "label": "Nổi bật"
+    },
+    {
+      "id": "action",
+      "label": "Hành động"
+    },
+    {
+      "id": "arcade",
+      "label": "Arcade"
+    },
+    {
+      "id": "puzzle",
+      "label": "Giải đố"
+    },
+    {
+      "id": "board",
+      "label": "Cờ & Bàn"
+    },
+    {
+      "id": "strategy",
+      "label": "Chiến thuật"
+    },
+    {
+      "id": "music",
+      "label": "Âm nhạc"
+    }
+  ],
+  "games": [
+    {
+      "id": "gta6",
+      "dir": "flagship",
+      "title": "GTA6: Neon City",
+      "emoji": "🌆",
+      "file": "gta6-neon-city.html",
+      "href": "./gta6.html",
+      "genres": [
+        "action",
+        "flagship",
+        "open-world"
+      ],
+      "tags": [
+        "gta",
+        "thế giới mở",
+        "lái xe",
+        "truy nã",
+        "drift"
+      ],
+      "desc": "Thành phố mở 3000m, 25 ô phố, góc nhìn 2.5D/3D thứ ba với 4 góc quay đổi bằng phím C (thứ ba, nóc xe, điện ảnh, toàn cảnh; camera xoay theo xe, toà tháp nhiều tầng dựng khối 3D, cửa sổ sáng, đèn neon, mưa rào, bến cảng): đi bộ hoặc lái xe thể thao có drift và đèn pha, giao thông và người đi bộ đông đúc, phạm tội sẽ kích hoạt truy nã 1–5 sao với cảnh sát truy đuổi và nổ súng, nhiệm vụ giao hàng 2 chặng kiếm tiền, chu kỳ ngày/đêm neon, minimap và lưu kỷ lục tiền mặt.",
+      "meta": [
+        "👤 1 người",
+        "🚗 Lái xe drift",
+        "🚨 Truy nã 1–5 sao",
+        "📦 Nhiệm vụ giao hàng"
+      ],
+      "badge": "🌆 Flagship",
+      "popularity": 100,
+      "flagship": "gta6"
+    },
+    {
+      "id": "warzone",
+      "dir": "flagship",
+      "title": "Warzone: Đại Chiến Neon",
+      "emoji": "🚜",
+      "file": "chien-truong-neon.html",
+      "href": "./warzone.html",
+      "genres": [
+        "action",
+        "flagship",
+        "open-world"
+      ],
+      "tags": [
+        "chiến tranh",
+        "warzone",
+        "xe tăng",
+        "chiếm điểm",
+        "3d",
+        "2.5d",
+        "bắn súng"
+      ],
+      "desc": "Chiến trường mở 2.5D/3D dựng khối kiểu GTA6 (tàn tích, doanh trại, tháp canh cao nhiều tầng, bóng đổ 3D, hoàng hôn-bụi-đêm, bloom WebGL): 5 góc quay đổi bằng phím C (thứ ba, vai chiến sĩ, nóc xe tăng, điện ảnh, toàn cảnh — camera xoay theo hướng đi/tháp pháo). Điều khiển lính Xanh cùng 3 đồng đội AI: 3 súng (trường, tiểu liên, ngắm xa xuyên), lựu đạn, túi máu, chạy nhanh; lên xe tăng Xanh lái và bắn pháo 120mm phá xe tăng địch và doanh trại Đỏ, chiếm 3 điểm A-B-C để tước vé lính của Đỏ (mỗi điểm giữ được làm vé địch tụt liên tục). Địch có 6 lính AI và 2 xe tăng AI tự hành tiến công, tăng viện xe tăng thứ 2 giữa trận; chết thì hồi sinh sau 5 giây ở điểm giữ gần nhất, thắng khi phá HQ Đỏ hoặc Đỏ hết vé.",
+      "meta": [
+        "👤 1 người · 3 đồng đội AI",
+        "🚜 Lái xe tăng pháo 120mm",
+        "🚩 Chiếm 3 điểm A-B-C",
+        "🎥 5 góc quay 2.5D/3D"
+      ],
+      "badge": "🚜 Flagship",
+      "popularity": 99,
+      "flagship": "warzone"
+    },
+    {
+      "id": "moba",
+      "dir": "flagship",
+      "title": "MOBA 3v3",
+      "emoji": "⚔️",
+      "file": "moba-3v3.html",
+      "href": "./moba.html",
+      "genres": [
+        "action",
+        "flagship",
+        "moba",
+        "strategy"
+      ],
+      "tags": [
+        "moba",
+        "liên quân",
+        "3v3",
+        "đẩy trụ"
+      ],
+      "desc": "Đấu trường MOBA 3v3: 3 đường, trụ bảo vệ, nhà chính, lính tự sinh, rừng và bùa lợi, 4 tướng (Kiếm Sĩ, Pháp Sư, Xạ Thủ, Sát Thủ ám sát lao tới - phi tiêu xuyên - ẩn thân hồi máu - trảm hồn) với bộ kỹ năng Q/W/E/R, đồng đội và địch AI biết đẩy đường, farm và rút lui khi thấp máu, cửa hàng trang bị, minimap và K/D/A.",
+      "meta": [
+        "👤 1 người · 3v3 AI",
+        "⚔️ 4 tướng",
+        "🛒 Trang bị",
+        "🗺️ Minimap"
+      ],
+      "badge": "⚔️ Flagship",
+      "popularity": 98,
+      "flagship": "moba"
+    },
+    {
+      "id": "warrior-h5",
+      "dir": "flagship",
+      "title": "Chiến Binh Tối Thượng H5",
+      "emoji": "⚔️",
+      "file": "chien-binh-toi-thuong.html",
+      "href": "./warrior-h5.html",
+      "genres": [
+        "action",
+        "flagship",
+        "strategy"
+      ],
+      "tags": [
+        "hành động",
+        "action rpg",
+        "combo",
+        "boss",
+        "warrior"
+      ],
+      "desc": "Action RPG tốc độ cao: combo 3 đòn với đòn nặng gây choáng, lướt có i-frame né đòn, nộ khí tích luỹ rồi tung tuyệt kỹ quét sạch quanh người, 6 đợt địch gồm 2 boss có pattern đập đất - lao húc - gọi đệ và nổi giận ở 50% máu, rớt vàng/đồ, nâng cấp vũ khí - giáp - bình máu, thăng bậc chiến binh và tự lưu tiến trình.",
+      "meta": [
+        "👤 1 người",
+        "⚔️ Combo 3 đòn",
+        "👑 2 Boss",
+        "💾 Lưu tiến trình"
+      ],
+      "badge": "⚔️ Flagship",
+      "popularity": 97,
+      "flagship": "warrior-h5"
+    },
+    {
+      "id": "pubg",
+      "dir": "flagship",
+      "title": "PUBG: Chiến Trường Sinh Tồn",
+      "emoji": "🎯",
+      "file": "pubg-chien-truong.html",
+      "href": "./pubg.html",
+      "genres": [
+        "action",
+        "battle-royale",
+        "flagship"
+      ],
+      "tags": [
+        "pubg",
+        "battle royale",
+        "sinh tồn",
+        "bắn súng",
+        "top-down"
+      ],
+      "desc": "Battle royale chiến thuật góc nhìn từ trên xuống: bản đồ 2400m chia 4 vùng (Khu Phố Cổ, Kho Vũ Khí, đường mòn, đồng cỏ), 5 loại súng với đạn đạo riêng (tốc độ, tầm xa, độ giật, độ toả), 4 phụ kiện (ống ngắm, giảm thanh, băng mở rộng, báng chống giật), nạp đạn/đổi súng, stamina chạy nước rút, bo 5 pha, 15 đối thủ AI biết nghe tiếng súng, tìm chỗ nấp, hồi máu và chạy bo, minimap ping tiếng súng, kill-feed.",
+      "meta": [
+        "👤 1 người · 15 máy",
+        "🗺️ 4 vùng địa hình",
+        "🔫 5 súng · 4 phụ kiện",
+        "🎧 AI nghe tiếng súng"
+      ],
+      "badge": "🎯 Flagship",
+      "popularity": 99,
+      "flagship": "pubg"
+    },
+    {
+      "id": "horror",
+      "dir": "action",
+      "title": "Ánh Sáng Cuối Đường",
+      "emoji": "🔦",
+      "file": "anh-sang-cuoi-duong.html",
+      "href": "./horror.html",
+      "genres": [
+        "action"
+      ],
+      "tags": [
+        "sinh tồn",
+        "mê cung",
+        "kinh dị"
+      ],
+      "desc": "Mê cung ngẫu nhiên 3 tầng: càng xuống sâu quái càng nhanh, mê cung mới và pin được hồi thêm 35%. Đèn pin có bóng đổ thật, quái vật đánh hơi theo tiếng bước chân, bùa làm chậm quái. Tìm đủ 3 Ấn mỗi tầng, giữ pin và chạy tới cửa thoát trước khi nỗi sợ nuốt chửng bạn.",
+      "meta": [
+        "👤 1 người",
+        "⌨️ Bàn phím",
+        "⏱ 10–20 phút",
+        "😱 Sinh tồn"
+      ],
+      "badge": "🔥 Hot",
+      "popularity": 95
+    },
+    {
+      "id": "boom",
+      "dir": "action",
+      "title": "Bùm! Bùm!",
+      "emoji": "💣",
+      "file": "bum-bum.html",
+      "href": "./boom.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "bom",
+        "đấu trường",
+        "bomber"
+      ],
+      "desc": "Đấu trường bomber 4 người: đặt bom, phá thùng gỗ, bom nổ dây chuyền, nhặt 5 loại sức mạnh và hạ 3 đối thủ máy biết né bom, săn người.",
+      "meta": [
+        "👤 1 người · vs 3 máy",
+        "🎮 Phím",
+        "⏱ 5–10 phút",
+        "❤ 3 mạng"
+      ],
+      "badge": "🔥 Hot",
+      "popularity": 90
+    },
+    {
+      "id": "chess",
+      "dir": "board",
+      "title": "Cờ Vua",
+      "emoji": "♞",
+      "file": "co-vua.html",
+      "href": "./chess.html",
+      "genres": [
+        "board",
+        "puzzle"
+      ],
+      "tags": [
+        "cờ vua",
+        "chess",
+        "chiến thuật"
+      ],
+      "desc": "Luật quốc tế đầy đủ: nhập thành, bắt qua đường, phong cấp, chiếu bí, hết nước đi, hòa do lặp thế 3 lần, luật 50 nước, thiếu quân. AI 3 mức độ, chọn Trắng/Đen, đồng hồ Không giờ / Rapid 10 phút / Blitz 3 phút (hết giờ thua), tự động lưu ván để tiếp tục lần sau, bàn tự xoay khi cầm quân Đen, quân trượt mượt, gợi ý, hoàn tác, biên bản.",
+      "meta": [
+        "👤 1–2 người",
+        "🏆 AI 3 mức",
+        "⏱ Rapid / Blitz",
+        "💾 Lưu ván"
+      ],
+      "popularity": 88
+    },
+    {
+      "id": "ludo",
+      "dir": "arcade",
+      "title": "Cờ Cá Ngựa",
+      "emoji": "🏇",
+      "file": "co-ca-ngua.html",
+      "href": "./ludo.html",
+      "genres": [
+        "arcade",
+        "board"
+      ],
+      "tags": [
+        "cờ cá ngựa",
+        "ludo",
+        "xúc xắc"
+      ],
+      "desc": "Bản 4 người của trò chơi tuổi thơ: bạn (Đỏ) đấu với 3 máy. Tung xúc xắc, ra quân khi được 6, bắt quân đối thủ, về đích đủ 4 ngựa trước.",
+      "meta": [
+        "👤 1 người · vs 3 máy",
+        "🎲 Xúc xắc",
+        "⏱ 10–15 phút",
+        "🍀 May mắn"
+      ],
+      "popularity": 85
+    },
+    {
+      "id": "oanquan",
+      "dir": "board",
+      "title": "Ô Ăn Quan",
+      "emoji": "🪨",
+      "file": "o-an-quan.html",
+      "href": "./oanquan.html",
+      "genres": [
+        "board",
+        "puzzle"
+      ],
+      "tags": [
+        "ô ăn quan",
+        "dân gian",
+        "việt nam"
+      ],
+      "desc": "Trò chơi dân gian Việt Nam trên bàn gỗ: rải đá, ăn quan dây chuyền, ăn quan 10 điểm, mượn đá khi hết quân. Máy tính trước nước ăn của bạn.",
+      "meta": [
+        "👤 1 người · vs máy",
+        "🪨 70 điểm",
+        "⏱ 5–10 phút",
+        "🇻🇳 Dân gian"
+      ],
+      "popularity": 82
+    },
+    {
+      "id": "snake",
+      "dir": "action",
+      "title": "Rắn Thần",
+      "emoji": "🐍",
+      "file": "ran-than.html",
+      "href": "./snake.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "rắn",
+        "snake",
+        "arcade"
+      ],
+      "desc": "Rắn săn mồi phong cách neon: combo ×5, táo vàng, cổng dịch chuyển, chướng ngại vật theo cấp và 4 loại sức mạnh. Chơi bằng phím hoặc vuốt.",
+      "meta": [
+        "👤 1 người",
+        "👆 Phím / vuốt",
+        "♾️ Vô tận",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 80
+    },
+    {
+      "id": "sokoban",
+      "dir": "puzzle",
+      "title": "Đẩy Thùng",
+      "emoji": "📦",
+      "file": "day-thung.html",
+      "href": "./sokoban.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "sokoban",
+        "đẩy thùng",
+        "giải đố"
+      ],
+      "desc": "20 màn Sokoban tự thiết kế, khó dần. Hoàn tác không giới hạn, đếm bước và lượt đẩy, xếp hạng 3 sao, lưu tiến độ. Chơi bằng phím, chuột hoặc vuốt.",
+      "meta": [
+        "👤 1 người",
+        "🧩 20 màn",
+        "⭐ 3 sao / màn",
+        "⏱ 15–40 phút"
+      ],
+      "popularity": 78
+    },
+    {
+      "id": "tetris",
+      "dir": "action",
+      "title": "Xếp Gạch",
+      "emoji": "🧱",
+      "file": "xep-gach.html",
+      "href": "./tetris.html",
+      "genres": [
+        "action",
+        "puzzle"
+      ],
+      "tags": [
+        "tetris",
+        "xếp gạch",
+        "arcade"
+      ],
+      "desc": "Tetris hiện đại: xoay SRS có đá tường, 7-bag công bằng, giữ gạch, bóng mờ, 5 gạch kế tiếp, combo và 12 cấp tốc độ tăng dần.",
+      "meta": [
+        "👤 1 người",
+        "⚡ 12 cấp",
+        "♾️ Vô tận",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 76
+    },
+    {
+      "id": "memory",
+      "dir": "puzzle",
+      "title": "Trí Nhớ",
+      "emoji": "🧠",
+      "file": "tri-nho.html",
+      "href": "./memory.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "trí nhớ",
+        "memory",
+        "lật thẻ"
+      ],
+      "desc": "Lật thẻ tìm các cặp giống nhau với 3 mức: Dễ 6 cặp, Thường 8 cặp, Khó 12 cặp. Ghép đúng liên tiếp nhân chuỗi điểm, xong nhanh có thưởng thêm; hiệu ứng lật thẻ mượt và lưu kỷ lục riêng từng mức.",
+      "meta": [
+        "👤 1 người",
+        "🎚️ 3 mức · 6–12 cặp",
+        "🔥 Chuỗi điểm",
+        "🏆 Kỷ lục riêng"
+      ],
+      "popularity": 60
+    },
+    {
+      "id": "minesweeper",
+      "dir": "puzzle",
+      "title": "Dò Mìn",
+      "emoji": "💣",
+      "file": "do-min.html",
+      "href": "./minesweeper.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "dò mìn",
+        "minesweeper",
+        "giải đố"
+      ],
+      "desc": "Bàn mìn 3 cỡ 9×9, 16×16 và 30×16. Lần mở đầu luôn an toàn, cắm cờ, mở nhanh khi đủ cờ và lưu kỷ lục thời gian.",
+      "meta": [
+        "👤 1 người",
+        "💣 3 cỡ bàn",
+        "🚩 Cắm cờ",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 68
+    },
+    {
+      "id": "2048",
+      "dir": "puzzle",
+      "title": "Ghép Số 2048",
+      "emoji": "🔢",
+      "file": "ghep-so.html",
+      "href": "./2048.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "2048",
+        "ghép số",
+        "giải đố"
+      ],
+      "desc": "Trượt ô số, gộp hai ô giống nhau thành ô gấp đôi. Bàn 4×4 & 5×5, hoàn tác 1 bước, chơi bằng phím hoặc vuốt, lưu kỷ lục.",
+      "meta": [
+        "👤 1 người",
+        "🔢 4×4 & 5×5",
+        "↩ Hoàn tác",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 74
+    },
+    {
+      "id": "caro",
+      "dir": "board",
+      "title": "Cờ Ca-rô 5 ô",
+      "emoji": "⭕",
+      "file": "co-ca-ro.html",
+      "href": "./caro.html",
+      "genres": [
+        "board",
+        "puzzle"
+      ],
+      "tags": [
+        "ca-rô",
+        "gomoku",
+        "cờ"
+      ],
+      "desc": "Bàn 15×15, xếp đủ 5 quân liên tiếp để thắng. Đấu với máy biết chặn nước thắng và tấn công nước mở, hoặc 2 người chơi chung máy.",
+      "meta": [
+        "👤 1–2 người",
+        "⭕ 15×15",
+        "🤖 AI thông minh",
+        "🏆 Lưu số trận thắng"
+      ],
+      "popularity": 72
+    },
+    {
+      "id": "brick",
+      "dir": "action",
+      "title": "Phá Gạch",
+      "emoji": "🧱",
+      "file": "pha-gach.html",
+      "href": "./brick.html",
+      "genres": [
+        "action"
+      ],
+      "tags": [
+        "phá gạch",
+        "breakout",
+        "arcade"
+      ],
+      "desc": "Breakout 5 màn: gạch cứng nhiều máu, gạch thép không phá được, vật phẩm bóng tách, thanh dài, làm chậm và thêm mạng. Chơi bằng chuột, phím hoặc cảm ứng.",
+      "meta": [
+        "👤 1 người",
+        "🧱 5 màn",
+        "⚡ Power-up",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 66
+    },
+    {
+      "id": "flappy",
+      "dir": "action",
+      "title": "Vượt Chướng Ngại",
+      "emoji": "🐤",
+      "file": "vuot-chuong-ngai.html",
+      "href": "./flappy.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "flappy",
+        "chim",
+        "arcade"
+      ],
+      "desc": "Vỗ cánh bay qua các ống xanh: càng nhiều điểm tốc độ càng nhanh, khe ống hẹp dần. Một chạm hoặc phím Space, lưu kỷ lục và huy hiệu trên máy.",
+      "meta": [
+        "👤 1 người",
+        "👆 Chạm / Space",
+        "⚡ Nhanh dần",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 70
+    },
+    {
+      "id": "pikachu",
+      "dir": "puzzle",
+      "title": "Kết Nối",
+      "emoji": "🔗",
+      "file": "ket-noi.html",
+      "href": "./pikachu.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "kết nối",
+        "pikachu",
+        "onet"
+      ],
+      "desc": "Nối hai ô giống nhau bằng đường đi tối đa 2 lần gấp. Ba cỡ bàn 6×10, 8×12, 10×14, gợi ý, xáo trộn, tính điểm chuỗi và thưởng tốc độ.",
+      "meta": [
+        "👤 1 người",
+        "🔗 3 cỡ bàn",
+        "💡 Gợi ý",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 64
+    },
+    {
+      "id": "mecung",
+      "dir": "action",
+      "title": "Mê Cung Kinh Điển",
+      "emoji": "👻",
+      "file": "me-cung.html",
+      "href": "./mecung.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "mê cung",
+        "pacman",
+        "ăn chấm",
+        "arcade",
+        "kinh điển"
+      ],
+      "desc": "Ăn hết chấm trong mê cung 19×21 khi 4 hồn ma truy đuổi: 6 viên năng lượng biến ma thành màu xanh để ăn điểm chuỗi 200–1600, ma bị ăn chạy về nhà rồi hồi sinh, qua màn ma nhanh hơn, 3 mạng, phím mũi tên/WASD hoặc D-pad cảm ứng, lưu kỷ lục.",
+      "meta": [
+        "👤 1 người",
+        "🍒 Ăn chấm",
+        "👻 4 hồn ma",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 68
+    },
+    {
+      "id": "sudoku",
+      "dir": "puzzle",
+      "title": "Điền Số Sudoku",
+      "emoji": "🧩",
+      "file": "dien-so.html",
+      "href": "./sudoku.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "sudoku",
+        "điền số",
+        "logic",
+        "trí tuệ",
+        "giải đố"
+      ],
+      "desc": "Điền số 1–9 vào bàn 9×9 sao cho mỗi hàng, cột và khối 3×3 không trùng số. Đề sinh ngẫu nhiên mỗi ván với lời giải duy nhất, 3 mức Dễ/Thường/Khó, 3 lượt gợi ý, đếm giờ và lỗi, tính điểm theo thời gian, lưu kỷ lục riêng từng mức, kèm chế độ Thử thách hôm nay (cùng một đề cho mọi người).",
+      "meta": [
+        "👤 1 người",
+        "🧩 3 mức độ",
+        "📅 Thử thách ngày",
+        "⏱ Đếm giờ"
+      ],
+      "popularity": 67
+    },
+    {
+      "id": "whack",
+      "dir": "action",
+      "title": "Đập Chuột",
+      "emoji": "🔨",
+      "file": "dap-chuot.html",
+      "href": "./whack.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "đập chuột",
+        "whack a mole",
+        "arcade"
+      ],
+      "desc": "Chuột thò lên khỏi 9 cái hang, đập càng nhanh càng nhiều điểm. Chuột vàng 50 điểm, chuỗi liên tiếp nhân điểm, 45 giây mỗi ván.",
+      "meta": [
+        "👤 1 người",
+        "⏱ 45 giây",
+        "🔥 Nhân chuỗi",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 62
+    },
+    {
+      "id": "pong",
+      "dir": "action",
+      "title": "Bóng Bàn",
+      "emoji": "🏓",
+      "file": "bong-ban.html",
+      "href": "./pong.html",
+      "genres": [
+        "action",
+        "board"
+      ],
+      "tags": [
+        "pong",
+        "bóng bàn",
+        "arcade"
+      ],
+      "desc": "Đấu 1 người với máy (3 mức AI: Dễ, Thường, Khó) hoặc 2 người chung máy. Bóng nảy càng lâu càng nhanh, đập mép vợt bóng bật chéo, chạm 7 điểm thắng.",
+      "meta": [
+        "👤 1–2 người",
+        "🤖 AI 3 mức",
+        "🖱 Kéo chuột",
+        "🔥 Tăng tốc"
+      ],
+      "popularity": 58
+    },
+    {
+      "id": "dino",
+      "dir": "action",
+      "title": "Khủng Long Lướt Gió",
+      "emoji": "🦖",
+      "file": "khung-long.html",
+      "href": "./dino.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "khủng long",
+        "dino",
+        "runner"
+      ],
+      "desc": "Một nút nhảy, một nút cúi: né xương rồng và thằn lằn bay khi tốc độ tăng dần, đổi ngày sang đêm ở 700 điểm. Giữ phím để nhảy cao, cúi giữa không trung để rơi nhanh.",
+      "meta": [
+        "👤 1 người",
+        "⏱ Chạy vô tận",
+        "🌙 Ngày / đêm",
+        "🏆 Kỷ lục"
+      ],
+      "popularity": 69
+    },
+    {
+      "id": "survival",
+      "dir": "flagship",
+      "title": "Free Fire: Đảo Sinh Tồn",
+      "emoji": "🔥",
+      "file": "sinh-ton.html",
+      "href": "./survival.html",
+      "genres": [
+        "action",
+        "battle-royale",
+        "flagship"
+      ],
+      "tags": [
+        "sinh tồn",
+        "battle royale",
+        "bắn súng",
+        "freefire",
+        "nhảy dù"
+      ],
+      "desc": "Battle royale 16 đấu thủ: nhảy dù chọn điểm hạ cánh, loot súng 4 bậc, áo giáp, mũ bảo hiểm, túi cứu thương và tường băng, 3 nhân vật có kỹ năng chủ động (Alok, Kelly, Chrono), nhà che đạn, máy biết nhặt đồ và né bo, vòng bo 5 pha thu nhỏ, bản đồ nhỏ và kill-feed.",
+      "meta": [
+        "👤 1 người",
+        "🤖 15 máy",
+        "🪂 Nhảy dù",
+        "🦺 Giáp / mũ"
+      ],
+      "badge": "🔥 Flagship",
+      "popularity": 96,
+      "flagship": "freefire"
+    },
+    {
+      "id": "thapcanh",
+      "dir": "action",
+      "title": "Tháp Canh",
+      "emoji": "🏰",
+      "file": "thap-canh.html",
+      "href": "./thapcanh.html",
+      "genres": [
+        "action",
+        "strategy"
+      ],
+      "tags": [
+        "tower defense",
+        "phòng thủ tháp",
+        "chiến thuật",
+        "đường đi",
+        "boss"
+      ],
+      "desc": "Phòng thủ tháp 12 màn chiến dịch: 5 loại tháp × 3 cấp nâng cấp (Súng Máy, Pháo Binh nổ văng, Tháp Băng làm chậm, Tháp Lửa đốt cháy, Tháp Sét chuỗi điện), 8 loại địch gồm 3 boss, 2 kỹ năng chỉ huy (Không Kích, Đóng Băng), tốc độ ×1/×2/×3, vàng/mạng/sao và tự lưu tiến trình.",
+      "meta": [
+        "👤 1 người",
+        "🏰 12 màn",
+        "🗼 5 tháp × 3 cấp",
+        "👑 3 boss"
+      ],
+      "popularity": 72
+    },
+    {
+      "id": "dice",
+      "dir": "arcade",
+      "title": "Xúc Xắc Đối Quyết",
+      "emoji": "🎲",
+      "file": "xuc-xac-doi-quyet.html",
+      "href": "./dice.html",
+      "genres": [
+        "arcade"
+      ],
+      "tags": [
+        "dice",
+        "xúc xắc",
+        "may mắn"
+      ],
+      "desc": "Đấu xúc xắc 5 ván với máy. Ai cao điểm hơn thắng ván, tổng điểm cao hơn thắng trận.",
+      "meta": [
+        "👤 1 người",
+        "🎲 5 ván",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 40,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "blackjack",
+      "dir": "arcade",
+      "title": "Xì Dách",
+      "emoji": "🃏",
+      "file": "xi-dach.html",
+      "href": "./blackjack.html",
+      "genres": [
+        "arcade"
+      ],
+      "tags": [
+        "card",
+        "xì dách",
+        "blackjack"
+      ],
+      "desc": "Chơi xì dách với nhà cái: rút bài hoặc dừng, nhà cái rút đến 17.",
+      "meta": [
+        "👤 1 người",
+        "🃏 Bài",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 38,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "connect4",
+      "dir": "board",
+      "title": "Kết Nối 4",
+      "emoji": "🔴",
+      "file": "ket-noi-4.html",
+      "href": "./connect4.html",
+      "genres": [
+        "board"
+      ],
+      "tags": [
+        "connect4",
+        "cờ",
+        "4"
+      ],
+      "desc": "Thả quân vào cột, 4 quân liên tiếp thắng.",
+      "meta": [
+        "👤 1-2 người",
+        "🎯 4 hàng",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "battleship",
+      "dir": "board",
+      "title": "Hải Chiến",
+      "emoji": "🚢",
+      "file": "hai-chien.html",
+      "href": "./battleship.html",
+      "genres": [
+        "board",
+        "strategy"
+      ],
+      "tags": [
+        "battleship",
+        "cờ",
+        "tàu chiến"
+      ],
+      "desc": "Đặt 5 tàu và bắn chìm hạm đội địch trước khi bị đánh chìm. AI biết săn và tấn công khi trúng.",
+      "meta": [
+        "👤 1 người · vs máy",
+        "🚢 5 tàu",
+        "🎯 Bắn chìm",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 34,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "slingshot",
+      "dir": "action",
+      "title": "Pháo Đá",
+      "emoji": "🪨",
+      "file": "phao-da.html",
+      "href": "./slingshot.html",
+      "genres": [
+        "action",
+        "physics"
+      ],
+      "tags": [
+        "slingshot",
+        "physics",
+        "bắn"
+      ],
+      "desc": "Kéo đá và thả để bắn hạ các mục tiêu. Vật lý đơn giản, 5 viên đá.",
+      "meta": [
+        "👤 1 người",
+        "🪨 5 đá",
+        "🎯 Bắn mục tiêu",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 32,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "rhythm",
+      "dir": "music",
+      "title": "Nhạc Điệu",
+      "emoji": "🎵",
+      "file": "nhac-dieu.html",
+      "href": "./rhythm.html",
+      "genres": [
+        "music",
+        "arcade"
+      ],
+      "tags": [
+        "rhythm",
+        "nhạc",
+        "nhịp"
+      ],
+      "desc": "Nhấn D F J K theo nhịp để ghi điểm. Combo và perfect timing.",
+      "meta": [
+        "👤 1 người",
+        "🎵 4 lane",
+        "🎯 Nhịp",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 30,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "mahjong",
+      "dir": "puzzle",
+      "title": "Mạt Chược",
+      "emoji": "🀄",
+      "file": "mat-chuoc.html",
+      "href": "./mahjong.html",
+      "genres": [
+        "puzzle",
+        "board"
+      ],
+      "tags": [
+        "mahjong",
+        "ghep cap",
+        "giai do"
+      ],
+      "desc": "Mahjong solitaire: ghép cặp gạch tự do, giải hết bàn cờ trước khi hết giờ.",
+      "meta": [
+        "👤 1 người",
+        "🀄 Ghép cặp",
+        "⏱ 5 phút",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 28,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "zombie",
+      "dir": "action",
+      "title": "Sóng Zombie",
+      "emoji": "🧟",
+      "file": "song-zombie.html",
+      "href": "./zombie.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "zombie",
+        "survival",
+        "wave"
+      ],
+      "desc": "Sinh tồn qua 10 wave zombie. WASD di chuyển, chuột/space bắn.",
+      "meta": [
+        "👤 1 người",
+        "🧟 10 wave",
+        "🎯 Bắn",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 30,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "football",
+      "dir": "arcade",
+      "title": "Bóng Đá Sân Cỏ",
+      "emoji": "⚽",
+      "file": "bong-da.html",
+      "href": "./football.html",
+      "genres": [
+        "arcade",
+        "action"
+      ],
+      "tags": [
+        "bóng đá",
+        "football",
+        "thể thao",
+        "soccer"
+      ],
+      "desc": "Trận bóng 4v4 trên sân cỏ 2.5D: bạn cầm Đội Đỏ đấu với máy, sút bóng vào lưới đối thủ trong 90 giây. Nhân vật anime, camera bám bóng và màn ăn mừng bàn thắng.",
+      "meta": [
+        "👤 1 người",
+        "⚽ 4 vs 4",
+        "⏱ 90 giây",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 34,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "roguelike",
+      "dir": "action",
+      "title": "Đấu Trường Bất Tận",
+      "emoji": "⚔️",
+      "file": "dau-truong-bat-tan.html",
+      "href": "./roguelike.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "roguelike",
+        "sinh tồn",
+        "arena",
+        "survivor",
+        "chạy trốn"
+      ],
+      "desc": "Đấu trường sinh tồn roguelike: nhân vật tự bắn quái, hút ngọc XP, mỗi lần lên cấp chọn 1 trong 3 nâng cấp (sát thương, tia bắn, tốc chạy, nam châm, máu). Sống càng lâu, điểm càng cao; trùm xuất hiện theo thời gian.",
+      "meta": [
+        "👤 1 người",
+        "♾ Bất tận",
+        "⬆ 7 nâng cấp",
+        "👹 Có trùm"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "drift",
+      "dir": "arcade",
+      "title": "Đua Xe Drift",
+      "emoji": "🏎️",
+      "file": "dua-xe-drift.html",
+      "href": "./drift.html",
+      "genres": [
+        "arcade",
+        "action"
+      ],
+      "tags": [
+        "đua xe",
+        "drift",
+        "tốc độ",
+        "circuit",
+        "racing"
+      ],
+      "desc": "Đua vòng 3 vòng trên mạch drift 2.5D uốn lượn: giữ ga, vào cua kết hợp phanh tay để trượt đuôi, drift càng lâu combo càng cao. Đi qua các vòng vàng theo thứ tự, tránh ra cỏ mất tốc độ, camera bám xe, vệt lốp, khói drift và minimap.",
+      "meta": [
+        "👤 1 người",
+        "🏁 3 vòng",
+        "💨 Drift combo x5",
+        "🗺 Có minimap"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "basketball",
+      "dir": "arcade",
+      "title": "Bóng Rổ 3 Điểm",
+      "emoji": "🏀",
+      "file": "bong-ro-3-diem.html",
+      "href": "./basketball.html",
+      "genres": [
+        "arcade",
+        "action"
+      ],
+      "tags": [
+        "bóng rổ",
+        "ném bóng",
+        "3 điểm",
+        "swish",
+        "basketball"
+      ],
+      "desc": "Bóng rổ ném rổ 2.5D trong nhà thi đấu: kéo chuột hoặc tay từ quả bóng theo hướng ngược lại rồi thả để ném, đường bóng dự đoán hiện ngay trên sân. Ném từ ngoài vạch 3 điểm được 3 điểm, ném vào sạch không chạm vành là SWISH +1, vào liên tiếp cộng COMBO; 60 giây tính điểm, có bảng rổ, vành, lưới rung và khán đài náo nhiệt.",
+      "meta": [
+        "👤 1 người",
+        "⏱ 60 giây",
+        "🎯 2 & 3 điểm",
+        "🔥 Combo swish"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "idle",
+      "dir": "arcade",
+      "title": "Anh Hùng Nhàn Rỗi",
+      "emoji": "⚔️",
+      "file": "anh-hung-nhan-roi.html",
+      "href": "./idle.html",
+      "genres": [
+        "arcade",
+        "action"
+      ],
+      "tags": [
+        "idle",
+        "nhàn rỗi",
+        "rpg",
+        "nâng cấp",
+        "leo tầng"
+      ],
+      "desc": "Idle RPG trong hang động 2.5D: anh hùng tự động chém quái theo DPS, bạn click hoặc nhấn Space để chém tay, nhận vàng khi hạ quái rồi mua 4 nâng cấp (Kiếm Sắc, Hào Quang, Giày Gió, Vương Miện). Quái mạnh dần theo tầng, mỗi 10 tầng có trùm và kỷ lục được lưu lại.",
+      "meta": [
+        "👤 1 người",
+        "♾ Vô tận",
+        "⬆ 4 nâng cấp",
+        "👑 Trùm mỗi 10 tầng"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "td",
+      "dir": "strategy",
+      "title": "Tháp Phòng Thủ",
+      "emoji": "🏰",
+      "file": "thap-phong-thu.html",
+      "href": "./td.html",
+      "genres": [
+        "strategy",
+        "arcade"
+      ],
+      "tags": [
+        "tower defense",
+        "phòng thủ",
+        "xây tháp",
+        "chiến thuật",
+        "đợt quái"
+      ],
+      "desc": "Tower defense 2.5D trên cánh đồng cỏ: quái đi theo đường mòn tới cổng thành, bạn đặt 3 loại tháp (Tháp Cung, Pháo Lửa, Tháp Băng) lên 12 bệ đá để chặn chúng. Giữ 20 mạng qua 10 đợt quái, hạ quái nhận vàng, hết đợt được thưởng thêm; có quái nhanh, quái trâu và trùm ở đợt 5, 10.",
+      "meta": [
+        "👤 1 người",
+        "🌊 10 đợt",
+        "🏹 3 loại tháp",
+        "❤ 20 mạng"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 36,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "tank",
+      "dir": "action",
+      "title": "Đấu Xe Tăng",
+      "emoji": "🪖",
+      "file": "dau-xe-tang.html",
+      "href": "./tank.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "xe tăng",
+        "tank",
+        "bắn",
+        "đối kháng"
+      ],
+      "desc": "Đấu xe tăng góc nhìn từ trên xuống: bạn điều khiển xe tăng đấu với máy. Di chuyển WASD, bắn Space, hạ 3 xe tăng địch để thắng. Tránh tường, né đạn và tận dụng góc bắn.",
+      "meta": [
+        "👤 1 người · vs máy",
+        "🪖 3 mạng",
+        "🎯 Bắn",
+        "🏆 Kỷ lục"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 35,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "space",
+      "dir": "action",
+      "title": "Bắn Tàu Vũ Trụ",
+      "emoji": "🚀",
+      "file": "phi-thuyen-vu-tru.html",
+      "href": "./space.html",
+      "genres": [
+        "action",
+        "arcade"
+      ],
+      "tags": [
+        "bắn tàu",
+        "vũ trụ",
+        "space shooter",
+        "phi thuyền"
+      ],
+      "desc": "Phi thuyền của bạn ở đáy màn hình, di chuyển né tàu địch và bắn hạ chúng. Qua từng wave tàu địch nhiều hơn và nhanh hơn, hạ càng nhiều điểm càng cao.",
+      "meta": [
+        "👤 1 người",
+        "🚀 Phi thuyền",
+        "🌊 Wave",
+        "🏆 Kỷ lục"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 34,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "rps",
+      "dir": "arcade",
+      "title": "Oẳn Tù Tì",
+      "emoji": "✊",
+      "file": "oan-tu-ti.html",
+      "href": "./rps.html",
+      "genres": [
+        "arcade"
+      ],
+      "tags": [
+        "rps",
+        "oẳn tù tì",
+        "may mắn"
+      ],
+      "desc": "Đấu oẳn tù tì 5 ván với máy.",
+      "meta": [
+        "👤 1 người",
+        "✊ 5 ván",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 26,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "coinflip",
+      "dir": "arcade",
+      "title": "Tung Xu",
+      "emoji": "🪙",
+      "file": "tung-xu.html",
+      "href": "./coinflip.html",
+      "genres": [
+        "arcade"
+      ],
+      "tags": [
+        "coin",
+        "xu",
+        "may mắn"
+      ],
+      "desc": "Đoán sấp/ngửa 10 lượt, tính điểm chuỗi.",
+      "meta": [
+        "👤 1 người",
+        "🪙 10 lượt",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 25,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "highlow",
+      "dir": "arcade",
+      "title": "Cao Hay Thấp",
+      "emoji": "🃏",
+      "file": "cao-hay-thap.html",
+      "href": "./highlow.html",
+      "genres": [
+        "arcade"
+      ],
+      "tags": [
+        "card",
+        "cao thấp"
+      ],
+      "desc": "Đoán lá bài tiếp theo cao hay thấp.",
+      "meta": [
+        "👤 1 người",
+        "🃏 10 lượt",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 24,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "guessnumber",
+      "dir": "puzzle",
+      "title": "Đoán Số",
+      "emoji": "🔢",
+      "file": "doan-so.html",
+      "href": "./guessnumber.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "đoán số",
+        "logic"
+      ],
+      "desc": "Đoán số 1-100 với gợi ý cao/thấp.",
+      "meta": [
+        "👤 1 người",
+        "🔢 1-100",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 23,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "hangman",
+      "dir": "puzzle",
+      "title": "Đoán Chữ",
+      "emoji": "🔤",
+      "file": "doan-chu.html",
+      "href": "./hangman.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "hangman",
+        "đoán chữ"
+      ],
+      "desc": "Đoán từ tiếng Anh với 6 mạng.",
+      "meta": [
+        "👤 1 người",
+        "🔤 6 mạng",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 22,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "simon",
+      "dir": "arcade",
+      "title": "Nhớ Màu",
+      "emoji": "🎨",
+      "file": "nho-mau.html",
+      "href": "./simon.html",
+      "genres": [
+        "arcade",
+        "puzzle"
+      ],
+      "tags": [
+        "simon",
+        "nhớ màu",
+        "memory"
+      ],
+      "desc": "Lặp lại chuỗi màu ngày càng dài.",
+      "meta": [
+        "👤 1 người",
+        "🎨 Chuỗi màu",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 21,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "fifteen",
+      "dir": "puzzle",
+      "title": "Ghép Hình 15",
+      "emoji": "🧩",
+      "file": "ghep-hinh-15.html",
+      "href": "./fifteen.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "15 puzzle",
+        "trượt hình"
+      ],
+      "desc": "Trượt 15 ô số về đúng thứ tự.",
+      "meta": [
+        "👤 1 người",
+        "🧩 4x4",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 20,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "mastermind",
+      "dir": "puzzle",
+      "title": "Đoán Mã",
+      "emoji": "🔐",
+      "file": "doan-ma.html",
+      "href": "./mastermind.html",
+      "genres": [
+        "puzzle"
+      ],
+      "tags": [
+        "mastermind",
+        "đoán mã"
+      ],
+      "desc": "Đoán mã 4 số trong 10 lượt.",
+      "meta": [
+        "👤 1 người",
+        "🔐 4 số",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 19,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "tictactoe",
+      "dir": "board",
+      "title": "Cờ 3x3",
+      "emoji": "❌",
+      "file": "co-3x3.html",
+      "href": "./tictactoe.html",
+      "genres": [
+        "board"
+      ],
+      "tags": [
+        "tic tac toe",
+        "cờ 3x3"
+      ],
+      "desc": "Cờ ca-rô 3x3 đấu với máy.",
+      "meta": [
+        "👤 1 người",
+        "❌ 3x3",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 18,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "reflex",
+      "dir": "arcade",
+      "title": "Phản Xạ",
+      "emoji": "⚡",
+      "file": "phan-xa.html",
+      "href": "./reflex.html",
+      "genres": [
+        "arcade"
+      ],
+      "tags": [
+        "phản xạ",
+        "reaction"
+      ],
+      "desc": "Bấm nhanh khi đèn xanh xuất hiện.",
+      "meta": [
+        "👤 1 người",
+        "⚡ Phản xạ",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 17,
+      "added": "2026-12-24"
+    },
+    {
+      "id": "vodai",
+      "dir": "action",
+      "title": "Võ Đài",
+      "emoji": "⚔️",
+      "file": "vo-dai.html",
+      "href": "./vodai.html",
+      "genres": [
+        "action"
+      ],
+      "tags": [
+        "đối kháng",
+        "fighting",
+        "võ sĩ",
+        "nhân vật 2d",
+        "1v1"
+      ],
+      "desc": "Đối kháng 1v1 bằng 14 võ sĩ ảnh PNG 2D: đấm, đá, đỡ, nhảy và tuyệt chiêu riêng từng nhân vật, 4 mức máy kể cả ASIA, 2 người chơi cùng bàn phím.",
+      "meta": [
+        "👤 1 người · 2 người",
+        "⚔️ 14 võ sĩ 2D",
+        "✦ Tuyệt chiêu riêng",
+        "🏆 Best score"
+      ],
+      "badge": "🆕 Mới",
+      "popularity": 76,
+      "added": "2026-12-26"
+    },
+    {
+      "id": "haitrinh",
+      "dir": "flagship",
+      "title": "Hải Trình Huyền Thoại",
+      "emoji": "⛵",
+      "file": "hai-trinh-huyen-thoai.html",
+      "href": "./haitrinh.html",
+      "genres": [
+        "action",
+        "flagship",
+        "open-world",
+        "strategy"
+      ],
+      "tags": [
+        "phiêu lưu",
+        "biển cả",
+        "2.5d",
+        "thương mại",
+        "hải tặc",
+        "kraken",
+        "câu cá",
+        "thế giới mở"
+      ],
+      "desc": "Phiêu lưu biển cả 2.5D thế giới mở trên canvas: 12 hòn đảo theo biome, tàu buồm chi tiết với 4 hướng nâng cấp, 8 mặt hàng thương mại theo giá cung cầu, hải tặc và tàu săn tiền thưởng, câu cá 12 loài, 6 cổ vật mở kỹ năng, chu kỳ ngày đêm và 5 kiểu thời tiết, trùm Kraken 2 pha cùng 100 tính năng thật và bách khoa lưu tự động.",
+      "meta": [
+        "👤 1 người",
+        "🌊 Thế giới mở 12 đảo",
+        "⚔️ Hải chiến & Kraken 2 pha",
+        "💾 Tự động lưu"
+      ],
+      "badge": "🌊 Flagship",
+      "popularity": 100,
+      "flagship": "haitrinh",
+      "added": "2026-12-27"
+    }
+  ]
+}

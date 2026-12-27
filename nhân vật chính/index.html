@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 Nhân Vật Anime — 10 Chính + 4 Phụ</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 56px;
+    font-family: "Segoe UI", system-ui, "Noto Sans", sans-serif;
+    color: #e9e9f2;
+    background: radial-gradient(1200px 600px at 50% -10%, #2a2d55 0%, #12131f 55%, #0b0c14 100%);
+    min-height: 100vh;
+  }
+  header { max-width: 1320px; margin: 0 auto 22px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+  h1 span { color: #ffb347; }
+  .sub { margin: 6px 0 0; color: #9aa0bd; font-size: 14px; }
+  .controls { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #9aa0bd; }
+  .controls button {
+    border: 1px solid #3a3f66; background: #1b1e33; color: #d9dcef;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+  .controls button.active { background: #ffb347; border-color: #ffb347; color: #1a1204; font-weight: 600; }
+  .grid { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(600px, 1fr)); gap: 18px; }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    border-radius: 16px; overflow: hidden; border: 1px solid #2c3152; background: #151829;
+    box-shadow: 0 10px 26px rgba(0,0,0,.35);
+  }
+  .head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; flex-wrap: wrap; }
+  .num { font-size: 12px; font-weight: 700; color: #ffb347; letter-spacing: 1px; }
+  .name { font-size: 16px; font-weight: 700; }
+  .title { font-size: 12px; color: #9aa0bd; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #23284a; color: #c8cde8; border: 1px solid #323862; }
+  .tag.el { background: #3a2a12; color: #ffce7a; border-color: #6b4a18; }
+  .tag.side { background: #14322b; color: #8ff0cf; border-color: #1f5a4a; }  .poses { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #262b47; }
+  .pose { position: relative; cursor: zoom-in; }
+  .pose + .pose { border-left: 1px solid #262b47; }
+  .pose .stage { aspect-ratio: 3 / 4; display: block; width: 100%; }
+  .pose img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  body.bg-dark .stage { background: repeating-conic-gradient(#20243a 0% 25%, #1a1d30 0% 50%) 50% / 22px 22px; }
+  body.bg-light .stage { background: repeating-conic-gradient(#e8eaf2 0% 25%, #ffffff 0% 50%) 50% / 22px 22px; }
+  body.bg-clear .stage { background: repeating-conic-gradient(#3a3f5a 0% 25%, #2e3350 0% 50%) 50% / 16px 16px; }
+  .pose .lbl { text-align: center; font-size: 11px; color: #9aa0bd; padding: 6px 2px 9px; background: #131627; border-top: 1px solid #22263f; }
+  .pose:hover .lbl { color: #ffb347; }
+  footer { max-width: 1320px; margin: 26px auto 0; color: #7f85a3; font-size: 12.5px; line-height: 1.7; }
+  code { background: #1b1e33; padding: 2px 6px; border-radius: 6px; color: #ffd591; }
+  .lightbox { position: fixed; inset: 0; background: rgba(6, 7, 14, .84); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 10; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox figure { margin: 0; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .lightbox img { max-height: 86vh; max-width: 92vw; object-fit: contain; border-radius: 12px; }
+  .lightbox figcaption { color: #ffce7a; font-size: 14px; font-weight: 600; }
+</style>
+</head>
+<body class="bg-dark">
+  <header>
+    <div>
+      <h1><span>14 Nhân Vật Anime</span> · 10 chính + 4 phụ</h1>
+      <p class="sub">70 sprite trong suốt 768×1024 PNG · mỗi nhân vật 1 thư mục riêng · bấm vào một dáng để xem lớn · <a href="games.html" style="color:#ffb347;font-weight:600">Chơi 4 game →</a> · <a href="play3d.html" style="color:#ffb347;font-weight:600">Mở sân chơi 3D →</a></p>
+    </div>
+    <div class="controls">
+      <span>Nền xem:</span>
+      <button data-bg="bg-dark" class="active">Tối</button>
+      <button data-bg="bg-light">Sáng</button>
+      <button data-bg="bg-clear">Trong suốt</button>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Mỗi nhân vật 1 thư mục: <code>assets/characters/&lt;tên&gt;/</code> (5 PNG <code>idle.png, run.png, attack.png, jump.png, hurt.png</code> + <code>raw/</code> + <code>character.json</code>) · Sprite sheet theo dáng: <code>assets/characters/spritesheet_idle.png</code>, <code>spritesheet_run.png</code>, <code>spritesheet_attack.png</code>, <code>spritesheet_jump.png</code>, <code>spritesheet_hurt.png</code> (5×3, mỗi ô 384×512) · Dữ liệu: <code>assets/characters/manifest.json</code>
+  </footer>
+
+  <div class="lightbox" id="lightbox"><figure><img alt=""><figcaption></figcaption></figure></div>
+
+<script>
+  const POSES = [
+    ["idle", "Đứng yên"],
+    ["run", "Chạy"],
+    ["attack", "Tấn công"],
+    ["jump", "Nhảy"],
+    ["hurt", "Trúng đòn"],
+  ];
+  const CHARS = [
+    { file: "01_hoa_nhan",          name: "Hỏa Nhẫn",                title: "Hỏa Diệm Nhẫn Giả",   el: "Hỏa",        weapon: "Kunai", role: "main" },
+    { file: "02_bang_kiem_si",      name: "Băng Kiếm Sĩ",           title: "Băng Sương Kiếm Sĩ",  el: "Băng",       weapon: "Katana băng", role: "main" },
+    { file: "03_loi_thuong_si",     name: "Lôi Thương Sĩ",          title: "Lôi Đình Thương Sĩ",  el: "Lôi",        weapon: "Thương vàng", role: "main" },
+    { file: "04_tho_quyen_su",      name: "Thổ Quyền Sư",           title: "Thổ Nham Quyền Sư",   el: "Thổ",        weapon: "Quyền thạch", role: "main" },
+    { file: "05_phong_thich_khach", name: "Phong Ảnh Thích Khách",  title: "Phong Ảnh Thích Khách", el: "Phong",    weapon: "Song đao", role: "main" },
+    { file: "06_hu_khong_phap_su",  name: "Hư Không Pháp Sư",       title: "Hư Không Ma Nữ",      el: "Hư không",   weapon: "Trượng cầu tím", role: "main" },
+    { file: "07_quang_minh_cung_thu", name: "Quang Minh Cung Thủ",  title: "Quang Minh Cung Thủ", el: "Quang",      weapon: "Cung vàng", role: "main" },
+    { file: "08_hac_am_tu_than",    name: "Hắc Ám Tử Thần",         title: "Hắc Ám Tử Thần",      el: "Hắc ám",     weapon: "Lưỡi hái", role: "main" },
+    { file: "09_thanh_y_su",        name: "Thánh Y Sư",             title: "Thánh Y Sư",          el: "Mộc",        weapon: "Trượng lá", role: "main" },
+    { file: "10_long_quyen_vo_si",  name: "Long Quyền Võ Sĩ",       title: "Long Quyền Võ Sĩ",    el: "Hỏa / Long", weapon: "Long trảo quyền", role: "main" },
+    { file: "11_thiet_giap_ve",     name: "Thiết Giáp Vệ",          title: "Hộ Vệ Khiên Thép",    el: "Thép",       weapon: "Khiên tháp và kiếm ngắn", role: "side" },
+    { file: "12_thuy_vu_nu",        name: "Thủy Vũ Nữ",             title: "Vũ Nữ Sóng Xanh",     el: "Thủy",       weapon: "Song kiếm ngắn", role: "side" },
+    { file: "13_muc_dong_phong",    name: "Mục Đồng Phong",         title: "Trinh Sát Gió",       el: "Phong",      weapon: "Ná cao su", role: "side" },
+    { file: "14_hoa_dang_su",       name: "Hỏa Đăng Sứ",            title: "Người Giữ Lửa Đêm",   el: "Hỏa",        weapon: "Trượng đèn lồng lửa", role: "side" },
+  ];
+
+  const grid = document.getElementById("grid");
+  const lightbox = document.getElementById("lightbox");
+  const lightImg = lightbox.querySelector("img");
+  const lightCap = lightbox.querySelector("figcaption");
+
+  CHARS.forEach((c, i) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const poses = POSES.map(([key, label]) => {
+      const src = `assets/characters/${c.file}/${key}.png`;
+      return `<div class="pose" data-src="${src}" data-cap="${c.name} — ${label}">
+                <span class="stage"><img src="${src}" alt="${c.name} ${label}" loading="lazy"></span>
+                <div class="lbl">${label}</div>
+              </div>`;
+    }).join("");
+    card.innerHTML = `
+      <div class="head">
+        <span class="num">#${String(i + 1).padStart(2, "0")}</span>
+        <div><div class="name">${c.name}</div><div class="title">${c.title}</div></div>
+        <div class="tags"><span class="tag ${c.role === "side" ? "side" : ""}">${c.role === "side" ? "Phụ" : "Chính"}</span><span class="tag el">${c.el}</span><span class="tag">${c.weapon}</span></div>
+      </div>
+      <div class="poses">${poses}</div>`;
+    grid.appendChild(card);
+  });
+
+  grid.addEventListener("click", (e) => {
+    const pose = e.target.closest(".pose");
+    if (!pose) return;
+    lightImg.src = pose.dataset.src;
+    lightImg.alt = pose.dataset.cap;
+    lightCap.textContent = pose.dataset.cap;
+    lightbox.classList.add("open");
+  });
+  lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") lightbox.classList.remove("open"); });
+
+  document.querySelectorAll(".controls button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.body.className = btn.dataset.bg;
+      document.querySelectorAll(".controls button").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+</script>
+</body>
+</html>

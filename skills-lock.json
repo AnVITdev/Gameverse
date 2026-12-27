@@ -1,10 +1,17 @@
 {
   "skills": {
-    "animations": {
-      "commit": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
-      "computedHash": "5021e3a0fece5a78ea6adb6d7d88cebc5cb1f535c27d2570ea0c5ad0e5213cf7",
-      "skillPath": "skills/animations/SKILL.md",
-      "source": "phaserjs/phaser",
+    "ai-unslop": {
+      "commit": "27071bfa34e51f462e43e36abd0b4670a13ff119",
+      "computedHash": "8d276be6b816e22c89425f67b238b219893750b8ea41885aad3766b5f5ea08d8",
+      "skillPath": "SKILL.md",
+      "source": "ygorxwzs-ui/ai-unslop",
+      "sourceType": "github"
+    },
+    "android-cli": {
+      "commit": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+      "computedHash": "6bc31ebe38a48a8c37ab88cf920af244f9a36e1a7da71de99dd3f3d6c58cec92",
+      "skillPath": "devtools/android-cli/SKILL.md",
+      "source": "android/skills",
       "sourceType": "github"
     },
     "audio-design": {
@@ -28,13 +35,6 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
-    "design-taste-frontend": {
-      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
-      "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
-      "skillPath": "skills/taste-skill/SKILL.md",
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github"
-    },
     "find-skills": {
       "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
       "computedHash": "086d3f24dca49df6242c5f2d432acebbea2bb20e0a3078df6f03edd02347698d",
@@ -56,20 +56,6 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
-    "game-designer": {
-      "commit": "53676bd2a524989745ce7cbd4128c17e8a20dd3d",
-      "computedHash": "0e0bf184b568a9f5742670aa9f1bb95255cc07728ae2653b9ec71c840c17a8d1",
-      "skillPath": "skills/game-designer/SKILL.md",
-      "source": "PlayableIntelligence/game-creator",
-      "sourceType": "github"
-    },
-    "game-docs": {
-      "commit": "2edd54a2af7234030770e862b155057df79988be",
-      "computedHash": "d1bbdebee0ecef2ef564f5de012ba747be3f4ec3ea15b5fa80d64f85a06003dd",
-      "skillPath": "skills/workflows/game-docs/SKILL.md",
-      "source": "gamedev-skills/awesome-gamedev-agent-skills",
-      "sourceType": "github"
-    },
     "game-feel": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "46e1d4adef01ae2b63aa69ca6faa41d1830da3088a04f6655eeb1bc29e6c7cb2",
@@ -84,20 +70,6 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
-    "game-object-components": {
-      "commit": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
-      "computedHash": "03c5b79db46b40f3d9c86864bad4c9909d1f9c83b15ba3581236612a6675dcc1",
-      "skillPath": "skills/game-object-components/SKILL.md",
-      "source": "phaserjs/phaser",
-      "sourceType": "github"
-    },
-    "game-setup-and-config": {
-      "commit": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
-      "computedHash": "a45c76586828fa71920657272ec9cf5b7fdbbb626ddc6976d7050e0b26ce2634",
-      "skillPath": "skills/game-setup-and-config/SKILL.md",
-      "source": "phaserjs/phaser",
-      "sourceType": "github"
-    },
     "game-ui-ux": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "0fb4cfd34e6781c2c87e1756f2ddf6e6374d498edffb288cbb195fea04fee39f",
@@ -109,6 +81,76 @@
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "b20e36f0b1843471873bd8f64bb85989d5ba5c55001750a9fd138454216d822b",
       "skillPath": "skills/disciplines/game-visuals/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-3d-essentials": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "cdc9017c459af2884135383ce69a76eddd1100c9708bce087976664d6f418c4a",
+      "skillPath": "skills/godot/godot-3d-essentials/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-audio": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "0832c2d145b07a4a889a35b69a872a920f1b80e8f4386fe12feb381914b680db",
+      "skillPath": "skills/godot/godot-audio/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-export": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "eb1c817f5dce59ba735926630d249fb0f2cbb72d6c4e48d8928a77d9a8e5aebd",
+      "skillPath": "skills/godot/godot-export/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-gdscript": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "ceef46876e8a080866d1207f52c4311c3e0982a89ad302d3135563465f90a81b",
+      "skillPath": "skills/godot/godot-gdscript/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-nodes-scenes": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "38d02a9856d59255aa735ff2208479921a0c5759fb983b6eba86013214f9d162",
+      "skillPath": "skills/godot/godot-nodes-scenes/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-physics": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "4ae8bf1c0a898fc19fee4ccaea24ac3e355c5f2b27d3d6a93d7ba8e6ff616e56",
+      "skillPath": "skills/godot/godot-physics/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-resources": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "55f2fffffc0af56f72269fab1b5a4d3f59569839dbe439b9123837374883a805",
+      "skillPath": "skills/godot/godot-resources/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-shaders": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "5f244f6dbb5524fdf189c1fc04a372e67b2596f318253f233cb777e959875712",
+      "skillPath": "skills/godot/godot-shaders/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-signals-groups": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "7ea63814a3236deb2dccfa6cc70dead000479c713230968c98b07a700ea1e742",
+      "skillPath": "skills/godot/godot-signals-groups/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-ui-control": {
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "3c389606b5f71e0bf5c639c156a7a53fb1c3ce958eb30ed8939e656273192f01",
+      "skillPath": "skills/godot/godot-ui-control/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
@@ -133,24 +175,17 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
+    "mobile-native": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "5a0abd703e9dbe3fa2da28e839097454bafeaac60a6d804be372af5c92f72768",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "performance-optimization": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "a879f5955e9513726289759e6c79b888c733ceafbe0a3f94c4297812ef16949c",
       "skillPath": "skills/disciplines/performance-optimization/SKILL.md",
-      "source": "gamedev-skills/awesome-gamedev-agent-skills",
-      "sourceType": "github"
-    },
-    "phaser-arcade-physics": {
-      "commit": "2edd54a2af7234030770e862b155057df79988be",
-      "computedHash": "5c62837c5caf96d395da12b777a109ee0072aece758bfa0feb2b3bb59ace6d70",
-      "skillPath": "skills/web-engines/phaser-arcade-physics/SKILL.md",
-      "source": "gamedev-skills/awesome-gamedev-agent-skills",
-      "sourceType": "github"
-    },
-    "phaser-core": {
-      "commit": "2edd54a2af7234030770e862b155057df79988be",
-      "computedHash": "ec117f69d8bcbab5de857a32a74d8d02852d031cbd99f7f72b25d4e352c40519",
-      "skillPath": "skills/web-engines/phaser-core/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
@@ -161,18 +196,18 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
-    "pixijs-rendering": {
-      "commit": "2edd54a2af7234030770e862b155057df79988be",
-      "computedHash": "8da9274cb11fa51ea1fc226d5228b1396bd33bc212501e355a58e4a81f18bbdc",
-      "skillPath": "skills/web-engines/pixijs-rendering/SKILL.md",
-      "source": "gamedev-skills/awesome-gamedev-agent-skills",
-      "sourceType": "github"
-    },
     "platformer": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "4d7e13c50dcb40767dbdc6962cb83be1073c0d7165de6bae99932f9ccdb968c5",
       "skillPath": "skills/genres/platformer/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "playwright-cli": {
+      "commit": "e21cc1fbaaff0f57dedc4e1a07f174978f729403",
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
       "sourceType": "github"
     },
     "procedural-gen": {
@@ -203,25 +238,11 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
-    "scenes": {
-      "commit": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
-      "computedHash": "c35dd9b81bedf84ea545cb095951d6f402e07b5baa58e36a90e936a52e156d54",
-      "skillPath": "skills/scenes/SKILL.md",
-      "source": "phaserjs/phaser",
-      "sourceType": "github"
-    },
     "shader-programming": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "dc7f24232d932a3abf1505617fda1bd433574932a786a9dff5802216218b4b12",
       "skillPath": "skills/disciplines/shader-programming/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
-      "sourceType": "github"
-    },
-    "sprites-and-images": {
-      "commit": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
-      "computedHash": "fbe907d4153119943c27b3a8510117dd2ed5585e1bdc2b47477023105fb8f897",
-      "skillPath": "skills/sprites-and-images/SKILL.md",
-      "source": "phaserjs/phaser",
       "sourceType": "github"
     },
     "tower-defense": {
@@ -231,11 +252,18 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
-    "visual-novel": {
-      "commit": "2edd54a2af7234030770e862b155057df79988be",
-      "computedHash": "9018900cb40b42f0bfcc20a463c1e872526c218f68170706034826ea80fb0720",
-      "skillPath": "skills/genres/visual-novel/SKILL.md",
-      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+    "vite": {
+      "commit": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
+      "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3",
+      "skillPath": "skills/vite/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "vitest": {
+      "commit": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
+      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
+      "skillPath": "skills/vitest/SKILL.md",
+      "source": "antfu/skills",
       "sourceType": "github"
     },
     "web-game-playtest": {

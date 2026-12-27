@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Đua Xe 3D 360° — GameVerse</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1020; color: #e9e9f2;
+    font-family: "Segoe UI", system-ui, "Noto Sans", sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  .pill { background: rgba(12, 15, 28, .78); border: 1px solid #2c3152; border-radius: 999px;
+    padding: 6px 13px; font-size: 13.5px; font-weight: 700; color: #ffe0a8; display: inline-block; }
+  #top { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #top a { pointer-events: auto; color: #ffb347; text-decoration: none; font-size: 12.5px;
+    background: rgba(12,15,28,.78); border: 1px solid #2c3152; border-radius: 999px; padding: 6px 11px; }
+  #hint { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: #a9afcc; background: rgba(12,15,28,.72);
+    border: 1px solid #2c3152; border-radius: 9px; padding: 6px 10px; max-width: 70%; line-height: 1.5; }
+  #toast { position: absolute; left: 50%; top: 16%; transform: translateX(-50%); font-size: 22px; font-weight: 800;
+    color: #ffe08a; text-shadow: 0 2px 10px #000; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  #overlay, #end { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 10, 22, .72); padding: 16px; }
+  .hidden { display: none !important; }
+  .panel { width: min(600px, 96vw); max-height: 92vh; overflow-y: auto; background: #151829; border: 1px solid #2c3152;
+    border-radius: 16px; padding: 20px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+  .panel h1 { margin: 0 0 6px; font-size: 22px; } .panel h1 span { color: #ffb347; }
+  .panel p { color: #a6accb; font-size: 13px; line-height: 1.65; margin: 0 0 10px; }
+  kbd { background: #23284a; border: 1px solid #3a3f66; border-radius: 5px; padding: 1px 6px; font-size: 11px; color: #ffd591; }
+  button.btn { padding: 10px 20px; border-radius: 10px; border: 0; cursor: pointer; font-size: 14px; font-weight: 700;
+    background: #ffb347; color: #1a1204; }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  button.btn.alt { background: #23284a; color: #dfe3f7; border: 1px solid #3a3f66; }
+  #loadMsg { color: #ffce7a; font-size: 13px; margin-left: 10px; }
+  #touch { position: fixed; inset: 0; pointer-events: none; z-index: 3; display: none; }
+  #touch button { position: absolute; pointer-events: auto; width: 62px; height: 62px; border-radius: 50%;
+    border: 1px solid #4a5080; background: rgba(20, 24, 48, .68); color: #fff; font-size: 20px; touch-action: none; }
+  @media (pointer: coarse) { #touch { display: block; } }
+  #tW { left: 92px; bottom: 150px; } #tS { left: 92px; bottom: 24px; }
+  #tA { left: 24px; bottom: 88px; } #tD { left: 160px; bottom: 88px; }
+  #tCam { right: 26px; bottom: 88px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud">
+  <div id="top">
+    <a href="./index.html">← Khu 3D</a>
+    <span class="pill" id="pLap">🏁 Vòng 1/3</span>
+    <span class="pill" id="pTime">⏱ 0.0s</span>
+    <span class="pill" id="pSpeed">0 km/h</span>
+    <span class="pill" id="pBest">🏆 —</span>
+    <button id="btnHelp" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">❓ Cách chơi</button>
+  </div>
+  <div id="toast"></div>
+  <div id="hint"><kbd>W</kbd>/<kbd>↑</kbd> ga · <kbd>S</kbd>/<kbd>↓</kbd> phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái · <kbd>Space</kbd> phanh tay drift · <kbd>C</kbd> camera tự xoay 360° · kéo chuột xoay camera 360° quanh xe · cuộn chuột zoom</div>
+</div>
+<div id="touch">
+  <button id="tW">▲</button><button id="tS">▼</button><button id="tA">◀</button><button id="tD">▶</button><button id="tCam">⟳</button>
+</div>
+
+<div id="overlay">
+  <div class="panel">
+    <h1>Đua Xe <span>3D 360°</span></h1>
+    <p>Đường đua vòng 3D thật giữa thành phố Kenney: xe thể thao của bạn đấu 3 xe AI, 3 vòng, drift bằng phanh tay. Camera xoay 360° quanh xe bằng chuột hoặc tự xoay bằng phím <kbd>C</kbd>.</p>
+    <h2 style="margin:10px 0 6px;font-size:14px;color:#ffce7a">Hướng dẫn chơi</h2>
+    <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
+      <b style="color:#ffce7a">Mục tiêu</b><span>Chạy đủ <b>3 vòng</b> quanh đường đua elip. Mỗi vòng phải đi qua đủ <b>4 cổng</b> theo thứ tự: cổng sắp tới màu <b style="color:#7dffb2">xanh lá</b>, các cổng khác màu vàng.</span>
+      <b style="color:#ffce7a">Lái xe</b><span><kbd>W</kbd>/↑ ga · <kbd>S</kbd>/↓ phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái (xe tự bám hướng đường).</span>
+      <b style="color:#ffce7a">Drift</b><span>Vào cua bấm giữ <kbd>Space</kbd> (phanh tay) để xe trượt ngang nhanh hơn.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> bật/tắt tự xoay 360°.</span>
+      <b style="color:#ffce7a">Điện thoại</b><span>Nút ▲ ga · ▼ phanh · ◀▶ lái · ⟳ tự xoay camera · kéo màn hình để xoay camera.</span>
+      <b style="color:#ffce7a">Lưu ý</b><span>Xe ra khỏi đường đua (cỏ) sẽ chạy chậm lại — hãy lái trên mặt đường. Bấm <kbd>H</kbd> hoặc <b>❓</b> khi đang chơi để xem lại hướng dẫn (game tạm dừng).</span>
+    </div>
+    <div>
+      <button id="btnStart" class="btn" disabled>Bắt đầu đua</button>
+      <span id="loadMsg">Đang tải đường đua, xe và thành phố…</span>
+    </div>
+  </div>
+</div>
+
+<div id="help" style="position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(8,10,22,.76);padding:14px">
+  <div class="panel" style="width:min(640px,96vw);max-height:92vh;overflow-y:auto">
+    <h1>❓ <span>Cách chơi</span> — Đua Xe 3D 360°</h1>
+    <p>Chạy đủ 3 vòng, mỗi vòng qua đủ 4 cổng theo thứ tự. Cổng sắp tới màu xanh lá, các cổng khác màu vàng.</p>
+    <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
+      <b style="color:#ffce7a">Lái xe</b><span><kbd>W</kbd>/↑ ga · <kbd>S</kbd>/↓ phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái</span>
+      <b style="color:#ffce7a">Drift</b><span>Giữ <kbd>Space</kbd> (phanh tay) khi vào cua</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> tự xoay 360°</span>
+      <b style="color:#ffce7a">Điện thoại</b><span>Nút ▲ ga · ▼ phanh · ◀▶ lái · ⟳ tự xoay camera · kéo màn hình để xoay camera</span>
+      <b style="color:#ffce7a">Tạm dừng</b><span><kbd>H</kbd> hoặc <kbd>Esc</kbd> đóng bảng này và đua tiếp</span>
+    </div>
+    <div style="margin-top:12px"><button id="btnHelpClose" class="btn">Đã hiểu — Đua tiếp</button></div>
+  </div>
+</div>
+
+<div id="end" class="hidden">
+  <div class="panel">
+    <h1 id="endTitle"></h1>
+    <p id="endText"></p>
+    <button id="btnAgain" class="btn">Đua lại</button>
+    <button class="btn alt" onclick="location.href='./index.html'">← Khu 3D</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const stage = $('stage');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc0e8);
+scene.fog = new THREE.Fog(0xa9c8ea, 110, 260);
+const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 420);
+scene.add(new THREE.HemisphereLight(0xdcecff, 0x3f4d36, 1.05));
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.3);
+sun.position.set(50, 80, 30); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -90; sun.shadow.camera.right = 90;
+sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
+sun.shadow.camera.near = 10; sun.shadow.camera.far = 240;
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0xffffff, 0.18));
+
+new RGBELoader().load('assets/extra/sky/kloofendal_48d_partly_cloudy_1k.hdr', (tex) => {
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = tex; scene.environment = tex;
+  scene.backgroundIntensity = 0.9; scene.environmentIntensity = 0.5;
+  scene.fog = new THREE.Fog(0xa7c2df, 120, 280);
+  window.__skyReady = true;
+}, undefined, () => {});
+
+// ---------- đường đua hình bầu dục ----------
+const A = 46, B = 30, HALF_W = 6.5; // bán trục trong / ngoài
+function trackShape(scale) {
+  const s = new THREE.Shape();
+  s.absellipse(0, 0, A * scale + HALF_W, B * scale + HALF_W, 0, Math.PI * 2, false, 0);
+  if (scale === 1) {
+    const h = new THREE.Path();
+    h.absellipse(0, 0, A - HALF_W, B - HALF_W, 0, Math.PI * 2, true, 0);
+    s.holes.push(h);
+  }
+  return s;
+}
+const ground = new THREE.Mesh(new THREE.CircleGeometry(220, 72), new THREE.MeshStandardMaterial({ color: 0x4f8b4a, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
+
+const trackGeo = new THREE.ShapeGeometry(trackShape(1), 96);
+trackGeo.rotateX(-Math.PI / 2);
+const track = new THREE.Mesh(trackGeo, new THREE.MeshStandardMaterial({ color: 0x3b3f4d, roughness: 0.95 }));
+track.position.y = 0.01; track.receiveShadow = true; scene.add(track);
+
+// vạch giữa đường (vòng elip mảnh)
+const linePts = [];
+for (let i = 0; i <= 160; i++) {
+  const t = (i / 160) * Math.PI * 2;
+  linePts.push(new THREE.Vector3(Math.cos(t) * A, 0.03, Math.sin(t) * B));
+}
+const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePts), new THREE.LineBasicMaterial({ color: 0xf5e28a }));
+scene.add(line);
+
+// vạch xuất phát
+const startLine = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.04, HALF_W * 2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+startLine.position.set(A, 0.04, 0); scene.add(startLine);
+
+// Cổng kiểm tra ở 4 góc
+const checkpoints = [];
+for (let i = 0; i < 4; i++) {
+  const t = -(i / 4) * Math.PI * 2; // xe chạy theo chiều t giảm (z âm trước)
+  const g = new THREE.Group();
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.25, 10, 28), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.8 }));
+  torus.position.y = 4.4; g.add(torus);
+  const px = Math.cos(t) * A, pz = Math.sin(t) * B;
+  g.position.set(px, 0, pz);
+  g.rotation.y = -Math.atan2(Math.cos(t) * B, -Math.sin(t) * A) + Math.PI / 2;
+  scene.add(g);
+  checkpoints.push({ x: px, z: pz, mesh: g });
+}
+
+// ---------- tải xe + thành phố ----------
+const loader = new GLTFLoader();
+const protoCache = new Map();
+const kitUrl = (kit, name) => 'assets/extra/kits-cc0/' + kit + '/Models/GLB format/' + name + '.glb';
+async function proto(kit, name) {
+  const key = kit + '/' + name;
+  if (!protoCache.has(key)) protoCache.set(key, loader.loadAsync(kitUrl(kit, name)).then((g) => g.scene));
+  return (await protoCache.get(key)).clone(true);
+}
+const carNames = ['hatchback-sports', 'taxi', 'police', 'race'];
+async function makeCar(name) {
+  const src = await proto('kenney_car-kit', name);
+  const wrap = new THREE.Group();
+  src.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  wrap.add(src);
+  wrap.scale.setScalar(1.15);
+  scene.add(wrap);
+  return wrap;
+}
+
+async function buildCity() {
+  const spots = [];
+  for (let i = 0; i < 26; i++) {
+    const t = (i / 26) * Math.PI * 2;
+    const r = 1.42;
+    spots.push([Math.cos(t) * A * r, Math.sin(t) * B * r, i]);
+  }
+  const names = ['building-skyscraper-a', 'building-skyscraper-b', 'building-a', 'building-b', 'building-c', 'building-e', 'low-detail-building-a'];
+  const jobs = spots.map(async ([x, z, i]) => {
+    const nm = names[i % names.length];
+    try {
+      const g = await proto('kenney_city-kit-commercial', nm);
+      g.scale.setScalar(3.4 + (i % 3) * 0.6);
+      g.position.set(x, 0.05, z);
+      g.rotation.y = i * 0.9;
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      scene.add(g);
+    } catch (e) { /* ignore */ }
+  });
+  for (let i = 0; i < 40; i++) {
+    const t = (i / 40) * Math.PI * 2 + 0.08;
+    const x = Math.cos(t) * (A + HALF_W + 7), z = Math.sin(t) * (B + HALF_W + 7);
+    const nm = i % 2 ? 'tree-large' : 'tree-small';
+    jobs.push((async () => {
+      try {
+        const g = await proto('kenney_city-kit-suburban', nm);
+        g.scale.setScalar(2.6);
+        g.position.set(x, 0.05, z);
+        g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        scene.add(g);
+      } catch (e) { /* ignore */ }
+    })());
+  }
+  await Promise.all(jobs);
+}
+
+// ---------- xe ----------
+function onTrack(x, z) {
+  // khoảng cách tới elip xấp xỉ: chuẩn hoá theo bán trục trung bình
+  const rIn = Math.hypot(x / (A - HALF_W), z / (B - HALF_W));
+  const rOut = Math.hypot(x / (A + HALF_W), z / (B + HALF_W));
+  return rIn >= 1 && rOut <= 1;
+}
+function ellipsePoint(t, off = 0) {
+  return [Math.cos(t) * (A + off), Math.sin(t) * (B + off)];
+}
+function tangentAngle(t) {
+  return Math.atan2(Math.cos(t) * B, -Math.sin(t) * A) + Math.PI / 2;
+}
+
+const player = { x: A, z: 0, yaw: 0, speed: 0, steer: 0, model: null, locked: false };
+const ais = [];
+const AI_CFG = [
+  { name: 'taxi', speed: 17.5, off: 2.6, ang: 0.5, color: 0xffd23f },
+  { name: 'police', speed: 19.2, off: -2.4, ang: 2.4, color: 0x3b82f6 },
+  { name: 'race', speed: 20.5, off: 0.4, ang: 4.4, color: 0xff5d7a },
+];
+const game = { phase: 'menu', lap: 1, laps: 3, time: 0, best: 0, cp: 0, camYaw: Math.PI, camPitch: 0.3, camDist: 9.5, auto: false, finished: false };
+try { game.best = Number(localStorage.getItem('gv:duaxe3d:best') || 0); } catch (e) { /* ignore */ }
+
+const keys = new Set(), touchKeys = new Set();
+let helpPrev = 'play';
+function openHelp() {
+  if (game.phase !== 'play') return;
+  helpPrev = game.phase; game.phase = 'help'; keys.clear(); touchKeys.clear();
+  $('help').style.display = 'flex';
+}
+function closeHelp() {
+  if (game.phase !== 'help') return;
+  game.phase = helpPrev; $('help').style.display = 'none';
+}
+$('btnHelp').addEventListener('click', openHelp);
+$('btnHelpClose').addEventListener('click', closeHelp);
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  if (k === 'h' && !e.repeat) { if (game.phase === 'play') openHelp(); else if (game.phase === 'help') closeHelp(); return; }
+  if (k === 'escape' && game.phase === 'help') { closeHelp(); return; }
+  keys.add(k);
+  if (k === 'c' && !e.repeat) game.auto = !game.auto;
+  if (k === ' ' && !e.repeat) toast('Phanh tay drift!', 0.8);
+});
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());
+const tBind = (id, key) => {
+  const el = $(id);
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); touchKeys.add(key); });
+  const off = (e) => { e.preventDefault(); touchKeys.delete(key); };
+  el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+};
+tBind('tW', 'w'); tBind('tS', 's'); tBind('tA', 'a'); tBind('tD', 'd');
+$('tCam').addEventListener('click', () => { game.auto = !game.auto; });
+
+let dragging = false, lx = 0, ly = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+  game.camYaw -= dx * 0.0065;
+  game.camPitch = clamp(game.camPitch + dy * 0.004, 0.06, 1.15);
+});
+const endDrag = () => { dragging = false; };
+renderer.domElement.addEventListener('pointerup', endDrag);
+renderer.domElement.addEventListener('pointercancel', endDrag);
+renderer.domElement.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  game.camDist = clamp(game.camDist * (1 + Math.sign(e.deltaY) * 0.09), 5, 26);
+}, { passive: false });
+
+function toast(msg, dur = 1.6) {
+  const t = $('toast'); t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.opacity = '0'; }, dur * 1000);
+}
+
+function resetRace() {
+  game.lap = 1; game.time = 0; game.cp = 0; game.finished = false;
+  const t0 = 0.05;
+  player.x = A * Math.cos(t0); player.z = B * Math.sin(t0); player.yaw = tangentAngle(t0); player.speed = 0; player.steer = 0;
+  ais.forEach((a, i) => {
+    const cfg = AI_CFG[i];
+    const ang = t0 - (i + 1) * 0.11;
+    a.ang = ang; a.off = cfg.off; a.speed = 0; a.maxSpeed = cfg.speed;
+    a.x = Math.cos(ang) * (A + cfg.off); a.z = Math.sin(ang) * (B + cfg.off); a.yaw = tangentAngle(ang);
+    if (a.model) { a.model.position.set(a.x, 0.06, a.z); a.model.rotation.y = a.yaw; }
+  });
+  if (player.model) { player.model.position.set(player.x, 0.06, player.z); player.model.rotation.y = player.yaw; }
+  $('end').classList.add('hidden');
+}
+
+function startRace() {
+  resetRace();
+  game.phase = 'play';
+  $('help').style.display = 'none';
+  $('overlay').classList.add('hidden');
+  toast('Đua 3 vòng! Đi qua các cổng vàng theo thứ tự.', 2.2);
+}
+
+function endRace() {
+  game.finished = true; game.phase = 'end';
+  const t = game.time;
+  let best = game.best;
+  if (best === 0 || t < best) { best = t; try { localStorage.setItem('gv:duaxe3d:best', String(Math.round(t * 100) / 100)); } catch (e) { /* ignore */ } game.best = best; }
+  $('endTitle').textContent = '🏁 Hoàn thành 3 vòng!';
+  $('endText').innerHTML = `Thời gian: <b>${t.toFixed(2)}s</b> · Kỷ lục: <b>${best.toFixed(2)}s</b>`;
+  $('end').classList.remove('hidden');
+  updateHud();
+}
+
+let toastT = 0;
+function updateHud() {
+  $('pLap').textContent = '🏁 Vòng ' + Math.min(game.lap, game.laps) + '/' + game.laps;
+  $('pTime').textContent = '⏱ ' + game.time.toFixed(1) + 's';
+  $('pSpeed').textContent = Math.round(Math.abs(player.speed) * 3.6) + ' km/h';
+  $('pBest').textContent = '🏆 ' + (game.best ? game.best.toFixed(2) + 's' : '—');
+}
+
+function stepCar(c, input, dt, isAI) {
+  const accel = isAI ? 16 : 22, maxSp = isAI ? c.maxSpeed : 31, brake = 30;
+  const fwd = input.fwd;
+  if (fwd > 0) c.speed += accel * dt;
+  else if (fwd < 0) c.speed -= (c.speed > 0 ? brake : accel * 0.6) * dt;
+  else c.speed *= Math.exp(-1.4 * dt);
+  c.speed = clamp(c.speed, -8, maxSp);
+  const steerIn = isAI ? input.steer : input.steer;
+  const grip = input.handbrake ? 0.45 : 1;
+  const turn = steerIn * 2.2 * Math.min(1, Math.abs(c.speed) / 8) * (c.speed >= 0 ? 1 : -1) * grip;
+  c.yaw += turn * dt;
+  const offTrack = !onTrack(c.x, c.z);
+  if (offTrack) c.speed *= Math.exp(-1.6 * dt);
+  c.x += Math.sin(c.yaw) * c.speed * dt;
+  c.z += Math.cos(c.yaw) * c.speed * dt;
+  c.x = clamp(c.x, -95, 95); c.z = clamp(c.z, -95, 95);
+  if (c.model) {
+    c.model.position.set(c.x, 0.06, c.z);
+    c.model.rotation.y = c.yaw;
+    const roll = clamp(steerIn * c.speed * 0.004, -0.12, 0.12);
+    c.model.children[0].rotation.z = -roll;
+  }
+}
+
+function update(dt) {
+  if (game.phase !== 'play') return;
+  game.time += dt;
+  const K = new Set([...keys, ...touchKeys]);
+  const fwd = (K.has('w') || K.has('arrowup') ? 1 : 0) - (K.has('s') || K.has('arrowdown') ? 1 : 0);
+  const steer = (K.has('a') || K.has('arrowleft') ? 1 : 0) - (K.has('d') || K.has('arrowright') ? 1 : 0);
+  stepCar(player, { fwd, steer, handbrake: K.has(' ') }, dt, false);
+
+  // AI chạy theo elip
+  for (const a of ais) {
+    const t = a.ang;
+    const tx = Math.cos(t - 0.12) * (A + a.off), tz = Math.sin(t - 0.12) * (B + a.off);
+    const dx = tx - a.x, dz = tz - a.z;
+    const want = Math.atan2(dx, dz);
+    let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    stepCar(a, { fwd: 1, steer: clamp(d * 4, -1, 1) * 0.55, handbrake: false }, dt, true);
+    a.ang = Math.atan2(a.z / (B + a.off), a.x / (A + a.off));
+  }
+
+  // cổng kiểm tra cho người chơi
+  const cp = checkpoints[game.cp];
+  if (cp && Math.hypot(player.x - cp.x, player.z - cp.z) < 6.2) {
+    game.cp = (game.cp + 1) % checkpoints.length;
+    if (game.cp === 0) {
+      game.lap++;
+      toast('🏁 Vòng ' + Math.min(game.lap, game.laps) + '!', 1.1);
+      if (game.lap > game.laps) { endRace(); return; }
+    } else {
+      toast('Cổng ' + game.cp + '/4', 0.6);
+    }
+  }
+  checkpoints.forEach((c, i) => { c.mesh.children[0].material.color.set(i === game.cp ? 0x7dffb2 : 0xffb347); });
+
+  // camera 360°
+  if (game.auto) game.camYaw += dt * 0.55;
+  const cp2 = Math.cos(game.camPitch);
+  const tx = player.x, ty = 1.5, tz = player.z;
+  camera.position.set(tx + Math.sin(game.camYaw) * cp2 * game.camDist, ty + Math.sin(game.camPitch) * game.camDist, tz + Math.cos(game.camYaw) * cp2 * game.camDist);
+  camera.lookAt(tx, ty, tz);
+  updateHud();
+}
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+  camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.05, clock.getDelta());
+  update(dt);
+  if (game.phase === 'menu' && !player.model) {
+    const t = performance.now() * 0.00012;
+    camera.position.set(Math.sin(t) * 60, 26, Math.cos(t) * 60);
+    camera.lookAt(0, 2, 0);
+  }
+  renderer.render(scene, camera);
+}
+
+$('btnStart').addEventListener('click', startRace);
+$('btnAgain').addEventListener('click', startRace);
+
+(async function boot() {
+  try {
+    tick();
+    const [pm, ...aMs] = await Promise.all(carNames.map((n) => makeCar(n)));
+    player.model = pm;
+    AI_CFG.forEach((cfg, i) => ais.push({ name: cfg.name, x: 0, z: 0, yaw: 0, speed: 0, ang: 0, off: cfg.off, maxSpeed: cfg.speed, model: aMs[i] }));
+    resetRace();
+    await buildCity();
+    $('loadMsg').textContent = 'Sẵn sàng!';
+    $('btnStart').disabled = false;
+    updateHud();
+    window.__duaxe = {
+      get state() { return { phase: game.phase, lap: game.lap, cp: game.cp, time: +game.time.toFixed(2), speed: +player.speed.toFixed(1), x: +player.x.toFixed(1), z: +player.z.toFixed(1), onTrack: onTrack(player.x, player.z) }; },
+      start: startRace, keys, touchKeys, camera, scene, renderer,
+      teleport(x, z, yaw = 0) { player.x = x; player.z = z; player.yaw = yaw; player.speed = 0; },
+    };
+  } catch (err) {
+    console.error(err);
+    $('loadMsg').textContent = 'Lỗi tải: ' + (err && err.message || err);
+    window.__duaxeError = String(err && err.message || err);
+  }
+})();
+</script>
+</body>
+</html>

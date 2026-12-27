@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/standalone.mjs && vite",
-    "build": "node scripts/standalone.mjs && tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "standalone": "node scripts/standalone.mjs",
-    "test": "vitest run",
-    "qa": "node scripts/qa.mjs"
+    "dev": "cd apps/web && vite",
+    "build": "cd apps/web && node scripts/standalone.mjs && tsc --noEmit && vite build",
+    "preview": "cd apps/web && vite preview --host 127.0.0.1",
+    "standalone": "cd apps/web && node scripts/standalone.mjs",
+    "test": "cd apps/web && vitest run",
+    "qa": "cd apps/web && node scripts/qa.mjs",
+    "tasks": "node scripts/freebuff.mjs",
+    "studio": "node scripts/studio.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

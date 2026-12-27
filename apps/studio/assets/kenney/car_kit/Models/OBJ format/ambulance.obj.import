@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c3v5s2407cqck"
+path="res://.godot/imported/ambulance.obj-86c37251be490c37a3aef296a86f0bcf.mesh"
+
+[deps]
+
+files=["res://.godot/imported/ambulance.obj-86c37251be490c37a3aef296a86f0bcf.mesh"]
+
+source_file="res://assets/kenney/car_kit/Models/OBJ format/ambulance.obj"
+dest_files=["res://.godot/imported/ambulance.obj-86c37251be490c37a3aef296a86f0bcf.mesh", "res://.godot/imported/ambulance.obj-86c37251be490c37a3aef296a86f0bcf.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

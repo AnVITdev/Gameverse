@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khu 3D 360° — GameVerse</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 18px 54px; font-family: "Segoe UI", system-ui, "Noto Sans", sans-serif;
+    color: #e9e9f2; background: radial-gradient(1200px 620px at 50% -10%, #2a2d55 0%, #12131f 55%, #0b0c14 100%); min-height: 100vh; }
+  header, main, footer { max-width: 1120px; margin: 0 auto; }
+  .back { color: #ffb347; text-decoration: none; font-size: 13px; }
+  h1 { margin: 10px 0 6px; font-size: 29px; }
+  h1 span { color: #ffb347; }
+  .sub { margin: 0 0 22px; color: #9aa0bd; font-size: 14px; line-height: 1.7; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; border: 1px solid #2c3152;
+    background: #151829; text-decoration: none; color: inherit; box-shadow: 0 10px 26px rgba(0,0,0,.35);
+    transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: #ffb347; }
+  .art { height: 150px; display: flex; align-items: center; justify-content: center; font-size: 58px;
+    background: radial-gradient(circle at 30% 20%, #33407a 0%, #1b1d38 60%, #0d0f1e 100%); border-bottom: 1px solid #262b47; }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .body h2 { margin: 0; font-size: 18px; }
+  .body p { margin: 0; color: #a6accb; font-size: 13px; line-height: 1.6; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #23284a; border: 1px solid #3a3f66; color: #ffd591; }
+  .go { align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 700; color: #1a1204; background: #ffb347; padding: 7px 14px; border-radius: 9px; }
+  footer { margin-top: 24px; color: #8d93b0; font-size: 12.5px; line-height: 1.8; }
+  footer b { color: #cfd4ee; }
+</style>
+</head>
+<body>
+  <header>
+    <a class="back" href="../index.html">← Về GameVerse</a>
+    <h1>Khu <span>3D 360°</span> — thế giới ba chiều thật</h1>
+    <p class="sub">Mọi góc nhìn đều là 3D thật: kéo chuột xoay 360° quanh nhân vật, toà nhà, xe cộ, động vật và bầu trời — không phải chỉ phóng to thu nhỏ một hình phẳng. Model CC0 từ Kenney, Quaternius, Vuena và Poly Haven. Mỗi game đều có mục <b>Hướng dẫn chơi</b> ngay trong màn hình mở đầu và nút <b>❓</b> khi đang chơi.</p>
+  </header>
+  <main class="grid">
+    <a class="card" href="./gta3d.html">
+      <div class="art">🌆</div>
+      <div class="body">
+        <h2>Phố 3D 360° — GTA: Neon City</h2>
+        <p>Thành phố 3D thật: chọn 1 trong 8 nhân vật Blocky (animation đi, chạy, đấm gốc), lên xe sedan lái quanh phố, bầu trời HDRI 360°, động vật đi lại. 4 nhiệm vụ rõ ràng: giao hàng, đón khách, truy đuổi, đua trạm. Mũi tên và bản đồ chỉ đường; camera xoay 360° (phím C tự xoay).</p>
+        <div class="tags"><span>3D thật</span><span>Camera 360°</span><span>Lái xe</span><span>4 nhiệm vụ</span></div>
+        <span class="go">Chơi ngay →</span>
+      </div>
+    </a>
+    <a class="card" href="./safari3d.html">
+      <div class="art">🦁</div>
+      <div class="body">
+        <h2>Vườn Thú 3D 360°</h2>
+        <p>Đi dạo công viên 3D, chụp ảnh 12 con vật (ngựa, bò, hươu, sói, cáo, cừu, heo, mèo, chó, voi, sư tử…). Nhân vật chạy nhảy có animation, động vật có chuyển động, camera xoay 360° tự do, bầu trời 360°.</p>
+        <div class="tags"><span>Khám phá</span><span>12 loài</span><span>Chụp ảnh</span><span>3D 360°</span></div>
+        <span class="go">Chơi ngay →</span>
+      </div>
+    </a>
+    <a class="card" href="./view360.html">
+      <div class="art">🏛️</div>
+      <div class="body">
+        <h2>Bảo Tàng 3D 360°</h2>
+        <p>Xoay 360° tự do (kéo chuột, chụm 2 ngón, phím mũi tên) qua bộ sưu tập 68 model: 12 toà nhà, 12 xe, 25 động vật, 8 nhân vật, 9 món đường phố và 2 ảnh bầu trời HDRI 360°.</p>
+        <div class="tags"><span>68 model</span><span>360°</span><span>HDRI trời</span><span>Lưới wireframe</span></div>
+        <span class="go">Mở ngay →</span>
+      </div>
+    </a>
+    <a class="card" href="./duaxe3d.html">
+      <div class="art">🏎️</div>
+      <div class="body">
+        <h2>Đua Xe 3D 360°</h2>
+        <p>Đường đua vòng 3D với xe thể thao, 3 xe AI, 3 vòng và 4 cổng kiểm tra (cổng sắp tới sáng xanh lá). Drift bằng phanh tay, camera tự xoay 360°, lưu kỷ lục.</p>
+        <div class="tags"><span>Đua xe</span><span>Drift</span><span>Camera 360°</span></div>
+        <span class="go">Chơi ngay →</span>
+      </div>
+    </a>
+  </main>
+  <section style="max-width:1120px;margin:26px auto 0;background:#151829;border:1px solid #2c3152;border-radius:16px;padding:16px 18px">
+    <h2 style="margin:0 0 10px;font-size:18px">📖 Hướng dẫn nhanh</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;font-size:13px;line-height:1.7;color:#c1c6e2">
+      <div><b style="color:#ffce7a">🌆 Phố 3D — GTA</b><br><b>Đi bộ:</b> WASD / mũi tên, Shift chạy, F đấm.<br><b>Lên xe:</b> đứng cạnh xe, bấm E. Xuống xe: bấm E.<br><b>Lái xe:</b> W ga, S phanh/lùi, A D lái, Space phanh tay.<br><b>Làm nhiệm vụ:</b> phải ngồi trong xe. Vòng cam vàng là chỗ cần tới.</div>
+      <div><b style="color:#ffce7a">🦁 Vườn Thú 3D</b><br><b>Đi:</b> WASD / mũi tên, Shift chạy.<br><b>Chụp ảnh:</b> lại gần con vật (dưới 9 m), bấm F hoặc nút 📷.<br><b>Mục tiêu:</b> chụp đủ 12 loài trước khi hết 150 giây.</div>
+      <div><b style="color:#ffce7a">🏎️ Đua Xe 3D</b><br><b>Lái:</b> W ga, S phanh, A D lái, Space drift.<br><b>Mục tiêu:</b> chạy 3 vòng, mỗi vòng qua đủ 4 cổng; cổng sắp tới màu xanh lá.</div>
+      <div><b style="color:#ffce7a">🏛️ Bảo Tàng 3D &amp; camera</b><br><b>Xoay 360°:</b> kéo chuột hoặc phím mũi tên; cuộn chuột để zoom.<br><b>Tự xoay:</b> phím C.<br><b>Hướng dẫn trong game:</b> phím H hoặc nút ❓.</div>
+    </div>
+  </section>
+  <footer>
+    <p><b>Giấy phép:</b> Kenney (CC0 1.0), Quaternius (CC0 1.0), Vuena (CC0 1.0), Poly Haven HDRI (CC0 1.0). three.js r160 (MIT).</p>
+    <p>Chơi trực tuyến trên web; model GLB tải theo nhu cầu nên cần mạng cho lần tải đầu.</p>
+  </footer>
+</body>
+</html>

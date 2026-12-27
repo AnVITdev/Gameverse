@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://d36wx8ssder21"
+path="res://.godot/imported/tractor-shovel.obj-0cc2e029d5f350a9ec68b60b6c73291c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/tractor-shovel.obj-0cc2e029d5f350a9ec68b60b6c73291c.mesh"]
+
+source_file="res://assets/kenney/car_kit/Models/OBJ format/tractor-shovel.obj"
+dest_files=["res://.godot/imported/tractor-shovel.obj-0cc2e029d5f350a9ec68b60b6c73291c.mesh", "res://.godot/imported/tractor-shovel.obj-0cc2e029d5f350a9ec68b60b6c73291c.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

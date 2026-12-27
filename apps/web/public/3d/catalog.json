@@ -1,0 +1,455 @@
+{
+ "note": "Tất cả model là CC0 1.0 — dùng tự do. Nguồn: Kenney, Quaternius, Broadside 2037, KayKit, Vuena, Agchow, Poly Haven.",
+ "categories": [
+  {
+   "id": "buildings",
+   "label": "Toà nhà",
+   "icon": "🏢",
+   "items": [
+    {
+     "name": "building a",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-commercial/Models/GLB format/building-a.glb",
+     "group": "Thương mại",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building b",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-commercial/Models/GLB format/building-b.glb",
+     "group": "Thương mại",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building c",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-commercial/Models/GLB format/building-c.glb",
+     "group": "Thương mại",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building e",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-commercial/Models/GLB format/building-e.glb",
+     "group": "Thương mại",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building skyscraper a",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-commercial/Models/GLB format/building-skyscraper-a.glb",
+     "group": "Thương mại",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building skyscraper b",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-commercial/Models/GLB format/building-skyscraper-b.glb",
+     "group": "Thương mại",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building type a",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-suburban/Models/GLB format/building-type-a.glb",
+     "group": "Nhà ở",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building type c",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-suburban/Models/GLB format/building-type-c.glb",
+     "group": "Nhà ở",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building type e",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-suburban/Models/GLB format/building-type-e.glb",
+     "group": "Nhà ở",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "building a",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-industrial/Models/GLB format/building-a.glb",
+     "group": "Công nghiệp",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "shipping container a",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-industrial/Models/GLB format/shipping-container-a.glb",
+     "group": "Công nghiệp",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "water tower",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-industrial/Models/GLB format/water-tower.glb",
+     "group": "Công nghiệp",
+     "license": "Kenney CC0"
+    }
+   ]
+  },
+  {
+   "id": "vehicles",
+   "label": "Xe cộ",
+   "icon": "🚗",
+   "items": [
+    {
+     "name": "ambulance",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/ambulance.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "delivery",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/delivery.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "firetruck",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/firetruck.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "garbage truck",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/garbage-truck.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "hatchback sports",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/hatchback-sports.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "kart oobi",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/kart-oobi.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "police",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/police.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "race",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/race.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "sedan",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/sedan.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "suv",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/suv.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "taxi",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/taxi.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "van",
+     "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/van.glb",
+     "group": "Xe cộ",
+     "license": "Kenney CC0"
+    }
+   ]
+  },
+  {
+   "id": "animals",
+   "label": "Động vật",
+   "icon": "🦊",
+   "items": [
+    {
+     "name": "Cow",
+     "file": "assets/extra/animals/Cow.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "Deer",
+     "file": "assets/extra/animals/Deer.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "Fox",
+     "file": "assets/extra/animals/Fox.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "Horse",
+     "file": "assets/extra/animals/Horse.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "Husky",
+     "file": "assets/extra/animals/Husky.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "Pig",
+     "file": "assets/extra/animals/Pig.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "Sheep",
+     "file": "assets/extra/animals/Sheep.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "ShibaInu",
+     "file": "assets/extra/animals/ShibaInu.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "Wolf",
+     "file": "assets/extra/animals/Wolf.glb",
+     "group": "Quaternius (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "bunny",
+     "file": "assets/extra/cube-pets/animal-bunny.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "cat",
+     "file": "assets/extra/cube-pets/animal-cat.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "chick",
+     "file": "assets/extra/cube-pets/animal-chick.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "cow",
+     "file": "assets/extra/cube-pets/animal-cow.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "deer",
+     "file": "assets/extra/cube-pets/animal-deer.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "dog",
+     "file": "assets/extra/cube-pets/animal-dog.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "elephant",
+     "file": "assets/extra/cube-pets/animal-elephant.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "fox",
+     "file": "assets/extra/cube-pets/animal-fox.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "giraffe",
+     "file": "assets/extra/cube-pets/animal-giraffe.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "lion",
+     "file": "assets/extra/cube-pets/animal-lion.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "monkey",
+     "file": "assets/extra/cube-pets/animal-monkey.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "panda",
+     "file": "assets/extra/cube-pets/animal-panda.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "parrot",
+     "file": "assets/extra/cube-pets/animal-parrot.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "penguin",
+     "file": "assets/extra/cube-pets/animal-penguin.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "pig",
+     "file": "assets/extra/cube-pets/animal-pig.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    },
+    {
+     "name": "tiger",
+     "file": "assets/extra/cube-pets/animal-tiger.glb",
+     "group": "Kenney Cube Pets",
+     "license": "CC0"
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "label": "Con người",
+   "icon": "🧑",
+   "items": [
+    {
+     "name": "blocky 01 hero",
+     "file": "assets/models/blocky/blocky_01_hero.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "blocky 03 knight",
+     "file": "assets/models/blocky/blocky_03_knight.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "blocky 05 wizard",
+     "file": "assets/models/blocky/blocky_05_wizard.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "blocky 06 pirate",
+     "file": "assets/models/blocky/blocky_06_pirate.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "blocky 07 astronaut",
+     "file": "assets/models/blocky/blocky_07_astronaut.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "blocky 08 robot",
+     "file": "assets/models/blocky/blocky_08_robot.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "blocky 09 zombie",
+     "file": "assets/models/blocky/blocky_09_zombie.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    },
+    {
+     "name": "blocky 19 princess",
+     "file": "assets/models/blocky/blocky_19_princess.glb",
+     "group": "Blocky (có animation)",
+     "license": "CC0"
+    }
+   ]
+  },
+  {
+   "id": "streets",
+   "label": "Đường & phố",
+   "icon": "🛣️",
+   "items": [
+    {
+     "name": "construction barrier",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/construction-barrier.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "construction cone",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/construction-cone.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "dumpster",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/dumpster.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "light square",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/light-square.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "road crossing",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/road-crossing.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "road crossroad",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/road-crossroad.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "road straight",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/road-straight.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "traffic light object vertical",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/traffic-light-object-vertical.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    },
+    {
+     "name": "traffic light",
+     "file": "assets/extra/kits-cc0/kenney_city-kit-roads/Models/GLB format/traffic-light.glb",
+     "group": "Đường phố",
+     "license": "Kenney CC0"
+    }
+   ]
+  },
+  {
+   "id": "sky",
+   "label": "Trời 360°",
+   "icon": "🌤️",
+   "items": [
+    {
+     "name": "kloofendal 48d partly cloudy 1k.hdr",
+     "file": "assets/extra/sky/kloofendal_48d_partly_cloudy_1k.hdr",
+     "group": "Ảnh bầu trời 360° (HDRI)",
+     "license": "Poly Haven CC0"
+    },
+    {
+     "name": "spruit sunrise 1k.hdr",
+     "file": "assets/extra/sky/spruit_sunrise_1k.hdr",
+     "group": "Ảnh bầu trời 360° (HDRI)",
+     "license": "Poly Haven CC0"
+    }
+   ]
+  }
+ ]
+}

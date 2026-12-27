@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://d0rf0on8cudnd"
+path="res://.godot/imported/tractor.obj-8dd0f5143bf170db4b910e8009070fca.mesh"
+
+[deps]
+
+files=["res://.godot/imported/tractor.obj-8dd0f5143bf170db4b910e8009070fca.mesh"]
+
+source_file="res://assets/kenney/car_kit/Models/OBJ format/tractor.obj"
+dest_files=["res://.godot/imported/tractor.obj-8dd0f5143bf170db4b910e8009070fca.mesh", "res://.godot/imported/tractor.obj-8dd0f5143bf170db4b910e8009070fca.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

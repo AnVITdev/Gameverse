@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phố Anime — mini GTA 3D</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1020; color: #e9e9f2;
+    font-family: "Segoe UI", system-ui, "Noto Sans", sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  .hidden { display: none !important; }
+  kbd { background: #23284a; border: 1px solid #3a3f66; border-radius: 5px; padding: 1px 6px;
+    font-family: inherit; font-size: 11px; color: #ffd591; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #mission { position: absolute; left: 14px; top: 14px; max-width: 370px;
+    background: rgba(12, 15, 28, .74); border: 1px solid #2c3152; border-radius: 11px; padding: 10px 13px; }
+  #mName { font-size: 11.5px; letter-spacing: .7px; text-transform: uppercase; color: #ffb347; font-weight: 700; }
+  #mObj { font-size: 14px; margin-top: 4px; color: #f2f4ff; line-height: 1.45; }
+  #mObj small { display: block; margin-top: 3px; color: #9aa0bd; font-size: 12px; }
+  #stats { position: absolute; right: 14px; top: 14px; display: flex; gap: 8px; }
+  .pill { background: rgba(12, 15, 28, .74); border: 1px solid #2c3152; border-radius: 999px;
+    padding: 6px 13px; font-size: 13.5px; font-weight: 700; color: #ffe0a8; }
+  #mTime.low { color: #ff7a7a; border-color: #7a3030; }
+  #mapWrap { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column;
+    align-items: flex-end; gap: 6px; }
+  #map { width: 172px; height: 172px; border-radius: 12px; border: 1px solid #3a4066; background: #1b2238;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45); display: block; }
+  #speedo { font-size: 13px; font-weight: 700; color: #bfe9ff; background: rgba(12, 15, 28, .74);
+    border: 1px solid #2c3152; border-radius: 8px; padding: 4px 10px; visibility: hidden; }
+  #hint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: rgba(12, 15, 28, .74); border: 1px solid #2c3152; border-radius: 9px;
+    padding: 7px 13px; font-size: 13px; color: #dfe3f7; white-space: nowrap; }
+  #hint:empty { display: none; }
+  #toast { position: absolute; left: 50%; top: 17%; transform: translateX(-50%);
+    background: rgba(20, 24, 44, .92); border: 1px solid #ffb347; color: #ffe0a8;
+    border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 600;
+    opacity: 0; transition: opacity .25s; white-space: nowrap; }
+
+  /* ---------- overlays ---------- */
+  #overlay, #endOv { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 10, 20, .8); z-index: 5; padding: 16px; }
+  .panel { width: min(760px, 96vw); max-height: 94vh; overflow-y: auto;
+    background: #151829; border: 1px solid #2c3152; border-radius: 16px; padding: 20px 22px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+  .panel h1 { margin: 0; font-size: 23px; }
+  .panel h1 span { color: #ffb347; }
+  .panel h2 { margin: 0 0 8px; font-size: 21px; }
+  .panel p { margin: 8px 0 12px; color: #a6accb; font-size: 13.5px; line-height: 1.65; }
+  #charSearch { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid #3a3f66;
+    background: #1b1e33; color: #e9e9f2; font-size: 13px; outline: none; margin-bottom: 8px; }
+  #charSearch:focus { border-color: #ffb347; }
+  #charList { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px;
+    max-height: 190px; overflow-y: auto; padding-right: 4px; }
+  .chi { text-align: left; padding: 6px 9px; border-radius: 8px; border: 1px solid #2c3152;
+    background: #1b1f38; color: #d9dcef; font-size: 12.5px; cursor: pointer; }
+  .chi:hover { border-color: #6f79b8; }
+  .chi.active { border-color: #ffb347; background: #2a2f55; color: #fff; }
+  .chi small { display: block; color: #8e94b5; font-size: 10.5px; margin-top: 1px; }
+  #ovFoot { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  #loadMsg { flex: 1; min-width: 180px; color: #ffce7a; font-size: 13px; }
+  button.btn { padding: 9px 18px; border-radius: 10px; border: 0; cursor: pointer; font-size: 14px;
+    font-weight: 700; background: #ffb347; color: #1a1204; }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  button.btn.alt { background: #23284a; color: #dfe3f7; border: 1px solid #3a3f66; }
+  #ovHelp { margin-top: 12px; color: #9aa0bd; font-size: 12.5px; line-height: 1.9; }
+  #endPanel .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="hud" class="hidden">
+  <div id="mission"><div id="mName"></div><div id="mObj"></div></div>
+  <div id="stats"><span id="money" class="pill">$ 0</span><span id="mTime" class="pill">50s</span></div>
+  <div id="mapWrap"><canvas id="map" width="344" height="344"></canvas><div id="speedo"></div></div>
+  <div id="hint"></div>
+  <div id="toast"></div>
+</div>
+
+<div id="overlay">
+  <div class="panel">
+    <h1>Phố <span>Anime</span> — mini GTA 3D</h1>
+    <p>Một khu phố Kenney, một xe sedan lái được và 4 nhiệm vụ ngắn: <b>giao hàng</b>, <b>đón khách</b>, <b>truy đuổi</b>, <b>đua trạm</b>. Chọn 1 trong 43 nhân vật anime rồi bấm Bắt đầu.</p>
+    <input id="charSearch" type="search" placeholder="Tìm nhân vật... (vd: vivi, aki, bean)">
+    <div id="charList"></div>
+    <div id="ovFoot">
+      <span id="loadMsg">Đang tải thành phố...</span>
+      <button id="btnStart" class="btn" disabled>Bắt đầu</button>
+    </div>
+    <div id="ovHelp">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> đi bộ / lái xe · <kbd>Shift</kbd> chạy · <kbd>F</kbd> đánh ·
+      <kbd>E</kbd> lên / xuống xe · <kbd>Space</kbd> phanh tay · kéo chuột trái xoay camera · cuộn chuột phóng to
+    </div>
+  </div>
+</div>
+
+<div id="endOv" class="hidden">
+  <div class="panel" id="endPanel">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <div class="row">
+      <button id="btnRetry" class="btn">Làm lại</button>
+      <button id="btnAgain" class="btn alt">Chơi lại từ đầu</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="pho-anime.js"></script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đấu Thẻ Anh Hùng — game 2D đấu theo lượt</title>
+<link rel="stylesheet" href="games.css">
+<style>
+  .hidden { display: none !important; }
+  #selBar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; min-height: 34px; }
+  .chip { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: #23284a; border: 1px solid #3a3f66; color: #ffe3b0; }
+  #battle { display: flex; flex-direction: column; gap: 10px; }
+  .team { display: flex; gap: 10px; }
+  .hcard { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left; position: relative;
+    padding: 7px 10px 7px 7px; border-radius: 12px; border: 1px solid #2f3558; border-left: 4px solid var(--c);
+    background: #151829; color: #e3e6f5; font: inherit; cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; }
+  .hcard:hover { background: #1b2040; }
+  .hcard img { width: 46px; height: 58px; object-fit: contain; object-position: center bottom; flex: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+  .hcard .hi { min-width: 0; flex: 1; }
+  .hcard b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hcard small { display: block; font-size: 11px; color: #9aa0bd; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hcard small.eff { color: #ffce7a; }
+  .hbar { height: 8px; border-radius: 5px; background: #0b0d1c; overflow: hidden; margin-top: 5px; border: 1px solid #2c3152; }
+  .hbar i { display: block; height: 100%; background: var(--c); transition: width .3s; }
+  .hcard.active { background: #232a52; box-shadow: 0 0 0 1px var(--c) inset, 0 6px 18px -8px var(--c); transform: translateY(-2px); }
+  .hcard.ko { opacity: .38; filter: grayscale(1); cursor: default; }
+  .team.enemy .hcard { cursor: default; }
+  .team.enemy .hcard:hover { background: #151829; }
+  .scene-wrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #2c3152; background: #0e1020; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+  .scene-wrap canvas { display: block; width: 100%; height: auto; }
+  .turnpill { position: absolute; bottom: 8px; left: 10px; font-size: 12.5px; font-weight: 700;
+    padding: 5px 14px; border-radius: 999px; background: rgba(11,13,26,.82); border: 1px solid #3a3f66; color: #ffce7a; white-space: nowrap; }
+  .actionbar { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+  .log { flex: 1; min-width: 260px; height: 96px; overflow-y: auto; background: #101226; border: 1px solid #2c3152; border-radius: 12px;
+    padding: 8px 12px; font-size: 12.5px; line-height: 1.65; color: #c8cde8; }
+  .log div { opacity: .92; }
+  .log div.hl { color: #ffce7a; font-weight: 600; }
+  .log div.bad { color: #ff9c9c; }
+  .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .acthint { font-size: 11.5px; color: #7f85a3; max-width: 150px; line-height: 1.5; }
+  @media (max-width: 760px) {
+    .team { gap: 6px; }
+    .hcard { padding: 5px 6px; gap: 0; }
+    .hcard img { display: none; }
+    .hcard b { font-size: 11.5px; }
+    .hcard small { font-size: 10px; }
+    .hcard.active { transform: none; }
+    .log { height: 78px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>Đấu Thẻ <span>Anh Hùng</span></h1>
+    <p class="sub">Chọn đội 3 nhân vật, đấu theo lượt với đội địch. <a href="../games.html">← Thư viện game</a></p>
+  </div>
+  <div class="hint">Đòn thường: +1 nộ, gây sát thương · Tuyệt kỹ: tốn 3 nộ, có hiệu ứng theo hệ<br>Bấm thẻ đồng minh còn sống để đổi người (mất lượt)</div>
+</header>
+
+<main class="wrap">
+  <div class="stage-wrap" style="padding:16px 18px 18px">
+    <div id="select">
+      <div class="row" style="margin-bottom:10px">
+        <div style="text-align:center">
+          <h2 style="margin:0 0 4px;font-size:21px">Chọn đội của bạn (3 nhân vật)</h2>
+          <p style="margin:0;color:#9aa0bd;font-size:13.5px">Sát thương và máu khác nhau theo từng nhân vật. Bấm lại để bỏ chọn.</p>
+        </div>
+      </div>
+      <div id="loading" class="loading" style="text-align:center">Đang tải nhân vật...</div>
+      <div id="roster" class="roster" style="max-height:520px;margin:10px auto 0"></div>
+      <div class="row" style="margin-top:12px">
+        <div id="selBar"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="btnStart" disabled>Bắt đầu trận đấu</button>
+        <button class="btn" id="btnRandom">Chọn ngẫu nhiên</button>
+      </div>
+    </div>
+
+    <div id="battle" class="hidden">
+      <div class="team enemy" id="eTeam"></div>
+      <div class="scene-wrap">
+        <canvas id="cv" width="960" height="300"></canvas>
+        <div id="turnPill" class="turnpill">—</div>
+      </div>
+      <div class="team player" id="pTeam"></div>
+      <div class="actionbar">
+        <div id="log" class="log"></div>
+        <div class="acts">
+          <button id="btnNormal" class="btn primary">Đòn thường<small>+1 nộ</small></button>
+          <button id="btnSkill" class="btn">Tuyệt kỹ<small>tốn 3 nộ</small></button>
+          <span id="actHint" class="acthint">Bấm thẻ đồng minh để đổi người (mất lượt)</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="result" class="overlay hidden">
+      <h2 id="resTitle">—</h2>
+      <p id="resSub">—</p>
+      <div class="row">
+        <button class="btn primary" id="btnRematch">Đấu lại</button>
+        <button class="btn" id="btnNew">Chọn đội mới</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="lib.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const W = 960, H = 300, FLOOR = 276;
+
+  const SKILLS = {
+    'Hỏa':       { key: 'burn',   name: 'Bạo Hỏa',             desc: 'Thiêu đốt 5 máu mỗi lượt trong 2 lượt' },
+    'Hỏa / Long':{ key: 'burn',   name: 'Long Diễm',           desc: 'Thiêu đốt 5 máu mỗi lượt trong 2 lượt' },
+    'Băng':      { key: 'weaken', name: 'Băng Phong',          desc: '2 đòn kế của địch yếu đi 40%' },
+    'Lôi':       { key: 'stun',   name: 'Lôi Kích',            desc: '45% làm choáng: địch mất lượt kế' },
+    'Thổ':       { key: 'shield', name: 'Nham Giáp',           desc: 'Giảm 40% sát thương nhận trong 2 lượt' },
+    'Thép':      { key: 'shield', name: 'Thiết Bích',          desc: 'Giảm 40% sát thương nhận trong 2 lượt' },
+    'Phong':     { key: 'double', name: 'Phong Ảnh Liên Kích', desc: 'Đánh 2 lần liên tiếp' },
+    'Hư không':  { key: 'drain',  name: 'Hư Không Hút',        desc: 'Hút 45% sát thương thành máu' },
+    'Hắc ám':    { key: 'drain',  name: 'Hắc Ám Thôn Phệ',     desc: 'Hút 45% sát thương thành máu' },
+    'Quang':     { key: 'heal',   name: 'Quang Trị',           desc: 'Hồi 16 máu cho đồng minh ít máu nhất' },
+    'Mộc':       { key: 'heal',   name: 'Sinh Mệnh',           desc: 'Hồi 16 máu cho đồng minh ít máu nhất' },
+    'Thủy':      { key: 'heal',   name: 'Thủy Triều',          desc: 'Hồi 16 máu cho đồng minh ít máu nhất' },
+  };
+
+  let chars = [], sprites = new Map();
+  const selected = [];
+  let B = null;
+  let anim = { p: null, e: null };
+  let t = 0;
+
+  function heroBase(c) {
+    const ranged = G.RANGED_IDS.has(c.id);
+    const hp = 92 + (c.id * 7) % 29 + (ranged ? 0 : 16);
+    const atk = 12 + (c.id * 3) % 5;
+    return { hp, atk };
+  }
+  function makeHero(c, side) {
+    const s = heroBase(c);
+    const sk = SKILLS[c.element] || { key: 'plain', name: 'Tuyệt Kỹ', desc: 'Sát thương lớn' };
+    return {
+      c, name: c.name, color: G.colorOf(c), side, hp: s.hp, maxHp: s.hp, atk: s.atk,
+      energy: 3, burn: 0, weaken: 0, shield: 0, stun: 0, alive: true, skill: sk,
+    };
+  }
+  const pActive = () => B.p[B.pi];
+  const eActive = () => B.e[B.ei];
+  function fixActive(team, idx) {
+    if (team[idx] && team[idx].alive) return idx;
+    for (let i = 0; i < team.length; i++) {
+      const j = (idx + i) % team.length;
+      if (team[j].alive) return j;
+    }
+    return idx;
+  }
+
+  // ---------- nhật ký ----------
+  function logMsg(text, cls) {
+    if (!B) return;
+    B.log.push({ text, cls: cls || '' });
+    const el = $('log');
+    const d = document.createElement('div');
+    d.textContent = text;
+    if (cls) d.className = cls;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  // ---------- vẽ thẻ ----------
+  function cardHTML(h, i, active) {
+    const dots = '●'.repeat(Math.min(3, h.energy)) + '○'.repeat(Math.max(0, 3 - h.energy));
+    const eff = [];
+    if (h.burn > 0) eff.push('Thiêu ' + h.burn);
+    if (h.weaken > 0) eff.push('Yếu ' + h.weaken);
+    if (h.shield > 0) eff.push('Khiên ' + h.shield);
+    if (h.stun > 0) eff.push('Choáng');
+    return '<button type="button" class="hcard' + (active ? ' active' : '') + (h.alive ? '' : ' ko') + '" data-i="' + i + '" style="--c:' + h.color + '" title="' + h.skill.name + ': ' + h.skill.desc + '">' +
+      '<img src="../' + h.c.poses.idle + '" alt="">' +
+      '<span class="hi"><b>' + h.name + '</b>' +
+      '<div class="hbar"><i style="width:' + Math.max(0, h.hp / h.maxHp * 100) + '%"></i></div>' +
+      '<small>Máu ' + Math.max(0, h.hp) + '/' + h.maxHp + ' · Nộ ' + dots + '</small>' +
+      '<small class="eff">' + (eff.length ? eff.join(' · ') : h.skill.name) + '</small></span></button>';
+  }
+  function render() {
+    if (!B) return;
+    $('eTeam').innerHTML = B.e.map((h, i) => cardHTML(h, i, i === B.ei)).join('');
+    $('pTeam').innerHTML = B.p.map((h, i) => cardHTML(h, i, i === B.pi)).join('');
+    const pill = $('turnPill');
+    if (B.over) pill.textContent = 'Kết thúc';
+    else if (B.turn === 'player') pill.textContent = B.busy ? 'Đang diễn ra...' : 'Lượt của bạn — chọn hành động';
+    else pill.textContent = B.turn === 'enemy' ? 'Lượt của địch...' : '...';
+    const can = B.turn === 'player' && !B.busy && !B.over;
+    $('btnNormal').disabled = !can;
+    $('btnSkill').disabled = !can || pActive().energy < 3;
+    $('btnNormal').title = pActive() ? ('Gây ' + pActive().atk + ' sát thương, +1 nộ') : '';
+    $('btnSkill').title = pActive() ? (pActive().skill.name + ': ' + pActive().skill.desc) : '';
+    $('actHint').textContent = B.over ? '' : (can ? (pActive().skill.name + ': ' + pActive().skill.desc + ' · Bấm thẻ đồng minh để đổi người') : '');
+  }
+
+  // ---------- hiệu ứng chiến đấu ----------
+  function atkAnim(h) { if (h.side === 'p') anim.p = { pose: 'attack', t: 0.65 }; else anim.e = { pose: 'attack', t: 0.65 }; }
+  function hitAnim(h) {
+    if (h.side === 'p') anim.p = { pose: 'hurt', t: 0.5 };
+    else anim.e = { pose: 'hurt', t: 0.5 };
+  }
+  function lowestAlly(side) {
+    const team = side === 'p' ? B.p : B.e;
+    let best = null;
+    for (const h of team) {
+      if (!h.alive) continue;
+      if (!best || h.hp / h.maxHp < best.hp / best.maxHp) best = h;
+    }
+    return best;
+  }
+  function dealDamage(src, tgt, amount) {
+    let dmg = amount;
+    if (src.weaken > 0) dmg *= 0.6;
+    if (tgt.shield > 0) dmg *= 0.6;
+    dmg = Math.max(1, Math.round(dmg * G.rand(0.92, 1.08)));
+    tgt.hp = Math.max(0, tgt.hp - dmg);
+    hitAnim(tgt);
+    if (tgt.hp === 0) tgt.alive = false;
+    return dmg;
+  }
+
+  async function perform(src, tgt, kind) {
+    if (kind === 'normal') {
+      src.energy = Math.min(3, src.energy + 1);
+      logMsg(src.name + ' đánh thường ' + tgt.name + '.', 'hl');
+      atkAnim(src); render();
+      await G.sleep(320);
+      const d = dealDamage(src, tgt, src.atk);
+      logMsg('→ ' + tgt.name + ' mất ' + d + ' máu.');
+    } else {
+      src.energy -= 3;
+      const s = src.skill, base = src.atk * 2.2;
+      logMsg(src.name + ' dùng tuyệt kỹ ' + s.name + '!', 'hl');
+      atkAnim(src); render();
+      await G.sleep(340);
+      switch (s.key) {
+        case 'burn': {
+          const d = dealDamage(src, tgt, base); tgt.burn = 2;
+          logMsg('→ ' + tgt.name + ' mất ' + d + ' máu và bị thiêu đốt 2 lượt.');
+          break;
+        }
+        case 'weaken': {
+          const d = dealDamage(src, tgt, base); tgt.weaken = 2;
+          logMsg('→ ' + tgt.name + ' mất ' + d + ' máu; 2 đòn kế của địch yếu đi.');
+          break;
+        }
+        case 'stun': {
+          const d = dealDamage(src, tgt, base);
+          const st = tgt.stun === 0 && Math.random() < 0.45;
+          if (st) tgt.stun = 1;
+          logMsg('→ ' + tgt.name + ' mất ' + d + ' máu' + (st ? ' và bị choáng!' : '.'));
+          break;
+        }
+        case 'shield': {
+          const d = dealDamage(src, tgt, base * 0.8); src.shield = 3;
+          logMsg('→ ' + tgt.name + ' mất ' + d + ' máu; ' + src.name + ' có hộ thuẫn 2 lượt.');
+          break;
+        }
+        case 'double': {
+          const d1 = dealDamage(src, tgt, base * 0.55);
+          logMsg('→ đòn 1: ' + tgt.name + ' mất ' + d1 + ' máu.');
+          render();
+          await G.sleep(260);
+          if (tgt.alive) {
+            const d2 = dealDamage(src, tgt, base * 0.55);
+            logMsg('→ đòn 2: ' + tgt.name + ' mất ' + d2 + ' máu.');
+          }
+          break;
+        }
+        case 'drain': {
+          const d = dealDamage(src, tgt, base);
+          const heal = Math.min(src.maxHp - src.hp, Math.round(d * 0.45));
+          src.hp += heal;
+          logMsg('→ ' + tgt.name + ' mất ' + d + ' máu; ' + src.name + ' hồi ' + heal + ' máu.');
+          break;
+        }
+        case 'heal': {
+          const d = dealDamage(src, tgt, base * 0.7);
+          const ally = lowestAlly(src.side);
+          const heal = ally ? Math.min(16, ally.maxHp - ally.hp) : 0;
+          if (ally) ally.hp += heal;
+          logMsg('→ ' + tgt.name + ' mất ' + d + ' máu; ' + (ally ? ally.name : '?') + ' hồi ' + heal + ' máu.');
+          break;
+        }
+        default: {
+          const d = dealDamage(src, tgt, base);
+          logMsg('→ ' + tgt.name + ' mất ' + d + ' máu.');
+        }
+      }
+    }
+    if (!tgt.alive && tgt.hp === 0) logMsg(tgt.name + ' gục ngã!', 'bad');
+    if (src.shield > 0) src.shield--;
+    if (src.weaken > 0) src.weaken--;
+    render();
+  }
+
+  async function startOfTurn(h) {
+    if (h.burn > 0 && h.alive) {
+      h.burn--;
+      h.hp = Math.max(0, h.hp - 5);
+      logMsg(h.name + ' bị thiêu đốt: -5 máu.');
+      hitAnim(h); render();
+      await G.sleep(500);
+      if (h.hp === 0) { h.alive = false; logMsg(h.name + ' gục ngã!', 'bad'); }
+    }
+    if (!h.alive) return 'dead';
+    if (h.stun > 0) { h.stun--; return 'stun'; }
+    return null;
+  }
+
+  function finishIfOver() {
+    if (!B || B.over) return true;
+    const pAlive = B.p.some((h) => h.alive), eAlive = B.e.some((h) => h.alive);
+    if (pAlive && eAlive) return false;
+    B.over = true; B.turn = 'over'; B.busy = true;
+    logMsg(eAlive ? 'Đội bạn đã thua...' : 'Bạn đã thắng!', 'hl');
+    render();
+    $('resTitle').textContent = eAlive ? 'Thua rồi!' : 'Chiến thắng!';
+    $('resTitle').style.color = eAlive ? '#ff8a8a' : '#ffce7a';
+    const pLeft = B.p.filter((h) => h.alive).length, eLeft = B.e.filter((h) => h.alive).length;
+    $('resSub').textContent = 'Qua ' + B.round + ' lượt · Đội bạn còn ' + pLeft + ' người · Đội địch còn ' + eLeft + ' người';
+    $('result').classList.remove('hidden');
+    return true;
+  }
+
+  async function playerTurn() {
+    if (finishIfOver()) return;
+    B.pi = fixActive(B.p, B.pi);
+    B.round++;
+    B.turn = 'player'; B.busy = true; render();
+    const me = pActive();
+    const st = await startOfTurn(me);
+    if (finishIfOver()) return;
+    if (st) {
+      logMsg(me.name + (st === 'stun' ? ' bị choáng, mất lượt.' : ' không thể tiếp tục.'));
+      render();
+      await G.sleep(750);
+      return enemyTurn();
+    }
+    B.busy = false; render();
+  }
+
+  async function enemyTurn() {
+    if (finishIfOver()) return;
+    B.ei = fixActive(B.e, B.ei);
+    B.turn = 'enemy'; B.busy = true; render();
+    const me = eActive();
+    const st = await startOfTurn(me);
+    if (finishIfOver()) return;
+    if (st) {
+      logMsg(me.name + (st === 'stun' ? ' bị choáng, mất lượt.' : ' không thể tiếp tục.'));
+      render();
+      await G.sleep(750);
+      return playerTurn();
+    }
+    await G.sleep(500);
+    const foe = pActive();
+    const kind = (me.energy >= 3 && (Math.random() < 0.7 || foe.hp <= me.atk * 2.2)) ? 'skill' : 'normal';
+    await perform(me, foe, kind);
+    if (finishIfOver()) return;
+    render();
+    await G.sleep(700);
+    return playerTurn();
+  }
+
+  async function act(kind) {
+    if (!B || B.over || B.turn !== 'player' || B.busy) return false;
+    const me = pActive();
+    if (kind === 'skill' && me.energy < 3) return false;
+    B.busy = true; render();
+    await perform(me, eActive(), kind);
+    if (finishIfOver()) return true;
+    await G.sleep(350);
+    await enemyTurn();
+    return true;
+  }
+
+  async function actSwitch(i) {
+    if (!B || B.over || B.turn !== 'player' || B.busy) return false;
+    if (i === B.pi || !B.p[i] || !B.p[i].alive) return false;
+    B.busy = true;
+    B.pi = i;
+    logMsg('Bạn đổi sang ' + B.p[i].name + '.', 'hl');
+    render();
+    await G.sleep(450);
+    await enemyTurn();
+    return true;
+  }
+
+  // ---------- bắt đầu trận ----------
+  function startBattle(pChars, eChars) {
+    B = {
+      p: pChars.map((c) => makeHero(c, 'p')),
+      e: eChars.map((c) => makeHero(c, 'e')),
+      pi: 0, ei: 0, turn: 'player', busy: true, over: false, round: 0, log: [],
+    };
+    anim = { p: null, e: null };
+    $('log').innerHTML = '';
+    $('result').classList.add('hidden');
+    $('select').classList.add('hidden');
+    $('battle').classList.remove('hidden');
+    logMsg('Trận đấu bắt đầu! Chúc bạn may mắn.', 'hl');
+    for (const h of B.p) logMsg(h.name + ': ' + h.maxHp + ' máu, ' + h.atk + ' sát thương · ' + h.skill.name + ' (' + h.skill.desc + ')');
+    render();
+    playerTurn();
+  }
+  function randomEnemyTeam(pChars) {
+    const pool = chars.filter((c) => !pChars.some((x) => x.id === c.id)).slice();
+    pool.sort(() => Math.random() - 0.5);
+    const picked = pool.slice(0, 3);
+    // ít nhất 1 nhân vật chính vào đội địch nếu có thể
+    return picked;
+  }
+
+  // ---------- màn chọn đội ----------
+  function renderSel() {
+    const bar = $('selBar');
+    bar.innerHTML = selected.length
+      ? selected.map((id) => { const c = chars.find((x) => x.id === id); return '<span class="chip">' + c.name + '</span>'; }).join('')
+      : '<span style="color:#8e94b5;font-size:12.5px">Chưa chọn ai (0/3)</span>';
+    $('btnStart').disabled = selected.length !== 3;
+  }
+  $('btnStart').addEventListener('click', () => {
+    if (selected.length !== 3) return;
+    const pChars = selected.map((id) => chars.find((c) => c.id === id));
+    startBattle(pChars, randomEnemyTeam(pChars));
+  });
+  $('btnRandom').addEventListener('click', () => {
+    selected.length = 0;
+    const pool = chars.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    pool.forEach((c) => selected.push(c.id));
+    document.querySelectorAll('#roster .hero').forEach((b) => b.classList.toggle('sel', selected.includes(Number(b.dataset.id))));
+    renderSel();
+  });
+  $('btnNormal').addEventListener('click', () => act('normal'));
+  $('btnSkill').addEventListener('click', () => act('skill'));
+  $('pTeam').addEventListener('click', (e) => {
+    const card = e.target.closest('.hcard');
+    if (card) actSwitch(Number(card.dataset.i));
+  });
+  $('btnRematch').addEventListener('click', () => {
+    if (!B) return;
+    startBattle(B.p.map((h) => h.c), B.e.map((h) => h.c));
+  });
+  $('btnNew').addEventListener('click', () => {
+    B = null;
+    $('battle').classList.add('hidden');
+    $('result').classList.add('hidden');
+    $('select').classList.remove('hidden');
+    renderSel();
+  });
+
+  // ---------- vẽ cảnh ----------
+  function drawFighter(h, x, flip) {
+    const sideKey = h.side === 'p' ? 'p' : 'e';
+    const a = anim[sideKey];
+    let pose = 'idle';
+    if (!h.alive) pose = 'hurt';
+    else if (a && a.t > 0) pose = a.pose;
+    const hh = 292;
+    // quầng sáng hệ
+    const rg = ctx.createRadialGradient(x, FLOOR - 10, 10, x, FLOOR - 10, 170);
+    rg.addColorStop(0, h.color + '55'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(x, FLOOR, 170, 40, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    G.shadow(ctx, x, FLOOR, 56, 0.45);
+    ctx.save();
+    if (!h.alive) ctx.globalAlpha = 0.35;
+    const bob = (pose === 'idle') ? Math.sin(t * 2.2 + (flip ? 1.3 : 0)) * 3 : 0;
+    G.drawChar(ctx, sprites.get(h.c.id), pose, x, FLOOR + bob, hh, flip);
+    ctx.restore();
+    if (a && a.t > 0) {
+      const k = 1 - a.t / (a.pose === 'attack' ? 0.65 : 0.5);
+      if (a.pose === 'attack') {
+        ctx.save();
+        ctx.globalAlpha = 1 - k;
+        ctx.strokeStyle = h.color; ctx.shadowColor = h.color; ctx.shadowBlur = 20; ctx.lineCap = 'round';
+        ctx.lineWidth = 10 * (1 - k) + 3;
+        const dir = flip ? -1 : 1;
+        ctx.beginPath(); ctx.arc(x + dir * 8, FLOOR - 120, 110, dir > 0 ? -0.85 + k * 0.3 : Math.PI - 0.55 - k * 0.3, dir > 0 ? 0.55 + k * 0.3 : Math.PI + 0.85 - k * 0.3); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // tên + máu
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '700 13px "Segoe UI", sans-serif'; ctx.fillStyle = '#e9e9f2';
+    ctx.fillText(h.name, x, 26);
+    G.bar(ctx, x - 70, 34, 140, 9, h.hp / h.maxHp, h.color);
+    ctx.font = '600 11px "Segoe UI", sans-serif'; ctx.fillStyle = '#9aa0bd';
+    ctx.fillText(h.alive ? (Math.max(0, h.hp) + ' / ' + h.maxHp) : 'Gục ngã', x, 60);
+    ctx.restore();
+  }
+  function drawScene() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#141833'); g.addColorStop(0.6, '#262a58'); g.addColorStop(1, '#3a2a55');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // vệt sáng nền
+    for (let i = 0; i < 24; i++) {
+      const x = (i * 137 + 60) % W, y = (i * 71 + 30) % 210;
+      ctx.globalAlpha = 0.25 + 0.25 * Math.sin(t * 1.5 + i);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // sàn đấu
+    const fg = ctx.createLinearGradient(0, FLOOR - 20, 0, H);
+    fg.addColorStop(0, 'rgba(90,80,150,.5)'); fg.addColorStop(1, 'rgba(16,18,38,.9)');
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.ellipse(W / 2, FLOOR + 14, 430, 34, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,200,140,.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(W / 2, FLOOR + 14, 430, 34, 0, 0, 7); ctx.stroke();
+    if (!B) return;
+    drawFighter(pActive(), 270, false);
+    drawFighter(eActive(), 690, true);
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.033, (now - last) / 1000);
+    last = now;
+    t += dt;
+    for (const k of ['p', 'e']) { if (anim[k]) { anim[k].t -= dt; if (anim[k].t <= 0) anim[k] = null; } }
+    drawScene();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- khởi động ----------
+  (async function init() {
+    try {
+      const m = await G.loadManifest();
+      chars = m.characters;
+      let done = 0;
+      await Promise.all(chars.map(async (c) => {
+        const imgs = await G.loadChar(c, ['idle', 'attack', 'hurt']);
+        sprites.set(c.id, imgs);
+        done++;
+        $('loading').textContent = 'Đang tải nhân vật... ' + done + ' / ' + chars.length;
+      }));
+      $('loading').textContent = 'Đang tải xong.';
+      G.buildRoster($('roster'), chars, (c, btn) => {
+        const i = selected.indexOf(c.id);
+        if (i >= 0) { selected.splice(i, 1); btn.classList.remove('sel'); }
+        else if (selected.length < 3) { selected.push(c.id); btn.classList.add('sel'); }
+        renderSel();
+      });
+      renderSel();
+    } catch (err) {
+      console.error(err);
+      $('loading').textContent = 'Lỗi: ' + err.message + ' — hãy mở qua máy chủ web (python -m http.server 8765).';
+    }
+  })();
+
+  // móc kiểm thử
+  window.__duel = {
+    get state() {
+      if (!B) return null;
+      const f = (h) => ({ id: h.c.id, name: h.name, hp: Math.ceil(h.hp), maxHp: h.maxHp, energy: h.energy, alive: h.alive, burn: h.burn, weaken: h.weaken, shield: h.shield, stun: h.stun });
+      return { turn: B.turn, busy: B.busy, over: B.over, round: B.round, pi: B.pi, ei: B.ei, p: B.p.map(f), e: B.e.map(f), log: B.log.map((x) => x.text) };
+    },
+    pick(ids) {
+      selected.length = 0;
+      for (const id of ids) selected.push(id);
+      return selected.slice();
+    },
+    startWith(ids) {
+      const pChars = ids.map((id) => chars.find((c) => c.id === id));
+      if (pChars.some((c) => !c)) return false;
+      startBattle(pChars, randomEnemyTeam(pChars));
+      return true;
+    },
+    act(kind) { return act(kind); },
+    switchTo(i) { return actSwitch(i); },
+  };
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

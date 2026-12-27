@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "ai-unslop": {
+      "commit": "27071bfa34e51f462e43e36abd0b4670a13ff119",
+      "computedHash": "8d276be6b816e22c89425f67b238b219893750b8ea41885aad3766b5f5ea08d8",
+      "skillPath": "SKILL.md",
+      "source": "ygorxwzs-ui/ai-unslop",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
