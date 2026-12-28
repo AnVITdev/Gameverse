@@ -103,33 +103,33 @@ const PARKED = [
 // ---------------------------------------------------------------------------
 const MISSIONS = [
   {
-    title: 'Giao hàng', reward: 300, time: 55,
+    title: 'Giao hàng', reward: 300, time: 85,
     goal: 'Lái xe tới điểm nhận hàng (vòng cam), rồi giao tới điểm hẹn.',
     steps: [
-      { text: 'Lái xe tới điểm nhận hàng', pos: [-36, 36], r: 7, done: 'Đã nhận hàng' },
-      { text: 'Lái xe giao hàng tới điểm hẹn', pos: [36, 36], r: 7, done: 'Đã giao hàng' },
+      { text: 'Lái xe tới điểm nhận hàng', pos: [-36, 36], r: 9, done: 'Đã nhận hàng' },
+      { text: 'Lái xe giao hàng tới điểm hẹn', pos: [36, 36], r: 9, done: 'Đã giao hàng' },
     ],
   },
   {
-    title: 'Đón khách', reward: 400, time: 65, npc: true,
+    title: 'Đón khách', reward: 400, time: 95, npc: true,
     goal: 'Đón vị khách ở vỉa hè rồi đưa tới điểm hẹn.',
     steps: [
-      { text: 'Đón khách đang đứng ở vỉa hè', pos: [2.4, 40.6], r: 8, done: 'Khách đã lên xe' },
-      { text: 'Đưa khách tới điểm hẹn', pos: [-36, -36], r: 7, done: 'Đã đưa khách tới nơi' },
+      { text: 'Đón khách đang đứng ở vỉa hè', pos: [2.4, 40.6], r: 10, done: 'Khách đã lên xe' },
+      { text: 'Đưa khách tới điểm hẹn', pos: [-36, -36], r: 9, done: 'Đã đưa khách tới nơi' },
     ],
   },
   {
-    title: 'Truy đuổi', reward: 500, time: 70, chase: true, hold: 5, radius: 9,
-    goal: 'Bám theo xe taxi đỏ, giữ khoảng cách dưới 9 m trong 5 giây.',
+    title: 'Truy đuổi', reward: 500, time: 95, chase: true, hold: 3.5, radius: 11,
+    goal: 'Bám theo xe taxi đỏ, giữ khoảng cách dưới 11 m trong 3.5 giây.',
   },
   {
-    title: 'Đua trạm', reward: 600, time: 60,
+    title: 'Đua trạm', reward: 600, time: 95,
     goal: 'Lái xe qua đủ 4 vòng cam theo thứ tự trên bản đồ.',
-    cps: [[0, -36], [36, 0], [0, 36], [-36, 0]], r: 7,
+    cps: [[0, -36], [36, 0], [0, 36], [-36, 0]], r: 9,
   },
 ];
 const SUSPECT_ROUTE = [[-36, -36], [-36, 36], [36, 36], [36, -36]];
-const SUSPECT_SPEED = 8.5;
+const SUSPECT_SPEED = 7.0;
 
 // ---------------------------------------------------------------------------
 // three.js: cảnh, ánh sáng, bầu trời
@@ -196,7 +196,7 @@ const keys = new Set();
 const touchKeys = new Set();
 
 const player = { mode: 'foot', x: 0, z: 3, yaw: 0, speed: 0, punchT: 0, char: null, charId: null, loading: false };
-const car = { x: 0, z: 10, yaw: 0, speed: 0, steer: 0, wheelRot: 0, g: null, wheels: null, rests: null, obj: null };
+const car = { x: 0, z: 6.4, yaw: 0, speed: 0, steer: 0, wheelRot: 0, g: null, wheels: null, rests: null, obj: null };
 const suspect = { x: 36, z: -36, yaw: -Math.PI / 2, ti: 0, speed: SUSPECT_SPEED, g: null, visible: false };
 const game = {
   phase: 'menu', missionIdx: 0, step: 0, cp: 0, timeLeft: 0, money: 0,
@@ -574,12 +574,12 @@ function resolveCircle(pt, r, boxes) {
 function toggleCar() {
   if (game.phase !== 'play') return;
   if (player.mode === 'foot') {
-    if (Math.hypot(player.x - car.x, player.z - car.z) < 4.5) {
+    if (Math.hypot(player.x - car.x, player.z - car.z) < 5.5) {
       player.mode = 'car';
       if (player.char) player.char.root.visible = false;
       toast('Đã lên xe — W/S ga & phanh, A/D lái, E xuống xe', 2);
     } else {
-      toast('Lại gần xe (trong 4 m) rồi bấm E', 1.4);
+      toast('Lại gần xe (trong 5 m) rồi bấm E', 1.4);
     }
   } else {
     const side = car.yaw + Math.PI / 2;
@@ -594,6 +594,24 @@ function toggleCar() {
     if (player.char) player.char.root.visible = true;
     toast('Đã xuống xe', 1);
   }
+}
+
+function resetToRoad() {
+  if (game.phase !== 'play') return;
+  const obj = player.mode === 'car' ? car : player;
+  const nx = ROADS.reduce((a, b) => (Math.abs(b - obj.x) < Math.abs(a - obj.x) ? b : a), ROADS[0]);
+  const nz = ROADS.reduce((a, b) => (Math.abs(b - obj.z) < Math.abs(a - obj.z) ? b : a), ROADS[0]);
+  if (Math.abs(obj.x - nx) <= Math.abs(obj.z - nz)) { obj.x = nx; obj.z = clamp(obj.z, -BOUND, BOUND); }
+  else { obj.z = nz; obj.x = clamp(obj.x, -BOUND, BOUND); }
+  if (player.mode === 'car') {
+    car.speed = 0; car.steer = 0;
+    player.x = car.x; player.z = car.z;
+    if (car.g) { car.g.position.set(car.x, BASE_Y, car.z); car.g.rotation.y = car.yaw; }
+    camYaw = car.yaw + Math.PI;
+  } else if (player.char) {
+    player.char.root.position.set(player.x, BASE_Y, player.z);
+  }
+  toast('Đã đưa về đường gần nhất', 1.2);
 }
 
 function punch() {
@@ -622,7 +640,7 @@ function updateFoot(dt) {
     const l = Math.hypot(dx, dz);
     if (l > 1e-4) {
       dx /= l; dz /= l; moving = true;
-      sp = run ? 7.2 : 3.6;
+      sp = run ? 8.4 : 4.8;
       player.x += dx * sp * dt; player.z += dz * sp * dt;
       player.yaw = lerpAngle(player.yaw, Math.atan2(dx, dz), Math.min(1, dt * 14));
       if (player.char) player.char.root.rotation.y = player.yaw;
@@ -660,13 +678,13 @@ function updateCar(dt) {
     st = ((K.has('a') || K.has('arrowleft')) ? 1 : 0) - ((K.has('d') || K.has('arrowright')) ? 1 : 0);
     hb = K.has(' ');
   }
-  const MAXF = 24, MAXR = 9, STEER_MAX = 0.58;
-  car.steer += (st * STEER_MAX - car.steer) * Math.min(1, dt * 8);
+  const MAXF = 19, MAXR = 8;
+  car.steer += (st - car.steer) * Math.min(1, dt * 10);
   let accel = 0;
-  if (thr > 0) accel += car.speed < -0.5 ? 18 : 11 * Math.max(0.12, 1 - car.speed / MAXF);
-  if (brk > 0) accel -= car.speed > 0.6 ? 20 : 7.5 * Math.max(0.2, 1 + car.speed / MAXR);
+  if (thr > 0) accel += car.speed < -0.5 ? 20 : 13 * Math.max(0.15, 1 - car.speed / MAXF);
+  if (brk > 0) accel -= car.speed > 0.6 ? 22 : 8 * Math.max(0.2, 1 + car.speed / MAXR);
   car.speed += accel * dt;
-  const drag = 1.1 + 0.026 * car.speed * car.speed + (hb ? 12 : 0);
+  const drag = 1.0 + 0.022 * car.speed * car.speed + (hb ? 12 : 0);
   if (accel === 0 || Math.sign(accel) !== Math.sign(car.speed) || hb) {
     const dv = drag * dt;
     if (Math.abs(car.speed) <= dv) car.speed = 0;
@@ -674,7 +692,9 @@ function updateCar(dt) {
   }
   car.speed = clamp(car.speed, -MAXR, MAXF);
   if (Math.abs(car.speed) > 0.02) {
-    car.yaw += (car.speed / 2.7) * Math.tan(car.steer) * dt;
+    const speedDamp = Math.min(1, Math.abs(car.speed) / 4);
+    const grip = hb ? 0.6 : 1;
+    car.yaw += car.steer * 2.0 * grip * speedDamp * (car.speed >= 0 ? 1 : -1) * dt;
     car.x += Math.sin(car.yaw) * car.speed * dt;
     car.z += Math.cos(car.yaw) * car.speed * dt;
   }
@@ -710,7 +730,7 @@ function updateCar(dt) {
     for (const k of ['fl', 'fr', 'bl', 'br']) {
       const w = car.wheels[k];
       if (!w) continue;
-      _euler.set(car.wheelRot, k === 'fl' || k === 'fr' ? car.steer : 0, 0);
+      _euler.set(car.wheelRot, k === 'fl' || k === 'fr' ? car.steer * 0.3 : 0, 0);
       _qw.setFromEuler(_euler);
       w.quaternion.copy(car.rests[k]).multiply(_qw);
     }
@@ -719,8 +739,8 @@ function updateCar(dt) {
     player.x = car.x; player.z = car.z; player.yaw = car.yaw;
     const now = performance.now() / 1000;
     if (game.autoOrbit) camYaw += dt * 0.65;
-    else if (now - lastDragT > 2.2 && Math.abs(car.speed) > 1.5) {
-      camYaw = lerpAngle(camYaw, car.yaw + Math.PI, Math.min(1, dt * 2.6));
+    else if (now - lastDragT > 1.2 && Math.abs(car.speed) > 0.6) {
+      camYaw = lerpAngle(camYaw, car.yaw + Math.PI, Math.min(1, dt * 6));
     }
   }
 }
@@ -871,7 +891,6 @@ function updateCamera(dt) {
   }
   if (player.mode === 'car') {
     if (game.autoOrbit) { /* đã xoay trong updateCar */ }
-    camDist += (9.5 + Math.abs(car.speed) * 0.06 - camDist) * Math.min(1, dt * 2.5);
     const tx = car.x, ty = 1.7, tz = car.z;
     const cp = Math.cos(camPitch);
     camera.position.set(tx + Math.sin(camYaw) * cp * camDist, ty + Math.sin(camPitch) * camDist, tz + Math.cos(camYaw) * cp * camDist);
@@ -905,7 +924,7 @@ function updateHud(force = false) {
     sub = 'Chuẩn bị sang nhiệm vụ tiếp theo…';
   } else if (m.chase) {
     obj = 'Bám theo taxi đỏ: ' + Math.max(0, m.hold - game.chaseT).toFixed(1) + 's / ' + m.hold + 's';
-    sub = 'Giữ xe trong phạm vi 9 m quanh taxi (vòng cam)';
+    sub = 'Giữ xe trong phạm vi 11 m quanh taxi (vòng cam)';
   } else if (m.cps) {
     obj = 'Đua qua trạm ' + Math.min(game.cp + 1, m.cps.length) + '/' + m.cps.length;
     sub = 'Lái xe qua vòng cam theo thứ tự trên bản đồ';
@@ -990,6 +1009,7 @@ window.addEventListener('keydown', (e) => {
   if (game.phase !== 'play') return;
   keys.add(k);
   if (k === 'e' && !e.repeat) toggleCar();
+  if (k === 'r' && !e.repeat) resetToRoad();
   if (k === 'f' && !e.repeat) punch();
   if (k === 'c' && !e.repeat) { game.autoOrbit = !game.autoOrbit; toast(game.autoOrbit ? 'Camera xoay 360°: BẬT' : 'Camera xoay 360°: TẮT', 1.2); }
 });
@@ -1068,7 +1088,7 @@ function resetGame() {
     player.char.root.position.set(player.x, BASE_Y, player.z);
     player.char.root.rotation.y = player.yaw;
   }
-  car.x = 0; car.z = 10; car.yaw = 0; car.speed = 0; car.steer = 0;
+  car.x = 0; car.z = 6.4; car.yaw = 0; car.speed = 0; car.steer = 0;
   if (car.g) { car.g.position.set(car.x, BASE_Y, car.z); car.g.rotation.y = car.yaw; }
   camYaw = Math.PI; camPitch = 0.34; camDist = 7.2;
   $('endOv').classList.add('hidden');
@@ -1160,7 +1180,7 @@ $('btnStart').addEventListener('click', startGame);
       },
       startMission,
       setMoney(v) { game.money = v; },
-      openHelp, closeHelp, togglePause,
+      openHelp, closeHelp, togglePause, resetToRoad,
     };
   } catch (err) {
     console.error(err);

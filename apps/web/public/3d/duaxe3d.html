@@ -51,10 +51,11 @@
     <span class="pill" id="pTime">⏱ 0.0s</span>
     <span class="pill" id="pSpeed">0 km/h</span>
     <span class="pill" id="pBest">🏆 —</span>
+    <span class="pill" id="pNext"><span id="pNextArrow" style="display:inline-block">⬆</span> <span id="pNextTxt">Cổng 1</span></span>
     <button id="btnHelp" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">❓ Cách chơi</button>
   </div>
   <div id="toast"></div>
-  <div id="hint"><kbd>W</kbd>/<kbd>↑</kbd> ga · <kbd>S</kbd>/<kbd>↓</kbd> phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái · <kbd>Space</kbd> phanh tay drift · <kbd>C</kbd> camera tự xoay 360° · kéo chuột xoay camera 360° quanh xe · cuộn chuột zoom</div>
+  <div id="hint"><kbd>W</kbd>/<kbd>↑</kbd> ga · <kbd>S</kbd>/<kbd>↓</kbd> phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái · <kbd>Space</kbd> phanh tay drift · <kbd>R</kbd> về đường đua · <kbd>C</kbd> camera tự xoay 360° · kéo chuột xoay camera 360° quanh xe · cuộn chuột zoom</div>
 </div>
 <div id="touch">
   <button id="tW">▲</button><button id="tS">▼</button><button id="tA">◀</button><button id="tD">▶</button><button id="tCam">⟳</button>
@@ -69,9 +70,9 @@
       <b style="color:#ffce7a">Mục tiêu</b><span>Chạy đủ <b>3 vòng</b> quanh đường đua elip. Mỗi vòng phải đi qua đủ <b>4 cổng</b> theo thứ tự: cổng sắp tới màu <b style="color:#7dffb2">xanh lá</b>, các cổng khác màu vàng.</span>
       <b style="color:#ffce7a">Lái xe</b><span><kbd>W</kbd>/↑ ga · <kbd>S</kbd>/↓ phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái (xe tự bám hướng đường).</span>
       <b style="color:#ffce7a">Drift</b><span>Vào cua bấm giữ <kbd>Space</kbd> (phanh tay) để xe trượt ngang nhanh hơn.</span>
-      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> bật/tắt tự xoay 360°.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Camera tự bám sau xe. Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> bật/tắt tự xoay 360°.</span>
       <b style="color:#ffce7a">Điện thoại</b><span>Nút ▲ ga · ▼ phanh · ◀▶ lái · ⟳ tự xoay camera · kéo màn hình để xoay camera.</span>
-      <b style="color:#ffce7a">Lưu ý</b><span>Xe ra khỏi đường đua (cỏ) sẽ chạy chậm lại — hãy lái trên mặt đường. Bấm <kbd>H</kbd> hoặc <b>❓</b> khi đang chơi để xem lại hướng dẫn (game tạm dừng).</span>
+      <b style="color:#ffce7a">Lưu ý</b><span>Xe ra khỏi đường đua (cỏ) sẽ chạy chậm lại — hãy lái trên mặt đường. Bấm <kbd>R</kbd> để đưa xe về lại đường đua. Bấm <kbd>H</kbd> hoặc <b>❓</b> khi đang chơi để xem lại hướng dẫn (game tạm dừng).</span>
     </div>
     <div>
       <button id="btnStart" class="btn" disabled>Bắt đầu đua</button>
@@ -89,7 +90,7 @@
       <b style="color:#ffce7a">Drift</b><span>Giữ <kbd>Space</kbd> (phanh tay) khi vào cua</span>
       <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> tự xoay 360°</span>
       <b style="color:#ffce7a">Điện thoại</b><span>Nút ▲ ga · ▼ phanh · ◀▶ lái · ⟳ tự xoay camera · kéo màn hình để xoay camera</span>
-      <b style="color:#ffce7a">Tạm dừng</b><span><kbd>H</kbd> hoặc <kbd>Esc</kbd> đóng bảng này và đua tiếp</span>
+      <b style="color:#ffce7a">Tạm dừng</b><span><kbd>R</kbd> đưa xe về đường đua · <kbd>H</kbd> hoặc <kbd>Esc</kbd> đóng bảng này và đua tiếp</span>
     </div>
     <div style="margin-top:12px"><button id="btnHelpClose" class="btn">Đã hiểu — Đua tiếp</button></div>
   </div>
@@ -114,6 +115,7 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerpAngle = (a, b, t) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * t; };
 const stage = $('stage');
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -147,7 +149,7 @@ new RGBELoader().load('assets/extra/sky/kloofendal_48d_partly_cloudy_1k.hdr', (t
 }, undefined, () => {});
 
 // ---------- đường đua hình bầu dục ----------
-const A = 46, B = 30, HALF_W = 6.5; // bán trục trong / ngoài
+const A = 46, B = 30, HALF_W = 8; // bán trục trong / ngoài
 function trackShape(scale) {
   const s = new THREE.Shape();
   s.absellipse(0, 0, A * scale + HALF_W, B * scale + HALF_W, 0, Math.PI * 2, false, 0);
@@ -270,7 +272,7 @@ const AI_CFG = [
   { name: 'police', speed: 19.2, off: -2.4, ang: 2.4, color: 0x3b82f6 },
   { name: 'race', speed: 20.5, off: 0.4, ang: 4.4, color: 0xff5d7a },
 ];
-const game = { phase: 'menu', lap: 1, laps: 3, time: 0, best: 0, cp: 0, camYaw: Math.PI, camPitch: 0.3, camDist: 9.5, auto: false, finished: false };
+const game = { phase: 'menu', lap: 1, laps: 3, time: 0, best: 0, cp: 0, camYaw: Math.PI, camPitch: 0.3, camDist: 9.5, auto: false, finished: false, lastDragT: -99 };
 try { game.best = Number(localStorage.getItem('gv:duaxe3d:best') || 0); } catch (e) { /* ignore */ }
 
 const keys = new Set(), touchKeys = new Set();
@@ -294,6 +296,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'escape' && game.phase === 'help') { closeHelp(); return; }
   keys.add(k);
   if (k === 'c' && !e.repeat) game.auto = !game.auto;
+  if (k === 'r' && !e.repeat) resetToTrack();
   if (k === ' ' && !e.repeat) toast('Phanh tay drift!', 0.8);
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
@@ -314,6 +317,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
   game.camYaw -= dx * 0.0065;
   game.camPitch = clamp(game.camPitch + dy * 0.004, 0.06, 1.15);
+  game.lastDragT = performance.now() / 1000;
 });
 const endDrag = () => { dragging = false; };
 renderer.domElement.addEventListener('pointerup', endDrag);
@@ -341,6 +345,22 @@ function resetRace() {
   });
   if (player.model) { player.model.position.set(player.x, 0.06, player.z); player.model.rotation.y = player.yaw; }
   $('end').classList.add('hidden');
+}
+
+function resetToTrack() {
+  if (game.phase !== 'play') return;
+  let bestT = 0, bestD = 1e9;
+  for (let i = 0; i < 72; i++) {
+    const t = (i / 72) * Math.PI * 2;
+    const x = Math.cos(t) * A, z = Math.sin(t) * B;
+    const d = Math.hypot(player.x - x, player.z - z);
+    if (d < bestD) { bestD = d; bestT = t; }
+  }
+  player.x = Math.cos(bestT) * A; player.z = Math.sin(bestT) * B;
+  player.yaw = tangentAngle(bestT); player.speed = 0; player.steer = 0;
+  game.camYaw = player.yaw + Math.PI;
+  if (player.model) { player.model.position.set(player.x, 0.06, player.z); player.model.rotation.y = player.yaw; }
+  toast('Đã đưa xe về đường đua', 1.1);
 }
 
 function startRace() {
@@ -371,18 +391,20 @@ function updateHud() {
 }
 
 function stepCar(c, input, dt, isAI) {
-  const accel = isAI ? 16 : 22, maxSp = isAI ? c.maxSpeed : 31, brake = 30;
+  const accel = isAI ? 16 : 16, maxSp = isAI ? c.maxSpeed : 25, brake = 30;
   const fwd = input.fwd;
   if (fwd > 0) c.speed += accel * dt;
   else if (fwd < 0) c.speed -= (c.speed > 0 ? brake : accel * 0.6) * dt;
   else c.speed *= Math.exp(-1.4 * dt);
   c.speed = clamp(c.speed, -8, maxSp);
-  const steerIn = isAI ? input.steer : input.steer;
-  const grip = input.handbrake ? 0.45 : 1;
-  const turn = steerIn * 2.2 * Math.min(1, Math.abs(c.speed) / 8) * (c.speed >= 0 ? 1 : -1) * grip;
+  const steerIn = input.steer;
+  const grip = input.handbrake ? 0.55 : 1;
+  const base = isAI ? 2.2 : 1.9;
+  const speedDamp = Math.min(1, Math.abs(c.speed) / 6);
+  const turn = steerIn * base * speedDamp * (c.speed >= 0 ? 1 : -1) * grip;
   c.yaw += turn * dt;
   const offTrack = !onTrack(c.x, c.z);
-  if (offTrack) c.speed *= Math.exp(-1.6 * dt);
+  if (offTrack) c.speed *= Math.exp(-1.1 * dt);
   c.x += Math.sin(c.yaw) * c.speed * dt;
   c.z += Math.cos(c.yaw) * c.speed * dt;
   c.x = clamp(c.x, -95, 95); c.z = clamp(c.z, -95, 95);
@@ -415,7 +437,7 @@ function update(dt) {
 
   // cổng kiểm tra cho người chơi
   const cp = checkpoints[game.cp];
-  if (cp && Math.hypot(player.x - cp.x, player.z - cp.z) < 6.2) {
+  if (cp && Math.hypot(player.x - cp.x, player.z - cp.z) < 8) {
     game.cp = (game.cp + 1) % checkpoints.length;
     if (game.cp === 0) {
       game.lap++;
@@ -425,10 +447,26 @@ function update(dt) {
       toast('Cổng ' + game.cp + '/4', 0.6);
     }
   }
+  const nxt = checkpoints[game.cp];
+  if (nxt) {
+    const dx = nxt.x - player.x, dz = nxt.z - player.z;
+    const dist = Math.hypot(dx, dz);
+    const fx = -Math.sin(game.camYaw), fz = -Math.cos(game.camYaw);
+    const rx = Math.cos(game.camYaw), rz = -Math.sin(game.camYaw);
+    const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz) * 180 / Math.PI;
+    $('pNextTxt').textContent = 'Cổng ' + (game.cp + 1) + ' · ' + Math.round(dist) + ' m';
+    $('pNextArrow').style.transform = 'rotate(' + ang.toFixed(0) + 'deg)';
+  }
   checkpoints.forEach((c, i) => { c.mesh.children[0].material.color.set(i === game.cp ? 0x7dffb2 : 0xffb347); });
 
   // camera 360°
   if (game.auto) game.camYaw += dt * 0.55;
+  else {
+    const now = performance.now() / 1000;
+    if (now - game.lastDragT > 1.2 && Math.abs(player.speed) > 0.6) {
+      game.camYaw = lerpAngle(game.camYaw, player.yaw + Math.PI, Math.min(1, dt * 5));
+    }
+  }
   const cp2 = Math.cos(game.camPitch);
   const tx = player.x, ty = 1.5, tz = player.z;
   camera.position.set(tx + Math.sin(game.camYaw) * cp2 * game.camDist, ty + Math.sin(game.camPitch) * game.camDist, tz + Math.cos(game.camYaw) * cp2 * game.camDist);
@@ -473,7 +511,7 @@ $('btnAgain').addEventListener('click', startRace);
     updateHud();
     window.__duaxe = {
       get state() { return { phase: game.phase, lap: game.lap, cp: game.cp, time: +game.time.toFixed(2), speed: +player.speed.toFixed(1), x: +player.x.toFixed(1), z: +player.z.toFixed(1), onTrack: onTrack(player.x, player.z) }; },
-      start: startRace, keys, touchKeys, camera, scene, renderer,
+      start: startRace, keys, touchKeys, camera, scene, renderer, resetToTrack,
       teleport(x, z, yaw = 0) { player.x = x; player.z = z; player.yaw = yaw; player.speed = 0; },
     };
   } catch (err) {

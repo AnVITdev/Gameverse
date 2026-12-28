@@ -1,0 +1,18 @@
+# Không upload các thư mục nặng / không cần cho bản web lên Vercel
+nhân vật chính/
+apps/studio/
+apps/web/public/studio/
+apps/web/dist/
+apps/web/node_modules/
+node_modules/
+.git/
+.vercel/
+.github/
+releases/
+docs/
+deploy/
+.cloud-attachments/
+.agents/
+.freebuff/
+.env*
+*.log
