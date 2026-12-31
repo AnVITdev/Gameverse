@@ -16,9 +16,9 @@ export const FINISHER_DAMAGE = 999;
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'asia';
 export const DIFFICULTIES: { id: Difficulty; label: string }[] = [
-  { id: 'easy', label: 'Dễ' },
-  { id: 'normal', label: 'Thường' },
-  { id: 'hard', label: 'Khó' },
+  { id: 'easy', label: 'Easy' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'hard', label: 'Hard' },
   { id: 'asia', label: 'ASIA' },
 ];
 export function diffDef(id: Difficulty) {
@@ -51,35 +51,35 @@ export interface FighterSpec {
 }
 
 const SPECIAL_BY_ID: Record<string, SpecialDef> = {
-  'main-01': { kind: 'projectile', name: 'Hỏa Cầu', damage: 22, color: '#ff8a3a', projSpeed: 760, projRadius: 26, projStyle: 'orb' },
-  'main-02': { kind: 'rush', name: 'Băng Trảm', damage: 26, color: '#8fe6ff' },
-  'main-03': { kind: 'rush', name: 'Lôi Đâm', damage: 28, color: '#ffe27a' },
-  'main-04': { kind: 'projectile', name: 'Nham Thạch', damage: 24, color: '#d98a3a', projSpeed: 520, projRadius: 34, projStyle: 'stone' },
-  'main-05': { kind: 'rush', name: 'Phong Ảnh', damage: 24, color: '#9dffb0' },
-  'main-06': { kind: 'projectile', name: 'Hư Không Cầu', damage: 25, color: '#c08aff', projSpeed: 560, projRadius: 30, projStyle: 'orb' },
-  'main-07': { kind: 'projectile', name: 'Quang Tiễn', damage: 20, color: '#ffe98a', projSpeed: 940, projRadius: 16, projStyle: 'arrow' },
-  'main-08': { kind: 'rush', name: 'Tử Vong Trảm', damage: 30, color: '#b06aff' },
-  'main-09': { kind: 'heal', name: 'Hồi Sinh', damage: 0, color: '#8affc4' },
-  'main-10': { kind: 'rush', name: 'Long Quyền', damage: 30, color: '#ff7a5a' },
-  'main-11': { kind: 'shield', name: 'Thiết Giáp', damage: 0, color: '#9fc4ff' },
-  'main-12': { kind: 'projectile', name: 'Thủy Ba', damage: 22, color: '#5ad8ff', projSpeed: 700, projRadius: 28, projStyle: 'wave' },
-  'main-13': { kind: 'projectile', name: 'Đá Ná', damage: 18, color: '#d9c7a8', projSpeed: 880, projRadius: 18, projStyle: 'stone' },
-  'main-14': { kind: 'projectile', name: 'Hỏa Đăng', damage: 23, color: '#ffb04a', projSpeed: 640, projRadius: 28, projStyle: 'orb' },
+  'main-01': { kind: 'projectile', name: 'Fireball', damage: 22, color: '#ff8a3a', projSpeed: 760, projRadius: 26, projStyle: 'orb' },
+  'main-02': { kind: 'rush', name: 'Ice Slash', damage: 26, color: '#8fe6ff' },
+  'main-03': { kind: 'rush', name: 'Thunder Thrust', damage: 28, color: '#ffe27a' },
+  'main-04': { kind: 'projectile', name: 'Lava', damage: 24, color: '#d98a3a', projSpeed: 520, projRadius: 34, projStyle: 'stone' },
+  'main-05': { kind: 'rush', name: 'Wind Shadow', damage: 24, color: '#9dffb0' },
+  'main-06': { kind: 'projectile', name: 'Void Orb', damage: 25, color: '#c08aff', projSpeed: 560, projRadius: 30, projStyle: 'orb' },
+  'main-07': { kind: 'projectile', name: 'Light Arrow', damage: 20, color: '#ffe98a', projSpeed: 940, projRadius: 16, projStyle: 'arrow' },
+  'main-08': { kind: 'rush', name: 'Death Slash', damage: 30, color: '#b06aff' },
+  'main-09': { kind: 'heal', name: 'Rebirth', damage: 0, color: '#8affc4' },
+  'main-10': { kind: 'rush', name: 'Dragon Fist', damage: 30, color: '#ff7a5a' },
+  'main-11': { kind: 'shield', name: 'Iron Armor', damage: 0, color: '#9fc4ff' },
+  'main-12': { kind: 'projectile', name: 'Water Wave', damage: 22, color: '#5ad8ff', projSpeed: 700, projRadius: 28, projStyle: 'wave' },
+  'main-13': { kind: 'projectile', name: 'Sling Stone', damage: 18, color: '#d9c7a8', projSpeed: 880, projRadius: 18, projStyle: 'stone' },
+  'main-14': { kind: 'projectile', name: 'Fire Lantern', damage: 23, color: '#ffb04a', projSpeed: 640, projRadius: 28, projStyle: 'orb' },
 };
 
 const COLOR_BY_ELEMENT: Record<string, [string, string]> = {
-  'Hỏa': ['#ff8a3a', '#ffe27a'],
-  'Băng': ['#7fd8ff', '#e6f8ff'],
-  'Lôi': ['#ffe27a', '#fff6c0'],
-  'Thổ': ['#c98a4a', '#ffd9a0'],
+  'Fire': ['#ff8a3a', '#ffe27a'],
+  'Ice': ['#7fd8ff', '#e6f8ff'],
+  'Lightning': ['#ffe27a', '#fff6c0'],
+  'Earth': ['#c98a4a', '#ffd9a0'],
   'Phong': ['#7dffb2', '#d6ffe6'],
-  'Hư không': ['#b47aff', '#f0d8ff'],
+  'Void': ['#b47aff', '#f0d8ff'],
   'Quang': ['#ffe27a', '#fffbe0'],
-  'Hắc ám': ['#8a5ad8', '#d0a8ff'],
-  'Mộc': ['#7dff9a', '#e0ffe6'],
-  'Thép': ['#9fc4ff', '#e6f0ff'],
-  'Thủy': ['#4dd0ff', '#d0f4ff'],
-  'Hỏa / Long': ['#ff6a4a', '#ffd08a'],
+  'Dark': ['#8a5ad8', '#d0a8ff'],
+  'Wood': ['#7dff9a', '#e0ffe6'],
+  'Steel': ['#9fc4ff', '#e6f0ff'],
+  'Water': ['#4dd0ff', '#d0f4ff'],
+  'Fire / Dragon': ['#ff6a4a', '#ffd08a'],
 };
 
 /** Thông số 14 nhân vật: tốc độ, nhảy, lực, tầm, màu và tuyệt chiêu riêng. */
@@ -99,7 +99,7 @@ export const FIGHTERS: FighterSpec[] = MAIN_CAST.map((c, i) => {
     jump: fast ? 900 : heavy ? 780 : 840,
     power: heavy ? 1.22 : fast ? 0.94 : 1.04,
     reach: heavy ? 190 : fast ? 170 : 180,
-    special: SPECIAL_BY_ID[c.id] ?? { kind: 'projectile', name: 'Xung Kích', damage: 22, color: pal[0], projSpeed: 700, projRadius: 24, projStyle: 'orb' },
+    special: SPECIAL_BY_ID[c.id] ?? { kind: 'projectile', name: 'Strike', damage: 22, color: pal[0], projSpeed: 700, projRadius: 24, projStyle: 'orb' },
   };
 });
 
@@ -123,10 +123,10 @@ export interface AttackDef {
 }
 
 export const ATTACKS: Record<AttackKind, AttackDef> = {
-  punch: { id: 'punch', dur: 0.28, activeStart: 0.06, activeEnd: 0.16, damage: 7, reach: 0, knockback: 130, energyGain: 8, cost: 0, hitstun: 0.22, label: 'Đấm' },
-  kick: { id: 'kick', dur: 0.46, activeStart: 0.13, activeEnd: 0.27, damage: 13, reach: 40, knockback: 260, energyGain: 13, cost: 0, hitstun: 0.3, label: 'Đá' },
-  special: { id: 'special', dur: 0.72, activeStart: 0.18, activeEnd: 0.34, damage: 0, reach: 60, knockback: 420, energyGain: 0, cost: MAX_ENERGY, hitstun: 0.42, label: 'Tuyệt chiêu' },
-  throw: { id: 'throw', dur: 0.62, activeStart: 0.12, activeEnd: 0.28, damage: 16, reach: 20, knockback: 520, energyGain: 16, cost: 0, hitstun: 0.55, label: 'Ném' },
+  punch: { id: 'punch', dur: 0.28, activeStart: 0.06, activeEnd: 0.16, damage: 7, reach: 0, knockback: 130, energyGain: 8, cost: 0, hitstun: 0.22, label: 'Punch' },
+  kick: { id: 'kick', dur: 0.46, activeStart: 0.13, activeEnd: 0.27, damage: 13, reach: 40, knockback: 260, energyGain: 13, cost: 0, hitstun: 0.3, label: 'Kick' },
+  special: { id: 'special', dur: 0.72, activeStart: 0.18, activeEnd: 0.34, damage: 0, reach: 60, knockback: 420, energyGain: 0, cost: MAX_ENERGY, hitstun: 0.42, label: 'Special' },
+  throw: { id: 'throw', dur: 0.62, activeStart: 0.12, activeEnd: 0.28, damage: 16, reach: 20, knockback: 520, energyGain: 16, cost: 0, hitstun: 0.55, label: 'Throw' },
   dash: { id: 'dash', dur: 0.34, activeStart: 0.05, activeEnd: 0.24, damage: 10, reach: 40, knockback: 300, energyGain: 10, cost: 0, hitstun: 0.3, label: 'Lao' },
 };
 export const DASH_COOLDOWN = 0.75;
@@ -303,7 +303,7 @@ function startAttack(f: Fighter, opp: Fighter, kind: AttackKind, events: FightEv
     if (tier === 0) return false;
     f.energy = tier === 2 ? f.energy - MAX_ENERGY2 : f.energy - MAX_ENERGY;
     const sp = f.spec.special;
-    const name = tier === 3 ? `KẾT LIỄU · ${sp.name}` : tier === 2 ? `${sp.name} · Bậc 2` : sp.name;
+    const name = tier === 3 ? `FINISH · ${sp.name}` : tier === 2 ? `${sp.name} · Tier 2` : sp.name;
     events.push({ type: 'cast', owner: f.idx, kind: sp.kind, name, color: sp.color, x: f.x, y: f.y - 120, tier: tier === 3 ? 3 : tier === 2 ? 2 : 1 });
   }
   if (kind === 'dash') {
@@ -391,7 +391,7 @@ function spawnProjectile(s: MatchState, f: Fighter, events: FightEvent[], def?: 
     life: lv2 ? 2.6 : 2.2,
     t: 0,
   });
-  events.push({ type: 'cast', owner: f.idx, kind: 'projectile', name: lv2 ? `${sp.name} · Bậc 2` : sp.name, color: sp.color, x: f.x + f.facing * 70, y: f.y - 112, tier: lv2 ? 2 : 1 });
+  events.push({ type: 'cast', owner: f.idx, kind: 'projectile', name: lv2 ? `${sp.name} · Tier 2` : sp.name, color: sp.color, x: f.x + f.facing * 70, y: f.y - 112, tier: lv2 ? 2 : 1 });
 }
 
 function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, events: FightEvent[]) {
@@ -454,13 +454,13 @@ function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, e
         if (elapsed >= def.activeStart && !f.hitDone) {
           f.hitDone = true;
           f.hp = Math.min(MAX_HP, f.hp + (lv2 ? 45 : 25));
-          events.push({ type: 'cast', owner: f.idx, kind: 'heal', name: lv2 ? `${sp.name} · Bậc 2` : sp.name, color: sp.color, x: f.x, y: f.y - 120, tier: lv2 ? 2 : 1 });
+          events.push({ type: 'cast', owner: f.idx, kind: 'heal', name: lv2 ? `${sp.name} · Tier 2` : sp.name, color: sp.color, x: f.x, y: f.y - 120, tier: lv2 ? 2 : 1 });
         }
       } else if (sp.kind === 'shield') {
         if (elapsed >= def.activeStart && !f.hitDone) {
           f.hitDone = true;
           f.shieldT = lv2 ? 9 : 4.5;
-          events.push({ type: 'cast', owner: f.idx, kind: 'shield', name: lv2 ? `${sp.name} · Bậc 2` : sp.name, color: sp.color, x: f.x, y: f.y - 120, tier: lv2 ? 2 : 1 });
+          events.push({ type: 'cast', owner: f.idx, kind: 'shield', name: lv2 ? `${sp.name} · Tier 2` : sp.name, color: sp.color, x: f.x, y: f.y - 120, tier: lv2 ? 2 : 1 });
         }
       }
     } else if (f.attack === 'dash') {

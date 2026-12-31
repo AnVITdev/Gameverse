@@ -24,9 +24,9 @@ const HUES: [string, string][] = [
 ];
 
 const SIZE_LIST: { id: SizeId; label: string }[] = [
-  { id: 'easy', label: 'DỄ · 6×10' },
-  { id: 'normal', label: 'THƯỜNG · 8×12' },
-  { id: 'hard', label: 'KHÓ · 10×14' },
+  { id: 'easy', label: 'EASY · 6×10' },
+  { id: 'normal', label: 'NORMAL · 8×12' },
+  { id: 'hard', label: 'HARD · 10×14' },
   { id: 'asia', label: 'ASIA · 12×16' },
 ];
 
@@ -35,8 +35,8 @@ const LINKER: AnimeCharSpec = (() => {
   return {
     ...base,
     id: 'link-mage',
-    name: 'Nối',
-    title: 'Pháp sư kết nối',
+    name: 'Connect',
+    title: 'Connect Mage',
     weapon: 'staff',
     colors: { ...base.colors, outfit: '#3a6ae0', outfit2: '#1c2f7a', accent: '#ffd166', hair: '#ffe27a', hairHi: '#fff6c9' },
   };
@@ -140,7 +140,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.sel = null;
     g.hint = null;
     if (ok) {
-      g.msg = 'Hết nước đi — tự động xáo trộn!';
+      g.msg = 'No moves left — auto-shuffling!';
       g.msgT = 2.2;
       sfx.tone(300, 0.12, 'sine', 0.12, 520);
     } else {
@@ -223,7 +223,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function useShuffle() {
     if (g.phase !== 'play' || g.shuffles <= 0) return;
     if (!shuffleBoard(g.board)) {
-      g.msg = 'Không thể xáo trộn thêm!';
+      g.msg = 'Cannot shuffle any more!';
       g.msgT = 1.6;
       return;
     }
@@ -231,7 +231,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.sel = null;
     g.hint = null;
     g.hintT = 0;
-    g.msg = 'Đã xáo trộn!';
+    g.msg = 'Shuffled!';
     g.msgT = 1.4;
     sfx.tone(300, 0.12, 'sine', 0.12, 560);
   }
@@ -310,17 +310,17 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.shadowBlur = 26;
       ctx.fillStyle = tg;
       ctx.font = `900 56px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('🔗 KẾT NỐI', W / 2, 184);
+      ctx.fillText('🔗 LINK UP', W / 2, 184);
       ctx.restore();
       ctx.fillStyle = '#c9d2ff';
       ctx.font = `500 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Chọn 2 ô giống nhau có đường nối tối đa 2 lần gấp.', W / 2, 232);
+      ctx.fillText('Pick 2 identical tiles with a connecting path of at most 2 turns.', W / 2, 232);
       ctx.fillStyle = '#93a0d8';
       ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Dọn hết ô để thắng. Nối nhanh liên tiếp để nhân điểm chuỗi.', W / 2, 262);
+      ctx.fillText('Clear all tiles to win. Connect fast in a row to multiply streak points.', W / 2, 262);
       ctx.fillStyle = '#ffd166';
       ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Chọn độ khó', W / 2, 312);
+      ctx.fillText('Choose difficulty', W / 2, 312);
       for (let i = 0; i < SIZE_LIST.length; i++) {
         const r = sizeRect(i);
         const col: [string, string] = i === 0 ? ['#1f8a5a', '#38c47a'] : i === 1 ? ['#2b3a8a', '#4a63e8'] : i === 2 ? ['#8a2b4a', '#e84a7a'] : ['#3a1a6a', '#8a3ae0'];
@@ -328,15 +328,15 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       ctx.fillStyle = 'rgba(255,255,255,.4)';
       ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Phím: H gợi ý · S xáo trộn · R chơi lại · Esc về menu', W / 2, 450);
-      const sName = (id: SizeId) => id === 'easy' ? 'Dễ' : id === 'normal' ? 'Thường' : id === 'hard' ? 'Khó' : 'ASIA';
+      ctx.fillText('Keys: H hint · S shuffle · R play again · Esc main menu', W / 2, 450);
+      const sName = (id: SizeId) => id === 'easy' ? 'Easy' : id === 'normal' ? 'Normal' : id === 'hard' ? 'Hard' : 'ASIA';
       const bests = SIZE_LIST.map((s) => `${sName(s.id)}: ${fmt(store.get<number>(bestKey(s.id), 0)) || '—'}`).join('   ·   ');
       ctx.fillStyle = '#ffd166';
       ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🏆 Kỷ lục — ${bests}`, W / 2, 492);
+      ctx.fillText(`🏆 Best — ${bests}`, W / 2, 492);
       ctx.fillStyle = 'rgba(255,255,255,.32)';
       ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Phím 1 / 2 / 3 / 4 để bắt đầu nhanh', W / 2, 588);
+      ctx.fillText('Keys 1 / 2 / 3 / 4 to start quickly', W / 2, 588);
       drawAnimeChar(ctx, LINKER, 150, 606, 196, { pose: 'idle', facing: 'right', t, cache: false });
       drawAnimeChar(ctx, LINKER, W - 150, 600, 170, { pose: 'attack', facing: 'left', t: t + 0.4, cache: false });
     } else {
@@ -346,11 +346,11 @@ export function mount(host: HTMLElement, standalone = false) {
       drawButton(ctx, menuBtn, '← Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#2a3358', '#4a5a9c'], size: 17 });
       ctx.fillStyle = '#fff';
       ctx.font = `900 28px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('🔗 KẾT NỐI', 226, 52);
+      ctx.fillText('🔗 LINK UP', 226, 52);
       drawAnimePortrait(ctx, LINKER, 1072, 50, 48, {});
       ctx.fillStyle = '#aeb8e8';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      const sizeName = g.size === 'easy' ? 'Dễ' : g.size === 'normal' ? 'Thường' : g.size === 'hard' ? 'Khó' : 'ASIA';
+      const sizeName = g.size === 'easy' ? 'Easy' : g.size === 'normal' ? 'Normal' : g.size === 'hard' ? 'Hard' : 'ASIA';
       ctx.fillText(`${sizeName} · ${g.rows}×${g.cols}`, 226, 76);
 
       // ---------- bàn cờ ----------
@@ -497,15 +497,15 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(fmt(g.score), 1096, 162);
       ctx.fillStyle = '#93a0d8';
       ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('ĐIỂM', 1096, 184);
+      ctx.fillText('SCORE', 1096, 184);
       ctx.fillStyle = '#c9d2ff';
       ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Còn ${countLeft(g.board)} ô · ${g.pairs}/${g.totalPairs} cặp`, 1096, 222);
+      ctx.fillText(`Left: ${countLeft(g.board)} tiles · ${g.pairs}/${g.totalPairs} pairs`, 1096, 222);
       ctx.fillStyle = g.combo >= 2 ? '#ffd166' : '#93a0d8';
-      ctx.fillText(`⏱ ${g.time.toFixed(1)}s   ·   🔥 chuỗi x${Math.max(1, g.combo)}`, 1096, 250);
+      ctx.fillText(`⏱ ${g.time.toFixed(1)}s   ·   🔥 streak x${Math.max(1, g.combo)}`, 1096, 250);
       ctx.fillStyle = '#93a0d8';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best) || '—'}`, 1096, 278);
+      ctx.fillText(`🏆 Best: ${fmt(g.best) || '—'}`, 1096, 278);
       if (g.gainT > 0) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, g.gainT / 0.3);
@@ -514,13 +514,13 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillText(`+${g.lastGain}`, 1096, 304 - (0.9 - g.gainT) * 14);
         ctx.restore();
       }
-      drawButton(ctx, sideBtn(0), `💡 Gợi ý (H): ${g.hints}`, { hover: inRect(sideBtn(0), st.ptr.x, st.ptr.y), color: ['#2b6a8a', '#3aa0d8'], size: 18, disabled: g.hints <= 0 });
-      drawButton(ctx, sideBtn(1), `🔀 Xáo trộn (S): ${g.shuffles}`, { hover: inRect(sideBtn(1), st.ptr.x, st.ptr.y), color: ['#6a4a9c', '#9a6be8'], size: 18, disabled: g.shuffles <= 0 });
-      drawButton(ctx, sideBtn(2), '🔄 Chơi lại (R)', { hover: inRect(sideBtn(2), st.ptr.x, st.ptr.y), color: ['#2b3a8a', '#4a63e8'], size: 18 });
-      drawButton(ctx, sideBtn(3), '🏠 Đổi độ khó', { hover: inRect(sideBtn(3), st.ptr.x, st.ptr.y), color: ['#3a4468', '#5a6a9c'], size: 18 });
+      drawButton(ctx, sideBtn(0), `💡 Hint (H): ${g.hints}`, { hover: inRect(sideBtn(0), st.ptr.x, st.ptr.y), color: ['#2b6a8a', '#3aa0d8'], size: 18, disabled: g.hints <= 0 });
+      drawButton(ctx, sideBtn(1), `🔀 Shuffle (S): ${g.shuffles}`, { hover: inRect(sideBtn(1), st.ptr.x, st.ptr.y), color: ['#6a4a9c', '#9a6be8'], size: 18, disabled: g.shuffles <= 0 });
+      drawButton(ctx, sideBtn(2), '🔄 Play again (R)', { hover: inRect(sideBtn(2), st.ptr.x, st.ptr.y), color: ['#2b3a8a', '#4a63e8'], size: 18 });
+      drawButton(ctx, sideBtn(3), '🏠 Change difficulty', { hover: inRect(sideBtn(3), st.ptr.x, st.ptr.y), color: ['#3a4468', '#5a6a9c'], size: 18 });
       ctx.fillStyle = 'rgba(255,255,255,.35)';
       ctx.font = `500 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Chọn 2 ô cùng hình để nối.', 1096, 648);
+      ctx.fillText('Pick 2 identical tiles to connect.', 1096, 648);
     }
 
     parts.draw(ctx);
@@ -538,34 +538,34 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
       if (win) {
-        glowText(ctx, '🎉 HOÀN THÀNH!', W / 2, H / 2 - 110, { size: 46, color: '#ffd166', glow: '#ffb020', blur: 24 });
+        glowText(ctx, '🎉 COMPLETE!', W / 2, H / 2 - 110, { size: 46, color: '#ffd166', glow: '#ffb020', blur: 24 });
         const stars = '⭐'.repeat(g.stars) + '☆'.repeat(3 - g.stars);
         ctx.font = `800 30px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.fillStyle = '#ffe9a8';
         ctx.fillText(stars, W / 2, H / 2 - 56);
         ctx.fillStyle = '#fff';
         ctx.font = `900 30px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(`${fmt(g.winScore)} điểm`, W / 2, H / 2 - 6);
+        ctx.fillText(`${fmt(g.winScore)} points`, W / 2, H / 2 - 6);
         ctx.fillStyle = '#c9d2ff';
         ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(`Điểm nối: ${fmt(g.score)}  ·  Thưởng tốc độ: +${fmt(g.winBonus)}`, W / 2, H / 2 + 28);
+        ctx.fillText(`Connect score: ${fmt(g.score)}  ·  Speed bonus: +${fmt(g.winBonus)}`, W / 2, H / 2 + 28);
         ctx.fillStyle = g.newBest ? '#7dffb2' : '#93a0d8';
         ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(g.newBest ? `🏆 KỶ LỤC MỚI!  ${fmt(g.winScore)}` : `🏆 Kỷ lục: ${fmt(g.best)}`, W / 2, H / 2 + 58);
+        ctx.fillText(g.newBest ? `🏆 NEW RECORD!  ${fmt(g.winScore)}` : `🏆 Best: ${fmt(g.best)}`, W / 2, H / 2 + 58);
         ctx.fillStyle = '#93a0d8';
         ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(`Thời gian: ${g.time.toFixed(1)}s`, W / 2, H / 2 + 82);
+        ctx.fillText(`Time: ${g.time.toFixed(1)}s`, W / 2, H / 2 + 82);
       } else {
-        glowText(ctx, '😵 BẾ TẮC!', W / 2, H / 2 - 96, { size: 46, color: '#ff8fa3', glow: '#ff4d6d', blur: 22 });
+        glowText(ctx, '😵 DEAD END!', W / 2, H / 2 - 96, { size: 46, color: '#ff8fa3', glow: '#ff4d6d', blur: 22 });
         ctx.fillStyle = '#c9d2ff';
         ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText('Không còn cặp nào nối được. Thử lại nhé!', W / 2, H / 2 - 40);
+        ctx.fillText('No connectable pairs left. Try again!', W / 2, H / 2 - 40);
         ctx.fillStyle = '#ffd166';
         ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(`Điểm: ${fmt(g.score)}  ·  Còn ${countLeft(g.board)} ô`, W / 2, H / 2 - 8);
+        ctx.fillText(`Score: ${fmt(g.score)}  ·  Left: ${countLeft(g.board)} cells`, W / 2, H / 2 - 8);
       }
-      drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#9c3a7a', '#d84bd8'], size: 20 });
-      drawButton(ctx, changeBtn, '🏠  Đổi độ khó', { hover: inRect(changeBtn, st.ptr.x, st.ptr.y), color: ['#2b3a8a', '#4a63e8'], size: 20 });
+      drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#9c3a7a', '#d84bd8'], size: 20 });
+      drawButton(ctx, changeBtn, '🏠  Change difficulty', { hover: inRect(changeBtn, st.ptr.x, st.ptr.y), color: ['#2b3a8a', '#4a63e8'], size: 20 });
       ctx.restore();
     }
 

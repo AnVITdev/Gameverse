@@ -25,9 +25,9 @@ export interface WeaponDef {
   range: number; speed: number; spread: number; pierce: number; reserveStart: number;
 }
 export const WEAPONS: WeaponDef[] = [
-  { id: 'rifle', name: 'Súng Trường AK-Neon', icon: '🔫', dmg: 17, rate: 0.15, mag: 30, reload: 1.35, range: 580, speed: 1020, spread: 0.035, pierce: 0, reserveStart: 150 },
-  { id: 'smg', name: 'Tiểu Liên Viper', icon: '💨', dmg: 11, rate: 0.075, mag: 42, reload: 1.2, range: 400, speed: 980, spread: 0.09, pierce: 0, reserveStart: 210 },
-  { id: 'sniper', name: 'Ngắm Xa Longshot', icon: '🎯', dmg: 88, rate: 1.05, mag: 5, reload: 2.2, range: 900, speed: 1500, spread: 0.002, pierce: 1, reserveStart: 25 },
+  { id: 'rifle', name: 'AK-Neon Rifle', icon: '🔫', dmg: 17, rate: 0.15, mag: 30, reload: 1.35, range: 580, speed: 1020, spread: 0.035, pierce: 0, reserveStart: 150 },
+  { id: 'smg', name: 'Viper SMG', icon: '💨', dmg: 11, rate: 0.075, mag: 42, reload: 1.2, range: 400, speed: 980, spread: 0.09, pierce: 0, reserveStart: 210 },
+  { id: 'sniper', name: 'Longshot Sniper', icon: '🎯', dmg: 88, rate: 1.05, mag: 5, reload: 2.2, range: 900, speed: 1500, spread: 0.002, pierce: 1, reserveStart: 25 },
 ];
 export const SHELL_DMG = 95;
 export const SHELL_SPEED = 660;
@@ -225,9 +225,9 @@ export interface StepIn {
 }
 export const IDLE_IN: StepIn = { dx: 0, dy: 0, aim: 0, aimDist: 300, fire: false, reload: false, grenade: false, heal: false, enterVehicle: false, sprint: false, switchTo: -1 };
 
-const BLUE_NAMES = ['Bạn', 'Alpha', 'Bravo', 'Charlie'];
-const RED_NAMES = ['Viper', 'Rắn Độc', 'Bão Đỏ', 'Sói Xám', 'Độc Nhãn', 'Tử Thần'];
-const TANK_NAMES: Record<Team, string[]> = { blue: ['Thiết Giáp Xanh-1'], red: ['Thiết Giáp Đỏ-1', 'Thiết Giáp Đỏ-2'] };
+const BLUE_NAMES = ['You', 'Alpha', 'Bravo', 'Charlie'];
+const RED_NAMES = ['Viper', 'Viper', 'Red Storm', 'Grey Wolf', 'Hawkeye', 'Reaper'];
+const TANK_NAMES: Record<Team, string[]> = { blue: ['Blue Armor-1'], red: ['Red Armor-1', 'Red Armor-2'] };
 
 function makeSoldier(id: number, name: string, team: Team, x: number, y: number, isPlayer = false): Soldier {
   return {
@@ -346,7 +346,7 @@ function damageHQ(s: WarState, team: Team, dmg: number) {
   s.hqHp[team] = Math.max(0, s.hqHp[team] - dmg);
   if (s.hqHp[team] <= 0 && !s.over) {
     s.over = team === 'red' ? 'victory' : 'defeat';
-    s.endReason = team === 'red' ? 'DOANH TRẠI ĐỎ ĐÃ BỊ PHÁ HỦY!' : 'DOANH TRẠI XANH ĐÃ THẤT THỦ!';
+    s.endReason = team === 'red' ? 'RED BARRACKS DESTROYED!' : 'BLUE BARRACKS HAS FALLEN!';
     s.ev.explosions.push({ x: team === 'blue' ? 165 : 2235, y: 1200, big: true });
   }
 }
@@ -358,7 +358,7 @@ function explodeAt(s: WarState, x: number, y: number, radius: number, maxDmg: nu
     const d = Math.hypot(sol.x - x, sol.y - y);
     if (d <= radius) {
       const f = 1 - (d / radius) * 0.7;
-      if (damageSoldier(s, sol, maxDmg * f, byPlayer, byPlayer ? 'Bạn' : 'Quân địch')) { /* killed */ }
+      if (damageSoldier(s, sol, maxDmg * f, byPlayer, byPlayer ? 'You' : 'Enemy')) { /* killed */ }
       s.ev.hits.push({ x: sol.x, y: sol.y, byPlayer });
     }
   }
@@ -775,7 +775,7 @@ function stepBullets(s: WarState, dt: number) {
         if (Math.hypot(sol.x - b.x, sol.y - b.y) < SOLDIER_R + 3) { hitSol = sol; break; }
       }
       if (hitSol) {
-        const killer = b.byPlayer ? 'Bạn' : (s.soldiers[b.sourceId]?.name ?? (b.sourceTankId >= 0 ? s.tanks[b.sourceTankId]?.name ?? 'Quân địch' : 'Quân địch'));
+        const killer = b.byPlayer ? 'You' : (s.soldiers[b.sourceId]?.name ?? (b.sourceTankId >= 0 ? s.tanks[b.sourceTankId]?.name ?? 'Enemy' : 'Enemy'));
         damageSoldier(s, hitSol, b.dmg, b.byPlayer, killer);
         s.ev.hits.push({ x: b.x, y: b.y, byPlayer: b.byPlayer });
         if (b.byPlayer) s.score += 6;
@@ -993,8 +993,8 @@ export function stepWar(s: WarState, inp: StepIn, dt: number, rng: () => number 
     ev.reinforcements = true;
   }
   if (!s.over) {
-    if (s.tickets.blue <= 0) { s.over = 'defeat'; s.endReason = 'QUÂN XANH HẾT VÉ CHIẾN ĐẤU!'; }
-    else if (s.tickets.red <= 0) { s.over = 'victory'; s.endReason = 'QUÂN ĐỎ ĐÃ RÚT KHỎI CHIẾN TRƯỜNG!'; }
+    if (s.tickets.blue <= 0) { s.over = 'defeat'; s.endReason = 'BLUE IS OUT OF TICKETS!'; }
+    else if (s.tickets.red <= 0) { s.over = 'victory'; s.endReason = 'RED HAS RETREATED FROM THE BATTLEFIELD!'; }
   }
   void p;
   return ev;

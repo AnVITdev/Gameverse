@@ -14,9 +14,9 @@ export const RESPAWN_T = 1.2;
 
 export type AiLevel = 'easy' | 'normal' | 'hard' | 'asia';
 export const AI_LEVELS: { id: AiLevel; label: string; speed: number; err: number; fireRange: number }[] = [
-  { id: 'easy', label: 'Dễ', speed: 130, err: 70, fireRange: 520 },
-  { id: 'normal', label: 'Thường', speed: 180, err: 30, fireRange: 600 },
-  { id: 'hard', label: 'Khó', speed: 240, err: 8, fireRange: 720 },
+  { id: 'easy', label: 'Easy', speed: 130, err: 70, fireRange: 520 },
+  { id: 'normal', label: 'Normal', speed: 180, err: 30, fireRange: 600 },
+  { id: 'hard', label: 'Hard', speed: 240, err: 8, fireRange: 720 },
   { id: 'asia', label: 'ASIA', speed: 320, err: 0, fireRange: 950 },
 ];
 

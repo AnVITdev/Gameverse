@@ -11,238 +11,238 @@ interface Help {
 
 const HELP: Record<string, Help> = {
   '2048': {
-    title: 'Ghép Số 2048',
-    goal: 'Trượt các ô số để gộp hai ô giống nhau thành ô gấp đôi. Cố gắng tạo ô 2048.',
-    keys: ['Mũi tên / WASD hoặc vuốt trên màn hình để trượt bàn.', 'Z: hoàn tác 1 bước.', 'Chọn bàn 4×4 hoặc 5×5 ở menu.'],
-    tips: ['Giữ ô lớn nhất ở một góc, tránh trượt lên xuống liên tục.', 'Mỗi lần gộp hợp lệ được tính điểm; lập kỷ lục mới nhận thêm XP.'],
+    title: '2048 Merge',
+    goal: 'Slide the tiles to merge two equal tiles into a double tile. Try to make the 2048 tile.',
+    keys: ['Arrow keys / WASD or swipe on screen to slide the board.', 'Z: undo 1 step.', 'Pick a 4×4 or 5×5 board in the menu.'],
+    tips: ['Keep the biggest tile in a corner and avoid sliding up and down repeatedly.', 'Each valid merge scores points; a new record earns extra XP.'],
   },
   basketball: {
-    title: 'Bóng Rổ 3 Điểm',
-    goal: 'Kéo từ quả bóng theo hướng ngược lại rồi thả để ném vào rổ trong 60 giây. Ném ngoài vạch 3 điểm được 3 điểm; ném sạch không chạm vành là SWISH +1.',
-    keys: ['Chuột hoặc ngón tay: nhấn gần bóng, kéo ngược hướng ném rồi thả.', 'Đường bóng dự đoán hiện ngay trên sân.'],
-    tips: ['Vào liên tiếp để cộng COMBO — chuỗi càng dài điểm càng cao.', 'SWISH giữ chuỗi combo, hãy nhắm ném thật sạch.'],
+    title: '3-Point Basketball',
+    goal: 'Drag from the ball in the opposite direction and release to shoot within 60 seconds. Shots from outside the 3-point line score 3; a clean shot that misses the rim is a SWISH +1.',
+    keys: ['Mouse or finger: press near the ball, drag opposite the shot direction, then release.', 'The predicted shot path shows right on the court.'],
+    tips: ['Score in a row to build a COMBO — longer streaks score more.', 'A SWISH keeps the combo streak, so aim for clean shots.'],
   },
   boom: {
-    title: 'Bùm! Bùm!',
-    goal: 'Đặt bom phá thùng gỗ và hạ 3 đối thủ máy để giành chiến thắng.',
-    keys: ['WASD / mũi tên: di chuyển.', 'Space hoặc Enter: đặt bom.', 'Nhặt 5 loại sức mạnh rơi ra từ thùng gỗ.', 'P / Esc: tạm dừng.'],
-    tips: ['Đặt bom rồi lùi ra xa trước khi nó nổ; bom có thể nổ dây chuyền.', 'Nhặt sức mạnh tăng số bom và tầm nổ để ép đối thủ.'],
+    title: 'Boom! Boom!',
+    goal: 'Plant bombs to break wooden crates and defeat 3 AI opponents to win.',
+    keys: ['WASD / arrow keys: move.', 'Space or Enter: place a bomb.', 'Pick up 5 power-ups that drop from wooden crates.', 'P / Esc: pause.'],
+    tips: ['Place a bomb, then step away before it blows; bombs can chain.', 'Collect power-ups that add bombs and blast range to pressure opponents.'],
   },
   brick: {
-    title: 'Phá Gạch',
-    goal: 'Dùng thanh đỡ làm bóng nảy phá hết gạch qua 5 màn. Gạch cứng cần nhiều lần đập, gạch thép không phá được.',
-    keys: ['Chuột / ngón tay hoặc ← →: di chuyển thanh đỡ.', 'Space hoặc bấm vào sân: bắn bóng.', 'P / Esc: tạm dừng.'],
-    tips: ['Bắt vật phẩm rơi để nhận bóng tách, thanh dài, làm chậm hoặc thêm mạng.', 'Đưa thanh đỡ về giữa khi bóng nảy nhanh.'],
+    title: 'Brick Breaker',
+    goal: 'Bounce the ball with the paddle to break all bricks across 5 stages. Tough bricks need several hits; steel bricks cannot be broken.',
+    keys: ['Mouse / finger or ← →: move the paddle.', 'Space or click the court: launch the ball.', 'P / Esc: pause.'],
+    tips: ['Catch falling items for multi-ball, long paddle, slow-mo or an extra life.', 'Center the paddle when the ball gets fast.'],
   },
   caro: {
-    title: 'Cờ Ca-rô 5 ô',
-    goal: 'Xếp đủ 5 quân liên tiếp trên bàn 15×15 để thắng.',
-    keys: ['Chạm hoặc nhấn chuột vào ô trống để đặt quân.', 'Chọn đấu với máy hoặc 2 người chơi chung máy ở menu.'],
-    tips: ['Vừa tấn công vừa chặn: ưu tiên chặn khi máy có 4 quân liên tiếp.', 'Tạo hai thế 4 quân cùng lúc để buộc đối thủ thua.'],
+    title: 'Gomoku 5-in-a-Row',
+    goal: 'Line up 5 stones in a row on a 15×15 board to win.',
+    keys: ['Tap or click an empty cell to place a stone.', 'Choose play vs AI or 2 players on one device in the menu.'],
+    tips: ['Attack and block: block first when the AI has 4 in a row.', 'Create two 4-in-a-row threats at once to force a win.'],
   },
   chess: {
-    title: 'Cờ Vua',
-    goal: 'Chiếu bí vua đối phương. Chơi với AI 3 mức, chọn Trắng/Đen và đồng hồ Rapid 10 phút hoặc Blitz 3 phút.',
-    keys: ['Nhấn quân rồi nhấn ô đích để đi; chấm sáng là nước hợp lệ.', 'Có gợi ý, hoàn tác và biên bản nước đi.', 'Ván tự lưu để chơi tiếp lần sau.'],
-    tips: ['Đưa quân ra giữa bàn, giữ vua an toàn và nhập thành sớm.'],
+    title: 'Chess',
+    goal: 'Checkmate the enemy king. Play an AI with 3 levels, pick White/Black and a Rapid 10 min or Blitz 3 min clock.',
+    keys: ['Click a piece, then click the target square; lit dots are legal moves.', 'Includes hints, undo and a move list.', 'The game saves automatically to continue later.'],
+    tips: ['Develop pieces to the center, keep your king safe and castle early.'],
   },
   dino: {
-    title: 'Khủng Long Lướt Gió',
-    goal: 'Nhảy qua xương rồng và né thằn lằn bay càng lâu càng tốt. Tốc độ tăng dần, đổi ngày sang đêm ở 700 điểm.',
-    keys: ['Space / ↑ / chạm: nhảy (giữ để nhảy cao hơn).', '↓ / giữ chạm: cúi.', 'Giữa không trung nhấn ↓ để rơi nhanh.', 'P: tạm dừng.'],
-    tips: ['Nhảy ngắn qua xương rồng đơn, nhảy sớm hơn khi gặp cụm dài.'],
+    title: 'Dino Dash',
+    goal: 'Jump over cacti and dodge flying lizards as long as you can. Speed rises, and day turns to night at 700 points.',
+    keys: ['Space / ↑ / tap: jump (hold to jump higher).', '↓ / hold tap: duck.', 'Press ↓ in mid-air to drop fast.', 'P: pause.'],
+    tips: ['Short-hop single cacti and jump earlier for long clusters.'],
   },
   drift: {
-    title: 'Đua Xe Drift',
-    goal: 'Chạy 3 vòng qua các vòng vàng theo thứ tự và drift càng lâu càng nhiều điểm (combo tới ×5).',
-    keys: ['W / ↑: ga · S / ↓: phanh.', 'A / D hoặc ← / →: đánh lái.', 'Space / Shift: phanh tay để drift.', 'Trên cảm ứng: dùng các nút ga, phanh, lái và phanh tay trên màn hình.'],
-    tips: ['Vào cua sớm, giữ ga nhẹ và phanh tay để trượt đuôi; drift liên tục nhân combo.', 'Tránh lao ra cỏ vì sẽ mất tốc độ.'],
+    title: 'Drift Racing',
+    goal: 'Run 3 laps through the yellow rings in order and drift longer for more points (combo up to ×5).',
+    keys: ['W / ↑: ga · S / ↓: phanh.', 'A / D or ← / →: steer.', 'Space / Shift: handbrake to drift.', 'On touch: use the gas, brake, steer and handbrake buttons on screen.'],
+    tips: ['Turn in early, ease the gas and pull the handbrake to slide the rear; non-stop drift multiplies the combo.', 'Avoid sliding onto the grass, or you lose speed.'],
   },
   flappy: {
-    title: 'Vượt Chướng Ngại',
-    goal: 'Vỗ cánh bay qua các ống xanh. Càng nhiều điểm, ống càng hẹp và nhanh hơn.',
-    keys: ['Space / ↑ / W / chạm: vỗ cánh.', 'P: tạm dừng.'],
-    tips: ['Vỗ đều tay, giữ chim ở giữa khe ống.'],
+    title: 'Flappy Flight',
+    goal: 'Flap through the green pipes. More points mean tighter, faster pipes.',
+    keys: ['Space / ↑ / W / tap: flap.', 'P: pause.'],
+    tips: ['Flap steadily and keep the bird centered in the gap.'],
   },
   football: {
-    title: 'Bóng Đá Sân Cỏ',
-    goal: 'Bạn cầm Đội Đỏ 4v4 đấu máy trong 90 giây. Ghi nhiều bàn hơn đối thủ để thắng.',
-    keys: ['WASD / mũi tên: di chuyển cầu thủ gần bóng nhất.', 'Space hoặc J: sút bóng.', 'Cảm ứng: dùng nút ảo góc trái màn hình.'],
-    tips: ['Đưa cầu thủ đến gần bóng rồi sút về phía đồng đội để chuyền.', 'Sút xa khung thành ngay khi có khoảng trống.'],
+    title: 'Grass Soccer',
+    goal: 'You control the Red Team 4v4 vs AI for 90 seconds. Score more goals than the opponent to win.',
+    keys: ['WASD / arrow keys: move the player nearest the ball.', 'Space or J: kick the ball.', 'Touch: use the virtual buttons at bottom left.'],
+    tips: ['Bring the player close to the ball, then kick toward a teammate to pass.', 'Shoot from distance whenever there is open space.'],
   },
   gta6: {
     title: 'GTA6: Neon City (2.5D)',
-    goal: 'Thành phố mở Neon City: nhận nhiệm vụ giao hàng 2 chặng kiếm tiền, lái xe drift và chiến đấu khi bị truy nã 1–5 sao.',
-    keys: ['WASD / mũi tên: đi bộ / lái xe.', 'J: bắn · F: lên / xuống xe · Space hoặc Shift: phanh tay drift.', 'C hoặc V: đổi góc camera.', 'Trên cảm ứng: dùng nút ảo trên màn hình.'],
-    tips: ['Đỗ xe gần điểm giao hàng để nhận tiền nhanh.', 'Tránh đám cảnh sát khi mới 1–2 sao, đừng để bị bao vây.'],
+    goal: 'Open Neon City: take 2-leg delivery jobs to earn cash, drift cars and fight back at 1–5 star wanted level.',
+    keys: ['WASD / arrow keys: on foot / drive.', 'J: shoot · F: enter / exit car · Space or Shift: handbrake drift.', 'C or V: switch camera.', 'On touch: use the on-screen buttons.'],
+    tips: ['Park near the delivery point to get paid fast.', 'Avoid the cops at 1–2 stars before they surround you.'],
   },
   horror: {
-    title: 'Ánh Sáng Cuối Đường',
-    goal: 'Tìm đủ 3 Ấn mỗi tầng để mở cửa thoát, giữ pin đèn pin và đừng để quái chạm vào bạn. Mê cung ngẫu nhiên 3 tầng.',
-    keys: ['WASD / mũi tên: di chuyển.', 'Shift: chạy nhanh (tốn sức, gây tiếng động).', 'E: mở cửa / tương tác · Q: thì thầm chỉ hướng Ấn gần nhất.', 'Esc: tạm dừng.'],
-    tips: ['Quái đánh hơi theo tiếng bước chân — đi chậm khi ở gần nó.', 'Xuống tầng sâu hơn được hồi 35% pin.'],
+    title: 'Light at the End',
+    goal: 'Find all 3 Seals on each floor to open the exit, save flashlight battery and don’t let monsters touch you. A random maze with 3 floors.',
+    keys: ['WASD / arrow keys: move.', 'Shift: sprint (costs stamina, makes noise).', 'E: open door / interact · Q: whisper the direction of the nearest Seal.', 'Esc: pause.'],
+    tips: ['Monsters smell your footsteps — walk slowly when near them.', 'Go down a floor to regain 35% battery.'],
   },
   idle: {
-    title: 'Anh Hùng Nhàn Rỗi',
-    goal: 'Anh hùng tự chém quái theo DPS; cày vàng để mua nâng cấp, leo tầng vô tận và hạ trùm mỗi 10 tầng.',
-    keys: ['Click hoặc Space: chém tay gây thêm sát thương.', 'Phím 1–4 hoặc click thẻ: mua nâng cấp.', 'Esc: về menu.'],
-    tips: ['Mua Kiếm Sắc trước để tăng DPS, sau đó Hào Quang và Vương Miện để tăng vàng.'],
+    title: 'Idle Hero',
+    goal: 'The hero attacks monsters automatically by DPS; farm gold for upgrades, climb endless floors and beat a boss every 10 floors.',
+    keys: ['Click or Space: manual slash for extra damage.', 'Keys 1–4 or click a card: buy an upgrade.', 'Esc: main menu.'],
+    tips: ['Buy Sharp Sword first for DPS, then Aura and Crown for gold.'],
   },
   ludo: {
-    title: 'Cờ Cá Ngựa',
-    goal: 'Bạn là quân Đỏ, đấu 3 máy: tung xúc xắc, ra quân khi được 6, bắt quân đối thủ và đưa đủ 4 ngựa về đích trước.',
-    keys: ['Space hoặc nút 🎲: tung xúc xắc.', 'Nhấn vào quân muốn đi (hoặc chọn trong danh sách nước đi).'],
-    tips: ['Tung được 6 thì được tung thêm; giữ quân ở nhà khi đối thủ sắp về để chặn.'],
+    title: 'Ludo',
+    goal: 'You are Red against 3 AI: roll the dice, leave home on a 6, capture enemy pieces and get all 4 horses home first.',
+    keys: ['Space or the 🎲 button: roll the dice.', 'Click the piece you want to move (or pick from the move list).'],
+    tips: ['A 6 gives an extra roll; keep a piece home to block when an opponent is about to finish.'],
   },
   mahjong: {
-    title: 'Mạt Chược',
-    goal: 'Ghép các cặp gạch giống nhau và giải hết bàn cờ trước khi hết thời gian.',
-    keys: ['Chạm hoặc nhấn chuột vào 2 gạch giống nhau còn tự do (không bị gạch khác che).'],
-    tips: ['Ưu tiên mở các lớp trên cùng để lộ gạch bên dưới.', 'Gạch tự do là gạch không bị che bên trái hoặc bên phải.'],
+    title: 'Mahjong',
+    goal: 'Match pairs of identical tiles and clear the board before time runs out.',
+    keys: ['Tap or click 2 identical free tiles (not covered by another tile).'],
+    tips: ['Clear the top layers first to expose tiles underneath.', 'A free tile has no tile blocking its left or right.'],
   },
   mecung: {
-    title: 'Mê Cung Kinh Điển',
-    goal: 'Ăn hết chấm trong mê cung và né 4 hồn ma. Ăn viên năng lượng để biến ma thành màu xanh và ăn điểm chuỗi 200–1600.',
-    keys: ['Mũi tên / WASD hoặc D-pad cảm ứng: di chuyển.', 'P / Esc: tạm dừng.'],
-    tips: ['Ăn viên năng lượng khi ma ở gần để ăn chuỗi điểm cao.', 'Qua màn ma chạy nhanh hơn — nhớ đường vòng.'],
+    title: 'Classic Maze',
+    goal: 'Eat all the dots in the maze and avoid 4 ghosts. Eat a power pellet to turn ghosts blue and score 200–1600 combos.',
+    keys: ['Arrow keys / WASD or touch D-pad: move.', 'P / Esc: pause.'],
+    tips: ['Eat a power pellet when ghosts are close for high combo points.', 'Ghosts speed up each level — memorize the loops.'],
   },
   memory: {
-    title: 'Trí Nhớ',
-    goal: 'Lật thẻ tìm các cặp hình giống nhau. Ghép đúng liên tiếp nhân chuỗi điểm, xong nhanh có thưởng thêm.',
-    keys: ['Chạm hoặc nhấn chuột vào thẻ để lật.', 'Chọn Dễ 6 cặp, Thường 8 cặp hoặc Khó 12 cặp ở menu.'],
-    tips: ['Ghi nhớ vị trí các thẻ đã lật; ghép đúng liên tiếp để nhân điểm.'],
+    title: 'Memory Match',
+    goal: 'Flip cards to find matching pairs. Consecutive matches multiply points; finishing fast earns a bonus.',
+    keys: ['Tap or click a card to flip it.', 'Pick Easy 6 pairs, Normal 8 pairs or Hard 12 pairs in the menu.'],
+    tips: ['Remember revealed card positions; match in a row to multiply score.'],
   },
   minesweeper: {
-    title: 'Dò Mìn',
-    goal: 'Mở hết các ô không có mìn. Số trên ô là số mìn trong 8 ô kề. Lần mở đầu tiên luôn an toàn.',
-    keys: ['Chuột / chạm: mở ô.', 'Chuột phải hoặc giữ lâu / nút cắm cờ: cắm cờ.', 'Mở nhanh khi đủ cờ.'],
-    tips: ['Đánh số kỹ trước khi mở ô mới; đặt cờ để đánh dấu mìn chắc chắn.'],
+    title: 'Minesweeper',
+    goal: 'Open all non-mine cells. The number shows mines in the 8 cells around it. The first open is always safe.',
+    keys: ['Mouse / tap: open a cell.', 'Right-click or long press / flag button: flag.', 'Quick-open when enough flags are placed.'],
+    tips: ['Count carefully before opening new cells; flag certain mines.'],
   },
   moba: {
     title: 'MOBA 3v3',
-    goal: 'Cùng 2 đồng đội AI đẩy đường, phá trụ và nhà chính đối phương trong đấu trường 3v3.',
-    keys: ['WASD / mũi tên / giữ chuột: di chuyển.', 'Q W E R hoặc bấm nút: kỹ năng.', 'B: cửa hàng trang bị · P: tạm dừng.'],
-    tips: ['Rút lui khi thấp máu; mua trang bị ở cửa hàng để mạnh nhanh hơn.'],
+    goal: 'Push the lanes with 2 AI teammates and destroy enemy towers and base in a 3v3 arena.',
+    keys: ['WASD / arrow keys / hold mouse: move.', 'Q W E R or click a button: abilities.', 'B: item shop · P: pause.'],
+    tips: ['Retreat when low on HP; buy items in the shop to get stronger faster.'],
   },
   oanquan: {
-    title: 'Ô Ăn Quan',
-    goal: 'Rải đá vòng quanh bàn, ăn quan dây chuyền và ăn quan 10 điểm; ai nhiều điểm hơn thắng.',
-    keys: ['Chạm hoặc nhấn chuột vào ô của bạn rồi chọn hướng rải.', 'Phím H: xem luật chi tiết.'],
-    tips: ['Ưu tiên ô có nhiều đá để ăn dây chuyền; canh nước máy định ăn để chặn.'],
+    title: 'Mandarin Square Game',
+    goal: 'Sow stones around the board, chain-capture mandarins and score 10-point captures; the higher score wins.',
+    keys: ['Tap or click your cell, then pick a sowing direction.', 'H key: view detailed rules.'],
+    tips: ['Pick cells with many stones for chain captures; watch what the AI is about to capture and block it.'],
   },
   pikachu: {
-    title: 'Kết Nối',
-    goal: 'Nối hai ô hình giống nhau bằng đường đi tối đa 2 lần gấp để xóa chúng. Xóa hết bàn trước khi hết giờ.',
-    keys: ['Chạm / nhấn chuột lần lượt vào 2 ô giống nhau.', 'Dùng nút Gợi ý và Xáo trộn khi bí.'],
-    tips: ['Nối nhanh và liên tiếp để nhân chuỗi điểm; nối hết sớm được thưởng tốc độ.'],
+    title: 'Connect Pairs',
+    goal: 'Connect two identical tiles with a path of at most 2 turns to clear them. Clear the board before time runs out.',
+    keys: ['Tap / click 2 identical tiles in turn.', 'Use the Hint and Shuffle buttons when stuck.'],
+    tips: ['Connect fast and in a row to multiply points; finishing early earns a speed bonus.'],
   },
   pong: {
-    title: 'Bóng Bàn',
-    goal: 'Đưa bóng qua vợt máy; chạm 7 điểm trước để thắng. Bóng nảy càng lâu càng nhanh, đập mép vợt bóng bật chéo.',
-    keys: ['1P: kéo chuột / chạm hoặc W/S, ↑/↓ để điều khiển vợt trái.', '2P: W/S cho vợt trái, ↑/↓ cho vợt phải.', 'Space / 1: chơi với máy · 2: 2 người · P: tạm dừng.'],
-    tips: ['Đón bóng bằng mép vợt để đổi hướng bất ngờ.', 'Khi bóng nhanh, đưa vợt về giữa sân.'],
+    title: 'Table Tennis',
+    goal: 'Get the ball past the AI paddle; first to 7 points wins. Rallies speed up the ball, and edge hits angle it sharply.',
+    keys: ['1P: move mouse / touch or W/S, ↑/↓ to control the left paddle.', '2P: W/S for the left paddle, ↑/↓ for the right paddle.', 'Space / 1: play vs AI · 2: 2 players · P: pause.'],
+    tips: ['Hit with the paddle edge to change direction unexpectedly.', 'When the ball gets fast, bring the paddle back to center.'],
   },
   pubg: {
-    title: 'PUBG: Chiến Trường Sinh Tồn',
-    goal: 'Sinh tồn trước 15 đối thủ AI, né bo 5 pha và là người cuối cùng đứng vững.',
-    keys: ['WASD: đi · Shift: chạy nước rút · C: cúi.', 'Chuột: ngắm · Space / nhấn chuột: bắn · R: nạp đạn · Q: đổi súng.', 'E/F: nhặt đồ, hồi máu · H: hồi máu nhanh · P: tạm dừng.'],
-    tips: ['Nhặt súng, giáp và ống ngắm sớm; tiếng súng thu hút AI ở gần.', 'Chạy vào bo trước khi nó khép.'],
+    title: 'PUBG: Survival Battlefield',
+    goal: 'Survive against 15 AI opponents, dodge the 5-phase zone and be the last one standing.',
+    keys: ['WASD: move · Shift: sprint · C: crouch.', 'Mouse: aim · Space / click: shoot · R: reload · Q: switch weapon.', 'E/F: pick up items, heal · H: quick heal · P: pause.'],
+    tips: ['Grab weapons, armor and scopes early; gunfire draws nearby AI.', 'Run into the zone before it closes.'],
   },
   rhythm: {
-    title: 'Nhạc Điệu',
-    goal: 'Nhấn đúng phím khi nốt chạm vạch vàng để ghi điểm. Combo tăng điểm, timing hoàn hảo (Perfect) được thưởng.',
-    keys: ['D F J K: 4 làn.', 'Chạm / nhấn chuột vào làn tương ứng trên cảm ứng.', 'Enter / R: chơi lại · Esc: menu.'],
-    tips: ['Đọc nốt trước một nhịp, giữ nhịp đều quan trọng hơn bấm nhanh.'],
+    title: 'Rhythm Beat',
+    goal: 'Press the right key when a note hits the yellow line to score. Combos raise points, and Perfect timing earns a bonus.',
+    keys: ['D F J K: 4 lanes.', 'Tap / click the matching lane on touch.', 'Enter / R: play again · Esc: menu.'],
+    tips: ['Read notes one beat ahead; steady rhythm beats mashing fast.'],
   },
   roguelike: {
-    title: 'Đấu Trường Bất Tận',
-    goal: 'Nhân vật tự bắn quái gần nhất; bạn chạy né, hút ngọc XP và chọn 1 trong 3 nâng cấp mỗi lần lên cấp. Sống càng lâu điểm càng cao.',
-    keys: ['WASD / mũi tên: chạy.', 'Bấm chuột hoặc phím 1 / 2 / 3: chọn nâng cấp.', 'P: tạm dừng.'],
-    tips: ['Giữ khoảng cách với đám đông và ưu tiên nâng cấp tia bắn, sát thương khi đông quái.', 'Trùm xuất hiện theo thời gian — để dành khoảng trống để né.'],
+    title: 'Endless Arena',
+    goal: 'The hero auto-shoots the nearest monster; you run to dodge, pull in XP gems and pick 1 of 3 upgrades on each level up. The longer you live, the higher your score.',
+    keys: ['WASD / arrow keys: run.', 'Click or keys 1 / 2 / 3: pick an upgrade.', 'P: pause.'],
+    tips: ['Keep distance from the crowd and favor projectile and damage upgrades when monsters swarm.', 'Bosses appear over time — save open space to dodge.'],
   },
   snake: {
-    title: 'Rắn Thần',
-    goal: 'Ăn táo để dài ra và lấy điểm, đừng đâm tường hoặc đâm thân mình. Có combo ×5, táo vàng, cổng dịch chuyển và chướng ngại vật theo cấp.',
-    keys: ['Mũi tên / WASD hoặc vuốt: đổi hướng.', 'P hoặc Esc: tạm dừng.'],
-    tips: ['Ăn nhanh liên tiếp để giữ combo ×5.', 'Cổng màu dịch chuyển bạn tới cổng cùng màu.'],
+    title: 'Neon Snake',
+    goal: 'Eat apples to grow longer and score; don’t hit walls or your own tail. Includes ×5 combo, golden apples, portals and level obstacles.',
+    keys: ['Arrow keys / WASD or swipe: change direction.', 'P or Esc: pause.'],
+    tips: ['Eat quickly in a row to keep the ×5 combo.', 'Colored portals teleport you to the portal of the same color.'],
   },
   sokoban: {
-    title: 'Đẩy Thùng',
-    goal: 'Đẩy mọi thùng vào ô đích qua 20 màn khó dần. Càng ít bước càng nhiều sao.',
-    keys: ['Mũi tên / WASD, chuột hoặc vuốt: di chuyển và đẩy thùng.', 'Z: hoàn tác không giới hạn · R: chơi lại màn.'],
-    tips: ['Không đẩy thùng vào góc chết; nghĩ trước thứ tự đẩy rồi mới đi.'],
+    title: 'Sokoban',
+    goal: 'Push every crate onto a target through 20 stages of rising difficulty. Fewer moves earn more stars.',
+    keys: ['Arrow keys / WASD, mouse or swipe: move and push crates.', 'Z: unlimited undo · R: restart stage.'],
+    tips: ['Never push a crate into a dead corner; plan the push order before moving.'],
   },
   space: {
-    title: 'Bắn Tàu Vũ Trụ',
-    goal: 'Điều khiển phi thuyền né và bắn hạ tàu địch. Mỗi wave địch đông và nhanh hơn.',
-    keys: ['A/D hoặc ←/→: di chuyển · Space: bắn · B: dùng bom.', 'Trên cảm ứng: kéo ngang để di chuyển, chạm để bắn.', 'P: tạm dừng · Esc: menu.'],
-    tips: ['Dùng bom khi bị vây nhiều tàu địch.'],
+    title: 'Space Shooter',
+    goal: 'Pilot your ship to dodge and shoot down enemy ships. Each wave is larger and faster.',
+    keys: ['A/D or ←/→: move · Space: shoot · B: use bomb.', 'On touch: drag sideways to move, tap to shoot.', 'P: pause · Esc: menu.'],
+    tips: ['Use a bomb when many enemy ships surround you.'],
   },
   sudoku: {
-    title: 'Điền Số Sudoku',
-    goal: 'Điền số 1–9 vào bàn 9×9 sao cho mỗi hàng, cột và khối 3×3 không trùng số. Đề ngẫu nhiên mỗi ván, 3 mức Dễ/Thường/Khó, 3 lượt gợi ý và Thử thách hôm nay.',
-    keys: ['Chạm / nhấn chuột vào ô rồi bấm số 1–9 (hoặc gõ phím số).', 'Space / Backspace: xóa số · P: tạm dừng.'],
-    tips: ['Dùng nút Gợi ý (còn 3 lượt) khi bí.', 'Điền các hàng/cột có nhiều số trước.'],
+    title: 'Sudoku',
+    goal: 'Fill numbers 1–9 in the 9×9 board so each row, column and 3×3 box has no repeats. Random puzzle each game, 3 levels Easy/Normal/Hard, 3 hints and a Daily Challenge.',
+    keys: ['Tap / click a cell, then press 1–9 (or type the number key).', 'Space / Backspace: clear number · P: pause.'],
+    tips: ['Use the Hint button (3 left) when stuck.', 'Fill rows/columns with the most numbers first.'],
   },
   survival: {
-    title: 'Free Fire: Đảo Sinh Tồn',
-    goal: 'Nhảy dù xuống đảo, loot súng/giáp và là người cuối cùng sống sót trong vòng bo 5 pha trước 15 đối thủ.',
-    keys: ['WASD / chuột: chọn điểm nhảy dù · Space hoặc nhấn bản đồ: nhảy.', 'WASD: di chuyển · chuột: ngắm · Space / nhấn: bắn · Shift: chạy.', 'E: kỹ năng nhân vật · F: tường băng · P: tạm dừng.'],
-    tips: ['Chọn điểm hạ cánh ít địch để loot an toàn.', 'Nhặt giáp và mũ sớm; dùng tường băng khi bị bắn.'],
+    title: 'Free Fire: Survival Island',
+    goal: 'Parachute onto the island, loot guns/armor and be the last survivor in the 5-phase zone against 15 opponents.',
+    keys: ['WASD / mouse: pick landing spot · Space or click the map: jump.', 'WASD: move · mouse: aim · Space / click: shoot · Shift: run.', 'E: character skill · F: ice wall · P: pause.'],
+    tips: ['Pick a landing spot with few enemies to loot safely.', 'Grab armor and helmet early; use the ice wall when under fire.'],
   },
   tank: {
-    title: 'Đấu Xe Tăng',
-    goal: 'Điều khiển xe tăng của bạn hạ 3 xe tăng địch. Né đạn, tránh tường và tận dụng góc bắn.',
-    keys: ['WASD: di chuyển · Space: bắn · P: tạm dừng · Esc: menu.', 'Trên cảm ứng: dùng nút ảo góc trái và nút bắn.'],
-    tips: ['Bắn nấp sau tường rồi lùi ra; đừng đứng yên khi đạn địch bay tới.'],
+    title: 'Tank Battle',
+    goal: 'Pilot your tank and destroy 3 enemy tanks. Dodge shells, avoid walls and use firing angles.',
+    keys: ['WASD: move · Space: shoot · P: pause · Esc: menu.', 'On touch: use the virtual pad at left and the fire button.'],
+    tips: ['Fire from behind a wall, then back out; don’t stand still when shells fly in.'],
   },
   td: {
-    title: 'Tháp Phòng Thủ',
-    goal: 'Đặt tháp lên 12 bệ đá để chặn quái đi theo đường mòn, giữ 20 mạng qua 10 đợt (có trùm ở đợt 5 và 10).',
-    keys: ['Phím 1–3 hoặc bấm thẻ: chọn loại tháp (Cung, Pháo Lửa, Băng).', 'Chạm / nhấn bệ đá để xây; chọn tháp để nâng cấp hoặc bán.', 'Space: bắt đầu đợt · Esc: về menu.'],
-    tips: ['Đặt tháp Băng ở khúc cua để giữ quái trong tầm Pháo Lửa; nâng cấp khi có vàng.'],
+    title: 'Tower Defense',
+    goal: 'Place towers on 12 stone pads to stop monsters on the trail and keep 20 lives through 10 waves (bosses on waves 5 and 10).',
+    keys: ['Keys 1–3 or click a card: pick a tower type (Arrow, Fire Cannon, Ice).', 'Tap / click a stone pad to build; select a tower to upgrade or sell.', 'Space: start wave · Esc: main menu.'],
+    tips: ['Place Ice towers at corners to hold monsters in Fire Cannon range; upgrade when you have gold.'],
   },
   tetris: {
-    title: 'Xếp Gạch',
-    goal: 'Xếp gạch lấp đầy hàng ngang để xóa dòng. Tốc độ tăng dần qua 12 cấp, xóa nhiều dòng cùng lúc và combo được nhiều điểm.',
-    keys: ['← → hoặc A/D: di chuyển · ↓ / S: rơi nhanh.', '↑ / X: xoay phải · Z / Ctrl: xoay trái.', 'Space: thả thẳng · C / Shift: giữ gạch · P / Esc: tạm dừng.'],
-    tips: ['Giữ một cột trống để làm Tetris (xóa 4 dòng) ăn điểm lớn.', 'Dùng ô giữ gạch để chờ thanh I.'],
+    title: 'Tetris',
+    goal: 'Stack blocks to fill horizontal rows and clear lines. Speed rises through 12 levels; clearing multiple lines and combos scores more.',
+    keys: ['← → or A/D: move · ↓ / S: soft drop.', '↑ / X: rotate right · Z / Ctrl: rotate left.', 'Space: hard drop · C / Shift: hold piece · P / Esc: pause.'],
+    tips: ['Keep one column open for a Tetris (clear 4 lines) for big points.', 'Use the hold slot to wait for an I piece.'],
   },
   thapcanh: {
-    title: 'Tháp Canh',
-    goal: 'Xây và nâng cấp 5 loại tháp dọc đường quái đi để bảo vệ căn cứ qua 12 màn chiến dịch có 3 boss.',
-    keys: ['Chạm / nhấn chuột vào ô đất trống để xây tháp, chọn tháp để nâng cấp hoặc bán.', 'Dùng 2 kỹ năng chỉ huy: Không Kích và Đóng Băng.', 'Đổi tốc độ ×1/×2/×3 ở góc màn hình.'],
-    tips: ['Tháp Băng làm chậm quái để Pháo Binh và Tháp Lửa dồn sát thương.'],
+    title: 'Watchtower',
+    goal: 'Build and upgrade 5 tower types along the monster path to defend the base through 12 campaign stages with 3 bosses.',
+    keys: ['Tap / click an empty ground tile to build a tower; select a tower to upgrade or sell.', 'Use 2 commander skills: Airstrike and Freeze.', 'Switch speed ×1/×2/×3 at the screen corner.'],
+    tips: ['Ice towers slow monsters so Artillery and Fire towers can pile on damage.'],
   },
   vodai: {
-    title: 'Võ Đài',
-    goal: 'Đối kháng 1v1 bằng 14 võ sĩ 2D: đánh vơi máu đối thủ trong mỗi hiệp. Có 4 mức máy kể cả ASIA và chế độ 2 người chung bàn phím.',
-    keys: ['A/D hoặc ←/→: tiến/lùi · W hoặc ↑: nhảy · S hoặc ↓: đỡ.', 'F/J: đấm · G/K: đá · H/L: tuyệt chiêu (khi đủ nộ) · R/U: ném · T/I: lướt.', 'Trên cảm ứng: các nút ảo hiện trên màn hình.', 'Enter: vào đấu · Phím 1–4: chọn mức khó · P: tạm dừng.'],
-    tips: ['Đỡ rồi phản đòn nhanh; để dành nộ cho tuyệt chiêu khi đối thủ còn ít máu.'],
+    title: 'Fight Arena',
+    goal: '1v1 fighting with 14 2D fighters: wear down your opponent’s HP each round. 4 AI levels including ASIA and a 2-player mode on one keyboard.',
+    keys: ['A/D or ←/→: advance/retreat · W or ↑: jump · S or ↓: block.', 'F/J: punch · G/K: kick · H/L: special (needs meter) · R/U: throw · T/I: dash.', 'On touch: virtual buttons appear on screen.', 'Enter: start fight · Keys 1–4: pick difficulty · P: pause.'],
+    tips: ['Block then counter fast; save meter for a special when the opponent is low on HP.'],
   },
   'warrior-h5': {
-    title: 'Chiến Binh Tối Thượng H5',
-    goal: 'Action RPG tốc độ cao: combo 3 đòn, lướt có i-frame, tích nộ khí tung tuyệt kỹ, vượt 6 đợt địch và 2 boss. Rớt vàng để nâng cấp vũ khí, giáp, bình máu.',
-    keys: ['A/D hoặc ←/→: di chuyển · W / ↑: nhảy · J hoặc Space: đòn thường.', 'K hoặc Shift: lướt (có i-frame) · Q: tuyệt kỹ khi đủ nộ.', '1 / 2 / 3: chọn nâng cấp · Space / Enter: sang đợt kế · P: tạm dừng.'],
-    tips: ['Lướt xuyên qua đòn boss để né; đánh boss 50% máu sẽ khiến nó nổi giận.'],
+    title: 'Supreme Warrior H5',
+    goal: 'Fast action RPG: 3-hit combo, i-frame dash, build meter for specials, clear 6 enemy waves and 2 bosses. Gold drops to upgrade weapons, armor and health potions.',
+    keys: ['A/D or ←/→: move · W / ↑: jump · J or Space: basic attack.', 'K or Shift: dash (with i-frames) · Q: special when meter is full.', '1 / 2 / 3: choose upgrade · Space / Enter: next wave · P: pause.'],
+    tips: ['Dash through boss attacks to dodge; hitting a boss to 50% HP enrages it.'],
   },
   warzone: {
-    title: 'Warzone: Đại Chiến Neon',
-    goal: 'Điều khiển lính Xanh cùng 3 đồng đội AI, chiếm 3 điểm A-B-C, phá xe tăng và HQ Đỏ để thắng. Chết sẽ hồi sinh sau 5 giây.',
-    keys: ['WASD / mũi tên: di chuyển · Chuột: ngắm · nhấn chuột hoặc Space: bắn.', 'Q: đổi súng · J: đặt lựu đạn · F: lên / xuống xe tăng · Shift: chạy nhanh.', 'C / V: đổi 5 góc camera · R: nạp đạn · P: tạm dừng.'],
-    tips: ['Giữ điểm A-B-C để vé địch tụt liên tục; lên xe tăng khi cần phá doanh trại.', 'Trên cảm ứng: dùng nút ảo và nút 🎥 để đổi góc quay.'],
+    title: 'Warzone: Neon Battle',
+    goal: 'Command the Blue soldier with 3 AI allies, capture 3 points A-B-C, and destroy Red tanks and HQ to win. You respawn 5 seconds after death.',
+    keys: ['WASD / arrow keys: move · Mouse: aim · click or Space: shoot.', 'Q: switch weapon · J: throw grenade · F: enter / exit tank · Shift: sprint.', 'C / V: switch 5 camera views · R: reload · P: pause.'],
+    tips: ['Hold points A-B-C so Red tickets drain; get in a tank to break barracks.', 'On touch: use virtual buttons and the 🎥 button to switch view.'],
   },
   whack: {
-    title: 'Đập Chuột',
-    goal: 'Chuột thò lên khỏi 9 hang — đập càng nhanh càng nhiều điểm trong 45 giây. Chuột vàng 50 điểm, chuỗi liên tiếp nhân điểm.',
-    keys: ['Chuột / chạm: đập vào chuột hoặc phím Space để đập ô đang chọn.'],
-    tips: ['Chuột trốn hoặc đập trượt sẽ mất chuỗi.', 'Ưu tiên chuột vàng nhưng đừng để mất chuỗi vì đập trượt.'],
+    title: 'Whack-a-Mole',
+    goal: 'Moles pop out of 9 holes — hit faster for more points in 45 seconds. Golden mole = 50 points, consecutive hits multiply points.',
+    keys: ['Mouse / tap: hit a mole, or Space to hit the selected hole.'],
+    tips: ['A mole that hides or a missed swing breaks your streak.', 'Target golden moles first, but don’t break your streak with misses.'],
   },
   zombie: {
-    title: 'Sóng Zombie',
-    goal: 'Sinh tồn qua 10 wave zombie. Mỗi đợt quái đông và nhanh hơn, hạ càng nhiều điểm càng cao.',
-    keys: ['WASD / mũi tên: di chuyển.', 'Chuột: ngắm · giữ chuột hoặc Space: bắn.', 'Enter / R: chơi lại · Esc: menu.'],
-    tips: ['Vừa lùi vừa bắn để giữ khoảng cách; đừng để bị vây.'],
+    title: 'Zombie Waves',
+    goal: 'Survive 10 zombie waves. Each wave is bigger and faster; more kills mean a higher score.',
+    keys: ['WASD / arrow keys: move.', 'Mouse: aim · hold mouse or Space: shoot.', 'Enter / R: play again · Esc: menu.'],
+    tips: ['Back away while shooting to keep distance; don’t get surrounded.'],
   },
 };
 
@@ -307,23 +307,23 @@ export function installPlaykit(id: string) {
   const mask = document.createElement('div');
   mask.className = 'gv-pk-mask';
   mask.innerHTML = `
-    <div class="gv-pk-panel" role="dialog" aria-modal="true" aria-label="Hướng dẫn và cài đặt">
-      <button type="button" class="gv-pk-x" aria-label="Đóng">✕</button>
-      <div class="gv-pk-kicker">HƯỚNG DẪN NHANH</div>
+    <div class="gv-pk-panel" role="dialog" aria-modal="true" aria-label="Help and settings">
+      <button type="button" class="gv-pk-x" aria-label="Close">✕</button>
+      <div class="gv-pk-kicker">QUICK GUIDE</div>
       <h2></h2>
       <p class="gv-pk-goal"></p>
-      ${best > 0 ? `<div class="gv-pk-best">🏆 Kỷ lục của bạn: ${best.toLocaleString('vi-VN')}</div>` : ''}
-      <div class="gv-pk-h">Điều khiển</div>
+      ${best > 0 ? `<div class="gv-pk-best">🏆 Your best: ${best.toLocaleString('en-US')}</div>` : ''}
+      <div class="gv-pk-h">Controls</div>
       <ul class="gv-pk-keys"></ul>
-      <div class="gv-pk-h">Mẹo chơi</div>
+      <div class="gv-pk-h">Tips</div>
       <ul class="gv-pk-tips"></ul>
-      <div class="gv-pk-h">Cài đặt</div>
+      <div class="gv-pk-h">Settings</div>
       <div class="gv-pk-row">
         <button type="button" class="gv-pk-tog gv-pk-snd"></button>
         <button type="button" class="gv-pk-tog gv-pk-hap"></button>
       </div>
-      <button type="button" class="gv-pk-start">▶ Bắt đầu chơi</button>
-      <div class="gv-pk-note">Mở lại hướng dẫn &amp; cài đặt bất cứ lúc nào bằng nút ❓ ở góc phải trên.</div>
+      <button type="button" class="gv-pk-start">▶ Start playing</button>
+      <div class="gv-pk-note">Reopen help &amp; settings anytime with the ❓ button at top right.</div>
     </div>`;
   mask.querySelector('h2')!.textContent = help.title;
   mask.querySelector('.gv-pk-goal')!.textContent = '🎯 ' + help.goal;
@@ -342,9 +342,9 @@ export function installPlaykit(id: string) {
   const sndBtn = mask.querySelector<HTMLButtonElement>('.gv-pk-snd')!;
   const hapBtn = mask.querySelector<HTMLButtonElement>('.gv-pk-hap')!;
   const syncTog = () => {
-    sndBtn.textContent = `🔊 Âm thanh: ${soundOn() ? 'Bật' : 'Tắt'}`;
+    sndBtn.textContent = `🔊 Sound: ${soundOn() ? 'On' : 'Off'}`;
     sndBtn.classList.toggle('on', soundOn());
-    hapBtn.textContent = `📳 Rung tay: ${hapticOn() ? 'Bật' : 'Tắt'}`;
+    hapBtn.textContent = `📳 Haptics: ${hapticOn() ? 'On' : 'Off'}`;
     hapBtn.classList.toggle('on', hapticOn());
   };
   syncTog();
@@ -429,8 +429,8 @@ export function installPlaykit(id: string) {
     const corner = document.querySelector('.g-corner');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.title = 'Hướng dẫn & cài đặt';
-    btn.setAttribute('aria-label', 'Hướng dẫn và cài đặt');
+    btn.title = 'Help & settings';
+    btn.setAttribute('aria-label', 'Help and settings');
     btn.textContent = '❓';
     btn.addEventListener('click', (e) => {
       e.preventDefault();

@@ -18,9 +18,9 @@ const BG_IMG = sceneImg(BG);
 const BX = 64, BY = 48, SQ = 78, BS = SQ * 8;
 const PANEL_X = 740, PANEL_W = 476;
 const LEVELS = [
-  { name: 'Dễ', depth: 1, wiggle: 70 },
-  { name: 'Thường', depth: 2, wiggle: 12 },
-  { name: 'Khó', depth: 3, wiggle: 0 },
+  { name: 'Easy', depth: 1, wiggle: 70 },
+  { name: 'Normal', depth: 2, wiggle: 12 },
+  { name: 'Hard', depth: 3, wiggle: 0 },
   { name: 'ASIA', depth: 4, wiggle: 0 },
 ];
 
@@ -200,21 +200,21 @@ export function mount(host: HTMLElement, standalone = false) {
       const w = oc.winner;
       recordScore('chess', oc.reason === 'checkmate' ? (game.mode === 'pvp' ? 50 : w === game.color ? 400 : 50) : 100);
       if (oc.reason === 'checkmate') {
-        if (game.mode === 'pvp') game.result = w === 0 ? 'Chiếu bí! Người chơi Trắng thắng' : 'Chiếu bí! Người chơi Đen thắng';
-        else game.result = w === 0 ? 'Chiếu bí! Trắng thắng 🏆' : 'Chiếu bí! Đen thắng 🏆';
-        game.resultSub = 'Không còn nước đi hợp lệ để thoát chiếu.';
+        if (game.mode === 'pvp') game.result = w === 0 ? 'Checkmate! White wins' : 'Checkmate! Black wins';
+        else game.result = w === 0 ? 'Checkmate! White wins 🏆' : 'Checkmate! Black wins 🏆';
+        game.resultSub = 'No legal move to escape check.';
       } else if (oc.reason === 'stalemate') {
-        game.result = 'Hòa — hết nước đi';
-        game.resultSub = 'Không bị chiếu nhưng không còn nước đi hợp lệ (stalemate).';
+        game.result = 'Draw — stalemate';
+        game.resultSub = 'Not in check but no legal moves (stalemate).';
       } else if (oc.reason === 'fifty') {
-        game.result = 'Hòa — luật 50 nước';
-        game.resultSub = '50 nước liên tiếp không ăn quân và không đi tốt.';
+        game.result = 'Draw — 50-move rule';
+        game.resultSub = '50 consecutive moves with no capture and no pawn move.';
       } else if (oc.reason === 'threefold') {
-        game.result = 'Hòa — lặp thế 3 lần';
-        game.resultSub = 'Thế cờ giống hệt nhau (quân, lượt đi, quyền nhập thành) lặp lại 3 lần.';
+        game.result = 'Draw — threefold repetition';
+        game.resultSub = 'The exact same position (pieces, turn, castling rights) repeats 3 times.';
       } else {
-        game.result = 'Hòa — thiếu quân chiếu bí';
-        game.resultSub = 'Chỉ còn Vua hoặc Vua + 1 quân nhẹ — không thể chiếu bí.';
+        game.result = 'Draw — insufficient material';
+        game.resultSub = 'Only kings or king + 1 minor piece remain — checkmate is impossible.';
       }
       sfx.tone(523, 0.16, 'triangle', 0.2);
       sfx.tone(659, 0.16, 'triangle', 0.2, undefined, 0.14);
@@ -481,7 +481,7 @@ export function mount(host: HTMLElement, standalone = false) {
     // đồng hồ hai bên phía trên bàn cờ
     if (game.timeOpt > 0) {
       const cw = 200, ch = 30, cy = 4;
-      const sides: [number, number, string][] = [[0, BX, '♙ Trắng'], [1, BX + BS - cw, '♟ Đen']];
+      const sides: [number, number, string][] = [[0, BX, '♙ White'], [1, BX + BS - cw, '♟ Black']];
       for (const [side, x, label] of sides) {
         const active = !game.over && s.turn === side;
         const left = game.clock[side];
@@ -516,11 +516,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 18;
     ctx.fillStyle = tg;
     ctx.font = `900 34px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('♞ CỜ VUA', PANEL_X, 58);
+    ctx.fillText('♞ CHESS', PANEL_X, 58);
     ctx.restore();
     ctx.fillStyle = '#e0d2b4';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(game.mode === 'pvp' ? 'HAI NGƯỜI CHƠI' : 'ĐẤU VỚI MÁY', PANEL_X + 2, 80);
+    ctx.fillText(game.mode === 'pvp' ? '2 PLAYERS' : 'VS AI', PANEL_X + 2, 80);
 
     // turn box
     glass(ctx, PANEL_X, 96, PANEL_W, 82, 14, { top: 'rgba(52,42,28,.9)', fill: 'rgba(20,16,14,.86)', bottom: 'rgba(10,8,8,.92)', border: 'rgba(255,210,130,.3)', sheen: performance.now() / 1000 * 0.5 });
@@ -537,16 +537,16 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     let turnText: string;
-    if (game.over) turnText = 'Ván đã kết thúc';
-    else if (game.mode === 'pvp') turnText = s.turn === 0 ? 'Lượt Trắng' : 'Lượt Đen';
-    else if (s.turn === game.color) turnText = `Lượt của bạn (${game.color === 0 ? 'Trắng' : 'Đen'})`;
-    else turnText = game.thinking ? 'Máy đang suy nghĩ…' : `Máy (${game.color === 0 ? 'Đen' : 'Trắng'})`;
+    if (game.over) turnText = 'Game over';
+    else if (game.mode === 'pvp') turnText = s.turn === 0 ? 'White’s turn' : 'Black’s turn';
+    else if (s.turn === game.color) turnText = `Your turn (${game.color === 0 ? 'White' : 'Black'})`;
+    else turnText = game.thinking ? 'AI is thinking…' : `CPU (${game.color === 0 ? 'Black' : 'White'})`;
     ctx.fillText(turnText, PANEL_X + 54, 123);
     if (inCheck(s, s.turn) && !game.over) {
       ctx.fillStyle = '#ff7b7b';
       ctx.font = `800 17px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'right';
-      ctx.fillText('CHIẾU!', PANEL_X + PANEL_W - 16, 123);
+      ctx.fillText('CHECK!', PANEL_X + PANEL_W - 16, 123);
     }
     // bộ đếm luật hòa: lặp thế + 50 nước
     const curKey = positionKey(s);
@@ -555,13 +555,13 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'left';
     ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = reps >= 2 ? '#ffd166' : '#d6c8ae';
-    ctx.fillText(`🔁 Lặp thế ${Math.min(3, Math.max(1, reps))}/3`, PANEL_X + 20, 158);
+    ctx.fillText(`🔁 Repetition ${Math.min(3, Math.max(1, reps))}/3`, PANEL_X + 20, 158);
     ctx.fillStyle = s.half >= 80 ? '#ffd166' : '#d6c8ae';
-    ctx.fillText(`⏳ 50 nước ${Math.min(100, s.half)}/100`, PANEL_X + 190, 158);
+    ctx.fillText(`⏳ 50 moves ${Math.min(100, s.half)}/100`, PANEL_X + 190, 158);
     if (flipped()) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#8fe6ff';
-      ctx.fillText('Bàn xoay cho Đen', PANEL_X + PANEL_W - 16, 158);
+      ctx.fillText('Board flipped for Black', PANEL_X + PANEL_W - 16, 158);
     }
 
     // difficulty (only vs AI)
@@ -586,7 +586,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'left';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#d9c7a3';
-    ctx.fillText('Quân đã ăn', PANEL_X + 2, capY - 14);
+    ctx.fillText('Captured pieces', PANEL_X + 2, capY - 14);
     ctx.font = `24px "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif`;
     ctx.textBaseline = 'middle';
     for (let i = 0; i < Math.min(capW.length, 20); i++) {
@@ -631,9 +631,9 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
 
     // buttons
-    drawButton(ctx, btnUndo, '↶  Hoàn tác', { hover: inRect(btnUndo, st.ptr.x, st.ptr.y), disabled: game.snaps.length <= 1 || game.thinking, size: 16 });
-    drawButton(ctx, btnHint, '💡  Gợi ý', { hover: inRect(btnHint, st.ptr.x, st.ptr.y), disabled: game.over || game.thinking, color: ['#1d7a78', '#22a6a1'], size: 16 });
-    drawButton(ctx, btnRestart, '🔄  Ván mới', { hover: inRect(btnRestart, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
+    drawButton(ctx, btnUndo, '↶  Undo', { hover: inRect(btnUndo, st.ptr.x, st.ptr.y), disabled: game.snaps.length <= 1 || game.thinking, size: 16 });
+    drawButton(ctx, btnHint, '💡  Hint', { hover: inRect(btnHint, st.ptr.x, st.ptr.y), disabled: game.over || game.thinking, color: ['#1d7a78', '#22a6a1'], size: 16 });
+    drawButton(ctx, btnRestart, '🔄  New game', { hover: inRect(btnRestart, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
     drawButton(ctx, btnMenu, '🏠  Menu', { hover: inRect(btnMenu, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
   }
 
@@ -654,15 +654,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 28;
     ctx.fillStyle = tg;
     ctx.font = `900 52px "Segoe UI Symbol", 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('♞ CỜ VUA', W / 2, py + 92);
+    ctx.fillText('♞ CHESS', W / 2, py + 92);
     ctx.restore();
     ctx.fillStyle = '#d8c9a8';
     ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Luật chuẩn quốc tế: nhập thành, bắt tốt qua đường, phong cấp. Có AI 4 mức độ.', W / 2, py + 128);
+    ctx.fillText('Full international rules: castling, en passant, promotion. AI with 4 levels.', W / 2, py + 128);
 
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('ĐỘ KHÓ KHI ĐẤU VỚI MÁY', W / 2, py + 178);
+    ctx.fillText('AI DIFFICULTY', W / 2, py + 178);
     const cw = 140;
     for (let i = 0; i < LEVELS.length; i++) {
       const r: Rect = { x: W / 2 - (cw * LEVELS.length + 14 * (LEVELS.length - 1)) / 2 + i * (cw + 14), y: py + 194, w: cw, h: 48 };
@@ -670,19 +670,19 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('BẠN CẦM QUÂN (KHI ĐẤU VỚI MÁY)', W / 2, py + 270);
+    ctx.fillText('YOUR SIDE (VS AI)', W / 2, py + 270);
     const colW = 150;
     const colRects: Rect[] = [0, 1].map((i) => ({ x: W / 2 - (colW * 2 + 14) / 2 + i * (colW + 14), y: py + 286, w: colW, h: 44 }));
-    drawButton(ctx, colRects[0], '♙  Trắng', { active: game.color === 0, hover: inRect(colRects[0], st.ptr.x, st.ptr.y), size: 16 });
-    drawButton(ctx, colRects[1], '♟  Đen', { active: game.color === 1, hover: inRect(colRects[1], st.ptr.x, st.ptr.y), size: 16 });
+    drawButton(ctx, colRects[0], '♙  White', { active: game.color === 0, hover: inRect(colRects[0], st.ptr.x, st.ptr.y), size: 16 });
+    drawButton(ctx, colRects[1], '♟  Black', { active: game.color === 1, hover: inRect(colRects[1], st.ptr.x, st.ptr.y), size: 16 });
     const b1: Rect = { x: px + 70, y: py + 344, w: pw / 2 - 90, h: 58 };
     const b2: Rect = { x: px + pw / 2 + 20, y: py + 344, w: pw / 2 - 90, h: 58 };
-    drawButton(ctx, b1, '⚔  Chơi với máy', { hover: inRect(b1, st.ptr.x, st.ptr.y), size: 19 });
-    drawButton(ctx, b2, '👥  Hai người', { hover: inRect(b2, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 19 });
+    drawButton(ctx, b1, '⚔  Play vs AI', { hover: inRect(b1, st.ptr.x, st.ptr.y), size: 19 });
+    drawButton(ctx, b2, '👥  Two players', { hover: inRect(b2, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 19 });
 
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('⏱ THỜI GIAN MỖI BÊN', W / 2, py + 430);
+    ctx.fillText('⏱ CLOCK PER SIDE', W / 2, py + 430);
     const tw = 170;
     const timeRects: Rect[] = TIME_OPTIONS.map((_, i) => ({ x: W / 2 - (tw * 3 + 24) / 2 + i * (tw + 12), y: py + 440, w: tw, h: 34 }));
     TIME_OPTIONS.forEach((o, i) => {
@@ -690,15 +690,15 @@ export function mount(host: HTMLElement, standalone = false) {
     });
     ctx.fillStyle = '#b3bce0';
     ctx.font = `600 14.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Bạn cầm quân ${game.color === 0 ? 'Trắng' : 'Đen'}. Nhấn vào quân để chọn, nhấn ô sáng để đi.`, W / 2, py + 502);
-    ctx.fillText('Phím tắt: Z hoàn tác · H gợi ý · N ván mới · Esc về menu.', W / 2, py + 524);
+    ctx.fillText(`You play ${game.color === 0 ? 'White' : 'Black'}. Click a piece to select, click a lit square to move.`, W / 2, py + 502);
+    ctx.fillText('Shortcuts: Z undo · H hint · N new game · Esc main menu.', W / 2, py + 524);
     const saved = hasSave();
     const resumeBtn: Rect = { x: W / 2 - 180, y: py + 536, w: 360, h: 36 };
     if (saved) {
-      drawButton(ctx, resumeBtn, '▶  Tiếp tục ván đang dở', { hover: inRect(resumeBtn, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'], size: 15 });
+      drawButton(ctx, resumeBtn, '▶  Resume saved game', { hover: inRect(resumeBtn, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'], size: 15 });
     } else {
       ctx.fillStyle = 'rgba(255,240,210,.5)';
-      ctx.fillText('Tự động lưu ván để chơi tiếp lần sau · Chơi tốt nhé!', W / 2, py + 558);
+      ctx.fillText('The game saves automatically to continue later · Play well!', W / 2, py + 558);
     }
     ctx.restore();
     if (st.clicks.length) {
@@ -759,7 +759,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe9a8';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Chọn quân để phong cấp', left + 2 * bw, top + bh + 30);
+    ctx.fillText('Pick a piece to promote', left + 2 * bw, top + bh + 30);
     ctx.restore();
     for (const c of st.clicks) {
       for (let i = 0; i < 4; i++) {
@@ -789,7 +789,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(game.resultSub, px + pw / 2, py + 92);
     const b1: Rect = { x: px + 44, y: py + 124, w: 210, h: 54 };
     const b2: Rect = { x: px + pw - 254, y: py + 124, w: 210, h: 54 };
-    drawButton(ctx, b1, '🔄  Ván mới', { hover: inRect(b1, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'] });
+    drawButton(ctx, b1, '🔄  New game', { hover: inRect(b1, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'] });
     drawButton(ctx, b2, '🏠  Menu', { hover: inRect(b2, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'] });
     ctx.restore();
     for (const c of st.clicks) {
@@ -852,9 +852,9 @@ export function mount(host: HTMLElement, standalone = false) {
         game.gen++;
         game.thinking = false;
         const w = 1 - res.flag;
-        if (game.mode === 'pvp') game.result = w === 0 ? 'Hết giờ! Trắng thắng' : 'Hết giờ! Đen thắng';
-        else game.result = w === game.color ? 'Hết giờ! Bạn thắng 🏆' : 'Hết giờ! Máy thắng';
-        game.resultSub = `${res.flag === 0 ? 'Trắng' : 'Đen'} đã hết thời gian suy nghĩ.`;
+        if (game.mode === 'pvp') game.result = w === 0 ? 'Time out! White wins' : 'Time out! Black wins';
+        else game.result = w === game.color ? 'Time out! You win 🏆' : 'Time out! AI wins';
+        game.resultSub = `${res.flag === 0 ? 'White' : 'Black'} ran out of time.`;
         if (game.mode === 'ai' && w === game.color) recordScore('chess', 200);
         clearSave();
         sfx.tone(300, 0.2, 'square', 0.16);

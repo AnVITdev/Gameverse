@@ -4,7 +4,7 @@ export const COLS = 13, ROWS = 11, TILE = 48, MX = 44, MY = 100;
 export const PX = 704, PW = 540;
 export const BOMB_TIME = 2.5, FLAME_TIME = 0.5;
 export const DIRS: [number, number][] = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]];
-export const NAMES = ['Bạn', 'Máy Tím', 'Máy Cam', 'Máy Xanh'];
+export const NAMES = ['You', 'Purple Bot', 'Orange Bot', 'Blue Bot'];
 export const COLORS = ['#ff5a5f', '#a56bff', '#ff9f43', '#2ec4b6'];
 export const COLORS_D = ['#8f1d22', '#4d2a8f', '#9a5410', '#11635b'];
 export const SPAWNS: [number, number][] = [[1, 1], [COLS - 2, 1], [1, ROWS - 2], [COLS - 2, ROWS - 2]];
@@ -40,10 +40,10 @@ export const inBoard = (x: number, y: number) => x >= 0 && y >= 0 && x < COLS &&
 export type ArenaId = 'classic' | 'cross' | 'open' | 'maze';
 export const ARENAS: ArenaId[] = ['classic', 'cross', 'open', 'maze'];
 export const ARENA_NAMES: Record<ArenaId, string> = {
-  classic: 'Kinh điển',
-  cross: 'Chữ thập',
-  open: 'Mở thoáng',
-  maze: 'Mê cung đá',
+  classic: 'Classic',
+  cross: 'Cross',
+  open: 'Open',
+  maze: 'Stone Maze',
 };
 
 /** Fresh arena: solid border, pillars (per arena), random crates, spawn corners and neighbours cleared. */

@@ -154,34 +154,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Xếp các ô số 1 → 15 về đúng thứ tự, ô trống ở góc cuối.',
-      'Chỉ trượt ô cạnh ô trống.',
+      'Arrange tiles 1 → 15 in order, with the blank at the end.',
+      'Only slide a tile next to the blank.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: ↑↓←→ trượt ô, H = trợ giúp, Esc = menu.',
-      '• Cảm ứng/chuột: chạm ô cạnh ô trống.',
+      'Controls:',
+      '• Keyboard: ↑↓←→ slide tile, H = help, Esc = menu.',
+      '• Touch/mouse: tap a tile next to the blank.',
       '',
-      'Điểm = 1400 − bước×6 + thưởng thời gian.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Score = 1400 − moves×6 + time bonus.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -206,22 +206,22 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (g.phase === 'menu') {
       ctx.font = '900 56px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 24;
-      ctx.fillText('GHÉP HÌNH 15', W / 2, 190); ctx.shadowBlur = 0;
+      ctx.fillText('15 PUZZLE', W / 2, 190); ctx.shadowBlur = 0;
       ctx.font = '700 24px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('Xếp các ô số 1 → 15 về đúng thứ tự, ô trống ở góc cuối.', W / 2, 245);
+      ctx.fillText('Arrange tiles 1 → 15 in order, with the blank at the end.', W / 2, 245);
       ctx.fillStyle = '#9fb4ff'; ctx.font = '600 20px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText('🖱 Chạm ô cạnh ô trống  ·  ⌨ Phím mũi tên để trượt  ·  Ít bước và nhanh thì điểm cao', W / 2, 290);
+      ctx.fillText('🖱 Tap a tile next to the blank  ·  ⌨ Arrow keys to slide  ·  Fewer moves and faster time score higher', W / 2, 290);
       ctx.fillStyle = '#ffe27a'; ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best)} điểm`, W / 2, 360);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      ctx.fillText(`🏆 Best: ${fmt(g.best)} points`, W / 2, 360);
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s as FifteenState;
       ctx.font = '900 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Bước: ${s.moves}`, W / 2 - 190, 92);
+      ctx.fillText(`Moves: ${s.moves}`, W / 2 - 190, 92);
       ctx.fillText(`⏱ ${Math.floor(g.elapsed)}s`, W / 2 + 190, 92);
       ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
-      ctx.fillText('Đưa các ô về thứ tự 1 → 15', W / 2, 124);
+      ctx.fillText('Put the tiles in order 1 → 15', W / 2, 124);
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,.45)';
       rr(ctx, OX - 18, OY - 6, BOARD + 36, BOARD + 44, 26); ctx.fill();
@@ -249,13 +249,13 @@ export function mount(host: HTMLElement, standalone = false) {
     } else {
       ctx.font = '900 54px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 22;
-      ctx.fillText('HOÀN THÀNH!', W / 2, 190); ctx.shadowBlur = 0;
+      ctx.fillText('COMPLETE!', W / 2, 190); ctx.shadowBlur = 0;
       ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Điểm: ${fmt(g.score)}  ·  ${g.s.moves} bước  ·  ${Math.floor(g.elapsed)}s`, W / 2, 262);
+      ctx.fillText(`Score: ${fmt(g.score)}  ·  ${g.s.moves} moves  ·  ${Math.floor(g.elapsed)}s`, W / 2, 262);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
       ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${fmt(g.best)}`, W / 2, 320);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(g.newBest ? '🏆 New best!' : `Best: ${fmt(g.best)}`, W / 2, 320);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

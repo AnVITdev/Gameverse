@@ -17,7 +17,7 @@ const BG_IMG = sceneImg(BG);
 const CELL = 42, BX = 40, BY = 45;
 const PX = 700, PW = 540;
 
-const NAMES = ['Bạn', 'Máy Vàng', 'Máy Xanh Lá', 'Máy Xanh Dương'];
+const NAMES = ['You', 'Yellow Bot', 'Green Bot', 'Blue AI'];
 const COLORS = ['#e5484d', '#f5b82e', '#30b55b', '#3b82f6'];
 const COLORS_LIGHT = ['#ffd7d8', '#ffeec2', '#cdf3d8', '#cfe0ff'];
 const COLORS_DARK = ['#7c1d22', '#7a5608', '#135c2c', '#173e80'];
@@ -91,7 +91,7 @@ export function mount(host: HTMLElement, standalone = false) {
     game.log = [];
     game.showRules = false;
     game.phase = 'roll';
-    addLog('Ván mới bắt đầu! Bạn đi trước.', '#ffd166');
+    addLog('New game! You go first.', '#ffd166');
     sfx.unlock();
     sfx.tone(520, 0.09, 'triangle', 0.16);
     sfx.tone(660, 0.12, 'triangle', 0.16, undefined, 0.09);
@@ -164,12 +164,12 @@ export function mount(host: HTMLElement, standalone = false) {
     sfx.tone(500 + res.dice * 50, 0.12, 'triangle', 0.18);
     addLog(`${NAMES[c]} tung ra ${res.dice}.`, COLORS[c]);
     if (res.forfeit) {
-      addLog('Ba lần 6 liên tiếp — mất lượt!', '#ff8f7a');
+      addLog('Three 6s in a row — turn lost!', '#ff8f7a');
       schedule(0.9 / game.diceSpeed, () => nextTurn(true));
       return;
     }
     if (res.moves.length === 0) {
-      addLog('Không có nước đi nào — nhường lượt.', '#8a95c9');
+      addLog('No legal moves — turn passed.', '#8a95c9');
       schedule(0.85 / game.diceSpeed, () => nextTurn(true));
       return;
     }
@@ -204,12 +204,12 @@ export function mount(host: HTMLElement, standalone = false) {
       parts.burst(px, py, 26, { colors: [COLORS[c], '#fff', '#ffd166'], speed: 240, size: 5, life: 0.6 });
       sfx.noise(0.14, 0.3, 800, 1.4);
       sfx.tone(220, 0.16, 'square', 0.14, 110);
-      addLog(`${NAMES[c]} bắt ${res.captured} quân! Được đi tiếp.`, COLORS[c]);
+      addLog(`${NAMES[c]} captured ${res.captured} piece! Roll again.`, COLORS[c]);
     }
     if (res.home) {
       sfx.tone(700, 0.1, 'triangle', 0.18);
       sfx.tone(900, 0.16, 'triangle', 0.18, undefined, 0.09);
-      addLog(`${NAMES[c]} đưa 1 quân về đích!`, COLORS[c]);
+      addLog(`${NAMES[c]} sent 1 piece home!`, COLORS[c]);
     }
     game.anim = null;
     if (res.won) {
@@ -223,7 +223,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     game.phase = 'wait';
     if (res.extra) {
-      addLog(`${NAMES[c]} được tung lại.`, '#8a95c9');
+      addLog(`${NAMES[c]} roll again.`, '#8a95c9');
       schedule(0.45 / game.diceSpeed, () => beginTurn());
     } else {
       schedule(0.35 / game.diceSpeed, () => nextTurn(true));
@@ -564,11 +564,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 18;
     ctx.fillStyle = tg;
     ctx.font = `900 32px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('🏇 CỜ CÁ NGỰA', PX, 56);
+    ctx.fillText('🏇 LUDO', PX, 56);
     ctx.restore();
     ctx.fillStyle = '#a9b2e6';
     ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('ĐƯA CẢ 4 QUÂN VỀ ĐÍCH TRƯỚC ĐỐI THỦ', PX + 2, 78);
+    ctx.fillText('GET ALL 4 PIECES HOME BEFORE YOUR OPPONENTS', PX + 2, 78);
 
     glass(ctx, PX, 94, PW, 46, 12, { sheen: now / 1000 * 0.55 });
     ctx.beginPath();
@@ -579,15 +579,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `700 17px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
     const status =
-      game.phase === 'rolling' ? 'Đang lắc xúc xắc…'
-      : game.phase === 'roll' ? 'Lượt của bạn — hãy tung xúc xắc!'
-      : game.phase === 'choose' ? 'Nhấn vào quân sáng để di chuyển'
-      : game.phase === 'anim' ? 'Đang di chuyển…'
-      : game.turn === 0 ? 'Lượt của bạn' : `Lượt của ${NAMES[game.turn]}`;
+      game.phase === 'rolling' ? 'Rolling the dice…'
+      : game.phase === 'roll' ? 'Your turn — roll the dice!'
+      : game.phase === 'choose' ? 'Click a highlighted piece to move'
+      : game.phase === 'anim' ? 'Moving…'
+      : game.turn === 0 ? 'Your turn' : `Turn: ${NAMES[game.turn]}`;
     ctx.fillText(status, PX + 48, 118);
 
     const canRoll = game.phase === 'roll';
-    drawButton(ctx, btnRoll, canRoll ? '🎲  Tung xúc xắc  (Space)' : game.phase === 'rolling' ? '🎲  …' : `🎲  Xúc xắc: ${game.dice || '—'}`, {
+    drawButton(ctx, btnRoll, canRoll ? '🎲  Roll dice  (Space)' : game.phase === 'rolling' ? '🎲  …' : `🎲  Dice: ${game.dice || '—'}`, {
       hover: inRect(btnRoll, st.ptr.x, st.ptr.y),
       disabled: !canRoll,
       color: game.turn === 0 ? [COLORS[0], COLORS_DARK[0]] : ['#2b3a8a', '#4a63e8'],
@@ -623,7 +623,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(NAMES[c] + (c === 0 ? '  (bạn)' : ''), r.x + 60, r.y + 26);
+      ctx.fillText(NAMES[c] + (c === 0 ? '  (you)' : ''), r.x + 60, r.y + 26);
       const finished = game.pawns[c].filter((p) => p.p === HOME).length;
       const inLane = game.pawns[c].filter((p) => p.p > 50 && p.p < HOME).length;
       const onBoard = game.pawns[c].filter((p) => p.p >= 0 && p.p <= 50).length;
@@ -632,7 +632,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#aeb8e8';
       ctx.fillText(`🏠 ${finished}/4`, r.x + r.w - 16, r.y + 18);
       ctx.fillStyle = '#6f7ab5';
-      ctx.fillText(`Trên bàn ${onBoard} · Chuồng ${inLane}`, r.x + r.w - 16, r.y + 36);
+      ctx.fillText(`On board ${onBoard} · Home ${inLane}`, r.x + r.w - 16, r.y + 36);
     }
 
     glass(ctx, PX, 486, PW, 148, 14, { top: 'rgba(26,34,80,.8)', fill: 'rgba(8,12,32,.74)', bottom: 'rgba(5,7,20,.86)', border: 'rgba(120, 140, 255, .2)' });
@@ -644,8 +644,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(l.text, PX + 16, 486 + 26 + i * 28);
     });
 
-    drawButton(ctx, btnNew, '🔄  Ván mới', { hover: inRect(btnNew, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
-    drawButton(ctx, btnRules, game.showRules ? '✖  Đóng luật' : '📜  Luật chơi', { hover: inRect(btnRules, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
+    drawButton(ctx, btnNew, '🔄  New game', { hover: inRect(btnNew, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
+    drawButton(ctx, btnRules, game.showRules ? '✖  Close rules' : '📜  Game rules', { hover: inRect(btnRules, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
     if (game.showRules) drawRules();
   }
 
@@ -659,19 +659,19 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ffd166';
     ctx.font = `900 26px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('📜 Luật chơi', r.x + 26, r.y + 46);
+    ctx.fillText('📜 Game rules', r.x + 26, r.y + 46);
     const lines = [
-      '• Mỗi người có 4 quân trong chuồng. Tung xúc xắc để di chuyển.',
-      '• Ra quân: chỉ khi tung được 6, bạn mới đưa 1 quân từ chuồng ra ô xuất phát.',
-      '• Tung được 6 thì được tung thêm một lần. Ba lần 6 liên tiếp thì mất lượt.',
-      '• Không có nước đi hợp lệ thì nhường lượt cho người kế tiếp.',
-      '• Đi đúng số nút. Muốn vào đích phải đi vừa đủ, không được dư.',
-      '• Rơi vào ô có quân đối thủ (trừ ô an toàn ★ và ô xuất phát của họ)',
-      '   thì bạn bắt quân đó về chuồng và được đi tiếp.',
-      '• Ô có ngôi sao ★ là ô an toàn: không bắt quân, không bị bắt.',
-      '• Về đích thì được đi tiếp. Ai đưa đủ 4 quân về đích trước sẽ thắng.',
+      '• Each player has 4 pieces in home. Roll the dice to move.',
+      '• Leaving home: only on a 6 can you move 1 piece from home to the start cell.',
+      '• A 6 gives an extra roll. Three 6s in a row loses the turn.',
+      '• With no legal move, the turn passes to the next player.',
+      '• Move exactly the rolled number. To finish you need the exact count, no extra.',
+      '• Landing on an opponent’s piece (except safe ★ cells and their start cell)',
+      '   captures it back home, and you roll again.',
+      '• ★ cells are safe: no captures there in either direction.',
+      '• Finishing a piece gives another roll. First to get all 4 pieces home wins.',
       '',
-      'Điều khiển: nhấn nút Tung xúc xắc (hoặc Space), rồi nhấn vào quân muốn đi.',
+      'Controls: press Roll dice (or Space), then click the piece to move.',
     ];
     ctx.font = `500 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#dfe5ff';
@@ -696,31 +696,31 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 30;
     ctx.fillStyle = tg;
     ctx.font = `900 54px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('🏇 CỜ CÁ NGỰA', W / 2, py + 96);
+    ctx.fillText('🏇 LUDO', W / 2, py + 96);
     ctx.restore();
     ctx.fillStyle = '#c3cbf2';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Trò chơi tuổi thơ, bản 4 người: bạn (Đỏ) đấu với 3 máy.', W / 2, py + 136);
+    ctx.fillText('The classic childhood game, 4-player version: you (Red) vs 3 AI.', W / 2, py + 136);
     for (let c = 0; c < 4; c++) drawPawn(c, W / 2 - 120 + c * 80, py + 186, 22, false, now);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Tung xúc xắc, ra quân khi được 6, bắt quân đối thủ, về đích đủ 4 quân.', W / 2, py + 258);
-    ctx.fillText('Máy biết tính toán: ưu tiên bắt quân, về đích và tránh ô nguy hiểm.', W / 2, py + 284);
+    ctx.fillText('Roll the dice, leave home on a 6, capture opponents and get all 4 pieces home.', W / 2, py + 258);
+    ctx.fillText('Smart AI: prioritizes captures, finishing and avoids danger cells.', W / 2, py + 284);
     ctx.fillStyle = '#c3cbf2';
     ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(`Số người chơi (người thật): ${game.humans}`, W / 2, 348);
+    ctx.fillText(`Human players: ${game.humans}`, W / 2, 348);
     for (const pb of playerBtns) {
       drawButton(ctx, pb.r, String(pb.n), { hover: inRect(pb.r, st.ptr.x, st.ptr.y), color: game.humans === pb.n ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 16 });
     }
-    ctx.fillText(`Tốc độ hoạt ảnh: ${game.diceSpeed === 1 ? 'Bình thường' : 'Nhanh'}`, W / 2, 398);
+    ctx.fillText(`Animation speed: ${game.diceSpeed === 1 ? 'Normal' : 'Fast'}`, W / 2, 398);
     for (const sb of speedBtns) {
-      drawButton(ctx, sb.r, sb.n === 1 ? 'Bình thường' : 'Nhanh', { hover: inRect(sb.r, st.ptr.x, st.ptr.y), color: game.diceSpeed === sb.n ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 13 });
+      drawButton(ctx, sb.r, sb.n === 1 ? 'Normal' : 'Nhanh', { hover: inRect(sb.r, st.ptr.x, st.ptr.y), color: game.diceSpeed === sb.n ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 13 });
     }
-    drawButton(ctx, menuB1, '🎲  Bắt đầu chơi', { hover: inRect(menuB1, st.ptr.x, st.ptr.y), size: 22 });
+    drawButton(ctx, menuB1, '🎲  Start playing', { hover: inRect(menuB1, st.ptr.x, st.ptr.y), size: 22 });
     ctx.fillStyle = 'rgba(255,255,255,.3)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Chúc bạn may mắn!', W / 2, py + ph - 28);
+    ctx.fillText('Good luck!', W / 2, py + ph - 28);
     ctx.restore();
   }
 
@@ -733,13 +733,13 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, px, py, pw, ph, 26, { top: win ? 'rgba(84,62,24,.92)' : 'rgba(40,52,120,.92)', fill: 'rgba(12,16,46,.88)', bottom: 'rgba(6,8,24,.94)', border: win ? 'rgba(255,210,100,.75)' : 'rgba(130,150,255,.45)', glow: win ? 'rgba(255,200,90,.4)' : 'rgba(110,170,255,.2)', shadow: 36 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, win ? '🏆 BẠN THẮNG!' : `${NAMES[game.winner]} thắng!`, W / 2, py + 86, { size: 44, color: win ? '#ffd166' : '#fff', glow: win ? '#ffb020' : '#6ea8ff', blur: 24 });
+    glowText(ctx, win ? '🏆 YOU WIN!' : `${NAMES[game.winner]} wins!`, W / 2, py + 86, { size: 44, color: win ? '#ffd166' : '#fff', glow: win ? '#ffb020' : '#6ea8ff', blur: 24 });
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(game.winner === 0 ? 'Cả 4 quân đã về đích. Tuyệt vời!' : 'Đừng buồn, ván sau sẽ khác!', W / 2, py + 124);
+    ctx.fillText(game.winner === 0 ? 'All 4 pieces are home. Excellent!' : 'Don’t be sad, next game will be different!', W / 2, py + 124);
     for (let c = 0; c < 4; c++) drawPawn(c, W / 2 - 120 + c * 80, py + 190, 22, false, now);
     const b1: Rect = { x: W / 2 - 180, y: py + ph - 120, w: 360, h: 64 };
-    drawButton(ctx, b1, '🔄  Chơi ván mới', { hover: inRect(b1, st.ptr.x, st.ptr.y), size: 20 });
+    drawButton(ctx, b1, '🔄  New game', { hover: inRect(b1, st.ptr.x, st.ptr.y), size: 20 });
     ctx.restore();
     for (const c of st.clicks) if (inRect(b1, c.x, c.y)) newGame();
   }

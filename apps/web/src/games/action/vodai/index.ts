@@ -37,10 +37,10 @@ interface ArenaMeta {
 }
 
 const ARENAS: ArenaMeta[] = [
-  { id: 'sunset', name: 'Đền Hoàng Hôn', temp: 'Ấm', tint: 'rgba(6,8,24,.5)', mote: ['#ffd166', '#ff8a6a', '#8fc8ff'], ring: 'rgba(255,190,110,.22)', stripe: 'rgba(255,210,140,.35)', buttonColor: ['#b8481f', '#ff9a3c'] },
-  { id: 'temple', name: 'Chùa Đêm', temp: 'Lạnh', tint: 'rgba(6,10,30,.55)', mote: ['#9fe8ff', '#b06aff', '#c9d2ff'], ring: 'rgba(120,170,255,.22)', stripe: 'rgba(140,180,255,.35)', buttonColor: ['#2b3a8a', '#4a63e8'] },
-  { id: 'beach', name: 'Đảo Biển', temp: 'Nóng', tint: 'rgba(8,20,30,.45)', mote: ['#ffe27a', '#4de2ff', '#ff8a6a'], ring: 'rgba(255,200,120,.22)', stripe: 'rgba(255,220,160,.35)', buttonColor: ['#1f7a52', '#2fae74'] },
-  { id: 'snow', name: 'Núi Tuyết', temp: 'Rất lạnh', tint: 'rgba(8,14,34,.55)', mote: ['#ffffff', '#9fe8ff', '#c9d2ff'], ring: 'rgba(180,220,255,.22)', stripe: 'rgba(200,225,255,.35)', buttonColor: ['#3a1a6a', '#8a3ae0'] },
+  { id: 'sunset', name: 'Sunset Temple', temp: 'Warm', tint: 'rgba(6,8,24,.5)', mote: ['#ffd166', '#ff8a6a', '#8fc8ff'], ring: 'rgba(255,190,110,.22)', stripe: 'rgba(255,210,140,.35)', buttonColor: ['#b8481f', '#ff9a3c'] },
+  { id: 'temple', name: 'Night Pagoda', temp: 'Cold', tint: 'rgba(6,10,30,.55)', mote: ['#9fe8ff', '#b06aff', '#c9d2ff'], ring: 'rgba(120,170,255,.22)', stripe: 'rgba(140,180,255,.35)', buttonColor: ['#2b3a8a', '#4a63e8'] },
+  { id: 'beach', name: 'Sea Island', temp: 'Hot', tint: 'rgba(8,20,30,.45)', mote: ['#ffe27a', '#4de2ff', '#ff8a6a'], ring: 'rgba(255,200,120,.22)', stripe: 'rgba(255,220,160,.35)', buttonColor: ['#1f7a52', '#2fae74'] },
+  { id: 'snow', name: 'Snow Mountain', temp: 'Freezing', tint: 'rgba(8,14,34,.55)', mote: ['#ffffff', '#9fe8ff', '#c9d2ff'], ring: 'rgba(180,220,255,.22)', stripe: 'rgba(200,225,255,.35)', buttonColor: ['#3a1a6a', '#8a3ae0'] },
 ];
 
 function arenaDef(id: string): ArenaMeta {
@@ -574,7 +574,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.newBest = false;
     g.overT = 0;
     g.loadT = 0;
-    g.banner = { text: 'HIỆP 1', sub: `${arenaDef(g.arena).name} · Đánh tới 2 hiệp thắng`, t: 0, max: 1.5, color: '#ffe27a' };
+    g.banner = { text: 'ROUND 1', sub: `${arenaDef(g.arena).name} · First to 2 rounds`, t: 0, max: 1.5, color: '#ffe27a' };
     store.set('vodai:diff', g.difficulty);
     store.set('vodai:mode', g.mode);
     sfx.unlock();
@@ -611,13 +611,13 @@ export function mount(host: HTMLElement, standalone = false) {
           colors: ev.blocked ? ['#9fd8ff', '#ffffff'] : [ev.color, '#fff', '#ff9f43'],
           speed: heavy ? 360 : 220, size: heavy ? 5 : 3.5, life: 0.42, grav: 420,
         });
-        if (ev.blocked) addFloat('CHẶN', ev.x, ev.y - 10, '#9fd8ff', 24);
+        if (ev.blocked) addFloat('BLOCK', ev.x, ev.y - 10, '#9fd8ff', 24);
         else addFloat(`-${ev.dmg}`, ev.x + (Math.random() - 0.5) * 30, ev.y - 10, ev.heavy ? '#ffd166' : '#ffffff', heavy ? 36 : 28);
         g.shake = Math.max(g.shake, heavy ? 0.55 : 0.22);
         g.hitstop = Math.max(g.hitstop, heavy ? 0.075 : 0.03);
         if (heavy) g.flash = Math.max(g.flash, 0.22);
         if (ev.finisher) {
-          banner('KẾT LIỄU!', 'Một đòn hạ gục', '#ff5a6a', 1.8);
+          banner('FINISH!', 'One-hit knockout', '#ff5a6a', 1.8);
           g.shake = 1.1;
           g.hitstop = Math.max(g.hitstop, 0.22);
           g.flash = 0.85;
@@ -632,7 +632,7 @@ export function mount(host: HTMLElement, standalone = false) {
       } else if (ev.type === 'cast') {
         const isHeal = ev.kind === 'heal';
         if (ev.tier === 3) {
-          banner('KẾT LIỄU!', ev.name.replace('KẾT LIỄU · ', ''), '#ff5a6a', 1.3);
+          banner('FINISH!', ev.name.replace('FINISH · ', ''), '#ff5a6a', 1.3);
           g.flash = Math.max(g.flash, 0.5);
           sfx.tone(740, 0.22, 'sawtooth', 0.18, 220);
           parts.burst(ev.x, ev.y, 30, { colors: ['#ff5a6a', '#ffe27a', '#ffffff'], speed: 360, size: 5, life: 0.7 });
@@ -644,8 +644,8 @@ export function mount(host: HTMLElement, standalone = false) {
         addFloat(ev.name.toUpperCase(), ev.x, ev.y - 40, ev.tier === 3 ? '#ff5a6a' : ev.color, ev.tier === 2 ? 26 : 24);
       } else if (ev.type === 'ko') {
         const winnerName = ev.winner === 0 || ev.winner === 1 ? m.fighters[ev.winner].spec.name : '';
-        if (ev.timer) banner('HẾT GIỜ!', ev.winner === 2 ? 'Hòa — đánh lại hiệp' : `${winnerName} thắng hiệp`, '#9fd8ff', 2.2);
-        else banner('HẠ GỤC!', ev.winner === 2 ? '' : `${winnerName} thắng hiệp`, '#ffd166', 2.2);
+        if (ev.timer) banner('TIME UP!', ev.winner === 2 ? 'Draw — replay round' : `${winnerName} round wins`, '#9fd8ff', 2.2);
+        else banner('KNOCKOUT!', ev.winner === 2 ? '' : `${winnerName} round wins`, '#ffd166', 2.2);
         g.shake = 0.85;
         g.hitstop = 0.14;
         parts.burst(ev.x, ev.y, 36, { colors: ['#ffe27a', '#ff9f43', '#ffffff'], speed: 420, size: 5, life: 0.8, grav: 380 });
@@ -654,7 +654,7 @@ export function mount(host: HTMLElement, standalone = false) {
       } else if (ev.type === 'roundStart') {
         g.combo = [0, 0];
         g.comboT = [0, 0];
-        banner(`HIỆP ${ev.round}`, 'Đánh tới 2 hiệp thắng', '#ffe27a', 1.5);
+        banner(`ROUND ${ev.round}`, 'First to 2 round wins', '#ffe27a', 1.5);
         sfx.tone(520, 0.08, 'triangle', 0.12, 700);
       } else if (ev.type === 'match') {
         const win = ev.winner;
@@ -1004,7 +1004,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = side === 0 ? '#8fc8ff' : '#ff9f8a';
     ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(side === 0 ? '🤖 NGƯỜI CHƠI 1' : g.mode === 'ai' ? '😈 ĐỐI THỦ (MÁY)' : '🔥 NGƯỜI CHƠI 2', p.x + p.w / 2, p.y + 30);
+    ctx.fillText(side === 0 ? '🤖 PLAYER 1' : g.mode === 'ai' ? '😈 OPPONENT (AI)' : '🔥 PLAYER 2', p.x + p.w / 2, p.y + 30);
     for (let i = 0; i < FIGHTERS.length; i++) {
       const f = FIGHTERS[i];
       const r = cardRect(side, i);
@@ -1021,13 +1021,13 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`${spec.title} · ${spec.element} · ${spec.weapon}`, p.x + p.w / 2, iy + 24);
     ctx.fillStyle = spec.accent;
     ctx.font = '800 14.5px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`✦ Tuyệt chiêu: ${spec.special.name}`, p.x + p.w / 2, iy + 52);
+    ctx.fillText(`✦ Special: ${spec.special.name}`, p.x + p.w / 2, iy + 52);
     ctx.fillStyle = '#93a0d8';
     ctx.font = '600 12.5px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Tốc độ ${Math.round(spec.speed / 3)} · Lực ${spec.power.toFixed(2)} · Tầm ${spec.reach}`, p.x + p.w / 2, iy + 76);
+    ctx.fillText(`Speed ${Math.round(spec.speed / 3)} · Power ${spec.power.toFixed(2)} · Range ${spec.reach}`, p.x + p.w / 2, iy + 76);
     ctx.fillStyle = 'rgba(200,215,255,.5)';
     ctx.font = '500 12px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(side === 0 ? 'F đấm · G đá · H chiêu · R ném · T lao · S đỡ' : g.mode === 'ai' ? 'Máy tự chọn theo mức độ khó' : 'J K L · U ném · I lao · ↓ đỡ · ↑ nhảy', p.x + p.w / 2, iy + 100);
+    ctx.fillText(side === 0 ? 'F punch · G kick · H special · R throw · T dash · S block' : g.mode === 'ai' ? 'AI picks based on difficulty' : 'J K L · U throw · I dash · ↓ block · ↑ jump', p.x + p.w / 2, iy + 100);
   }
 
   function drawMenu(t: number) {
@@ -1042,10 +1042,10 @@ export function mount(host: HTMLElement, standalone = false) {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, '⚔ VÕ ĐÀI', W / 2, 68, { size: 54, weight: 900, color: '#ffffff', glow: '#ffb347', blur: 26, align: 'center' });
+    glowText(ctx, '⚔ FIGHT ARENA', W / 2, 68, { size: 54, weight: 900, color: '#ffffff', glow: '#ffb347', blur: 26, align: 'center' });
     ctx.fillStyle = '#ffe0c0';
     ctx.font = '600 15.5px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('14 võ sĩ 2D · đấm, đá, ném, lao, tuyệt chiêu bậc 2, kết liễu · thắng 2 hiệp', W / 2, 100);
+    ctx.fillText('14 2D fighters · punch, kick, throw, dash, tier-2 special, finisher · win 2 rounds', W / 2, 100);
 
     drawPanel(0, g.pickA);
     drawPanel(1, g.pickB);
@@ -1061,20 +1061,20 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
     ctx.fillStyle = '#c9d2ff';
     ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(g.mode === 'ai' ? `MÁY: ${diffDef(g.difficulty).label}` : '2 NGƯỜI CHƠI', W / 2, 352);
+    ctx.fillText(g.mode === 'ai' ? `CPU: ${diffDef(g.difficulty).label}` : '2 PLAYERS', W / 2, 352);
     ctx.fillStyle = '#8f9bd4';
     ctx.font = '600 12px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Bấm vào chân dung', W / 2, 376);
-    ctx.fillText('để chọn võ sĩ', W / 2, 394);
+    ctx.fillText('Click a portrait', W / 2, 376);
+    ctx.fillText('to pick a fighter', W / 2, 394);
     ctx.fillStyle = '#ffd166';
     ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best)} · Tổng thắng máy: ${g.wins}`, W / 2, 440);
+    ctx.fillText(`🏆 Best: ${fmt(g.best)} · Total AI wins: ${g.wins}`, W / 2, 440);
 
     // Sân đấu (chọn nền + nhiệt độ màu)
     ctx.textAlign = 'center';
     ctx.fillStyle = '#c9d2ff';
     ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('CHỌN SÂN ĐẤU', W / 2, 458);
+    ctx.fillText('CHOOSE ARENA', W / 2, 458);
     ARENAS.forEach((a, i) => {
       const r = arenaBtn(i);
       const active = g.arena === a.id;
@@ -1082,14 +1082,14 @@ export function mount(host: HTMLElement, standalone = false) {
     });
 
     // Chế độ
-    drawButton(ctx, modeAiBtn, '🤖 Đấu với máy', { active: g.mode === 'ai', hover: inRect(modeAiBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#1f5a9c', '#2f9ae8'] });
-    drawButton(ctx, modePvpBtn, '👥 2 người chơi', { active: g.mode === 'pvp', hover: inRect(modePvpBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#8a2b4a', '#e84a7a'] });
+    drawButton(ctx, modeAiBtn, '🤖 Play vs AI', { active: g.mode === 'ai', hover: inRect(modeAiBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#1f5a9c', '#2f9ae8'] });
+    drawButton(ctx, modePvpBtn, '👥 2 players', { active: g.mode === 'pvp', hover: inRect(modePvpBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#8a2b4a', '#e84a7a'] });
 
     // Mức khó
     ctx.textAlign = 'left';
     ctx.fillStyle = '#c9d2ff';
     ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('MỨC KHÓ CỦA MÁY', 56, 612);
+    ctx.fillText('CPU DIFFICULTY', 56, 612);
     DIFFICULTIES.forEach((d, i) => {
       const active = g.difficulty === d.id;
       const cols: [string, string] = d.id === 'easy' ? ['#1f7a52', '#2fae74'] : d.id === 'normal' ? ['#2b3a8a', '#4a63e8'] : d.id === 'hard' ? ['#8a2b4a', '#e04a6a'] : ['#3a1a6a', '#8a3ae0'];
@@ -1097,12 +1097,12 @@ export function mount(host: HTMLElement, standalone = false) {
     });
 
     // Bắt đầu
-    drawButton(ctx, startBtn, '⚔  VÀO ĐẤU', { active: true, hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 27, color: ['#b8481f', '#ff9a3c'] });
+    drawButton(ctx, startBtn, '⚔  FIGHT', { active: true, hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 27, color: ['#b8481f', '#ff9a3c'] });
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(220,230,255,.55)';
     ctx.font = '600 12px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Enter: vào đấu · Phím 1–4: chọn mức khó', 1067, 668);
-    ctx.fillText(coarse ? 'Cảm ứng: nút đánh/ném/lao/chiêu ở góc phải, di chuyển góc trái' : 'P1: A/D · W · S · F G H · R ném · T lao   —   P2: ←/→ · ↑ · ↓ · J K L · U ném · I lao', W / 2, 700);
+    ctx.fillText('Enter: start fight · Keys 1–4: pick difficulty', 1067, 668);
+    ctx.fillText(coarse ? 'Touch: attack/throw/dash/special buttons at right, movement at left' : 'P1: A/D · W · S · F G H · R throw · T dash   —   P2: ←/→ · ↑ · ↓ · J K L · U throw · I dash', W / 2, 700);
     ctx.restore();
   }
 
@@ -1170,7 +1170,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillStyle = fin ? '#ff8a8a' : lv2 ? '#9fe8ff' : '#ffe27a';
         ctx.font = '800 11px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.textAlign = align === 'left' ? 'left' : 'right';
-        const label = fin ? '☠ KẾT LIỄU SẴN SÀNG!' : lv2 ? '✦✦ TUYỆT CHIÊU BẬC 2!' : '✦ SẴN SÀNG TUYỆT CHIÊU!';
+        const label = fin ? '☠ FINISHER READY!' : lv2 ? '✦✦ TIER-2 SPECIAL!' : '✦ SPECIAL READY!';
         ctx.fillText(label, align === 'left' ? x + 4 : x + w - 4, ey + eh + 14);
       }
       // 2 chấm thắng hiệp
@@ -1226,7 +1226,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(String(Math.ceil(s.timer)), cx, cy + 11);
     ctx.fillStyle = '#9fb4e8';
     ctx.font = '700 11px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`HIỆP ${s.round}`, cx, cy + 56);
+    ctx.fillText(`ROUND ${s.round}`, cx, cy + 56);
 
     // Combo
     for (const idx of [0, 1] as const) {
@@ -1269,11 +1269,11 @@ export function mount(host: HTMLElement, standalone = false) {
     b(touchBtn.left, '◀', '', g.pad.left);
     b(touchBtn.right, '▶', '', g.pad.right);
     b(touchBtn.jump, '▲', '', g.pad.jump);
-    b(touchBtn.block, '🛡', 'ĐỠ', g.pad.block);
-    b(touchBtn.punch, '👊', 'ĐẤM', g.pad.punch);
-    b(touchBtn.kick, '🦵', 'ĐÁ', g.pad.kick);
-    b(touchBtn.special, '✦', 'CHIÊU', g.pad.special);
-    b(touchBtn.throw, '🤼', 'NÉM', g.pad.throw);
+    b(touchBtn.block, '🛡', 'BLOCK', g.pad.block);
+    b(touchBtn.punch, '👊', 'PUNCH', g.pad.punch);
+    b(touchBtn.kick, '🦵', 'KICK', g.pad.kick);
+    b(touchBtn.special, '✦', 'SPECIAL', g.pad.special);
+    b(touchBtn.throw, '🤼', 'THROW', g.pad.throw);
     b(touchBtn.dash, '💨', 'LAO', g.pad.dash);
   }
 
@@ -1386,8 +1386,8 @@ export function mount(host: HTMLElement, standalone = false) {
     const win = s.winner;
     const winF = win === 0 || win === 1 ? s.fighters[win] : s.fighters[0];
     const title = g.mode === 'ai'
-      ? (win === 0 ? '🏆 CHIẾN THẮNG!' : '💀 THẤT BẠI!')
-      : `🏆 NGƯỜI CHƠI ${win === 0 ? 1 : 2} THẮNG!`;
+      ? (win === 0 ? '🏆 VICTORY!' : '💀 DEFEAT!')
+      : `🏆 PLAYER ${win === 0 ? 1 : 2} WINS!`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     glowText(ctx, title, W / 2, 232, { size: 52, weight: 900, color: '#ffffff', glow: win === 0 || g.mode === 'pvp' ? '#ffb347' : '#ff5a6a', blur: 26, align: 'center' });
@@ -1412,19 +1412,19 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#c9d2ff';
     ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
     const sub = g.mode === 'ai'
-      ? (win === 0 ? `Bạn hạ gục máy mức ${diffDef(s.difficulty).label} · ${s.fighters[0].wins}–${s.fighters[1].wins}` : `Máy mức ${diffDef(s.difficulty).label} thắng · ${s.fighters[0].wins}–${s.fighters[1].wins}`)
-      : `Tỉ số hiệp: ${s.fighters[0].wins}–${s.fighters[1].wins}`;
+      ? (win === 0 ? `You defeated the AI at level ${diffDef(s.difficulty).label} · ${s.fighters[0].wins}–${s.fighters[1].wins}` : `AI level ${diffDef(s.difficulty).label} wins · ${s.fighters[0].wins}–${s.fighters[1].wins}`)
+      : `Round score: ${s.fighters[0].wins}–${s.fighters[1].wins}`;
     ctx.fillText(sub, W / 2, 484);
     if (g.mode === 'ai' && win === 0) {
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
       ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(g.newBest ? `🏆 Kỷ lục mới: ${fmt(g.score)} điểm!` : `Điểm: ${fmt(g.score)} · Kỷ lục: ${fmt(g.best)}`, W / 2, 506);
+      ctx.fillText(g.newBest ? `🏆 New best: ${fmt(g.score)} points!` : `Score: ${fmt(g.score)} · Best: ${fmt(g.best)}`, W / 2, 506);
     }
-    drawButton(ctx, againBtn, '🔄  Đánh lại', { active: true, hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#b8481f', '#ff9a3c'] });
-    drawButton(ctx, menuBtn, '🏠  Đổi võ sĩ', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#2b3a8a', '#4a63e8'] });
+    drawButton(ctx, againBtn, '🔄  Rematch', { active: true, hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#b8481f', '#ff9a3c'] });
+    drawButton(ctx, menuBtn, '🏠  Change fighter', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#2b3a8a', '#4a63e8'] });
     ctx.fillStyle = 'rgba(220,230,255,.55)';
     ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Enter / R: đánh lại · Esc: về menu', W / 2, 610);
+    ctx.fillText('Enter / R: rematch · Esc: main menu', W / 2, 610);
     ctx.restore();
   }
 
@@ -1434,13 +1434,13 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a';
     ctx.font = '900 38px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Đang gọi võ sĩ lên đài…', W / 2, 340);
+    ctx.fillText('Calling fighters to the ring…', W / 2, 340);
     ctx.fillStyle = '#9fb4e8';
     ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
     ctx.fillText(`${FIGHTERS.find((f) => f.id === g.pickA)?.name}  vs  ${FIGHTERS.find((f) => f.id === g.pickB)?.name}`, W / 2, 378);
     ctx.fillStyle = '#9fe8ff';
     ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Sân đấu: ${arenaDef(g.arena).name} (${arenaDef(g.arena).temp})`, W / 2, 402);
+    ctx.fillText(`Arena: ${arenaDef(g.arena).name} (${arenaDef(g.arena).temp})`, W / 2, 402);
     const k = (Math.sin(t * 4) + 1) / 2;
     ctx.fillStyle = 'rgba(255,255,255,.15)';
     ctx.fillRect(W / 2 - 150, 416, 300, 8);
@@ -1495,7 +1495,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const a = sheetOf(g.pickA), b = sheetOf(g.pickB);
       if ((a && b) || g.loadT > 8) {
         g.phase = 'play';
-        banner('HIỆP 1', 'Đánh tới 2 hiệp thắng', '#ffe27a', 1.5);
+        banner('ROUND 1', 'First to 2 round wins', '#ffe27a', 1.5);
       }
       if (st.pressed.has('Escape')) toMenu();
       drawLoading(t);

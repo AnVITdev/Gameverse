@@ -36,14 +36,14 @@ const kitUrl = (kit, name) =>
   encodeURI('assets/extra/kits-cc0/' + KIT_DIR[kit] + '/Models/GLB format/' + name + '.glb');
 
 const CHARS = [
-  ['blocky_01_hero', 'Dũng Sĩ', '⚔️'],
-  ['blocky_03_knight', 'Hiệp Sĩ', '🛡️'],
-  ['blocky_05_wizard', 'Pháp Sư', '🧙'],
-  ['blocky_06_pirate', 'Hải Tặc', '🏴‍☠️'],
-  ['blocky_07_astronaut', 'Phi Hành Gia', '🚀'],
-  ['blocky_08_robot', 'Người Máy', '🤖'],
+  ['blocky_01_hero', 'Warrior', '⚔️'],
+  ['blocky_03_knight', 'Knight', '🛡️'],
+  ['blocky_05_wizard', 'Mage', '🧙'],
+  ['blocky_06_pirate', 'Pirate', '🏴‍☠️'],
+  ['blocky_07_astronaut', 'Astronaut', '🚀'],
+  ['blocky_08_robot', 'Robot', '🤖'],
   ['blocky_09_zombie', 'Zombie', '🧟'],
-  ['blocky_19_princess', 'Công Chúa', '👑'],
+  ['blocky_19_princess', 'Princess', '👑'],
 ];
 
 // [kit, model, x, z, rotY, scale, collide]
@@ -103,28 +103,28 @@ const PARKED = [
 // ---------------------------------------------------------------------------
 const MISSIONS = [
   {
-    title: 'Giao hàng', reward: 300, time: 85,
-    goal: 'Lái xe tới điểm nhận hàng (vòng cam), rồi giao tới điểm hẹn.',
+    title: 'Delivery', reward: 300, time: 85,
+    goal: 'Drive to the pickup point (orange ring), then deliver to the drop-off.',
     steps: [
-      { text: 'Lái xe tới điểm nhận hàng', pos: [-36, 36], r: 9, done: 'Đã nhận hàng' },
-      { text: 'Lái xe giao hàng tới điểm hẹn', pos: [36, 36], r: 9, done: 'Đã giao hàng' },
+      { text: 'Drive to the pickup point', pos: [-36, 36], r: 9, done: 'Cargo picked up' },
+      { text: 'Drive the delivery to the drop-off', pos: [36, 36], r: 9, done: 'Delivered' },
     ],
   },
   {
-    title: 'Đón khách', reward: 400, time: 95, npc: true,
-    goal: 'Đón vị khách ở vỉa hè rồi đưa tới điểm hẹn.',
+    title: 'Pick up a passenger', reward: 400, time: 95, npc: true,
+    goal: 'Pick up the passenger on the sidewalk, then take them to the drop-off.',
     steps: [
-      { text: 'Đón khách đang đứng ở vỉa hè', pos: [2.4, 40.6], r: 10, done: 'Khách đã lên xe' },
-      { text: 'Đưa khách tới điểm hẹn', pos: [-36, -36], r: 9, done: 'Đã đưa khách tới nơi' },
+      { text: 'Pick up the passenger on the sidewalk', pos: [2.4, 40.6], r: 10, done: 'Passenger on board' },
+      { text: 'Take the passenger to the drop-off', pos: [-36, -36], r: 9, done: 'Passenger dropped off' },
     ],
   },
   {
-    title: 'Truy đuổi', reward: 500, time: 95, chase: true, hold: 3.5, radius: 11,
-    goal: 'Bám theo xe taxi đỏ, giữ khoảng cách dưới 11 m trong 3.5 giây.',
+    title: 'Chase', reward: 500, time: 95, chase: true, hold: 3.5, radius: 11,
+    goal: 'Follow the red taxi and stay within 11 m for 3.5 seconds.',
   },
   {
-    title: 'Đua trạm', reward: 600, time: 95,
-    goal: 'Lái xe qua đủ 4 vòng cam theo thứ tự trên bản đồ.',
+    title: 'Checkpoint race', reward: 600, time: 95,
+    goal: 'Drive through all 4 orange rings in map order.',
     cps: [[0, -36], [36, 0], [0, 36], [-36, 0]], r: 9,
   },
 ];
@@ -623,14 +623,13 @@ function toggleCar() {
     if (Math.hypot(player.x - car.x, player.z - car.z) < 5.5) {
       player.mode = 'car';
       if (player.char) player.char.root.visible = false;
-      toast('Đã lên xe — W/S ga & phanh, A/D lái, E xuống xe', 2);
+      toast('In the car — W/S gas & brake, A/D steer, E exit', 2);
     } else {
-      toast('Lại gần xe (trong 5 m) rồi bấm E', 1.4);
+      toast('Move near the car (within 5 m) then press E', 1.4);
     }
   } else {
-    const side = car.yaw + Math.PI / 2;
-    player.x = clamp(car.x + Math.cos(side) * 2.2, -BOUND, BOUND);
-    player.z = clamp(car.z - Math.sin(side) * 2.2, -BOUND, BOUND);
+    player.x = clamp(car.x + Math.cos(car.yaw) * 2.2, -BOUND, BOUND);
+    player.z = clamp(car.z - Math.sin(car.yaw) * 2.2, -BOUND, BOUND);
     const p = { x: player.x, z: player.z };
     resolveCircle(p, 0.5, staticBoxes);
     player.x = p.x; player.z = p.z;
@@ -638,7 +637,7 @@ function toggleCar() {
     player.yaw = car.yaw;
     car.speed *= 0.4;
     if (player.char) player.char.root.visible = true;
-    toast('Đã xuống xe', 1);
+    toast('Exited the car', 1);
   }
 }
 
@@ -657,7 +656,7 @@ function resetToRoad() {
   } else if (player.char) {
     player.char.root.position.set(player.x, BASE_Y, player.z);
   }
-  toast('Đã đưa về đường gần nhất', 1.2);
+  toast('Returned to the nearest road', 1.2);
 }
 
 function punch() {
@@ -856,14 +855,14 @@ function startMission(i) {
     suspect.visible = false;
     if (suspect.g) suspect.g.visible = false;
   }
-  toast('Nhiệm vụ ' + (i + 1) + '/' + MISSIONS.length + ': ' + m.title, 2.2);
+  toast('Mission ' + (i + 1) + '/' + MISSIONS.length + ': ' + m.title, 2.2);
   updateHud(true);
 }
 
 function completeMission() {
   const m = MISSIONS[game.missionIdx];
   game.money += m.reward;
-  toast('✅ Hoàn thành "' + m.title + '"! +$' + m.reward, 1.8);
+  toast('✅ Completed “' + m.title + '"! +$' + m.reward, 1.8);
   game.nextT = 1.6;
 }
 
@@ -871,18 +870,18 @@ function failMission() {
   if (game.phase !== 'play') return;
   game.phase = 'end';
   const m = MISSIONS[game.missionIdx];
-  $('endTitle').textContent = '⏰ Hết giờ!';
-  $('endText').textContent = 'Nhiệm vụ "' + m.title + '" chưa kịp xong. Bạn đang có $' + game.money + '.';
-  $('btnRetry').textContent = 'Làm lại nhiệm vụ';
+  $('endTitle').textContent = '⏰ Time up!';
+  $('endText').textContent = 'Mission “' + m.title + '” was not finished in time. You have $' + game.money + '.';
+  $('btnRetry').textContent = 'Retry mission';
   $('btnAgain').classList.remove('hidden');
   $('endOv').classList.remove('hidden');
 }
 
 function winGame() {
   game.phase = 'end';
-  $('endTitle').textContent = '🏆 Hoàn thành cả 4 nhiệm vụ!';
-  $('endText').textContent = 'Bạn kiếm được $' + game.money + ' trong Phố 3D 360°. Chơi lại để thử nhân vật khác nhé!';
-  $('btnRetry').textContent = 'Chơi lại từ đầu';
+  $('endTitle').textContent = '🏆 All 4 missions complete!';
+  $('endText').textContent = 'You earned $' + game.money + ' in Neon City 3D 360°. Play again to try another character!';
+  $('btnRetry').textContent = 'Play again from the start';
   $('btnAgain').classList.add('hidden');
   $('endOv').classList.remove('hidden');
 }
@@ -905,7 +904,7 @@ function updateMission(dt) {
     if (cp && player.mode === 'car' && Math.hypot(car.x - cp[0], car.z - cp[1]) < m.r) {
       game.cp++;
       if (game.cp >= m.cps.length) completeMission();
-      else toast('Qua trạm ' + game.cp + '/' + m.cps.length + '!', 1);
+      else toast('Checkpoint ' + game.cp + '/' + m.cps.length + '!', 1);
     }
     return;
   }
@@ -921,7 +920,7 @@ function updateMission(dt) {
     game.step++;
     if (m.npc && npcs.passenger) npcs.passenger.root.visible = false;
     if (game.step >= m.steps.length) { completeMission(); return; }
-    toast('✅ ' + st.done + ' — tiếp tục!', 1.6);
+    toast('✅ ' + st.done + ' — keep going!', 1.6);
   }
 }
 
@@ -964,24 +963,24 @@ function toast(msg, dur = 1.8) {
 function updateHud(force = false) {
   const m = MISSIONS[game.missionIdx];
   if (!m) return;
-  let title = 'Nhiệm vụ ' + (game.missionIdx + 1) + '/4 · ' + m.title;
+  let title = 'Mission ' + (game.missionIdx + 1) + '/4 · ' + m.title;
   let obj = '', sub = '';
   if (game.nextT > 0) {
-    obj = '✅ Hoàn thành! +$' + m.reward;
-    sub = 'Chuẩn bị sang nhiệm vụ tiếp theo…';
+    obj = '✅ Complete! +$' + m.reward;
+    sub = 'Get ready for the next mission…';
   } else if (m.chase) {
-    obj = 'Bám theo taxi đỏ: ' + Math.max(0, m.hold - game.chaseT).toFixed(1) + 's / ' + m.hold + 's';
-    sub = 'Giữ xe trong phạm vi 11 m quanh taxi (vòng cam)';
+    obj = 'Follow the red taxi: ' + Math.max(0, m.hold - game.chaseT).toFixed(1) + 's / ' + m.hold + 's';
+    sub = 'Keep the car within 11 m of the taxi (orange ring)';
   } else if (m.cps) {
-    obj = 'Đua qua trạm ' + Math.min(game.cp + 1, m.cps.length) + '/' + m.cps.length;
-    sub = 'Lái xe qua vòng cam theo thứ tự trên bản đồ';
+    obj = 'Race through checkpoint ' + Math.min(game.cp + 1, m.cps.length) + '/' + m.cps.length;
+    sub = 'Drive through the orange rings in map order';
   } else {
     const st = m.steps[Math.min(game.step, m.steps.length - 1)];
-    obj = 'Bước ' + (game.step + 1) + '/' + m.steps.length + ': ' + st.text;
+    obj = 'Step ' + (game.step + 1) + '/' + m.steps.length + ': ' + st.text;
     sub = m.goal;
   }
-  if (player.mode === 'foot' && !m.chase) sub = 'Bạn đang đi bộ — lại gần xe rồi bấm E để lên xe';
-  else if (player.mode === 'foot' && m.chase) sub = 'Cần ngồi trong xe để đuổi theo (bấm E khi đứng gần xe)';
+  if (player.mode === 'foot' && !m.chase) sub = 'You are on foot — walk to the car and press E to get in';
+  else if (player.mode === 'foot' && m.chase) sub = 'You must be in the car to chase (press E near the car)';
   $('mName').textContent = title;
   $('mObj').textContent = obj;
   $('mSub').textContent = sub;
@@ -1004,7 +1003,7 @@ function updateHud(force = false) {
     const ang = Math.atan2(dotR, dotF) * 180 / Math.PI;
     arrow.style.display = 'flex';
     $('arrowIcon').style.transform = 'rotate(' + ang.toFixed(0) + 'deg)';
-    $('arrowTxt').textContent = 'Mục tiêu còn ' + Math.round(dist) + ' m';
+    $('arrowTxt').textContent = 'Time left ' + Math.round(dist) + ' m';
   } else {
     arrow.style.display = 'none';
   }
@@ -1058,7 +1057,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'e' && !e.repeat) toggleCar();
   if (k === 'r' && !e.repeat) resetToRoad();
   if (k === 'f' && !e.repeat) punch();
-  if (k === 'c' && !e.repeat) { game.autoOrbit = !game.autoOrbit; toast(game.autoOrbit ? 'Camera xoay 360°: BẬT' : 'Camera xoay 360°: TẮT', 1.2); }
+  if (k === 'c' && !e.repeat) { game.autoOrbit = !game.autoOrbit; toast(game.autoOrbit ? '360° rotating camera: ON' : '360° rotating camera: OFF', 1.2); }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => keys.clear());
@@ -1104,7 +1103,7 @@ $('btnHelp').addEventListener('click', openHelp);
 $('btnHelpClose').addEventListener('click', closeHelp);
 $('btnPause').addEventListener('click', togglePause);
 $('btnResume').addEventListener('click', togglePause);
-$('btnPauseHelp').addEventListener('click', () => { $('pauseOv').classList.add('hidden'); openHelp(); });
+$('btnPauseHelp').addEventListener('click', () => { $('pauseOv').classList.add('hidden'); game.phase = 'play'; openHelp(); });
 $('btnRestart').addEventListener('click', () => { $('pauseOv').classList.add('hidden'); game.phase = 'play'; resetGame(); });
 $('btnPauseBack').addEventListener('click', () => { location.href = './index.html'; });
 
@@ -1127,7 +1126,7 @@ function renderChars() {
   }
 }
 
-function resetGame() {
+function resetGame(startIdx = 0) {
   game.money = 0;
   player.mode = 'foot'; player.x = 0; player.z = 3; player.yaw = 0; player.punchT = 0;
   if (player.char) {
@@ -1139,7 +1138,7 @@ function resetGame() {
   if (car.g) { car.g.position.set(car.x, BASE_Y, car.z); car.g.rotation.y = car.yaw; }
   camYaw = Math.PI; camPitch = 0.10; camDist = 6.0;
   $('endOv').classList.add('hidden');
-  startMission(0);
+  startMission(startIdx);
 }
 
 async function startGame() {
@@ -1149,7 +1148,7 @@ async function startGame() {
   const msg = $('loadMsg');
   try {
     if (player.charId !== game.charPick) {
-      msg.textContent = 'Đang tải nhân vật…';
+      msg.textContent = 'Loading character…';
       await setPlayerCharacter(game.charPick);
     }
     resetGame();
@@ -1160,7 +1159,7 @@ async function startGame() {
   } catch (err) {
     console.error(err);
     game.error = String((err && err.message) || err);
-    msg.textContent = 'Lỗi tải nhân vật: ' + game.error;
+    msg.textContent = 'Character load error: ' + game.error;
     game.phase = 'menu';
   }
 }
@@ -1178,18 +1177,26 @@ function tick() {
 
 renderChars();
 $('btnStart').addEventListener('click', startGame);
+const retryFromEnd = () => {
+  if (!game.worldReady || player.loading) return;
+  const retryMission = $('endTitle').textContent.includes('Time up') ? game.missionIdx : 0;
+  game.phase = 'play';
+  resetGame(retryMission);
+};
+$('btnRetry').addEventListener('click', retryFromEnd);
+$('btnAgain').addEventListener('click', retryFromEnd);
 
 (async function boot() {
   try {
     tick();
     const msg = $('loadMsg');
-    msg.textContent = 'Đang tải thành phố…';
+    msg.textContent = 'Loading city…';
     await buildWorld();
-    msg.textContent = 'Đang tải nhân vật và xe…';
+    msg.textContent = 'Loading character and car…';
     await setPlayerCharacter(game.charPick);
     game.worldReady = true;
     await Promise.all([loadNpcs(), loadAnimals().then((m) => { animalMixers = m; }), loadNature()]);
-    msg.textContent = 'Sẵn sàng! Chọn nhân vật rồi bấm Bắt đầu.';
+    msg.textContent = 'Ready! Pick a character then press Start.';
     $('btnStart').disabled = false;
 
     window.__gta = {
@@ -1232,6 +1239,6 @@ $('btnStart').addEventListener('click', startGame);
   } catch (err) {
     console.error(err);
     game.error = String((err && err.message) || err);
-    $('loadMsg').textContent = 'Lỗi tải: ' + game.error;
+    $('loadMsg').textContent = 'Load error: ' + game.error;
   }
 })();

@@ -60,9 +60,9 @@ export function mount(host: HTMLElement, standalone = false) {
   const menuHelp: Rect = { x: W / 2 - 120, y: 494, w: 240, h: 44 };
   const levelBtns: Rect[] = Array.from({ length: LEVEL_COUNT }, (_, i) => ({ x: W / 2 - (LEVEL_COUNT * 98) / 2 + i * 98 + 9, y: 326, w: 82, h: 58 }));
   const toggleBtns: { r: Rect; key: keyof Settings; label: string }[] = [
-    { r: { x: W / 2 - 330, y: 566, w: 300, h: 46 }, key: 'sound', label: '🔊 Âm thanh' },
-    { r: { x: W / 2 + 30, y: 566, w: 300, h: 46 }, key: 'particles', label: '✨ Hạt hiệu ứng' },
-    { r: { x: W / 2 - 330, y: 620, w: 300, h: 46 }, key: 'shake', label: '🎬 Rung màn hình' },
+    { r: { x: W / 2 - 330, y: 566, w: 300, h: 46 }, key: 'sound', label: '🔊 Sound' },
+    { r: { x: W / 2 + 30, y: 566, w: 300, h: 46 }, key: 'particles', label: '✨ Visual particles' },
+    { r: { x: W / 2 - 330, y: 620, w: 300, h: 46 }, key: 'shake', label: '🎬 Screen shake' },
     { r: { x: W / 2 + 30, y: 620, w: 300, h: 46 }, key: 'haptic', label: '📳 Rung tay' },
   ];
   const helpBack: Rect = { x: W / 2 - 130, y: 600, w: 260, h: 52 };
@@ -88,7 +88,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.newBest = false;
     g.floats = [];
     parts.ps = [];
-    toast(`Màn ${g.level}: ${LEVEL_NAMES[g.level - 1]} — hạ hết lợn!`, 2);
+    toast(`Level ${g.level}: ${LEVEL_NAMES[g.level - 1]} — defeat all pigs!`, 2);
     g.phase = 'play';
     sfx.unlock();
     play(() => sfx.tone(440, 0.09, 'triangle', 0.14));
@@ -623,10 +623,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffe27a';
     ctx.font = '900 24px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Điểm: ${s.score}`, 30, 46);
+    ctx.fillText(`Score: ${s.score}`, 30, 46);
     ctx.fillStyle = '#cfe4ff';
     ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Màn ${g.level}: ${LEVEL_NAMES[g.level - 1]} · Lợn: ${alivePigs(s)}`, 30, 70);
+    ctx.fillText(`Level ${g.level}: ${LEVEL_NAMES[g.level - 1]} · Pigs: ${alivePigs(s)}`, 30, 70);
     // stones dots
     for (let i = 0; i < s.maxShots; i++) {
       const used = i < s.shots;
@@ -663,7 +663,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
       ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText('👆 Kéo viên đá về phía sau rồi thả để bắn · hoặc ←/→ góc, ↑/↓ lực, Space bắn', W / 2, H - 26);
+      ctx.fillText('👆 Drag the stone back then release to fire · or ←/→ angle, ↑/↓ power, Space fire', W / 2, H - 26);
       ctx.restore();
     }
   }
@@ -674,14 +674,14 @@ export function mount(host: HTMLElement, standalone = false) {
     // decorative pig + stone
     drawPig(985, 470 + Math.sin(t * 2) * 4, 28, 2, 2);
     drawStone(250, 470 + Math.sin(t * 2 + 1) * 4, 18);
-    glowText(ctx, 'PHÁO ĐÁ', W / 2, 180, { size: 74, color: '#ffe27a' });
+    glowText(ctx, 'STONE SLING', W / 2, 180, { size: 74, color: '#ffe27a' });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#cfe4ff';
     ctx.font = '600 20px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Kéo viên đá trên ná, ngắm và thả để phá thùng gỗ, hạ hết lợn trong số đá cho phép.', W / 2, 240);
+    ctx.fillText('Pull the stone on the sling, aim and release to break wooden crates and defeat all pigs with the stones allowed.', W / 2, 240);
     ctx.fillStyle = '#ffe9a8';
     ctx.font = '800 19px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`🏆 Kỷ lục: ${g.best}  ·  Tổng sao: ${Object.values(g.stars).reduce((a, b) => a + b, 0)}/${LEVEL_COUNT * 3}`, W / 2, 276);
+    ctx.fillText(`🏆 Best: ${g.best}  ·  Total stars: ${Object.values(g.stars).reduce((a, b) => a + b, 0)}/${LEVEL_COUNT * 3}`, W / 2, 276);
 
     // level chips
     for (let i = 0; i < LEVEL_COUNT; i++) {
@@ -692,27 +692,27 @@ export function mount(host: HTMLElement, standalone = false) {
       if (!locked) drawStars(r.x + r.w / 2, r.y + r.h + 16, g.stars[i + 1] ?? 0, 11);
     }
 
-    drawButton(ctx, menuPlay, '▶ Chơi ngay', { active: true });
-    drawButton(ctx, menuHelp, '❓ Hướng dẫn & Cài đặt', {});
+    drawButton(ctx, menuPlay, '▶ Play now', { active: true });
+    drawButton(ctx, menuHelp, '❓ Help & Settings', {});
     for (const b of toggleBtns) {
-      drawButton(ctx, b.r, `${b.label}: ${settings[b.key] ? 'Bật' : 'Tắt'}`, { color: settings[b.key] ? ['#1f6e58', '#155244'] : ['#3a2430', '#5a2a3a'], size: 18 });
+      drawButton(ctx, b.r, `${b.label}: ${settings[b.key] ? 'On' : 'Off'}`, { color: settings[b.key] ? ['#1f6e58', '#155244'] : ['#3a2430', '#5a2a3a'], size: 18 });
     }
     ctx.fillStyle = 'rgba(200,215,255,.7)';
     ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Phím: ←/→ chỉnh góc · ↑/↓ chỉnh lực · Space bắn · M tắt tiếng', W / 2, 696);
+    ctx.fillText('Keys: ←/→ angle · ↑/↓ power · Space fire · M mute', W / 2, 696);
   }
 
   function drawHelp() {
     ctx.fillStyle = 'rgba(4,8,20,.74)';
     ctx.fillRect(0, 0, W, H);
-    glowText(ctx, 'HƯỚNG DẪN', W / 2, 96, { size: 46, color: '#ffe27a' });
+    glowText(ctx, 'HELP', W / 2, 96, { size: 46, color: '#ffe27a' });
     const lines = [
-      '1. Giữ chuột / ngón tay trên sân rồi kéo về phía sau ná — đường chấm cho biết hướng đá bay.',
-      '2. Thả tay để bắn. Kéo càng xa, lực bắn càng mạnh (vòng lực quanh ná).',
-      '3. Bàn phím: ←/→ chỉnh góc · ↑/↓ chỉnh lực · Space bắn · Esc quay lại menu.',
-      '4. Phá thùng gỗ (+100 điểm), hạ lợn (+1000 điểm). Hạ hết lợn trước khi hết đá để thắng.',
-      '5. Càng tiết kiệm đá càng nhiều sao ⭐ — thắng màn để mở màn khó hơn.',
-      '6. Lợn nhiều máu hiện thanh máu phía trên; đá cũng nảy trên mặt đất nên có thể bắn nhiều lần.',
+      '1. Hold mouse / finger on the field and drag back from the sling — the dotted line shows the shot direction.',
+      '2. Release to fire. The farther you pull, the stronger the shot (power ring around the sling).',
+      '3. Keyboard: ←/→ angle · ↑/↓ power · Space fire · Esc back to menu.',
+      '4. Break crates (+100 points), defeat pigs (+1000 points). Defeat all pigs before you run out of stones to win.',
+      '5. Fewer stones used means more stars ⭐ — win a stage to unlock a harder one.',
+      '6. Tough pigs show a health bar above; stones bounce on the ground, so they can hit several times.',
     ];
     ctx.textAlign = 'left';
     ctx.font = '600 18px "Be Vietnam Pro", system-ui, sans-serif';
@@ -720,35 +720,35 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#dbe6ff';
       ctx.fillText(ln, 150, 178 + i * 44);
     });
-    drawButton(ctx, helpBack, g.helpReturn === 'play' ? '▶ Bắt đầu chơi' : '← Về menu', { active: true });
+    drawButton(ctx, helpBack, g.helpReturn === 'play' ? '▶ Start playing' : '← Back to menu', { active: true });
   }
 
   function drawOver(t: number) {
     const win = g.s.phase === 'win';
     ctx.fillStyle = 'rgba(4,8,20,.68)';
     ctx.fillRect(0, 0, W, H);
-    glowText(ctx, win ? 'HOÀN THÀNH MÀN!' : 'HẾT ĐÁ!', W / 2, 190, { size: 60, color: win ? '#7dffb2' : '#ff9a9a' });
+    glowText(ctx, win ? 'LEVEL COMPLETE!' : 'OUT OF STONES!', W / 2, 190, { size: 60, color: win ? '#7dffb2' : '#ff9a9a' });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8ecff';
     ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Điểm: ${g.s.score}${g.newBest ? '  🏆 KỶ LỤC MỚI!' : ''}`, W / 2, 262);
+    ctx.fillText(`Score: ${g.s.score}${g.newBest ? '  🏆 KỶ LỤC MỚI!' : ''}`, W / 2, 262);
     if (win) {
       drawStars(W / 2, 316, g.stars[g.level] ?? 0, 30);
       ctx.fillStyle = '#cfe4ff';
       ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(`Dùng ${g.s.shots}/${g.s.maxShots} viên đá · Thưởng đá dư +${(g.s.maxShots - g.s.shots) * 500}`, W / 2, 372);
-      ctx.fillText(`Màn ${g.level}: ${LEVEL_NAMES[g.level - 1]}`, W / 2, 404);
+      ctx.fillText(`Use ${g.s.shots}/${g.s.maxShots} stones · Spare stone bonus +${(g.s.maxShots - g.s.shots) * 500}`, W / 2, 372);
+      ctx.fillText(`Level ${g.level}: ${LEVEL_NAMES[g.level - 1]}`, W / 2, 404);
     } else {
       ctx.fillStyle = '#cfe4ff';
       ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(`Còn ${alivePigs(g.s)} lợn. Thử ngắm lại góc bắn hoặc kéo mạnh hơn nhé!`, W / 2, 330);
+      ctx.fillText(`Left: ${alivePigs(g.s)} pigs. Try a new angle or pull harder!`, W / 2, 330);
     }
     if (win && g.s.level < LEVEL_COUNT) {
-      drawButton(ctx, overAgain, '↻ Chơi lại', {});
-      drawButton(ctx, overNext, '▶ Màn tiếp theo', { active: true });
+      drawButton(ctx, overAgain, '↻ Play again', {});
+      drawButton(ctx, overNext, '▶ Next stage', { active: true });
     } else {
       const r: Rect = { x: W / 2 - 150, y: 566, w: 300, h: 58 };
-      drawButton(ctx, r, '↻ Chơi lại', { active: true });
+      drawButton(ctx, r, '↻ Play again', { active: true });
     }
     drawButton(ctx, overMenu, '← Menu', {});
     if (Math.random() < 0.06 && win) parts.burst(200 + Math.random() * 880, 120 + Math.random() * 180, 8, { colors: ['#ffd166', '#ff8a65', '#7dffb2', '#fff'], speed: 200, size: 3, life: 0.7, grav: 150 });

@@ -47,11 +47,11 @@ interface CamMode {
   yawLag: number; yawMode: 'move' | 'aim' | 'fixed';
 }
 const CAM_MODES: CamMode[] = [
-  { name: 'THỨ BA', icon: '🎥', sFoot: 1.05, sTank: 0.95, gyFoot: H * 0.60, gyTank: H * 0.62, biasFoot: 70, biasTank: 140, yawLag: 4.5, yawMode: 'move' },
-  { name: 'VAI CHIẾN SĨ', icon: '🪖', sFoot: 1.38, sTank: 1.3, gyFoot: H * 0.64, gyTank: H * 0.66, biasFoot: 26, biasTank: 60, yawLag: 6, yawMode: 'aim' },
-  { name: 'NÓC XE TĂNG', icon: '🚜', sFoot: 1.25, sTank: 1.55, gyFoot: H * 0.66, gyTank: H * 0.68, biasFoot: 20, biasTank: 35, yawLag: 7, yawMode: 'aim' },
-  { name: 'ĐIỆN ẢNH', icon: '🎬', sFoot: 0.78, sTank: 0.72, gyFoot: H * 0.54, gyTank: H * 0.54, biasFoot: 190, biasTank: 230, yawLag: 1.6, yawMode: 'move' },
-  { name: 'TOÀN CẢNH', icon: '🌆', sFoot: 0.55, sTank: 0.55, gyFoot: H * 0.55, gyTank: H * 0.55, biasFoot: 150, biasTank: 150, yawLag: 2, yawMode: 'fixed' },
+  { name: 'THIRD PERSON', icon: '🎥', sFoot: 1.05, sTank: 0.95, gyFoot: H * 0.60, gyTank: H * 0.62, biasFoot: 70, biasTank: 140, yawLag: 4.5, yawMode: 'move' },
+  { name: 'SOLDIER SHOULDER', icon: '🪖', sFoot: 1.38, sTank: 1.3, gyFoot: H * 0.64, gyTank: H * 0.66, biasFoot: 26, biasTank: 60, yawLag: 6, yawMode: 'aim' },
+  { name: 'TANK ROOF CAM', icon: '🚜', sFoot: 1.25, sTank: 1.55, gyFoot: H * 0.66, gyTank: H * 0.68, biasFoot: 20, biasTank: 35, yawLag: 7, yawMode: 'aim' },
+  { name: 'CINEMATIC', icon: '🎬', sFoot: 0.78, sTank: 0.72, gyFoot: H * 0.54, gyTank: H * 0.54, biasFoot: 190, biasTank: 230, yawLag: 1.6, yawMode: 'move' },
+  { name: 'WIDE', icon: '🌆', sFoot: 0.55, sTank: 0.55, gyFoot: H * 0.55, gyTank: H * 0.55, biasFoot: 150, biasTank: 150, yawLag: 2, yawMode: 'fixed' },
 ];
 
 type Phase = 'menu' | 'play' | 'pause' | 'over';
@@ -119,7 +119,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.floats.length = 0;
     parts.ps.length = 0;
     g.shake = 0; g.endT = 0; g.newBest = false; g.enteredTankOnce = false;
-    g.banner = '🚩 CHIẾM ĐIỂM A · B · C — PHÁ DOANH TRẠI ĐỎ ĐỂ THẮNG!';
+    g.banner = '🚩 CAPTURE POINTS A · B · C — DESTROY THE RED BARRACKS TO WIN!';
     g.bannerT = 3;
     g.cam.yaw = 0;
     snapCam();
@@ -195,12 +195,12 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
     for (const tk of ev.tankKills) {
-      float(tk.x, tk.y - 60, tk.byPlayer ? '+400 🚜 PHÁ XE TĂNG!' : '🚜 XE TĂNG BỊ PHÁ!', tk.byPlayer ? '#ffd166' : '#ff9a7a', 24);
+      float(tk.x, tk.y - 60, tk.byPlayer ? '+400 🚜 TANK DESTROYED!' : '🚜 TANK DESTROYED!', tk.byPlayer ? '#ffd166' : '#ff9a7a', 24);
       if (tk.team === 'blue') {
-        g.banner = '🚜 XE TĂNG XANH BỊ PHÁ — ĐỢI HỒI SINH Ở DOANH TRẠI!';
+        g.banner = '🚜 BLUE TANK DESTROYED — WAIT TO RESPAWN AT BARRACKS!';
         g.bannerT = 2.4;
       } else if (tk.byPlayer) {
-        g.banner = '🎉 PHÁ HỦY XE TĂNG ĐỊCH!';
+        g.banner = '🎉 ENEMY TANK DESTROYED!';
         g.bannerT = 2;
       }
     }
@@ -208,19 +208,19 @@ export function mount(host: HTMLElement, standalone = false) {
       const pt = s.points.find((q) => q.id === cap.id);
       if (pt) {
         parts.burst(pt.x, pt.y, 26, { colors: cap.owner === 'blue' ? ['#7dd3fc', '#fff', '#ffd166'] : ['#ff8a6a', '#fff'], speed: 230, size: 4.5, life: 0.7 });
-        float(pt.x, pt.y - 70, cap.owner === 'blue' ? `ĐIỂM ${cap.id} THUỘC VỀ XANH!` : `ĐIỂM ${cap.id} RƠI VÀO TAY ĐỎ!`, cap.owner === 'blue' ? '#7dd3fc' : '#ff9a7a', 23);
+        float(pt.x, pt.y - 70, cap.owner === 'blue' ? `SCORE ${cap.id} CAPTURED FOR BLUE!` : `SCORE ${cap.id} FELL TO RED!`, cap.owner === 'blue' ? '#7dd3fc' : '#ff9a7a', 23);
       }
       if (cap.owner === 'blue') {
         [659, 880, 1109].forEach((n, i) => sfx.tone(n, 0.15, 'triangle', 0.13, undefined, i * 0.09));
-        g.banner = `🚩 ĐIỂM ${cap.id} ĐÃ CHIẾM — GIỮ VỮNG ĐỂ TƯỚC VÉ ĐỊCH!`;
+        g.banner = `🚩 SCORE ${cap.id} CAPTURED — HOLD IT TO DRAIN ENEMY TICKETS!`;
       } else {
         sfx.tone(220, 0.22, 'square', 0.12, 130);
-        g.banner = `⚠️ ĐIỂM ${cap.id} ĐÃ MẤT VÀO TAY QUÂN ĐỎ!`;
+        g.banner = `⚠️ POINT ${cap.id} LOST TO RED FORCES!`;
       }
       g.bannerT = 2.3;
     }
     for (const pk of ev.pickups) {
-      const label = pk.kind === 'ammo' ? '🧰 +ĐẠN +LỰU ĐẠN' : pk.kind === 'medkit' ? '➕ +TÚI MÁU' : pk.kind === 'armor' ? '🛡️ +GIÁP' : '🔧 +SỬA XE/MÁU';
+      const label = pk.kind === 'ammo' ? '🧰 +AMMO +GRENADE' : pk.kind === 'medkit' ? '➕ +MEDKIT' : pk.kind === 'armor' ? '🛡️ +ARMOR' : '🔧 +REPAIR/HEAL';
       float(pk.x, pk.y - 34, label, '#7dffb0', 20);
       sfx.tone(880, 0.09, 'sine', 0.12);
       sfx.tone(1320, 0.12, 'sine', 0.1, undefined, 0.07);
@@ -234,13 +234,13 @@ export function mount(host: HTMLElement, standalone = false) {
     if (ev.playerDead) {
       g.shake = 1;
       sfx.tone(240, 0.4, 'sawtooth', 0.18, 60);
-      g.banner = `💀 GỤC NGÃ — HỒI SINH SAU ${RESPAWN_SOLDIER} GIÂY!`;
+      g.banner = `💀 DOWN — RESPAWN IN ${RESPAWN_SOLDIER} SECONDS!`;
       g.bannerT = 2.2;
     }
     if (ev.playerRespawn) {
       sfx.tone(523, 0.12, 'triangle', 0.12);
       sfx.tone(784, 0.16, 'triangle', 0.12, undefined, 0.1);
-      g.banner = '✨ HỒI SINH — RA TRẬN TIẾP!';
+      g.banner = '✨ RESPAWNED — BACK IN THE FIGHT!';
       g.bannerT = 1.8;
     }
     if (ev.emptyClick) sfx.tone(900, 0.04, 'square', 0.07);
@@ -258,17 +258,17 @@ export function mount(host: HTMLElement, standalone = false) {
       sfx.tone(160, 0.14, 'square', 0.12, 90);
       if (!g.enteredTankOnce) {
         g.enteredTankOnce = true;
-        g.banner = '🚜 ĐANG LÁI TĂNG: WASD DI CHUYỂN · CHUỘT NGẮM THÁP PHÁO · BẮN PHÁO · F XUỐNG XE';
+        g.banner = '🚜 DRIVING TANK: WASD MOVE · MOUSE AIM TURRET · FIRE CANNON · F EXIT';
         g.bannerT = 3.2;
       }
     }
     if (ev.exitTank) sfx.noise(0.1, 0.14, 600, 0.8);
     if (ev.tankEject) {
-      g.banner = '💥 XE TĂNG NỔ — BẠN BỊ HẤT RA NGOÀI!';
+      g.banner = '💥 TANK EXPLODED — YOU WERE THROWN OUT!';
       g.bannerT = 2.2;
     }
     if (ev.reinforcements) {
-      g.banner = '⚠️ TĂNG VIỆN ĐỊCH: XE TĂNG ĐỎ THỨ 2 ĐÃ XUẤT HIỆN PHÍA ĐÔNG!';
+      g.banner = '⚠️ ENEMY REINFORCEMENT: 2ND RED TANK APPEARED IN THE EAST!';
       g.bannerT = 2.6;
       sfx.tone(440, 0.18, 'square', 0.13);
       sfx.tone(330, 0.24, 'square', 0.13, undefined, 0.2);
@@ -327,7 +327,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const n = CAM_MODES.length;
       g.camMode = ((g.camMode + camDir) % n + n) % n;
       const m = CAM_MODES[g.camMode];
-      g.banner = `${m.icon} GÓC QUAY: ${m.name}`;
+      g.banner = `${m.icon} CAMERA: ${m.name}`;
       g.bannerT = 1.4;
       sfx.tone(560, 0.06, 'triangle', 0.09);
     }
@@ -521,8 +521,8 @@ export function mount(host: HTMLElement, standalone = false) {
       const d = Math.hypot(pt.x - f.x, pt.y - f.y);
       if (d < bd) { bd = d; best = pt; }
     }
-    if (best) return { label: `🚩 ĐIỂM ${best.id}`, x: best.x, y: best.y };
-    return { label: '💥 PHÁ HQ ĐỎ', x: 2235, y: 1200 };
+    if (best) return { label: `🚩 SCORE ${best.id}`, x: best.x, y: best.y };
+    return { label: '💥 RED HQ DESTROYED', x: 2235, y: 1200 };
   }
   function drawHud(t: number, nf: number) {
     const s = g.s;
@@ -539,7 +539,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`🟦 XANH ${ticketsLeft(s, 'blue')}`, 34, 42);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ff9a7a';
-    ctx.fillText(`ĐỎ ${ticketsLeft(s, 'red')} 🟥`, 334, 42);
+    ctx.fillText(`RED ${ticketsLeft(s, 'red')} 🟥`, 334, 42);
     ctx.textAlign = 'left';
     const barDraw = (frac: number, y: number, colA: string, colB: string) => {
       ctx.fillStyle = 'rgba(255,255,255,.12)';
@@ -556,9 +556,9 @@ export function mount(host: HTMLElement, standalone = false) {
     barDraw(s.tickets.red / TICKETS_START, 66, '#7a2015', '#ff8a6a');
     ctx.font = `800 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#ffe9b0';
-    ctx.fillText(`⭐ ${s.score} điểm · 💀 ${s.kills} hạ · 🚜 ${s.tankKillsByPlayer} phá tăng · ⏱ ${fmtTime(s.t)}`, 34, 98);
+    ctx.fillText(`⭐ ${s.score} points · 💀 ${s.kills} kills · 🚜 ${s.tankKillsByPlayer} tanks destroyed · ⏱ ${fmtTime(s.t)}`, 34, 98);
     ctx.fillStyle = 'rgba(220,230,255,.62)';
-    ctx.fillText(`🏆 Kỷ lục ${Math.max(g.best, s.score)} · 🚩 Điểm giữ ${pointsOwned(s, 'blue')}/3`, 34, 120);
+    ctx.fillText(`🏆 Best ${Math.max(g.best, s.score)} · 🚩 Points held ${pointsOwned(s, 'blue')}/3`, 34, 120);
 
     // --- máu / giáp / thể lực (hoặc máu xe tăng) ---
     const barY = 146;
@@ -568,7 +568,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const hk = clamp(tk.hp / TANK_HP, 0, 1);
       ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#ffc9a8';
-      ctx.fillText(`🚜 XE TĂNG ${tk.name}`, 34, barY + 22);
+      ctx.fillText(`🚜 TANK ${tk.name}`, 34, barY + 22);
       ctx.fillStyle = 'rgba(255,255,255,.12)';
       rr(ctx, 34, barY + 30, 300, 13, 6);
       ctx.fill();
@@ -614,7 +614,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`${obj.label} · ${Math.round(dist * 0.5)}m`, 34, 240);
     ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(220,230,255,.85)';
-    ctx.fillText(`${dirIco} HQ Xanh ${Math.ceil(s.hqHp.blue)} · HQ Đỏ ${Math.ceil(s.hqHp.red)}`, 34, 260);
+    ctx.fillText(`${dirIco} HQ Xanh ${Math.ceil(s.hqHp.blue)} · Red HQ ${Math.ceil(s.hqHp.red)}`, 34, 260);
     // nhãn A/B/C
     s.points.forEach((pt, i) => {
       const x = 292 + i * 20 - 40;
@@ -704,7 +704,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffe9c4';
-    ctx.fillText(`${cm.icon} ${cm.name} · C đổi góc quay`, W / 2, 37);
+    ctx.fillText(`${cm.icon} ${cm.name} · C change camera`, W / 2, 37);
     ctx.textBaseline = 'alphabetic';
 
     // --- vũ khí / pháo ---
@@ -712,8 +712,8 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // --- gợi ý phím ---
     const hint = p.tankId !== null
-      ? 'WASD lái tăng · Chuột ngắm tháp pháo · BẮN PHÁO · F xuống xe · C góc quay · P tạm dừng'
-      : 'WASD đi · SHIFT chạy nhanh · Chuột/J bắn · 1/2/3 súng · R nạp · G lựu · H máu · F lên tăng · C góc quay';
+      ? 'WASD drive tank · Mouse aim turret · FIRE CANNON · F exit · C camera · P pause'
+      : 'WASD move · SHIFT sprint · Mouse/J shoot · 1/2/3 weapons · R reload · G grenade · H heal · F enter tank · C camera';
     glass(ctx, W / 2 - 360, H - 46, 720, 34, 12, { fill: 'rgba(8,9,8,.82)', shadow: 8 });
     ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
@@ -741,12 +741,12 @@ export function mount(host: HTMLElement, standalone = false) {
     if (!p.alive) {
       ctx.fillStyle = 'rgba(10,4,4,.55)';
       ctx.fillRect(0, 0, W, H);
-      glowText(ctx, '💀 BẠN ĐÃ GỤC', W / 2, 300, { size: 60, color: '#ff8a7a', glow: 'rgba(255,60,40,.9)', blur: 24 });
-      glowText(ctx, `HỒI SINH SAU ${Math.max(0, Math.ceil(p.respawnT))} GIÂY`, W / 2, 356, { size: 26, color: '#ffe9c4', glow: 'rgba(255,170,60,.7)', blur: 12 });
+      glowText(ctx, '💀 YOU ARE DOWN', W / 2, 300, { size: 60, color: '#ff8a7a', glow: 'rgba(255,60,40,.9)', blur: 24 });
+      glowText(ctx, `RESPAWN IN ${Math.max(0, Math.ceil(p.respawnT))} SECONDS`, W / 2, 356, { size: 26, color: '#ffe9c4', glow: 'rgba(255,170,60,.7)', blur: 12 });
       ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(230,220,200,.8)';
-      ctx.fillText('Xe tăng của bạn vẫn đậu tại chỗ — quay lại lái tiếp sau khi hồi sinh.', W / 2, 396);
+      ctx.fillText('Your tank is still parked — get back in after you respawn.', W / 2, 396);
     }
 
     // --- banner ---
@@ -790,7 +790,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'left';
       ctx.font = `900 22px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#ffb347';
-      ctx.fillText('💣 PHÁO 120MM', 34, 588);
+      ctx.fillText('💣 120MM CANNON', 34, 588);
       const ready = clamp(1 - tk.fireCd / 1.15, 0, 1);
       ctx.fillStyle = 'rgba(255,255,255,.12)';
       rr(ctx, 34, 600, 240, 12, 6);
@@ -800,7 +800,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
       ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#fff';
-      ctx.fillText(ready >= 1 ? '✅ PHÁO SẴN SÀNG — BẮN!' : '⏳ Đang nạp pháo...', 34, 634);
+      ctx.fillText(ready >= 1 ? '✅ CANNON READY — FIRE!' : '⏳ Reloading cannon...', 34, 634);
       const sp = Math.hypot(tk.vx, tk.vy);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#7dd3fc';
@@ -854,11 +854,11 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
       ctx.font = `800 12px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#ffd166';
-      ctx.fillText('⏳ NẠP ĐẠN', 170, 600);
+      ctx.fillText('⏳ RELOADING', 170, 600);
     } else if (p.mags[p.weaponIdx] === 0) {
       ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = Math.sin(t * 9) > 0 ? '#ff6b6b' : '#ffb199';
-      ctx.fillText(p.reserves[p.weaponIdx] > 0 ? 'NHẤN R NẠP ĐẠN!' : 'HẾT ĐẠN — NHẶT 🧰!', 170, 614);
+      ctx.fillText(p.reserves[p.weaponIdx] > 0 ? 'PRESS R TO RELOAD!' : 'OUT OF AMMO — GRAB 🧰!', 170, 614);
     }
   }
 
@@ -949,13 +949,13 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowColor = 'rgba(255,170,60,.9)';
     ctx.shadowBlur = 20;
     ctx.fillStyle = '#ffe9c4';
-    ctx.fillText('ĐẠI CHIẾN NEON', W / 2, 282);
+    ctx.fillText('NEON BATTLE', W / 2, 282);
     ctx.restore();
     ctx.font = `600 17.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(240,232,208,.9)';
-    ctx.fillText('Chiến trường mở 2.5D/3D — bộ binh, xe tăng, pháo kích: chiếm 3 điểm A-B-C và phá doanh trại Đỏ.', W / 2, 326);
-    ctx.fillText('Bạn không đơn độc: 3 đồng đội AI và 1 xe tăng Xanh sẵn sàng ra trận cùng bạn.', W / 2, 352);
-    const feats = ['🚩 Chiếm điểm A·B·C', '🚜 Lái xe tăng', '🎥 5 góc quay 3D', '💣 Lựu đạn + pháo'];
+    ctx.fillText('Open 2.5D/3D battlefield — infantry, tanks, artillery: capture 3 points A-B-C and destroy the Red barracks.', W / 2, 326);
+    ctx.fillText('You are not alone: 3 AI allies and 1 Blue tank are ready to fight with you.', W / 2, 352);
+    const feats = ['🚩 Capture points A·B·C', '🚜 Drive a tank', '🎥 5 3D camera angles', '💣 Grenades + cannon'];
     feats.forEach((feat, i) => {
       const x = W / 2 - 372 + i * 190;
       glass(ctx, x, 386, 176, 44, 12, { border: 'rgba(255,190,90,.3)', shadow: 10 });
@@ -963,13 +963,13 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#ffe9c4';
       ctx.fillText(feat, x + 88, 414);
     });
-    glowText(ctx, `🏆 Kỷ lục điểm: ${g.best}`, W / 2, 472, { size: 20, color: '#ffd166', glow: 'rgba(255,180,60,.6)', blur: 10 });
-    drawButton(ctx, startBtn, '▶  RA TRẬN NGAY', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 25, color: ['#b45309', '#ea580c'] });
+    glowText(ctx, `🏆 Score best: ${g.best}`, W / 2, 472, { size: 20, color: '#ffd166', glow: 'rgba(255,180,60,.6)', blur: 10 });
+    drawButton(ctx, startBtn, '▶  DEPLOY NOW', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 25, color: ['#b45309', '#ea580c'] });
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(230,220,200,.78)';
-    ctx.fillText('Space / Enter ra trận · WASD đi & lái · Chuột bắn · F lên xe tăng · C đổi góc quay · P tạm dừng', W / 2, 678);
+    ctx.fillText('Space / Enter deploy · WASD move & drive · Mouse shoot · F enter tank · C camera · P pause', W / 2, 678);
     ctx.fillStyle = 'rgba(230,220,200,.5)';
-    ctx.fillText('Đi bộ tới xe tăng Xanh (ngay bên phải) và nhấn F để lên xe. Đứng trong vòng sáng để chiếm điểm.', W / 2, 702);
+    ctx.fillText('Walk to the Blue tank (right beside you) and press F to board. Stand in the lit circle to capture a point.', W / 2, 702);
     ctx.restore();
   }
 
@@ -977,11 +977,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.fillStyle = 'rgba(6,6,8,.66)';
     ctx.fillRect(0, 0, W, H);
-    glowText(ctx, '⏸  TẠM DỪNG', W / 2, 320, { size: 56, color: '#fff', glow: 'rgba(255,160,60,.85)', blur: 22 });
+    glowText(ctx, '⏸  PAUSED', W / 2, 320, { size: 56, color: '#fff', glow: 'rgba(255,160,60,.85)', blur: 22 });
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(240,230,210,.88)';
-    ctx.fillText('P / Space / Esc để chơi tiếp · Esc khi đang chạy sẽ về menu', W / 2, 370);
+    ctx.fillText('P / Space / Esc to continue · Esc while running returns to menu', W / 2, 370);
     ctx.restore();
   }
 
@@ -992,29 +992,29 @@ export function mount(host: HTMLElement, standalone = false) {
     glow(ctx, W / 2, 250, 420, win ? '255,170,60' : '255,60,70', 0.3);
     ctx.textAlign = 'center';
     const sz = 92 + Math.sin(t * 3) * 2;
-    glowText(ctx, win ? 'CHIẾN THẮNG!' : 'THẤT BẠI', W / 2, 258, { size: sz, color: win ? '#ffe9a8' : '#ff8a7a', glow: win ? 'rgba(255,170,60,.95)' : 'rgba(255,50,60,.95)', blur: 32 });
+    glowText(ctx, win ? 'VICTORY!' : 'DEFEAT', W / 2, 258, { size: sz, color: win ? '#ffe9a8' : '#ff8a7a', glow: win ? 'rgba(255,170,60,.95)' : 'rgba(255,50,60,.95)', blur: 32 });
     ctx.font = `700 20px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#f0e8d8';
-    ctx.fillText(s.endReason || (win ? 'Quân Đỏ đã rút khỏi chiến trường!' : 'Lực lượng Xanh đã cạn vé chiến đấu.'), W / 2, 312);
+    ctx.fillText(s.endReason || (win ? 'Red forces have retreated from the battlefield!' : 'Blue forces are out of tickets.'), W / 2, 312);
     ctx.font = `900 42px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(`${g.score} điểm`, W / 2, 378);
+    ctx.fillText(`${g.score} points`, W / 2, 378);
     if (g.newBest) {
       ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#7dffb0';
-      ctx.fillText('✨ KỶ LỤC ĐIỂM MỚI!', W / 2, 412);
+      ctx.fillText('✨ NEW SCORE RECORD!', W / 2, 412);
     }
     ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#d8ceb4';
-    ctx.fillText(`💀 Hạ ${s.kills} lính · 💥 Gục ${s.deaths} lần · 🚜 Phá ${s.tankKillsByPlayer} tăng · 🚩 Chiếm ${s.capturesByPlayer} điểm · ⏱ ${fmtTime(s.t)}`, W / 2, 452);
+    ctx.fillText(`💀 Kills ${s.kills} soldiers · 💥 Down ${s.deaths} times · 🚜 Destroyed ${s.tankKillsByPlayer} tanks · 🚩 Captured ${s.capturesByPlayer} points · ⏱ ${fmtTime(s.t)}`, W / 2, 452);
     ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#b8ab8d';
-    ctx.fillText(`Vé còn lại — Xanh ${ticketsLeft(s, 'blue')} · Đỏ ${ticketsLeft(s, 'red')} · Kỷ lục ${g.best} điểm`, W / 2, 482);
-    drawButton(ctx, againBtn, '↻  RA TRẬN LẠI', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 23 });
-    drawButton(ctx, menuBtn, '☰  VỀ MENU', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#31407f', '#4a63e8'], size: 23 });
+    ctx.fillText(`Tickets left — Blue ${ticketsLeft(s, 'blue')} · Red ${ticketsLeft(s, 'red')} · Best ${g.best} points`, W / 2, 482);
+    drawButton(ctx, againBtn, '↻  PLAY AGAIN', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 23 });
+    drawButton(ctx, menuBtn, '☰  MAIN MENU', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#31407f', '#4a63e8'], size: 23 });
     ctx.font = `600 14.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#a89a7d';
-    ctx.fillText('R / Space / Enter ra trận lại · Esc về menu', W / 2, 636);
+    ctx.fillText('R / Space / Enter deploy again · Esc for menu', W / 2, 636);
     ctx.restore();
   }
 

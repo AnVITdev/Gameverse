@@ -1118,16 +1118,16 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     ctx.font = `700 ${fs}px ${FONT}`;
     ctx.lineWidth = 4; ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(4,10,20,.78)';
-    const label = discovered ? isl.name : 'Đảo chưa khám phá';
+    const label = discovered ? isl.name : 'Uncharted island';
     ctx.strokeText(label, sx, ly);
     ctx.fillStyle = discovered ? '#fff7e0' : 'rgba(255,255,255,.55)';
     ctx.fillText(label, sx, ly);
     if (isl.port) {
       ctx.font = `600 ${Math.max(10, fs - 4)}px ${FONT}`;
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,10,20,.7)';
-      ctx.strokeText('⚓ Cảng giao thương', sx, ly + fs + 2);
+      ctx.strokeText('⚓ Trade Port', sx, ly + fs + 2);
       ctx.fillStyle = 'rgba(180,240,255,.9)';
-      ctx.fillText('⚓ Cảng giao thương', sx, ly + fs + 2);
+      ctx.fillText('⚓ Trade Port', sx, ly + fs + 2);
     }
     ctx.restore();
   }
@@ -2210,7 +2210,7 @@ function drawEnemyBarFP(ctx: Ctx, e: Enemy, s: HS, p: FpPoint, touch: boolean) {
       const near = Math.hypot(e.x - s.x, e.y - s.y) < 100;
       ctx.font = `700 ${Math.max(10, fs - 2)}px ${FONT}`;
       ctx.fillStyle = near ? '#a8f0c8' : '#ffe0a0';
-      const label = near ? (touch ? '👆 Dùng: Đổ bộ!' : 'E: Đổ bộ!') : 'Áp sát để đổ bộ';
+      const label = near ? (touch ? '👆 Use: Land!' : 'E: Land!') : 'Get closer to land';
       ctx.strokeText(label, p.x, by - 7);
       ctx.fillText(label, p.x, by - 7);
     }

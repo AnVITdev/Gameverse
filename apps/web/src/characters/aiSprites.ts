@@ -9,7 +9,7 @@ interface AiChar {
   sheet: string;
 }
 
-const STATE_LABEL: Record<string, string> = { idle: 'Đứng yên', run: 'Chạy', attack: 'Đánh', jump: 'Nhảy', hurt: 'Bị thương' };
+const STATE_LABEL: Record<string, string> = { idle: 'Idle', run: 'Run', attack: 'Attack', jump: 'Jump', hurt: 'Hurt' };
 
 export async function mountAiSprites(host: HTMLElement) {
   let data: { style?: string; characters: AiChar[] };
@@ -26,8 +26,8 @@ export async function mountAiSprites(host: HTMLElement) {
   const section = document.createElement('section');
   section.className = 'ch-items ai-sprites';
   section.innerHTML = `
-    <h2>Nhân vật 2D</h2>
-    <p>Ảnh gốc vẽ theo phong cách cel-shaded, đã tách nền thành PNG trong suốt và cắt khung 512×512. Khung hình chạy vòng để xem trước.</p>
+    <h2>2D Characters</h2>
+    <p>Original cel-shaded art, background removed to transparent PNG and cropped to 512×512 frames. The frames loop for preview.</p>
     <div class="ai-grid"></div>`;
   host.appendChild(section);
   const grid = section.querySelector('.ai-grid') as HTMLElement;

@@ -335,7 +335,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.camX = clamp(g.player.x - VW / 2, 0, WW - VW);
     g.camY = clamp(g.player.y - VH / 2, 0, WH - VH);
     g.world = buildWorld();
-    if (!nextFloor) toast('Tìm 3 Ấn để mở cửa thoát. Đừng để Nó chạm vào bạn.', 4.5);
+    if (!nextFloor) toast('Find 3 Seals to open the exit. Don’t let It touch you.', 4.5);
   }
 
   function toast(s: string, dur = 2.4) {
@@ -412,7 +412,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     sfx.noise(0.5, 0.09, 2300, 4);
     sfx.tone(1250, 0.35, 'sine', 0.05, 760);
-    toast(g.sigilsGot < 3 ? 'Tiếng thì thầm chỉ về phía một Ấn…' : 'Tiếng thì thầm chỉ về phía cửa thoát…', 2);
+    toast(g.sigilsGot < 3 ? 'A whisper points toward a Seal…' : 'A whisper points toward the exit…', 2);
   }
 
   // ---------- update ----------
@@ -537,7 +537,7 @@ export function mount(host: HTMLElement, standalone = false) {
         sfx.tone(90, 0.6, 'sawtooth', 0.2, 50);
         g.huntT = 1.3;
         g.shake = Math.max(g.shake, 10);
-        if (!finalPhase) toast('NÓ ĐANG ĐUỔI THEO BẠN!', 2.2);
+        if (!finalPhase) toast('IT IS CHASING YOU!', 2.2);
       }
       ent.alertT = Math.max(ent.alertT, finalPhase ? 2.6 : 3.4);
     } else ent.alertT = Math.max(0, ent.alertT - dt);
@@ -580,7 +580,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
     if (dEnt < 30) {
-      lose('Nó đã tìm thấy bạn.', true);
+      lose('It found you.', true);
       return;
     }
 
@@ -588,7 +588,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const near = ent.alertT > 0 ? clamp(1 - dEnt / 540, 0, 1) : 0;
     g.fear = clamp(g.fear + dt * (near * 34 - (near > 0.05 ? 2 : 9)), 0, 100);
     if (g.fear >= 100) {
-      lose('Nỗi sợ đã nhấn chìm bạn.', false);
+      lose('Fear consumed you.', false);
       return;
     }
     if (g.fear > 22) {
@@ -611,7 +611,7 @@ export function mount(host: HTMLElement, standalone = false) {
         sfx.tone(660, 0.14, 'triangle', 0.2);
         sfx.tone(880, 0.1, 'triangle', 0.18, undefined, 0.1);
         sfx.tone(1320, 0.3, 'triangle', 0.18, undefined, 0.2);
-        toast(g.sigilsGot < 3 ? `Đã lấy Ấn ${g.sigilsGot}/3. Nó sẽ nổi giận hơn!` : 'Đủ 3 Ấn! Chạy tới cửa thoát!', 3);
+        toast(g.sigilsGot < 3 ? `Seal collected ${g.sigilsGot}/3. It will get angrier!` : 'All 3 Seals! Run to the exit!', 3);
       }
     }
     for (const b of g.bats) {
@@ -622,7 +622,7 @@ export function mount(host: HTMLElement, standalone = false) {
         parts.burst(b.x, b.y, 18, { colors: ['#7dffb2', '#d7ffe9'], speed: 180, size: 4, life: 0.5 });
         sfx.tone(520, 0.1, 'triangle', 0.16);
         sfx.tone(780, 0.14, 'triangle', 0.16, undefined, 0.08);
-        toast('Pin đèn: +35%', 1.6);
+        toast('Battery: +35%', 1.6);
       }
     }
     for (const c of g.charms) {
@@ -633,7 +633,7 @@ export function mount(host: HTMLElement, standalone = false) {
         parts.burst(c.x, c.y, 22, { colors: ['#c9a6ff', '#efe2ff'], speed: 190, size: 4, life: 0.6 });
         sfx.tone(420, 0.12, 'triangle', 0.16, 620);
         sfx.tone(300, 0.3, 'sine', 0.14, 180, 0.1);
-        toast('Bùa trấn quái: Nó chậm lại!', 1.8);
+        toast('Ward charm: It slowed down!', 1.8);
       }
     }
     // exit
@@ -646,13 +646,13 @@ export function mount(host: HTMLElement, standalone = false) {
           g.flash = 1;
           sfx.tone(523, 0.12, 'triangle', 0.16);
           sfx.tone(659, 0.14, 'triangle', 0.16, undefined, 0.1);
-          toast(`Tầng ${g.floor}/${MAX_FLOORS} — Nó nhanh hơn! Tìm 3 Ấn mới.`, 3.4);
+          toast(`Floor ${g.floor}/${MAX_FLOORS} — It got faster! Find 3 new Seals.`, 3.4);
           return;
         }
         win();
         return;
       } else if (st.pressed.has('e')) {
-        toast(`Cửa bị niêm phong. Còn thiếu ${3 - g.sigilsGot} Ấn.`, 2.2);
+        toast(`The door is sealed. Still missing ${3 - g.sigilsGot} Seals.`, 2.2);
         sfx.tone(160, 0.2, 'square', 0.12, 110);
       }
     }
@@ -1093,14 +1093,14 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.strokeRect(-8, -8, 16, 16);
       ctx.restore();
     }
-    bar(18, 64, 220, 16, g.player.battery / 100, '#7dffb2', '#2ecc8f', 'ĐÈN');
-    bar(18, 96, 220, 16, g.player.stamina / 100, '#9ecbff', '#4a8fe8', 'SỨC');
-    bar(18, 128, 220, 16, g.fear / 100, '#ff6b6b', '#b3202e', 'SỢ');
+    bar(18, 64, 220, 16, g.player.battery / 100, '#7dffb2', '#2ecc8f', 'LIGHT');
+    bar(18, 96, 220, 16, g.player.stamina / 100, '#9ecbff', '#4a8fe8', 'STAMINA');
+    bar(18, 128, 220, 16, g.fear / 100, '#ff6b6b', '#b3202e', 'FEAR');
     // objective
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const floorTag = `Tầng ${g.floor}/${MAX_FLOORS}  ·  `;
-    const obj = floorTag + (g.sigilsGot < 3 ? `Tìm 3 Ấn để mở cửa thoát  ·  ${g.sigilsGot}/3` : 'ĐỦ 3 ẤN — chạy tới cửa thoát!');
+    const floorTag = `Floor ${g.floor}/${MAX_FLOORS}  ·  `;
+    const obj = floorTag + (g.sigilsGot < 3 ? `Find 3 Seals to open the exit  ·  ${g.sigilsGot}/3` : '3 SEALS FOUND — run to the exit!');
     ctx.font = `700 17px 'Be Vietnam Pro', system-ui, sans-serif`;
     const tw = ctx.measureText(obj).width + 36;
     const done = g.sigilsGot >= 3;
@@ -1127,7 +1127,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const cd = g.whisperCd;
     ctx.font = `600 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = cd > 0 ? 'rgba(160,170,220,.5)' : '#c9d2ff';
-    ctx.fillText(cd > 0 ? `Thì thầm (Q): ${cd.toFixed(1)}s` : 'Thì thầm (Q): sẵn sàng', W / 2, H - 26);
+    ctx.fillText(cd > 0 ? `Whisper (Q): ${cd.toFixed(1)}s` : 'Whisper (Q): ready', W / 2, H - 26);
 
     // whisper arrow around player
     if (g.whisper.t > 0) {
@@ -1174,7 +1174,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = 'rgba(220, 228, 255, .85)';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('WASD / phím mũi tên: di chuyển · Shift: chạy nhanh · Q: thì thầm chỉ hướng · E: mở cửa · Esc: tạm dừng', W / 2, H - 50);
+      ctx.fillText('WASD / arrow keys: move · Shift: sprint · Q: whisper direction · E: open door · Esc: pause', W / 2, H - 50);
       ctx.restore();
     }
   }
@@ -1254,12 +1254,12 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, W / 2 - 300, 150, 600, 330, 26, { top: 'rgba(34,32,46,.92)', fill: 'rgba(10,10,18,.9)', bottom: 'rgba(4,4,8,.95)', border: 'rgba(255,120,80,.4)', glow: 'rgba(255,90,60,.2)', shadow: 36 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, 'TẠM DỪNG', W / 2, 250, { size: 46, color: '#fff2ec', glow: '#ff5a3c', blur: 26 });
+    glowText(ctx, 'PAUSED', W / 2, 250, { size: 46, color: '#fff2ec', glow: '#ff5a3c', blur: 26 });
     ctx.fillStyle = '#a9b0d6';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Nó vẫn đang chờ bạn trong bóng tối…', W / 2, 292);
-    drawButton(ctx, resumeBtn, '▶  Tiếp tục', { hover: inRect(resumeBtn, st.ptr.x, st.ptr.y), size: 20 });
-    drawButton(ctx, quitBtn, '🏠  Về menu', { hover: inRect(quitBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 19 });
+    ctx.fillText('It is still waiting for you in the dark…', W / 2, 292);
+    drawButton(ctx, resumeBtn, '▶  Continue', { hover: inRect(resumeBtn, st.ptr.x, st.ptr.y), size: 20 });
+    drawButton(ctx, quitBtn, '🏠  Main menu', { hover: inRect(quitBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 19 });
     ctx.restore();
   }
 
@@ -1278,15 +1278,15 @@ export function mount(host: HTMLElement, standalone = false) {
     });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, won ? 'BẠN ĐÃ THOÁT!' : 'BẠN ĐÃ THUA', W / 2, 250, { size: 52, color: won ? '#ffd166' : '#ff6b6b', glow: won ? '#ffb020' : '#ff2a2a', blur: 28 });
+    glowText(ctx, won ? 'YOU ESCAPED!' : 'YOU LOST', W / 2, 250, { size: 52, color: won ? '#ffd166' : '#ff6b6b', glow: won ? '#ffb020' : '#ff2a2a', blur: 28 });
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `500 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(won ? 'Ánh sáng cuối đường đã đưa bạn ra khỏi bóng tối.' : g.loseReason, W / 2, 296);
+    ctx.fillText(won ? 'The light at the end led you out of the dark.' : g.loseReason, W / 2, 296);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     const mm = Math.floor(g.time / 60), ss = Math.floor(g.time % 60);
-    ctx.fillText(`Thời gian: ${mm}:${String(ss).padStart(2, '0')}  ·  Tầng ${g.floor}/${MAX_FLOORS}  ·  Ấn đã lấy: ${g.sigilsGot}/3  ·  Pin còn: ${Math.round(g.player.battery)}%`, W / 2, 336);
-    drawButton(ctx, againBtn, won ? '🔁  Chơi lại' : '🔁  Thử lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: won ? ['#7a5a12', '#d8a020'] : ['#7a1d1d', '#d83a3a'], size: 19 });
+    ctx.fillText(`Time: ${mm}:${String(ss).padStart(2, '0')}  ·  Floor ${g.floor}/${MAX_FLOORS}  ·  Seals: ${g.sigilsGot}/3  ·  Battery: ${Math.round(g.player.battery)}%`, W / 2, 336);
+    drawButton(ctx, againBtn, won ? '🔁  Play again' : '🔁  Try again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: won ? ['#7a5a12', '#d8a020'] : ['#7a1d1d', '#d83a3a'], size: 19 });
     drawButton(ctx, menuBtn, '🏠  Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 19 });
     ctx.restore();
   }
@@ -1307,9 +1307,9 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 40;
     ctx.fillStyle = '#ffe9dc';
     ctx.font = `900 78px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('ÁNH SÁNG', W / 2 + 2, 178);
+    ctx.fillText('LIGHT', W / 2 + 2, 178);
     ctx.fillStyle = '#ff6b4a';
-    ctx.fillText('CUỐI ĐƯỜNG', W / 2, 260);
+    ctx.fillText('END OF THE ROAD', W / 2, 260);
     ctx.restore();
     // glass strip behind the story text
     glass(ctx, W / 2 - 530, 286, 1060, 196, 22, { top: 'rgba(26,32,48,.6)', fill: 'rgba(6,8,14,.52)', bottom: 'rgba(4,5,10,.68)', border: 'rgba(255,120,80,.24)', shadow: 26 });
@@ -1317,18 +1317,18 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#d6dcf5';
     ctx.font = `500 18px 'Be Vietnam Pro', system-ui, sans-serif`;
     const lines = [
-      'Bạn tỉnh dậy trong một mê cung không lối thoát. Đèn pin chỉ còn một vạch pin.',
-      'Có thứ gì đó đang lang thang trong bóng tối. Nó nghe tiếng bước chân của bạn.',
-      'Tìm đủ 3 Ấn để mở cửa thoát. Nhặt pin để giữ ánh sáng. Đừng để Nó chạm vào bạn.',
+      'You wake up in a maze with no way out. The flashlight has one bar of battery left.',
+      'Something wanders in the dark. It hears your footsteps.',
+      'Find 3 Seals to open the exit. Pick up batteries to keep the light. Don’t let It touch you.',
     ];
     lines.forEach((l, i) => ctx.fillText(l, W / 2, 312 + i * 30));
     ctx.fillStyle = '#ffd166';
     ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('WASD / ← ↑ ↓ → để đi  ·  Shift để chạy (tốn sức, gây tiếng động)  ·  Q thì thầm chỉ hướng  ·  Esc tạm dừng', W / 2, 420);
+    ctx.fillText('WASD / ← ↑ ↓ → to move  ·  Shift to sprint (costs stamina, makes noise)  ·  Q whisper direction  ·  Esc pause', W / 2, 420);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Bật âm thanh để có trải nghiệm tốt nhất. Nên chơi bằng tai nghe. Cần bàn phím.', W / 2, 452);
-    drawButton(ctx, startBtn, '🔦  Bước vào bóng tối', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#8a2a14', '#e0502a'], size: 22 });
+    ctx.fillText('Turn on sound for the best experience. Headphones recommended. Keyboard required.', W / 2, 452);
+    drawButton(ctx, startBtn, '🔦  Step into the dark', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#8a2a14', '#e0502a'], size: 22 });
     // cursor flicker light
     if (st.ptr.x > 0) {
       const rg = ctx.createRadialGradient(st.ptr.x, st.ptr.y, 2, st.ptr.x, st.ptr.y, 90);

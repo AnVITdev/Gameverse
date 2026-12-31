@@ -29,26 +29,26 @@ function paint(canvas: HTMLCanvasElement, npc: Npc, big = false) {
 }
 
 export function mountNpcGallery(host: HTMLElement) {
-  const state = { q: '', game: 'Tất cả', limit: PAGE };
+  const state = { q: '', game: 'All', limit: PAGE };
 
   host.innerHTML = `
     <header class="ch-head">
       <a class="ch-logo" href="./index.html"><span>🎮</span>Game<em>Verse</em></a>
       <div class="ch-title">
-        <h1>1000 NHÂN VẬT PHỤ</h1>
-        <p>Chia cho 30 game · mỗi người một kiểu tóc, trang phục và màu riêng</p>
+        <h1>1000 NPCS</h1>
+        <p>Across 30 games · each with a unique hairstyle, outfit and color</p>
       </div>
-      <a class="ch-back" href="./characters.html">← 100 nhân vật chính</a>
-      <a class="ch-back" href="./index.html#games">← Kho game</a>
+      <a class="ch-back" href="./characters.html">← 100 main characters</a>
+      <a class="ch-back" href="./index.html#games">← Game Library</a>
     </header>
     <div class="ch-tools">
-      <label class="ch-search"><span>🔍</span><input id="npc-search" type="search" placeholder="Tìm tên hoặc vai trò…" autocomplete="off"></label>
+      <label class="ch-search"><span>🔍</span><input id="npc-search" type="search" placeholder="Search name or role…" autocomplete="off"></label>
       <span id="npc-count" class="ch-count"></span>
     </div>
-    <div class="ch-filter"><div id="npc-games" class="ch-chips" role="group" aria-label="Lọc theo game"></div></div>
+    <div class="ch-filter"><div id="npc-games" class="ch-chips" role="group" aria-label="Filter by game"></div></div>
     <main id="npc-grid" class="ch-grid"></main>
-    <p id="npc-empty" class="ch-empty" hidden>Không có nhân vật phù hợp.</p>
-    <div class="npc-more-wrap"><button id="npc-more" class="ch-btn" type="button">Xem thêm</button></div>
+    <p id="npc-empty" class="ch-empty" hidden>No matching characters.</p>
+    <div class="npc-more-wrap"><button id="npc-more" class="ch-btn" type="button">Show more</button></div>
     <div id="npc-sheet" class="ch-sheet" hidden></div>`;
 
   const $ = <T extends HTMLElement>(sel: string) => host.querySelector(sel) as T;
@@ -62,7 +62,7 @@ export function mountNpcGallery(host: HTMLElement) {
   function filtered(): Npc[] {
     const q = state.q.trim().toLowerCase();
     return NPCS.filter((n) => {
-      if (state.game !== 'Tất cả' && n.game !== state.game) return false;
+      if (state.game !== 'All' && n.game !== state.game) return false;
       if (!q) return true;
       return `${n.name} ${n.role} ${n.element} ${n.title}`.toLowerCase().includes(q);
     });
@@ -86,7 +86,7 @@ export function mountNpcGallery(host: HTMLElement) {
       const npc = NPCS.find((n) => n.id === canvas.dataset.canvas);
       if (npc) paint(canvas, npc);
     }
-    count.textContent = `${list.length}/${NPC_COUNT} nhân vật phụ`;
+    count.textContent = `${list.length}/${NPC_COUNT} NPCs`;
     empty.hidden = slice.length > 0;
     more.hidden = slice.length >= list.length;
   }
@@ -94,7 +94,7 @@ export function mountNpcGallery(host: HTMLElement) {
   function openSheet(npc: Npc) {
     sheet.innerHTML = `<div class="ch-sheet-bg" data-close="1"></div>
       <div class="ch-sheet-panel" role="dialog" aria-label="${esc(npc.name)}">
-        <button class="ch-sheet-close" type="button" data-close="1" aria-label="Đóng">✕</button>
+        <button class="ch-sheet-close" type="button" data-close="1" aria-label="Close">✕</button>
         <div class="ch-sheet-art"><canvas id="npc-big"></canvas><span class="ch-rarity big" style="--r:${RARITY_COLOR[npc.rarity]}">${npc.rarity}</span></div>
         <div class="ch-sheet-info">
           <h2>${esc(npc.name)}</h2>
@@ -102,12 +102,12 @@ export function mountNpcGallery(host: HTMLElement) {
           <div class="ch-chips static"><span class="ch-chip on">${esc(NPC_GAME_LABEL[npc.game] ?? npc.game)}</span><span class="ch-chip">${esc(npc.weapon)}</span><span class="ch-chip">${esc(npc.accessory)}</span></div>
           <p class="ch-quote">“${esc(npc.quote)}”</p>
           <div class="ch-stats">
-            <div class="ch-stat"><span>Tấn công</span><b>${npc.stats.attack}</b><i style="--w:${npc.stats.attack}%;--c:#ff7a6a"></i></div>
-            <div class="ch-stat"><span>Tốc độ</span><b>${npc.stats.speed}</b><i style="--w:${npc.stats.speed}%;--c:#6affd6"></i></div>
-            <div class="ch-stat"><span>Phòng thủ</span><b>${npc.stats.defense}</b><i style="--w:${npc.stats.defense}%;--c:#7ab8ff"></i></div>
-            <div class="ch-stat"><span>Phép thuật</span><b>${npc.stats.magic}</b><i style="--w:${npc.stats.magic}%;--c:#c79bff"></i></div>
+            <div class="ch-stat"><span>Attack</span><b>${npc.stats.attack}</b><i style="--w:${npc.stats.attack}%;--c:#ff7a6a"></i></div>
+            <div class="ch-stat"><span>Speed</span><b>${npc.stats.speed}</b><i style="--w:${npc.stats.speed}%;--c:#6affd6"></i></div>
+            <div class="ch-stat"><span>Defense</span><b>${npc.stats.defense}</b><i style="--w:${npc.stats.defense}%;--c:#7ab8ff"></i></div>
+            <div class="ch-stat"><span>Magic</span><b>${npc.stats.magic}</b><i style="--w:${npc.stats.magic}%;--c:#c79bff"></i></div>
           </div>
-          <p class="ch-item-note">Mã: ${esc(npc.id)} · có sẵn trong ${esc(NPC_GAME_LABEL[npc.game] ?? npc.game)}</p>
+          <p class="ch-item-note">ID: ${esc(npc.id)} · available in ${esc(NPC_GAME_LABEL[npc.game] ?? npc.game)}</p>
         </div>
       </div>`;
     sheet.hidden = false;
@@ -123,12 +123,12 @@ export function mountNpcGallery(host: HTMLElement) {
   }
 
   const chips = $('#npc-games') as HTMLElement;
-  chips.innerHTML = ['Tất cả', ...NPC_GAMES]
-    .map((g) => `<button type="button" class="ch-chip${g === 'Tất cả' ? ' on' : ''}" data-game="${g}">${g === 'Tất cả' ? 'Tất cả' : esc(NPC_GAME_LABEL[g] ?? g)}</button>`)
+  chips.innerHTML = ['All', ...NPC_GAMES]
+    .map((g) => `<button type="button" class="ch-chip${g === 'All' ? ' on' : ''}" data-game="${g}">${g === 'All' ? 'All' : esc(NPC_GAME_LABEL[g] ?? g)}</button>`)
     .join('');
   for (const chip of Array.from(chips.querySelectorAll<HTMLButtonElement>('.ch-chip'))) {
     chip.addEventListener('click', () => {
-      state.game = chip.dataset.game ?? 'Tất cả';
+      state.game = chip.dataset.game ?? 'All';
       state.limit = PAGE;
       for (const c of Array.from(chips.querySelectorAll('.ch-chip'))) c.classList.toggle('on', c === chip);
       render();

@@ -4,7 +4,7 @@ import { newState, guessCode, MastermindState } from './logic';
 
 const W = 1280, H = 720;
 const COLORS = ['#ff4d6d', '#ffb347', '#ffe27a', '#4ddc97', '#4de2ff', '#b06aff'];
-const NAMES = ['Đỏ', 'Cam', 'Vàng', 'Lục', 'Lam', 'Tím'];
+const NAMES = ['Red', 'Cam', 'Gold', 'Green', 'Lam', 'Purple'];
 
 const SETTINGS_KEY = 'mastermind:settings';
 interface Settings { sound: boolean; motion: boolean; particles: boolean; haptic: boolean; }
@@ -153,34 +153,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Tìm mã 4 màu bí mật trong 10 lượt.',
-      'Mỗi lần đoán máy báo: ● đen = đúng màu & đúng vị trí; ○ trắng = đúng màu sai vị trí.',
+      'Find the secret 4-color code in 10 tries.',
+      'Each guess gets feedback: ● black = right color & right spot; ○ white = right color, wrong spot.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: 1-6 = 6 màu, ←/→ chọn ô, Enter = đoán, H = trợ giúp, Esc = menu.',
-      '• Cảm ứng/chuột: chạm ô để chọn, chạm màu để tô, chạm nút Đoán.',
+      'Controls:',
+      '• Keyboard: 1-6 = 6 colors, ←/→ pick slot, Enter = guess, H = help, Esc = menu.',
+      '• Touch/mouse: tap a slot to select, tap a color to fill, tap Guess.',
       '',
-      'Màu: 1 Đỏ, 2 Cam, 3 Vàng, 4 Lục, 5 Lam, 6 Tím.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Colors: 1 Red, 2 Orange, 3 Yellow, 4 Green, 5 Blue, 6 Purple.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -203,19 +203,19 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (g.phase === 'menu') {
       ctx.font = '900 58px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 24;
-      ctx.fillText('ĐOÁN MÃ', W / 2, 170); ctx.shadowBlur = 0;
+      ctx.fillText('MASTERMIND', W / 2, 170); ctx.shadowBlur = 0;
       ctx.font = '700 23px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('Tìm mã 4 màu bí mật trong 10 lượt. Mỗi lần đoán máy báo số ghim đúng vị trí (đen) và đúng màu (trắng).', W / 2, 232);
+      ctx.fillText('Find the secret 4-color code in 10 tries. Each guess reports exact matches (black) and color matches (white).', W / 2, 232);
       ctx.fillStyle = '#9fb4ff'; ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText('Chọn màu ở bảng dưới để tô từng vị trí · ⌨ phím 1–6, ←/→ chọn ô, Enter đoán', W / 2, 282);
+      ctx.fillText('Pick a color below to fill each slot · ⌨ keys 1–6, ←/→ pick slot, Enter guess', W / 2, 282);
       ctx.fillStyle = '#ffe27a'; ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best)} điểm`, W / 2, 350);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      ctx.fillText(`🏆 Best: ${fmt(g.best)} points`, W / 2, 350);
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s as MastermindState;
       ctx.font = '900 28px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Lượt ${Math.min(s.attempts + 1, s.maxAttempts)}/${s.maxAttempts}`, W / 2, 72);
+      ctx.fillText(`Turn ${Math.min(s.attempts + 1, s.maxAttempts)}/${s.maxAttempts}`, W / 2, 72);
       ctx.textAlign = 'left';
       ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif';
       const rows = s.feedback.slice(-10);
@@ -247,29 +247,29 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.textAlign = 'center';
         ctx.fillText(`${i + 1}`, r.x + r.w / 2, r.y + r.h + 16);
       });
-      if (!s.over) drawButton(ctx, submitBtn, '✓ Đoán (Enter)', { active: true });
+      if (!s.over) drawButton(ctx, submitBtn, '✓ Guess (Enter)', { active: true });
       else {
         ctx.font = '900 38px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = s.won ? '#7dffb2' : '#ff9fb0';
-        ctx.fillText(s.won ? '🏆 ĐÚNG MÃ!' : 'HẾT LƯỢT!', W / 2, 300);
+        ctx.fillText(s.won ? '🏆 CODE CRACKED!' : 'OUT OF TRIES!', W / 2, 300);
         ctx.font = '800 24px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.fillStyle = '#fff';
-        ctx.fillText(`Mã: ${s.code.map((c) => NAMES[c]).join(' · ')}`, W / 2, 344);
-        drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+        ctx.fillText(`Code: ${s.code.map((c) => NAMES[c]).join(' · ')}`, W / 2, 344);
+        drawButton(ctx, againBtn, 'Play again', { active: true });
         drawButton(ctx, menuBtn, 'Menu', {});
       }
     } else {
       const s = g.s as MastermindState;
       ctx.font = '900 56px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 22;
-      ctx.fillText(s.won ? '🏆 THẮNG!' : 'THUA!', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText(s.won ? '🏆 YOU WIN!' : 'THUA!', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '800 28px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Mã: ${s.code.map((c) => NAMES[c]).join(' · ')}`, W / 2, 256);
-      ctx.fillText(s.won ? `Điểm: ${fmt((s.maxAttempts - s.attempts + 1) * 30)}` : 'Điểm: 0', W / 2, 308);
+      ctx.fillText(`Code: ${s.code.map((c) => NAMES[c]).join(' · ')}`, W / 2, 256);
+      ctx.fillText(s.won ? `Score: ${fmt((s.maxAttempts - s.attempts + 1) * 30)}` : 'Score: 0', W / 2, 308);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${fmt(g.best)}`, W / 2, 360);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(g.newBest ? '🏆 New best!' : `Best: ${fmt(g.best)}`, W / 2, 360);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

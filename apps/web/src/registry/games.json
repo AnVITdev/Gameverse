@@ -2,15 +2,15 @@
   "genres": [
     {
       "id": "all",
-      "label": "Tất cả"
+      "label": "All"
     },
     {
       "id": "flagship",
-      "label": "Nổi bật"
+      "label": "Featured"
     },
     {
       "id": "action",
-      "label": "Hành động"
+      "label": "Action"
     },
     {
       "id": "arcade",
@@ -18,19 +18,19 @@
     },
     {
       "id": "puzzle",
-      "label": "Giải đố"
+      "label": "Puzzle"
     },
     {
       "id": "board",
-      "label": "Cờ & Bàn"
+      "label": "Board & Cards"
     },
     {
       "id": "strategy",
-      "label": "Chiến thuật"
+      "label": "Strategy"
     },
     {
       "id": "music",
-      "label": "Âm nhạc"
+      "label": "Music"
     }
   ],
   "games": [
@@ -47,17 +47,17 @@
       ],
       "tags": [
         "gta",
-        "thế giới mở",
-        "lái xe",
-        "truy nã",
+        "open world",
+        "driving",
+        "wanted",
         "drift"
       ],
-      "desc": "Bản 2.5D chơi ngay trên trình duyệt (bản 3D 360° nằm ở Khu 3D): thành phố mở 3000m, 25 ô phố, camera xoay theo xe, toà tháp dựng khối 3D, cửa sổ sáng, đèn neon, mưa rào, bến cảng. Đi bộ hoặc lái xe thể thao có drift và đèn pha, giao thông và người đi bộ đông đúc, phạm tội kích hoạt truy nã 1–5 sao với cảnh sát truy đuổi và nổ súng, nhiệm vụ giao hàng 2 chặng kiếm tiền, chu kỳ ngày/đêm neon, minimap và lưu kỷ lục tiền mặt.",
+      "desc": "A 2.5D version you can play right in the browser (the 3D 360° version lives in the 3D Zone): a 3000m open city, 25 city blocks, a camera that turns with the car, 3D block towers, lit windows, neon lights, rain, and a harbor. Walk or drive a sports car with drift and headlights, dense traffic and pedestrians, crimes trigger a 1–5 star wanted level with police chases and gunfire, two-stage delivery missions to earn cash, a neon day/night cycle, a minimap, and a saved cash record.",
       "meta": [
-        "👤 1 người",
-        "🚗 Lái xe drift",
-        "🚨 Truy nã 1–5 sao",
-        "📦 Nhiệm vụ giao hàng"
+        "👤 1 player",
+        "🚗 Drift driving",
+        "🚨 1–5 star wanted level",
+        "📦 Delivery missions"
       ],
       "badge": "🌆 2.5D",
       "popularity": 92
@@ -65,7 +65,7 @@
     {
       "id": "warzone",
       "dir": "flagship",
-      "title": "Warzone: Đại Chiến Neon",
+      "title": "Warzone: Neon Battle",
       "emoji": "🚜",
       "file": "chien-truong-neon.html",
       "href": "./warzone.html",
@@ -75,20 +75,20 @@
         "open-world"
       ],
       "tags": [
-        "chiến tranh",
+        "war",
         "warzone",
-        "xe tăng",
-        "chiếm điểm",
+        "tank",
+        "capture points",
         "3d",
         "2.5d",
-        "bắn súng"
+        "shooting"
       ],
-      "desc": "Chiến trường mở 2.5D/3D dựng khối kiểu GTA6 (tàn tích, doanh trại, tháp canh cao nhiều tầng, bóng đổ 3D, hoàng hôn-bụi-đêm, bloom WebGL): 5 góc quay đổi bằng phím C (thứ ba, vai chiến sĩ, nóc xe tăng, điện ảnh, toàn cảnh — camera xoay theo hướng đi/tháp pháo). Điều khiển lính Xanh cùng 3 đồng đội AI: 3 súng (trường, tiểu liên, ngắm xa xuyên), lựu đạn, túi máu, chạy nhanh; lên xe tăng Xanh lái và bắn pháo 120mm phá xe tăng địch và doanh trại Đỏ, chiếm 3 điểm A-B-C để tước vé lính của Đỏ (mỗi điểm giữ được làm vé địch tụt liên tục). Địch có 6 lính AI và 2 xe tăng AI tự hành tiến công, tăng viện xe tăng thứ 2 giữa trận; chết thì hồi sinh sau 5 giây ở điểm giữ gần nhất, thắng khi phá HQ Đỏ hoặc Đỏ hết vé.",
+      "desc": "An open 2.5D/3D block-built battlefield in the GTA6 style (ruins, barracks, tall multi-floor watchtowers, 3D shadows, sunset-dust-night, WebGL bloom): 5 camera angles switched with the C key (third person, soldier shoulder, tank roof, cinematic, wide — the camera turns with your heading or turret). Command a Blue soldier with 3 AI squadmates: 3 guns (rifle, SMG, piercing sniper), grenades, medkits, sprint; board a Blue tank and fire a 120mm cannon to destroy Red tanks and barracks, capture points A-B-C to drain Red tickets (each held point keeps draining enemy tickets). The enemy has 6 AI soldiers and 2 self-propelled AI tanks attacking, with a second tank reinforcement mid-battle; when you die you respawn after 5 seconds at the nearest held point; win by destroying the Red HQ or draining Red tickets.",
       "meta": [
-        "👤 1 người · 3 đồng đội AI",
-        "🚜 Lái xe tăng pháo 120mm",
-        "🚩 Chiếm 3 điểm A-B-C",
-        "🎥 5 góc quay 2.5D/3D"
+        "👤 1 player · 3 AI squadmates",
+        "🚜 Tank with a 120mm cannon",
+        "🚩 Capture points A-B-C",
+        "🎥 5 camera angles 2.5D/3D"
       ],
       "badge": "🚜 Flagship",
       "popularity": 99,
@@ -109,15 +109,15 @@
       ],
       "tags": [
         "moba",
-        "liên quân",
         "3v3",
-        "đẩy trụ"
+        "lane push",
+        "towers"
       ],
-      "desc": "Đấu trường MOBA 3v3: 3 đường, trụ bảo vệ, nhà chính, lính tự sinh, rừng và bùa lợi, 4 tướng (Kiếm Sĩ, Pháp Sư, Xạ Thủ, Sát Thủ ám sát lao tới - phi tiêu xuyên - ẩn thân hồi máu - trảm hồn) với bộ kỹ năng Q/W/E/R, đồng đội và địch AI biết đẩy đường, farm và rút lui khi thấp máu, cửa hàng trang bị, minimap và K/D/A.",
+      "desc": "A 3v3 MOBA arena: 3 lanes, towers, a base, auto-spawning minions, a jungle and buffs, 4 heroes (Blade Warrior, Mage, Marksman, Shadow Assassin with dash - piercing darts - stealth heal - soul slash) with Q/W/E/R skills, AI allies and enemies that push lanes, farm, and retreat at low health, an item shop, a minimap, and K/D/A.",
       "meta": [
-        "👤 1 người · 3v3 AI",
-        "⚔️ 4 tướng",
-        "🛒 Trang bị",
+        "👤 1 player · 3v3 vs AI",
+        "⚔️ 4 heroes",
+        "🛒 Items",
         "🗺️ Minimap"
       ],
       "badge": "⚔️ Flagship",
@@ -127,7 +127,7 @@
     {
       "id": "warrior-h5",
       "dir": "flagship",
-      "title": "Chiến Binh Tối Thượng H5",
+      "title": "Supreme Warrior H5",
       "emoji": "⚔️",
       "file": "chien-binh-toi-thuong.html",
       "href": "./warrior-h5.html",
@@ -137,18 +137,18 @@
         "strategy"
       ],
       "tags": [
-        "hành động",
+        "action",
         "action rpg",
         "combo",
         "boss",
         "warrior"
       ],
-      "desc": "Action RPG tốc độ cao: combo 3 đòn với đòn nặng gây choáng, lướt có i-frame né đòn, nộ khí tích luỹ rồi tung tuyệt kỹ quét sạch quanh người, 6 đợt địch gồm 2 boss có pattern đập đất - lao húc - gọi đệ và nổi giận ở 50% máu, rớt vàng/đồ, nâng cấp vũ khí - giáp - bình máu, thăng bậc chiến binh và tự lưu tiến trình.",
+      "desc": "A fast action RPG: 3-hit combos with a stunning heavy blow, a dash with i-frames to dodge, rage that builds up then unleashes an ultimate sweep around you, 6 enemy waves including 2 bosses with ground slam - charge - summon patterns that enrage at 50% health, gold and item drops, weapon - armor - potion upgrades, warrior rank-ups, and auto-saved progress.",
       "meta": [
-        "👤 1 người",
-        "⚔️ Combo 3 đòn",
-        "👑 2 Boss",
-        "💾 Lưu tiến trình"
+        "👤 1 player",
+        "⚔️ 3-hit combos",
+        "👑 2 bosses",
+        "💾 Saved progress"
       ],
       "badge": "⚔️ Flagship",
       "popularity": 97,
@@ -157,7 +157,7 @@
     {
       "id": "pubg",
       "dir": "flagship",
-      "title": "PUBG: Chiến Trường Sinh Tồn",
+      "title": "PUBG: Survival Battlefield",
       "emoji": "🎯",
       "file": "pubg-chien-truong.html",
       "href": "./pubg.html",
@@ -169,16 +169,16 @@
       "tags": [
         "pubg",
         "battle royale",
-        "sinh tồn",
-        "bắn súng",
+        "survival",
+        "shooting",
         "top-down"
       ],
-      "desc": "Battle royale chiến thuật góc nhìn từ trên xuống: bản đồ 2400m chia 4 vùng (Khu Phố Cổ, Kho Vũ Khí, đường mòn, đồng cỏ), 5 loại súng với đạn đạo riêng (tốc độ, tầm xa, độ giật, độ toả), 4 phụ kiện (ống ngắm, giảm thanh, băng mở rộng, báng chống giật), nạp đạn/đổi súng, stamina chạy nước rút, bo 5 pha, 15 đối thủ AI biết nghe tiếng súng, tìm chỗ nấp, hồi máu và chạy bo, minimap ping tiếng súng, kill-feed.",
+      "desc": "A tactical top-down battle royale: a 2400m map split into 4 zones (Old Town, Armory, trails, grassland), 5 gun types each with its own ballistics (speed, range, recoil, spread), 4 attachments (scope, silencer, extended mag, recoil stock), reload and weapon swap, sprint stamina, a 5-phase ring, 15 AI opponents that hear gunshots, find cover, heal, and run from the ring, a minimap with gunshot pings, and a kill feed.",
       "meta": [
-        "👤 1 người · 15 máy",
-        "🗺️ 4 vùng địa hình",
-        "🔫 5 súng · 4 phụ kiện",
-        "🎧 AI nghe tiếng súng"
+        "👤 1 player · 15 bots",
+        "🗺️ 4 terrain zones",
+        "🔫 5 guns · 4 attachments",
+        "🎧 AI hears gunshots"
       ],
       "badge": "🎯 Flagship",
       "popularity": 99,
@@ -187,7 +187,7 @@
     {
       "id": "horror",
       "dir": "action",
-      "title": "Ánh Sáng Cuối Đường",
+      "title": "Light at the End",
       "emoji": "🔦",
       "file": "anh-sang-cuoi-duong.html",
       "href": "./horror.html",
@@ -195,16 +195,16 @@
         "action"
       ],
       "tags": [
-        "sinh tồn",
-        "mê cung",
-        "kinh dị"
+        "survival",
+        "maze",
+        "horror"
       ],
-      "desc": "Mê cung ngẫu nhiên 3 tầng: càng xuống sâu quái càng nhanh, mê cung mới và pin được hồi thêm 35%. Đèn pin có bóng đổ thật, quái vật đánh hơi theo tiếng bước chân, bùa làm chậm quái. Tìm đủ 3 Ấn mỗi tầng, giữ pin và chạy tới cửa thoát trước khi nỗi sợ nuốt chửng bạn.",
+      "desc": "A random 3-floor maze: the deeper you go the faster the monsters, a new maze on each floor and 35% more battery. Your flashlight casts real shadows, monsters sniff out your footsteps, and charms slow them down. Find all 3 Seals on each floor, save battery, and reach the exit door before fear swallows you.",
       "meta": [
-        "👤 1 người",
-        "⌨️ Bàn phím",
-        "⏱ 10–20 phút",
-        "😱 Sinh tồn"
+        "👤 1 player",
+        "⌨️ Keyboard",
+        "⏱ 10–20 minutes",
+        "😱 Survival"
       ],
       "badge": "🔥 Hot",
       "popularity": 95
@@ -212,7 +212,7 @@
     {
       "id": "boom",
       "dir": "action",
-      "title": "Bùm! Bùm!",
+      "title": "Boom! Boom!",
       "emoji": "💣",
       "file": "bum-bum.html",
       "href": "./boom.html",
@@ -221,16 +221,16 @@
         "arcade"
       ],
       "tags": [
-        "bom",
-        "đấu trường",
+        "bombs",
+        "arena",
         "bomber"
       ],
-      "desc": "Đấu trường bomber 4 người: đặt bom, phá thùng gỗ, bom nổ dây chuyền, nhặt 5 loại sức mạnh và hạ 3 đối thủ máy biết né bom, săn người.",
+      "desc": "A 4-player bomber arena: place bombs, break wooden crates, chain explosions, pick up 5 power-ups, and take down 3 bot opponents that dodge bombs and hunt you.",
       "meta": [
-        "👤 1 người · vs 3 máy",
-        "🎮 Phím",
-        "⏱ 5–10 phút",
-        "❤ 3 mạng"
+        "👤 1 player · vs 3 bots",
+        "🎮 Keys",
+        "⏱ 5–10 minutes",
+        "❤ 3 lives"
       ],
       "badge": "🔥 Hot",
       "popularity": 90
@@ -238,7 +238,7 @@
     {
       "id": "chess",
       "dir": "board",
-      "title": "Cờ Vua",
+      "title": "Chess",
       "emoji": "♞",
       "file": "co-vua.html",
       "href": "./chess.html",
@@ -247,23 +247,23 @@
         "puzzle"
       ],
       "tags": [
-        "cờ vua",
         "chess",
-        "chiến thuật"
+        "strategy",
+        "board"
       ],
-      "desc": "Luật quốc tế đầy đủ: nhập thành, bắt qua đường, phong cấp, chiếu bí, hết nước đi, hòa do lặp thế 3 lần, luật 50 nước, thiếu quân. AI 3 mức độ, chọn Trắng/Đen, đồng hồ Không giờ / Rapid 10 phút / Blitz 3 phút (hết giờ thua), tự động lưu ván để tiếp tục lần sau, bàn tự xoay khi cầm quân Đen, quân trượt mượt, gợi ý, hoàn tác, biên bản.",
+      "desc": "Full international rules: castling, en passant, promotion, checkmate, stalemate, draws by threefold repetition, the 50-move rule, and insufficient material. 3 AI levels, play White or Black, No clock / Rapid 10 min / Blitz 3 min (flag fall loses), auto-saved games to resume later, the board auto-flips when you play Black, smooth piece sliding, hints, undo, and a move list.",
       "meta": [
-        "👤 1–2 người",
-        "🏆 AI 3 mức",
+        "👤 1–2 players",
+        "🏆 3 AI levels",
         "⏱ Rapid / Blitz",
-        "💾 Lưu ván"
+        "💾 Saved game"
       ],
       "popularity": 88
     },
     {
       "id": "ludo",
       "dir": "arcade",
-      "title": "Cờ Cá Ngựa",
+      "title": "Ludo",
       "emoji": "🏇",
       "file": "co-ca-ngua.html",
       "href": "./ludo.html",
@@ -272,23 +272,23 @@
         "board"
       ],
       "tags": [
-        "cờ cá ngựa",
         "ludo",
-        "xúc xắc"
+        "dice",
+        "board"
       ],
-      "desc": "Bản 4 người của trò chơi tuổi thơ: bạn (Đỏ) đấu với 3 máy. Tung xúc xắc, ra quân khi được 6, bắt quân đối thủ, về đích đủ 4 ngựa trước.",
+      "desc": "A 4-player version of the classic game: you (Red) against 3 bots. Roll the dice, bring a pawn out on a 6, capture opponent pawns, and get all 4 horses home first.",
       "meta": [
-        "👤 1 người · vs 3 máy",
-        "🎲 Xúc xắc",
-        "⏱ 10–15 phút",
-        "🍀 May mắn"
+        "👤 1 player · vs 3 bots",
+        "🎲 Dice",
+        "⏱ 10–15 minutes",
+        "🍀 Luck"
       ],
       "popularity": 85
     },
     {
       "id": "oanquan",
       "dir": "board",
-      "title": "Ô Ăn Quan",
+      "title": "Mandarin Square Game",
       "emoji": "🪨",
       "file": "o-an-quan.html",
       "href": "./oanquan.html",
@@ -297,23 +297,23 @@
         "puzzle"
       ],
       "tags": [
-        "ô ăn quan",
-        "dân gian",
-        "việt nam"
+        "mandarin square",
+        "folk game",
+        "classic"
       ],
-      "desc": "Trò chơi dân gian Việt Nam trên bàn gỗ: rải đá, ăn quan dây chuyền, ăn quan 10 điểm, mượn đá khi hết quân. Máy tính trước nước ăn của bạn.",
+      "desc": "A Vietnamese folk game on a wooden board: sow stones, chain-capture mandarins, score 10-point mandarins, and borrow stones when you run out. The computer predicts your best capture.",
       "meta": [
-        "👤 1 người · vs máy",
-        "🪨 70 điểm",
-        "⏱ 5–10 phút",
-        "🇻🇳 Dân gian"
+        "👤 1 player · vs bot",
+        "🪨 70 points",
+        "⏱ 5–10 minutes",
+        "🪨 Folk game"
       ],
       "popularity": 82
     },
     {
       "id": "snake",
       "dir": "action",
-      "title": "Rắn Thần",
+      "title": "Neon Snake",
       "emoji": "🐍",
       "file": "ran-than.html",
       "href": "./snake.html",
@@ -322,23 +322,23 @@
         "arcade"
       ],
       "tags": [
-        "rắn",
         "snake",
-        "arcade"
+        "arcade",
+        "neon"
       ],
-      "desc": "Rắn săn mồi phong cách neon: combo ×5, táo vàng, cổng dịch chuyển, chướng ngại vật theo cấp và 4 loại sức mạnh. Chơi bằng phím hoặc vuốt.",
+      "desc": "A neon-style snake game: ×5 combo, golden apples, portal gates, level-based obstacles, and 4 power-ups. Play with keys or swipe.",
       "meta": [
-        "👤 1 người",
-        "👆 Phím / vuốt",
-        "♾️ Vô tận",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "👆 Keys / swipe",
+        "♾️ Endless",
+        "🏆 High score"
       ],
       "popularity": 80
     },
     {
       "id": "sokoban",
       "dir": "puzzle",
-      "title": "Đẩy Thùng",
+      "title": "Box Push",
       "emoji": "📦",
       "file": "day-thung.html",
       "href": "./sokoban.html",
@@ -347,22 +347,22 @@
       ],
       "tags": [
         "sokoban",
-        "đẩy thùng",
-        "giải đố"
+        "box push",
+        "puzzle"
       ],
-      "desc": "20 màn Sokoban tự thiết kế, khó dần. Hoàn tác không giới hạn, đếm bước và lượt đẩy, xếp hạng 3 sao, lưu tiến độ. Chơi bằng phím, chuột hoặc vuốt.",
+      "desc": "20 hand-made Sokoban levels, getting harder. Unlimited undo, move and push counters, a 3-star rating, and saved progress. Play with keys, mouse, or swipe.",
       "meta": [
-        "👤 1 người",
-        "🧩 20 màn",
-        "⭐ 3 sao / màn",
-        "⏱ 15–40 phút"
+        "👤 1 player",
+        "🧩 20 levels",
+        "⭐ 3 stars / level",
+        "⏱ 15–40 minutes"
       ],
       "popularity": 78
     },
     {
       "id": "tetris",
       "dir": "action",
-      "title": "Xếp Gạch",
+      "title": "Block Stack",
       "emoji": "🧱",
       "file": "xep-gach.html",
       "href": "./tetris.html",
@@ -372,22 +372,22 @@
       ],
       "tags": [
         "tetris",
-        "xếp gạch",
+        "block stack",
         "arcade"
       ],
-      "desc": "Tetris hiện đại: xoay SRS có đá tường, 7-bag công bằng, giữ gạch, bóng mờ, 5 gạch kế tiếp, combo và 12 cấp tốc độ tăng dần.",
+      "desc": "Modern Tetris: SRS rotation with wall kicks, a fair 7-bag, hold, ghost piece, 5 next pieces, combos, and 12 speed levels that keep getting faster.",
       "meta": [
-        "👤 1 người",
-        "⚡ 12 cấp",
-        "♾️ Vô tận",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "⚡ 12 levels",
+        "♾️ Endless",
+        "🏆 High score"
       ],
       "popularity": 76
     },
     {
       "id": "memory",
       "dir": "puzzle",
-      "title": "Trí Nhớ",
+      "title": "Memory",
       "emoji": "🧠",
       "file": "tri-nho.html",
       "href": "./memory.html",
@@ -395,23 +395,23 @@
         "puzzle"
       ],
       "tags": [
-        "trí nhớ",
         "memory",
-        "lật thẻ"
+        "card flip",
+        "matching"
       ],
-      "desc": "Lật thẻ tìm các cặp giống nhau với 3 mức: Dễ 6 cặp, Thường 8 cặp, Khó 12 cặp. Ghép đúng liên tiếp nhân chuỗi điểm, xong nhanh có thưởng thêm; hiệu ứng lật thẻ mượt và lưu kỷ lục riêng từng mức.",
+      "desc": "Flip cards to find matching pairs with 3 levels: Easy 6 pairs, Normal 8 pairs, Hard 12 pairs. Consecutive matches multiply your score streak, finishing fast gives a bonus; smooth flip effects and a separate record for each level.",
       "meta": [
-        "👤 1 người",
-        "🎚️ 3 mức · 6–12 cặp",
-        "🔥 Chuỗi điểm",
-        "🏆 Kỷ lục riêng"
+        "👤 1 player",
+        "🎚️ 3 levels · 6–12 pairs",
+        "🔥 Score streak",
+        "🏆 Separate records"
       ],
       "popularity": 60
     },
     {
       "id": "minesweeper",
       "dir": "puzzle",
-      "title": "Dò Mìn",
+      "title": "Minesweeper",
       "emoji": "💣",
       "file": "do-min.html",
       "href": "./minesweeper.html",
@@ -419,23 +419,23 @@
         "puzzle"
       ],
       "tags": [
-        "dò mìn",
         "minesweeper",
-        "giải đố"
+        "puzzle",
+        "logic"
       ],
-      "desc": "Bàn mìn 3 cỡ 9×9, 16×16 và 30×16. Lần mở đầu luôn an toàn, cắm cờ, mở nhanh khi đủ cờ và lưu kỷ lục thời gian.",
+      "desc": "Mine boards in 3 sizes: 9×9, 16×16, and 30×16. Your first reveal is always safe, you can flag mines, quick-open once all flags are placed, and save your best times.",
       "meta": [
-        "👤 1 người",
-        "💣 3 cỡ bàn",
-        "🚩 Cắm cờ",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "💣 3 board sizes",
+        "🚩 Flagging",
+        "🏆 High score"
       ],
       "popularity": 68
     },
     {
       "id": "2048",
       "dir": "puzzle",
-      "title": "Ghép Số 2048",
+      "title": "2048 Merge",
       "emoji": "🔢",
       "file": "ghep-so.html",
       "href": "./2048.html",
@@ -444,22 +444,22 @@
       ],
       "tags": [
         "2048",
-        "ghép số",
-        "giải đố"
+        "number merge",
+        "puzzle"
       ],
-      "desc": "Trượt ô số, gộp hai ô giống nhau thành ô gấp đôi. Bàn 4×4 & 5×5, hoàn tác 1 bước, chơi bằng phím hoặc vuốt, lưu kỷ lục.",
+      "desc": "Slide number tiles and merge two equal tiles into a double tile. 4×4 & 5×5 boards, 1-step undo, play with keys or swipe, saved high score.",
       "meta": [
-        "👤 1 người",
+        "👤 1 player",
         "🔢 4×4 & 5×5",
-        "↩ Hoàn tác",
-        "🏆 Kỷ lục"
+        "↩ Undo",
+        "🏆 High score"
       ],
       "popularity": 74
     },
     {
       "id": "caro",
       "dir": "board",
-      "title": "Cờ Ca-rô 5 ô",
+      "title": "Gomoku 5 in a Row",
       "emoji": "⭕",
       "file": "co-ca-ro.html",
       "href": "./caro.html",
@@ -468,23 +468,23 @@
         "puzzle"
       ],
       "tags": [
-        "ca-rô",
         "gomoku",
-        "cờ"
+        "five in a row",
+        "board"
       ],
-      "desc": "Bàn 15×15, xếp đủ 5 quân liên tiếp để thắng. Đấu với máy biết chặn nước thắng và tấn công nước mở, hoặc 2 người chơi chung máy.",
+      "desc": "A 15×15 board; line up 5 stones in a row to win. Play against a bot that blocks winning moves and attacks open lines, or play 2 players on one device.",
       "meta": [
-        "👤 1–2 người",
+        "👤 1–2 players",
         "⭕ 15×15",
-        "🤖 AI thông minh",
-        "🏆 Lưu số trận thắng"
+        "🤖 Smart AI",
+        "🏆 Saved win count"
       ],
       "popularity": 72
     },
     {
       "id": "brick",
       "dir": "action",
-      "title": "Phá Gạch",
+      "title": "Brick Breaker",
       "emoji": "🧱",
       "file": "pha-gach.html",
       "href": "./brick.html",
@@ -492,23 +492,23 @@
         "action"
       ],
       "tags": [
-        "phá gạch",
+        "brick breaker",
         "breakout",
         "arcade"
       ],
-      "desc": "Breakout 5 màn: gạch cứng nhiều máu, gạch thép không phá được, vật phẩm bóng tách, thanh dài, làm chậm và thêm mạng. Chơi bằng chuột, phím hoặc cảm ứng.",
+      "desc": "5-level Breakout: tough multi-hit bricks, unbreakable steel bricks, power-ups for a split ball, a longer paddle, slow motion, and extra lives. Play with mouse, keys, or touch.",
       "meta": [
-        "👤 1 người",
-        "🧱 5 màn",
-        "⚡ Power-up",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "🧱 5 levels",
+        "⚡ Power-ups",
+        "🏆 High score"
       ],
       "popularity": 66
     },
     {
       "id": "flappy",
       "dir": "action",
-      "title": "Vượt Chướng Ngại",
+      "title": "Obstacle Flight",
       "emoji": "🐤",
       "file": "vuot-chuong-ngai.html",
       "href": "./flappy.html",
@@ -518,22 +518,22 @@
       ],
       "tags": [
         "flappy",
-        "chim",
+        "bird",
         "arcade"
       ],
-      "desc": "Vỗ cánh bay qua các ống xanh: càng nhiều điểm tốc độ càng nhanh, khe ống hẹp dần. Một chạm hoặc phím Space, lưu kỷ lục và huy hiệu trên máy.",
+      "desc": "Flap your wings through green pipes: the more you score the faster it gets, and the gaps get narrower. One tap or the Space key, saved high score and badges on your device.",
       "meta": [
-        "👤 1 người",
-        "👆 Chạm / Space",
-        "⚡ Nhanh dần",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "👆 Tap / Space",
+        "⚡ Speeds up",
+        "🏆 High score"
       ],
       "popularity": 70
     },
     {
       "id": "pikachu",
       "dir": "puzzle",
-      "title": "Kết Nối",
+      "title": "Link Up",
       "emoji": "🔗",
       "file": "ket-noi.html",
       "href": "./pikachu.html",
@@ -541,23 +541,23 @@
         "puzzle"
       ],
       "tags": [
-        "kết nối",
-        "pikachu",
+        "link up",
+        "matching",
         "onet"
       ],
-      "desc": "Nối hai ô giống nhau bằng đường đi tối đa 2 lần gấp. Ba cỡ bàn 6×10, 8×12, 10×14, gợi ý, xáo trộn, tính điểm chuỗi và thưởng tốc độ.",
+      "desc": "Connect two equal tiles with a path of at most 2 bends. Three board sizes: 6×10, 8×12, 10×14, hints, shuffle, combo scoring, and a speed bonus.",
       "meta": [
-        "👤 1 người",
-        "🔗 3 cỡ bàn",
-        "💡 Gợi ý",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "🔗 3 board sizes",
+        "💡 Hint",
+        "🏆 High score"
       ],
       "popularity": 64
     },
     {
       "id": "mecung",
       "dir": "action",
-      "title": "Mê Cung Kinh Điển",
+      "title": "Classic Maze",
       "emoji": "👻",
       "file": "me-cung.html",
       "href": "./mecung.html",
@@ -566,25 +566,25 @@
         "arcade"
       ],
       "tags": [
-        "mê cung",
+        "maze",
         "pacman",
-        "ăn chấm",
+        "dot eating",
         "arcade",
-        "kinh điển"
+        "classic"
       ],
-      "desc": "Ăn hết chấm trong mê cung 19×21 khi 4 hồn ma truy đuổi: 6 viên năng lượng biến ma thành màu xanh để ăn điểm chuỗi 200–1600, ma bị ăn chạy về nhà rồi hồi sinh, qua màn ma nhanh hơn, 3 mạng, phím mũi tên/WASD hoặc D-pad cảm ứng, lưu kỷ lục.",
+      "desc": "Eat all the dots in a 19×21 maze while 4 ghosts chase you: 6 power pellets turn the ghosts blue for a 200–1600 point combo, eaten ghosts run home and respawn, ghosts speed up each level, 3 lives, arrow keys/WASD or the touch D-pad, saved high score.",
       "meta": [
-        "👤 1 người",
-        "🍒 Ăn chấm",
-        "👻 4 hồn ma",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "🍒 Dot eating",
+        "👻 4 ghosts",
+        "🏆 High score"
       ],
       "popularity": 68
     },
     {
       "id": "sudoku",
       "dir": "puzzle",
-      "title": "Điền Số Sudoku",
+      "title": "Sudoku",
       "emoji": "🧩",
       "file": "dien-so.html",
       "href": "./sudoku.html",
@@ -593,24 +593,24 @@
       ],
       "tags": [
         "sudoku",
-        "điền số",
         "logic",
-        "trí tuệ",
-        "giải đố"
+        "number puzzle",
+        "brain",
+        "puzzle"
       ],
-      "desc": "Điền số 1–9 vào bàn 9×9 sao cho mỗi hàng, cột và khối 3×3 không trùng số. Đề sinh ngẫu nhiên mỗi ván với lời giải duy nhất, 3 mức Dễ/Thường/Khó, 3 lượt gợi ý, đếm giờ và lỗi, tính điểm theo thời gian, lưu kỷ lục riêng từng mức, kèm chế độ Thử thách hôm nay (cùng một đề cho mọi người).",
+      "desc": "Fill numbers 1–9 into a 9×9 board so no row, column, or 3×3 box repeats a number. A random puzzle with a unique solution each game, 3 levels Easy/Normal/Hard, 3 hints, a timer and mistake counter, time-based scoring, a separate record for each level, plus a Daily Challenge mode (the same puzzle for everyone).",
       "meta": [
-        "👤 1 người",
-        "🧩 3 mức độ",
-        "📅 Thử thách ngày",
-        "⏱ Đếm giờ"
+        "👤 1 player",
+        "🧩 3 levels",
+        "📅 Daily challenge",
+        "⏱ Timer"
       ],
       "popularity": 67
     },
     {
       "id": "whack",
       "dir": "action",
-      "title": "Đập Chuột",
+      "title": "Whack-a-Mole",
       "emoji": "🔨",
       "file": "dap-chuot.html",
       "href": "./whack.html",
@@ -619,23 +619,23 @@
         "arcade"
       ],
       "tags": [
-        "đập chuột",
         "whack a mole",
-        "arcade"
+        "arcade",
+        "reflex"
       ],
-      "desc": "Chuột thò lên khỏi 9 cái hang, đập càng nhanh càng nhiều điểm. Chuột vàng 50 điểm, chuỗi liên tiếp nhân điểm, 45 giây mỗi ván.",
+      "desc": "Moles pop up from 9 holes; the faster you whack, the more you score. A golden mole is worth 50 points, consecutive hits multiply your score, 45 seconds per round.",
       "meta": [
-        "👤 1 người",
-        "⏱ 45 giây",
-        "🔥 Nhân chuỗi",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "⏱ 45 seconds",
+        "🔥 Streak multiplier",
+        "🏆 High score"
       ],
       "popularity": 62
     },
     {
       "id": "pong",
       "dir": "action",
-      "title": "Bóng Bàn",
+      "title": "Table Tennis",
       "emoji": "🏓",
       "file": "bong-ban.html",
       "href": "./pong.html",
@@ -645,22 +645,22 @@
       ],
       "tags": [
         "pong",
-        "bóng bàn",
+        "table tennis",
         "arcade"
       ],
-      "desc": "Đấu 1 người với máy (3 mức AI: Dễ, Thường, Khó) hoặc 2 người chung máy. Bóng nảy càng lâu càng nhanh, đập mép vợt bóng bật chéo, chạm 7 điểm thắng.",
+      "desc": "Play solo against a bot (3 AI levels: Easy, Normal, Hard) or 2 players on one device. The longer the rally the faster the ball, paddle edge hits bounce at an angle, first to 7 points wins.",
       "meta": [
-        "👤 1–2 người",
-        "🤖 AI 3 mức",
-        "🖱 Kéo chuột",
-        "🔥 Tăng tốc"
+        "👤 1–2 players",
+        "🤖 3 AI levels",
+        "🖱 Mouse drag",
+        "🔥 Speeds up"
       ],
       "popularity": 58
     },
     {
       "id": "dino",
       "dir": "action",
-      "title": "Khủng Long Lướt Gió",
+      "title": "Dino Dash",
       "emoji": "🦖",
       "file": "khung-long.html",
       "href": "./dino.html",
@@ -669,23 +669,23 @@
         "arcade"
       ],
       "tags": [
-        "khủng long",
+        "dinosaur",
         "dino",
         "runner"
       ],
-      "desc": "Một nút nhảy, một nút cúi: né xương rồng và thằn lằn bay khi tốc độ tăng dần, đổi ngày sang đêm ở 700 điểm. Giữ phím để nhảy cao, cúi giữa không trung để rơi nhanh.",
+      "desc": "One button jumps, one button ducks: dodge cacti and flying lizards as the speed rises, and day turns to night at 700 points. Hold jump for more height, duck in mid-air to fall faster.",
       "meta": [
-        "👤 1 người",
-        "⏱ Chạy vô tận",
-        "🌙 Ngày / đêm",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "⏱ Endless run",
+        "🌙 Day / night",
+        "🏆 High score"
       ],
       "popularity": 69
     },
     {
       "id": "survival",
       "dir": "flagship",
-      "title": "Free Fire: Đảo Sinh Tồn",
+      "title": "Free Fire: Survival Island",
       "emoji": "🔥",
       "file": "sinh-ton.html",
       "href": "./survival.html",
@@ -695,18 +695,18 @@
         "flagship"
       ],
       "tags": [
-        "sinh tồn",
+        "survival",
         "battle royale",
-        "bắn súng",
+        "shooting",
         "freefire",
-        "nhảy dù"
+        "parachute"
       ],
-      "desc": "Battle royale 16 đấu thủ: nhảy dù chọn điểm hạ cánh, loot súng 4 bậc, áo giáp, mũ bảo hiểm, túi cứu thương và tường băng, 3 nhân vật có kỹ năng chủ động (Alok, Kelly, Chrono), nhà che đạn, máy biết nhặt đồ và né bo, vòng bo 5 pha thu nhỏ, bản đồ nhỏ và kill-feed.",
+      "desc": "16-player battle royale: parachute to pick your landing spot, loot 4-tier guns, armor, helmets, medkits, and ice walls, 3 characters with active skills (Alok, Kelly, Chrono), a bulletproof house, bots that loot and dodge the zone, a 5-phase shrinking ring, a minimap, and a kill feed.",
       "meta": [
-        "👤 1 người",
-        "🤖 15 máy",
-        "🪂 Nhảy dù",
-        "🦺 Giáp / mũ"
+        "👤 1 player",
+        "🤖 15 bots",
+        "🪂 Parachute",
+        "🦺 Armor / helmet"
       ],
       "badge": "🔥 Flagship",
       "popularity": 96,
@@ -715,7 +715,7 @@
     {
       "id": "thapcanh",
       "dir": "action",
-      "title": "Tháp Canh",
+      "title": "Watchtower",
       "emoji": "🏰",
       "file": "thap-canh.html",
       "href": "./thapcanh.html",
@@ -725,24 +725,23 @@
       ],
       "tags": [
         "tower defense",
-        "phòng thủ tháp",
-        "chiến thuật",
-        "đường đi",
+        "strategy",
+        "path",
         "boss"
       ],
-      "desc": "Phòng thủ tháp 12 màn chiến dịch: 5 loại tháp × 3 cấp nâng cấp (Súng Máy, Pháo Binh nổ văng, Tháp Băng làm chậm, Tháp Lửa đốt cháy, Tháp Sét chuỗi điện), 8 loại địch gồm 3 boss, 2 kỹ năng chỉ huy (Không Kích, Đóng Băng), tốc độ ×1/×2/×3, vàng/mạng/sao và tự lưu tiến trình.",
+      "desc": "A 12-level campaign tower defense: 5 tower types × 3 upgrade levels (Machine Gun, Artillery with splash, Ice Tower that slows, Fire Tower that burns, Lightning Tower with chain lightning), 8 enemy types including 3 bosses, 2 commander skills (Airstrike, Freeze), ×1/×2/×3 speed, gold/lives/stars, and auto-saved progress.",
       "meta": [
-        "👤 1 người",
-        "🏰 12 màn",
-        "🗼 5 tháp × 3 cấp",
-        "👑 3 boss"
+        "👤 1 player",
+        "🏰 12 levels",
+        "🗼 5 towers × 3 levels",
+        "👑 3 bosses"
       ],
       "popularity": 72
     },
     {
       "id": "dice",
       "dir": "arcade",
-      "title": "Xúc Xắc Đối Quyết",
+      "title": "Dice Duel",
       "emoji": "🎲",
       "file": "xuc-xac-doi-quyet.html",
       "href": "./dice.html",
@@ -751,23 +750,23 @@
       ],
       "tags": [
         "dice",
-        "xúc xắc",
-        "may mắn"
+        "luck",
+        "table"
       ],
-      "desc": "Đấu xúc xắc 5 ván với máy. Ai cao điểm hơn thắng ván, tổng điểm cao hơn thắng trận.",
+      "desc": "Play 5 rounds of dice against the bot. The higher roll wins the round; the higher total wins the match.",
       "meta": [
-        "👤 1 người",
-        "🎲 5 ván",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🎲 5 rounds",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 40,
       "added": "2026-12-24"
     },
     {
       "id": "blackjack",
       "dir": "arcade",
-      "title": "Xì Dách",
+      "title": "Blackjack",
       "emoji": "🃏",
       "file": "xi-dach.html",
       "href": "./blackjack.html",
@@ -776,23 +775,23 @@
       ],
       "tags": [
         "card",
-        "xì dách",
-        "blackjack"
+        "blackjack",
+        "casino"
       ],
-      "desc": "Chơi xì dách với nhà cái: rút bài hoặc dừng, nhà cái rút đến 17.",
+      "desc": "Play blackjack against the dealer: hit or stand, the dealer draws to 17.",
       "meta": [
-        "👤 1 người",
-        "🃏 Bài",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🃏 Cards",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 38,
       "added": "2026-12-24"
     },
     {
       "id": "connect4",
       "dir": "board",
-      "title": "Kết Nối 4",
+      "title": "Connect 4",
       "emoji": "🔴",
       "file": "ket-noi-4.html",
       "href": "./connect4.html",
@@ -801,23 +800,23 @@
       ],
       "tags": [
         "connect4",
-        "cờ",
-        "4"
+        "board",
+        "strategy"
       ],
-      "desc": "Thả quân vào cột, 4 quân liên tiếp thắng.",
+      "desc": "Drop pieces into a column; 4 in a row wins.",
       "meta": [
-        "👤 1-2 người",
-        "🎯 4 hàng",
-        "🏆 Điểm cao"
+        "👤 1-2 players",
+        "🎯 4 in a row",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 36,
       "added": "2026-12-24"
     },
     {
       "id": "battleship",
       "dir": "board",
-      "title": "Hải Chiến",
+      "title": "Battleship",
       "emoji": "🚢",
       "file": "hai-chien.html",
       "href": "./battleship.html",
@@ -827,24 +826,24 @@
       ],
       "tags": [
         "battleship",
-        "cờ",
-        "tàu chiến"
+        "board",
+        "warship"
       ],
-      "desc": "Đặt 5 tàu và bắn chìm hạm đội địch trước khi bị đánh chìm. AI biết săn và tấn công khi trúng.",
+      "desc": "Place 5 ships and sink the enemy fleet before you get sunk. The AI hunts and attacks once it lands a hit.",
       "meta": [
-        "👤 1 người · vs máy",
-        "🚢 5 tàu",
-        "🎯 Bắn chìm",
-        "🏆 Điểm cao"
+        "👤 1 player · vs bot",
+        "🚢 5 ships",
+        "🎯 Sink the fleet",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 34,
       "added": "2026-12-24"
     },
     {
       "id": "slingshot",
       "dir": "action",
-      "title": "Pháo Đá",
+      "title": "Stone Slingshot",
       "emoji": "🪨",
       "file": "phao-da.html",
       "href": "./slingshot.html",
@@ -855,23 +854,23 @@
       "tags": [
         "slingshot",
         "physics",
-        "bắn"
+        "shooting"
       ],
-      "desc": "Kéo đá và thả để bắn hạ các mục tiêu. Vật lý đơn giản, 5 viên đá.",
+      "desc": "Drag the stone and release to knock down targets. Simple physics, 5 stones.",
       "meta": [
-        "👤 1 người",
-        "🪨 5 đá",
-        "🎯 Bắn mục tiêu",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🪨 5 stones",
+        "🎯 Hit targets",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 32,
       "added": "2026-12-24"
     },
     {
       "id": "rhythm",
       "dir": "music",
-      "title": "Nhạc Điệu",
+      "title": "Rhythm",
       "emoji": "🎵",
       "file": "nhac-dieu.html",
       "href": "./rhythm.html",
@@ -881,24 +880,24 @@
       ],
       "tags": [
         "rhythm",
-        "nhạc",
-        "nhịp"
+        "music",
+        "beat"
       ],
-      "desc": "Nhấn D F J K theo nhịp để ghi điểm. Combo và perfect timing.",
+      "desc": "Hit D F J K on the beat to score. Combos and perfect timing.",
       "meta": [
-        "👤 1 người",
-        "🎵 4 lane",
-        "🎯 Nhịp",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🎵 4 lanes",
+        "🎯 Beat",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 30,
       "added": "2026-12-24"
     },
     {
       "id": "mahjong",
       "dir": "puzzle",
-      "title": "Mạt Chược",
+      "title": "Mahjong",
       "emoji": "🀄",
       "file": "mat-chuoc.html",
       "href": "./mahjong.html",
@@ -908,24 +907,24 @@
       ],
       "tags": [
         "mahjong",
-        "ghep cap",
-        "giai do"
+        "matching",
+        "puzzle"
       ],
-      "desc": "Mahjong solitaire: ghép cặp gạch tự do, giải hết bàn cờ trước khi hết giờ.",
+      "desc": "Mahjong solitaire: match free tile pairs and clear the whole board before time runs out.",
       "meta": [
-        "👤 1 người",
-        "🀄 Ghép cặp",
-        "⏱ 5 phút",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🀄 Matching",
+        "⏱ 5 minutes",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 28,
       "added": "2026-12-24"
     },
     {
       "id": "zombie",
       "dir": "action",
-      "title": "Sóng Zombie",
+      "title": "Zombie Waves",
       "emoji": "🧟",
       "file": "song-zombie.html",
       "href": "./zombie.html",
@@ -938,21 +937,21 @@
         "survival",
         "wave"
       ],
-      "desc": "Sinh tồn qua 10 wave zombie. WASD di chuyển, chuột/space bắn.",
+      "desc": "Survive 10 waves of zombies. WASD to move, mouse/space to shoot.",
       "meta": [
-        "👤 1 người",
-        "🧟 10 wave",
-        "🎯 Bắn",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🧟 10 waves",
+        "🎯 Shooting",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 30,
       "added": "2026-12-24"
     },
     {
       "id": "football",
       "dir": "arcade",
-      "title": "Bóng Đá Sân Cỏ",
+      "title": "Grass Soccer",
       "emoji": "⚽",
       "file": "bong-da.html",
       "href": "./football.html",
@@ -961,26 +960,26 @@
         "action"
       ],
       "tags": [
-        "bóng đá",
+        "soccer",
         "football",
-        "thể thao",
-        "soccer"
+        "sports",
+        "arcade"
       ],
-      "desc": "Trận bóng 4v4 trên sân cỏ 2.5D: bạn cầm Đội Đỏ đấu với máy, sút bóng vào lưới đối thủ trong 90 giây. Nhân vật anime, camera bám bóng và màn ăn mừng bàn thắng.",
+      "desc": "A 4v4 match on a 2.5D grass pitch: you play Red against the bot, score in the opponent’s net within 90 seconds. Anime characters, a ball-following camera, and a goal celebration screen.",
       "meta": [
-        "👤 1 người",
+        "👤 1 player",
         "⚽ 4 vs 4",
-        "⏱ 90 giây",
-        "🏆 Điểm cao"
+        "⏱ 90 seconds",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 34,
       "added": "2026-12-24"
     },
     {
       "id": "roguelike",
       "dir": "action",
-      "title": "Đấu Trường Bất Tận",
+      "title": "Endless Arena",
       "emoji": "⚔️",
       "file": "dau-truong-bat-tan.html",
       "href": "./roguelike.html",
@@ -990,26 +989,26 @@
       ],
       "tags": [
         "roguelike",
-        "sinh tồn",
+        "survival",
         "arena",
         "survivor",
-        "chạy trốn"
+        "escape"
       ],
-      "desc": "Đấu trường sinh tồn roguelike: nhân vật tự bắn quái, hút ngọc XP, mỗi lần lên cấp chọn 1 trong 3 nâng cấp (sát thương, tia bắn, tốc chạy, nam châm, máu). Sống càng lâu, điểm càng cao; trùm xuất hiện theo thời gian.",
+      "desc": "A roguelike survival arena: your hero auto-shoots monsters and pulls in XP gems; each level-up lets you pick 1 of 3 upgrades (damage, shots, speed, magnet, health). Survive longer for a higher score; bosses appear over time.",
       "meta": [
-        "👤 1 người",
-        "♾ Bất tận",
-        "⬆ 7 nâng cấp",
-        "👹 Có trùm"
+        "👤 1 player",
+        "♾ Endless",
+        "⬆ 7 upgrades",
+        "👹 Bosses"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 36,
       "added": "2026-12-24"
     },
     {
       "id": "drift",
       "dir": "arcade",
-      "title": "Đua Xe Drift",
+      "title": "Drift Racing",
       "emoji": "🏎️",
       "file": "dua-xe-drift.html",
       "href": "./drift.html",
@@ -1018,27 +1017,27 @@
         "action"
       ],
       "tags": [
-        "đua xe",
+        "racing",
         "drift",
-        "tốc độ",
+        "speed",
         "circuit",
-        "racing"
+        "highway"
       ],
-      "desc": "Đua vòng 3 vòng trên mạch drift 2.5D uốn lượn: giữ ga, vào cua kết hợp phanh tay để trượt đuôi, drift càng lâu combo càng cao. Đi qua các vòng vàng theo thứ tự, tránh ra cỏ mất tốc độ, camera bám xe, vệt lốp, khói drift và minimap.",
+      "desc": "Race 3 laps on a winding 2.5D drift track: hold the throttle and steer with the handbrake to slide your tail out; the longer you drift the higher the combo. Pass the golden gates in order, stay off the grass to keep your speed, with a car-following camera, tire marks, drift smoke, and a minimap.",
       "meta": [
-        "👤 1 người",
-        "🏁 3 vòng",
+        "👤 1 player",
+        "🏁 3 laps",
         "💨 Drift combo x5",
-        "🗺 Có minimap"
+        "🗺 Minimap"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 36,
       "added": "2026-12-24"
     },
     {
       "id": "basketball",
       "dir": "arcade",
-      "title": "Bóng Rổ 3 Điểm",
+      "title": "3-Point Basketball",
       "emoji": "🏀",
       "file": "bong-ro-3-diem.html",
       "href": "./basketball.html",
@@ -1047,27 +1046,27 @@
         "action"
       ],
       "tags": [
-        "bóng rổ",
-        "ném bóng",
-        "3 điểm",
+        "basketball",
+        "shooting",
+        "3 points",
         "swish",
-        "basketball"
+        "hoops"
       ],
-      "desc": "Bóng rổ ném rổ 2.5D trong nhà thi đấu: kéo chuột hoặc tay từ quả bóng theo hướng ngược lại rồi thả để ném, đường bóng dự đoán hiện ngay trên sân. Ném từ ngoài vạch 3 điểm được 3 điểm, ném vào sạch không chạm vành là SWISH +1, vào liên tiếp cộng COMBO; 60 giây tính điểm, có bảng rổ, vành, lưới rung và khán đài náo nhiệt.",
+      "desc": "2.5D basketball in an indoor arena: drag with the mouse or finger from the ball in the opposite direction and release to shoot; the predicted arc shows right on the court. Shots from beyond the 3-point line score 3, a clean swish with no rim contact gives SWISH +1, and consecutive baskets add COMBO; 60-second scoring, with a backboard, rim, net shake, and a roaring crowd.",
       "meta": [
-        "👤 1 người",
-        "⏱ 60 giây",
-        "🎯 2 & 3 điểm",
-        "🔥 Combo swish"
+        "👤 1 player",
+        "⏱ 60 seconds",
+        "🎯 2 & 3 points",
+        "🔥 Swish combo"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 36,
       "added": "2026-12-24"
     },
     {
       "id": "idle",
       "dir": "arcade",
-      "title": "Anh Hùng Nhàn Rỗi",
+      "title": "Idle Hero",
       "emoji": "⚔️",
       "file": "anh-hung-nhan-roi.html",
       "href": "./idle.html",
@@ -1077,26 +1076,26 @@
       ],
       "tags": [
         "idle",
-        "nhàn rỗi",
         "rpg",
-        "nâng cấp",
-        "leo tầng"
+        "upgrades",
+        "floor climb",
+        "relax"
       ],
-      "desc": "Idle RPG trong hang động 2.5D: anh hùng tự động chém quái theo DPS, bạn click hoặc nhấn Space để chém tay, nhận vàng khi hạ quái rồi mua 4 nâng cấp (Kiếm Sắc, Hào Quang, Giày Gió, Vương Miện). Quái mạnh dần theo tầng, mỗi 10 tầng có trùm và kỷ lục được lưu lại.",
+      "desc": "An idle RPG in a 2.5D cave: your hero auto-slashes monsters by DPS, and you can click or press Space for a manual slash, earn gold from kills and buy 4 upgrades (Sharp Sword, Aura, Wind Boots, Crown). Monsters get stronger each floor, a boss every 10 floors, and records are saved.",
       "meta": [
-        "👤 1 người",
-        "♾ Vô tận",
-        "⬆ 4 nâng cấp",
-        "👑 Trùm mỗi 10 tầng"
+        "👤 1 player",
+        "♾ Endless",
+        "⬆ 4 upgrades",
+        "👑 Boss every 10 floors"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 36,
       "added": "2026-12-24"
     },
     {
       "id": "td",
       "dir": "strategy",
-      "title": "Tháp Phòng Thủ",
+      "title": "Tower Defense",
       "emoji": "🏰",
       "file": "thap-phong-thu.html",
       "href": "./td.html",
@@ -1106,26 +1105,26 @@
       ],
       "tags": [
         "tower defense",
-        "phòng thủ",
-        "xây tháp",
-        "chiến thuật",
-        "đợt quái"
+        "defense",
+        "build towers",
+        "strategy",
+        "enemy waves"
       ],
-      "desc": "Tower defense 2.5D trên cánh đồng cỏ: quái đi theo đường mòn tới cổng thành, bạn đặt 3 loại tháp (Tháp Cung, Pháo Lửa, Tháp Băng) lên 12 bệ đá để chặn chúng. Giữ 20 mạng qua 10 đợt quái, hạ quái nhận vàng, hết đợt được thưởng thêm; có quái nhanh, quái trâu và trùm ở đợt 5, 10.",
+      "desc": "2.5D tower defense on a grass field: enemies follow a trail to your castle gate, and you place 3 tower types (Arrow Tower, Fire Cannon, Ice Tower) on 12 stone pads to stop them. Keep 20 lives through 10 enemy waves, earn gold for kills and a bonus at the end of each wave; fast enemies, tanky enemies, and bosses on waves 5 and 10.",
       "meta": [
-        "👤 1 người",
-        "🌊 10 đợt",
-        "🏹 3 loại tháp",
-        "❤ 20 mạng"
+        "👤 1 player",
+        "🌊 10 waves",
+        "🏹 3 tower types",
+        "❤ 20 lives"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 36,
       "added": "2026-12-24"
     },
     {
       "id": "tank",
       "dir": "action",
-      "title": "Đấu Xe Tăng",
+      "title": "Tank Battle",
       "emoji": "🪖",
       "file": "dau-xe-tang.html",
       "href": "./tank.html",
@@ -1134,26 +1133,26 @@
         "arcade"
       ],
       "tags": [
-        "xe tăng",
         "tank",
-        "bắn",
-        "đối kháng"
+        "shooting",
+        "versus",
+        "battle"
       ],
-      "desc": "Đấu xe tăng góc nhìn từ trên xuống: bạn điều khiển xe tăng đấu với máy. Di chuyển WASD, bắn Space, hạ 3 xe tăng địch để thắng. Tránh tường, né đạn và tận dụng góc bắn.",
+      "desc": "A top-down tank battle: you drive a tank against the bot. Move with WASD, shoot with Space, destroy 3 enemy tanks to win. Watch walls, dodge bullets, and use your firing angle.",
       "meta": [
-        "👤 1 người · vs máy",
-        "🪖 3 mạng",
-        "🎯 Bắn",
-        "🏆 Kỷ lục"
+        "👤 1 player · vs bot",
+        "🪖 3 lives",
+        "🎯 Shooting",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 35,
       "added": "2026-12-24"
     },
     {
       "id": "space",
       "dir": "action",
-      "title": "Bắn Tàu Vũ Trụ",
+      "title": "Space Shooter",
       "emoji": "🚀",
       "file": "phi-thuyen-vu-tru.html",
       "href": "./space.html",
@@ -1162,26 +1161,26 @@
         "arcade"
       ],
       "tags": [
-        "bắn tàu",
-        "vũ trụ",
         "space shooter",
-        "phi thuyền"
+        "space",
+        "spaceship",
+        "arcade"
       ],
-      "desc": "Phi thuyền của bạn ở đáy màn hình, di chuyển né tàu địch và bắn hạ chúng. Qua từng wave tàu địch nhiều hơn và nhanh hơn, hạ càng nhiều điểm càng cao.",
+      "desc": "Your spaceship sits at the bottom of the screen; move to dodge enemy ships and shoot them down. Each wave brings more and faster enemies; the more you destroy the higher your score.",
       "meta": [
-        "👤 1 người",
-        "🚀 Phi thuyền",
-        "🌊 Wave",
-        "🏆 Kỷ lục"
+        "👤 1 player",
+        "🚀 Spaceship",
+        "🌊 Waves",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 34,
       "added": "2026-12-24"
     },
     {
       "id": "rps",
       "dir": "arcade",
-      "title": "Oẳn Tù Tì",
+      "title": "Rock Paper Scissors",
       "emoji": "✊",
       "file": "oan-tu-ti.html",
       "href": "./rps.html",
@@ -1190,23 +1189,23 @@
       ],
       "tags": [
         "rps",
-        "oẳn tù tì",
-        "may mắn"
+        "rock paper scissors",
+        "luck"
       ],
-      "desc": "Đấu oẳn tù tì 5 ván với máy.",
+      "desc": "Play 5 rounds of rock paper scissors against the bot.",
       "meta": [
-        "👤 1 người",
-        "✊ 5 ván",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "✊ 5 rounds",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 26,
       "added": "2026-12-24"
     },
     {
       "id": "coinflip",
       "dir": "arcade",
-      "title": "Tung Xu",
+      "title": "Coin Flip",
       "emoji": "🪙",
       "file": "tung-xu.html",
       "href": "./coinflip.html",
@@ -1215,23 +1214,23 @@
       ],
       "tags": [
         "coin",
-        "xu",
-        "may mắn"
+        "flip",
+        "luck"
       ],
-      "desc": "Đoán sấp/ngửa 10 lượt, tính điểm chuỗi.",
+      "desc": "Guess heads/tails for 10 flips, with streak scoring.",
       "meta": [
-        "👤 1 người",
-        "🪙 10 lượt",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🪙 10 flips",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 25,
       "added": "2026-12-24"
     },
     {
       "id": "highlow",
       "dir": "arcade",
-      "title": "Cao Hay Thấp",
+      "title": "Higher or Lower",
       "emoji": "🃏",
       "file": "cao-hay-thap.html",
       "href": "./highlow.html",
@@ -1240,22 +1239,23 @@
       ],
       "tags": [
         "card",
-        "cao thấp"
+        "higher lower",
+        "luck"
       ],
-      "desc": "Đoán lá bài tiếp theo cao hay thấp.",
+      "desc": "Guess whether the next card is higher or lower.",
       "meta": [
-        "👤 1 người",
-        "🃏 10 lượt",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🃏 10 rounds",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 24,
       "added": "2026-12-24"
     },
     {
       "id": "guessnumber",
       "dir": "puzzle",
-      "title": "Đoán Số",
+      "title": "Guess the Number",
       "emoji": "🔢",
       "file": "doan-so.html",
       "href": "./guessnumber.html",
@@ -1263,23 +1263,24 @@
         "puzzle"
       ],
       "tags": [
-        "đoán số",
-        "logic"
+        "number guess",
+        "logic",
+        "puzzle"
       ],
-      "desc": "Đoán số 1-100 với gợi ý cao/thấp.",
+      "desc": "Guess a number from 1–100 with higher/lower hints.",
       "meta": [
-        "👤 1 người",
+        "👤 1 player",
         "🔢 1-100",
-        "🏆 Điểm cao"
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 23,
       "added": "2026-12-24"
     },
     {
       "id": "hangman",
       "dir": "puzzle",
-      "title": "Đoán Chữ",
+      "title": "Hangman",
       "emoji": "🔤",
       "file": "doan-chu.html",
       "href": "./hangman.html",
@@ -1288,22 +1289,23 @@
       ],
       "tags": [
         "hangman",
-        "đoán chữ"
+        "word game",
+        "puzzle"
       ],
-      "desc": "Đoán từ tiếng Anh với 6 mạng.",
+      "desc": "Guess the English word with 6 lives.",
       "meta": [
-        "👤 1 người",
-        "🔤 6 mạng",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🔤 6 lives",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 22,
       "added": "2026-12-24"
     },
     {
       "id": "simon",
       "dir": "arcade",
-      "title": "Nhớ Màu",
+      "title": "Color Memory",
       "emoji": "🎨",
       "file": "nho-mau.html",
       "href": "./simon.html",
@@ -1313,23 +1315,23 @@
       ],
       "tags": [
         "simon",
-        "nhớ màu",
+        "color memory",
         "memory"
       ],
-      "desc": "Lặp lại chuỗi màu ngày càng dài.",
+      "desc": "Repeat an ever-longer color sequence.",
       "meta": [
-        "👤 1 người",
-        "🎨 Chuỗi màu",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🎨 Color sequence",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 21,
       "added": "2026-12-24"
     },
     {
       "id": "fifteen",
       "dir": "puzzle",
-      "title": "Ghép Hình 15",
+      "title": "15 Puzzle",
       "emoji": "🧩",
       "file": "ghep-hinh-15.html",
       "href": "./fifteen.html",
@@ -1338,22 +1340,23 @@
       ],
       "tags": [
         "15 puzzle",
-        "trượt hình"
+        "sliding puzzle",
+        "numbers"
       ],
-      "desc": "Trượt 15 ô số về đúng thứ tự.",
+      "desc": "Slide the 15 number tiles into the right order.",
       "meta": [
-        "👤 1 người",
+        "👤 1 player",
         "🧩 4x4",
-        "🏆 Điểm cao"
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 20,
       "added": "2026-12-24"
     },
     {
       "id": "mastermind",
       "dir": "puzzle",
-      "title": "Đoán Mã",
+      "title": "Code Breaker",
       "emoji": "🔐",
       "file": "doan-ma.html",
       "href": "./mastermind.html",
@@ -1362,22 +1365,23 @@
       ],
       "tags": [
         "mastermind",
-        "đoán mã"
+        "code breaker",
+        "logic"
       ],
-      "desc": "Đoán mã 4 số trong 10 lượt.",
+      "desc": "Guess the 4-digit code in 10 tries.",
       "meta": [
-        "👤 1 người",
-        "🔐 4 số",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "🔐 4 digits",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 19,
       "added": "2026-12-24"
     },
     {
       "id": "tictactoe",
       "dir": "board",
-      "title": "Cờ 3x3",
+      "title": "Tic-Tac-Toe",
       "emoji": "❌",
       "file": "co-3x3.html",
       "href": "./tictactoe.html",
@@ -1386,22 +1390,23 @@
       ],
       "tags": [
         "tic tac toe",
-        "cờ 3x3"
+        "3x3",
+        "board"
       ],
-      "desc": "Cờ ca-rô 3x3 đấu với máy.",
+      "desc": "3x3 tic-tac-toe against the bot.",
       "meta": [
-        "👤 1 người",
+        "👤 1 player",
         "❌ 3x3",
-        "🏆 Điểm cao"
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 18,
       "added": "2026-12-24"
     },
     {
       "id": "reflex",
       "dir": "arcade",
-      "title": "Phản Xạ",
+      "title": "Reflex",
       "emoji": "⚡",
       "file": "phan-xa.html",
       "href": "./reflex.html",
@@ -1409,23 +1414,24 @@
         "arcade"
       ],
       "tags": [
-        "phản xạ",
-        "reaction"
+        "reflex",
+        "reaction",
+        "speed"
       ],
-      "desc": "Bấm nhanh khi đèn xanh xuất hiện.",
+      "desc": "Tap as fast as you can when the light turns green.",
       "meta": [
-        "👤 1 người",
-        "⚡ Phản xạ",
-        "🏆 Điểm cao"
+        "👤 1 player",
+        "⚡ Reflex",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 17,
       "added": "2026-12-24"
     },
     {
       "id": "vodai",
       "dir": "action",
-      "title": "Võ Đài",
+      "title": "Fight Arena",
       "emoji": "⚔️",
       "file": "vo-dai.html",
       "href": "./vodai.html",
@@ -1433,27 +1439,27 @@
         "action"
       ],
       "tags": [
-        "đối kháng",
         "fighting",
-        "võ sĩ",
-        "nhân vật 2d",
+        "arena",
+        "fighter",
+        "2d characters",
         "1v1"
       ],
-      "desc": "Đối kháng 1v1 bằng 14 võ sĩ ảnh PNG 2D: đấm, đá, đỡ, nhảy và tuyệt chiêu riêng từng nhân vật, 4 mức máy kể cả ASIA, 2 người chơi cùng bàn phím.",
+      "desc": "1v1 fighting with 14 2D PNG fighters: punch, kick, block, jump, and a unique special move for each character, 4 bot levels including ASIA, and 2 players on the same keyboard.",
       "meta": [
-        "👤 1 người · 2 người",
-        "⚔️ 14 võ sĩ 2D",
-        "✦ Tuyệt chiêu riêng",
-        "🏆 Điểm cao"
+        "👤 1 player · 2 players",
+        "⚔️ 14 2D fighters",
+        "✦ Unique specials",
+        "🏆 High score"
       ],
-      "badge": "🆕 Mới",
+      "badge": "🆕 New",
       "popularity": 76,
       "added": "2026-12-26"
     },
     {
       "id": "haitrinh",
       "dir": "flagship",
-      "title": "Hải Trình Huyền Thoại",
+      "title": "Legend Voyage",
       "emoji": "⛵",
       "file": "hai-trinh-huyen-thoai.html",
       "href": "./haitrinh.html",
@@ -1464,21 +1470,21 @@
         "strategy"
       ],
       "tags": [
-        "phiêu lưu",
-        "biển cả",
+        "adventure",
+        "ocean",
         "2.5d",
-        "thương mại",
-        "hải tặc",
+        "trading",
+        "pirates",
         "kraken",
-        "câu cá",
-        "thế giới mở"
+        "fishing",
+        "open world"
       ],
-      "desc": "Phiêu lưu biển cả 2.5D thế giới mở trên canvas: 12 hòn đảo theo biome, tàu buồm chi tiết với 4 hướng nâng cấp, 8 mặt hàng thương mại theo giá cung cầu, hải tặc và tàu săn tiền thưởng, câu cá 12 loài, 6 cổ vật mở kỹ năng, chu kỳ ngày đêm và 5 kiểu thời tiết, trùm Kraken 2 pha cùng 100 tính năng thật và bách khoa lưu tự động.",
+      "desc": "A 2.5D open-world ocean adventure on canvas: 12 islands by biome, a detailed sailing ship with 4 upgrade paths, 8 trade goods priced by supply and demand, pirates and bounty hunters, 12 fish to catch, 6 relics that unlock skills, a day/night cycle and 5 weather types, a 2-phase Kraken boss, plus 100 real features and an auto-saved encyclopedia.",
       "meta": [
-        "👤 1 người",
-        "🌊 Thế giới mở 12 đảo",
-        "⚔️ Hải chiến & Kraken 2 pha",
-        "💾 Tự động lưu"
+        "👤 1 player",
+        "🌊 12-island open world",
+        "⚔️ Naval battles & 2-phase Kraken",
+        "💾 Auto-save"
       ],
       "badge": "🌊 Flagship",
       "popularity": 100,

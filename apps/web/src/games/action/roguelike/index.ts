@@ -140,7 +140,7 @@ export function mount(host: HTMLElement, standalone = false) {
             parts.burst(s.player.x, s.player.y, 30, { colors: ['#ffd166', '#fff', '#6affd6'], speed: 240, size: 4, life: 0.7 });
           } else if (ev === 'boss') {
             cam.shake(0.4);
-            g.banner = '⚠️ TRÙM XUẤT HIỆN!';
+            g.banner = '⚠️ BOSS INCOMING!';
             g.bannerT = 2;
             sfx.tone(120, 0.5, 'sawtooth', 0.18, 60);
           } else if (ev === 'over') {
@@ -679,17 +679,17 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   ctx.shadowBlur = 30;
   ctx.fillStyle = tg;
   ctx.font = `900 52px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('⚔️ ĐẤU TRƯỜNG BẤT TẬN', W / 2, 168);
+  ctx.fillText('⚔️ ENDLESS ARENA', W / 2, 168);
   ctx.restore();
   ctx.fillStyle = '#d9c8ff';
   ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText('ROGUELIKE ARENA', W / 2, 206);
   ctx.fillStyle = '#b9c4f0';
   ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('WASD / phím mũi tên để chạy · Nhân vật tự động bắn quái gần nhất · Hút ngọc XP để lên cấp', W / 2, 246);
+  ctx.fillText('WASD / arrow keys to run · The hero auto-shoots the nearest monster · Pull in XP gems to level up', W / 2, 246);
   ctx.fillStyle = '#8f9bd0';
   ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Mỗi lần lên cấp chọn 1 trong 3 nâng cấp (bấm chuột hoặc phím 1 / 2 / 3) · Trụ càng lâu điểm càng cao', W / 2, 274);
+  ctx.fillText('Each level up, pick 1 of 3 upgrades (click or keys 1 / 2 / 3) · Survive longer for a higher score', W / 2, 274);
 
   // showcase
   ctx.fillStyle = 'rgba(0,0,0,.35)';
@@ -698,10 +698,10 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   drawAnimeChar(ctx, MONSTER, W / 2 + 130, 448, 96, { pose: 'run', facing: 'left', t: t + 0.3, cache: false });
   drawAnimeChar(ctx, BOSS, W / 2 + 250, 454, 120, { pose: 'idle', facing: 'left', t: t + 0.6, cache: false });
 
-  drawButton(ctx, PLAY_BTN, '▶  Vào đấu trường', { hover: inRect(PLAY_BTN, px, py), size: 24, color: ['#6a2fc4', '#b06bff'] });
+  drawButton(ctx, PLAY_BTN, '▶  Enter arena', { hover: inRect(PLAY_BTN, px, py), size: 24, color: ['#6a2fc4', '#b06bff'] });
   ctx.fillStyle = 'rgba(255,255,255,.45)';
   ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục của bạn: ${fmt(store.get<number>('roguelike:best', 0))} điểm`, W / 2, 596);
+  ctx.fillText(`Your best: ${fmt(store.get<number>('roguelike:best', 0))} points`, W / 2, 596);
   ctx.restore();
 }
 
@@ -714,7 +714,7 @@ function drawHud(ctx: Ctx, t: number, s: RoguelikeState) {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ffd166';
   ctx.font = `900 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Cấp ${p.level}`, 86, 36);
+  ctx.fillText(`Lv ${p.level}`, 86, 36);
   const bw = 228;
   ctx.fillStyle = 'rgba(0,0,0,.5)';
   rr(ctx, 86, 44, bw, 16, 8); ctx.fill();
@@ -748,16 +748,16 @@ function drawHud(ctx: Ctx, t: number, s: RoguelikeState) {
   ctx.fillText(`${mm}:${String(ss).padStart(2, '0')}`, W / 2, 44);
   ctx.fillStyle = '#a9b8e8';
   ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`☠ ${s.kills} quái  ·  ⏱ ${Math.round(s.time * 2 + s.kills * 5 + p.level * 20)} điểm`, W / 2, 66);
+  ctx.fillText(`☠ ${s.kills} enemies  ·  ⏱ ${Math.round(s.time * 2 + s.kills * 5 + p.level * 20)} points`, W / 2, 66);
 
   // stats panel
   glass(ctx, W - 300, 14, 280, 70, 18, { sheen: t * 0.3 });
   ctx.textAlign = 'left';
   ctx.fillStyle = '#c9d2ff';
   ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`⚔ Sát thương: ${Math.round(p.dmg)}`, W - 284, 36);
-  ctx.fillText(`✨ Tia bắn: ${p.bolts}  ·  ⏱ Hồi: ${p.attackCd.toFixed(2)}s`, W - 284, 56);
-  ctx.fillText(`👟 Tốc: ${Math.round(p.speed)}  ·  🧲 ${Math.round(p.magnet)}`, W - 284, 76);
+  ctx.fillText(`⚔ Damage: ${Math.round(p.dmg)}`, W - 284, 36);
+  ctx.fillText(`✨ Projectiles: ${p.bolts}  ·  ⏱ Cooldown: ${p.attackCd.toFixed(2)}s`, W - 284, 56);
+  ctx.fillText(`👟 Speed: ${Math.round(p.speed)}  ·  🧲 ${Math.round(p.magnet)}`, W - 284, 76);
 }
 
 function drawLevelUp(ctx: Ctx, t: number, s: RoguelikeState, px: number, py: number) {
@@ -766,10 +766,10 @@ function drawLevelUp(ctx: Ctx, t: number, s: RoguelikeState, px: number, py: num
   ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  glowText(ctx, '⬆️ LÊN CẤP!', W / 2, 150, { size: 58, color: '#ffe27a', glow: '#ffb020', blur: 28 });
+  glowText(ctx, '⬆️ LEVEL UP!', W / 2, 150, { size: 58, color: '#ffe27a', glow: '#ffb020', blur: 28 });
   ctx.fillStyle = '#c9d2ff';
   ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Chọn 1 nâng cấp (bấm chuột hoặc phím 1 / 2 / 3)', W / 2, 192);
+  ctx.fillText('Pick 1 upgrade (click or keys 1 / 2 / 3)', W / 2, 192);
   drawAnimePortrait(ctx, HERO, W / 2 - 150, 142, 46, {});
   for (let i = 0; i < s.choices.length && i < 3; i++) {
     const c: UpgradeChoice = s.choices[i];
@@ -815,7 +815,7 @@ function drawLevelUp(ctx: Ctx, t: number, s: RoguelikeState, px: number, py: num
     // key hint
     ctx.fillStyle = hov ? '#ffd166' : 'rgba(255,255,255,.55)';
     ctx.font = `800 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Phím ${i + 1}`, r.x + r.w / 2, r.y + r.h - 22);
+    ctx.fillText(`Key ${i + 1}`, r.x + r.w / 2, r.y + r.h - 22);
     ctx.restore();
   }
   ctx.restore();
@@ -847,21 +847,21 @@ function drawOver(ctx: Ctx, t: number, s: RoguelikeState, px: number, py: number
   });
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  glowText(ctx, '💀 NGÃ XUỐNG!', W / 2, 226, { size: 52, color: '#ffe27a', glow: '#ff4060', blur: 26 });
+  glowText(ctx, '💀 YOU FELL!', W / 2, 226, { size: 52, color: '#ffe27a', glow: '#ff4060', blur: 26 });
   const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
   ctx.fillStyle = '#fff';
   ctx.font = `900 44px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`${fmt(runScore(s))} điểm`, W / 2, 300);
+  ctx.fillText(`${fmt(runScore(s))} points`, W / 2, 300);
   ctx.fillStyle = '#c9d2ff';
   ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Sống sót ${mm}:${String(ss).padStart(2, '0')}  ·  Hạ ${s.kills} quái  ·  Cấp ${s.player.level}`, W / 2, 342);
+  ctx.fillText(`Survived ${mm}:${String(ss).padStart(2, '0')}  ·  Kills ${s.kills}  ·  Lv ${s.player.level}`, W / 2, 342);
   ctx.fillStyle = '#9aa6dd';
   ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục của bạn: ${fmt(store.get<number>('roguelike:best', 0))} điểm`, W / 2, 372);
+  ctx.fillText(`Your best: ${fmt(store.get<number>('roguelike:best', 0))} points`, W / 2, 372);
   drawAnimePortrait(ctx, HERO, W / 2 - 220, 310, 78, {});
   drawAnimeChar(ctx, BOSS, W / 2 + 220, 352, 104, { pose: 'idle', facing: 'left', t: 0, cache: false });
-  drawButton(ctx, AGAIN_BTN, '🔄  Chạy lại', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#6a2fc4', '#b06bff'] });
-  drawButton(ctx, MENU_BTN, '🏠  Về menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
+  drawButton(ctx, AGAIN_BTN, '🔄  Run again', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#6a2fc4', '#b06bff'] });
+  drawButton(ctx, MENU_BTN, '🏠  Main menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
   ctx.restore();
 }
 

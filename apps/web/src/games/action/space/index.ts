@@ -70,17 +70,17 @@ export function mount(host: HTMLElement, standalone = false) {
       for (const ev of drainEvents(g.s)) {
         const px = g.s.playerX, py = PLAYER_Y;
         if (ev === 'kill') {
-          g.floats.push({ x: px, y: py - 60, text: 'HẠ!', t: 0.5, color: '#9fffe0' });
+          g.floats.push({ x: px, y: py - 60, text: 'DOWN!', t: 0.5, color: '#9fffe0' });
           sfx.tone(640, 0.05, 'triangle', 0.07, 900);
         } else if (ev === 'bossdown') {
-          g.floats.push({ x: W / 2, y: H / 2 - 40, text: '💥 HẠ TRÙM! +200', t: 1.4, color: '#ffd166' });
+          g.floats.push({ x: W / 2, y: H / 2 - 40, text: '💥 BOSS DOWN! +200', t: 1.4, color: '#ffd166' });
           sfx.tone(180, 0.3, 'sawtooth', 0.2, 80);
           sfx.tone(520, 0.2, 'triangle', 0.18, undefined, 0.12);
         } else if (ev === 'hurt') {
-          g.floats.push({ x: px, y: py - 50, text: 'TRÚNG ĐẠN!', t: 0.9, color: '#ff8a9b' });
+          g.floats.push({ x: px, y: py - 50, text: 'HIT!', t: 0.9, color: '#ff8a9b' });
           sfx.tone(160, 0.16, 'sawtooth', 0.16, 80);
         } else if (ev === 'dash') {
-          g.floats.push({ x: px, y: py - 48, text: 'LƯỚT!', t: 0.45, color: '#7de3ff' });
+          g.floats.push({ x: px, y: py - 48, text: 'DODGE!', t: 0.45, color: '#7de3ff' });
           sfx.noise(0.08, 0.06, 1800, 1.4);
         } else if (ev === 'wave') {
           g.floats.push({ x: W / 2, y: 150, text: `WAVE ${g.s.wave + 1}`, t: 1.3, color: '#a8dcff' });
@@ -364,22 +364,22 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#fff';
     ctx.font = `900 24px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('🚀 BẮN TÀU VŨ TRỤ', 40, 44);
+    ctx.fillText('🚀 SPACE SHOOTER', 40, 44);
     ctx.fillStyle = '#7de3ff';
     ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Điểm: ${fmt(g.s.score)}`, 40, 78);
+    ctx.fillText(`Score: ${fmt(g.s.score)}`, 40, 78);
     // weapon indicator
     ctx.fillStyle = g.s.weapon === 'normal' ? '#9aa6d8' : '#ffd166';
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Vũ khí: ${g.s.weapon.toUpperCase()}${g.s.weaponT > 0 ? ` (${g.s.weaponT.toFixed(0)}s)` : ''}`, 40, 104);
+    ctx.fillText(`Weapon: ${g.s.weapon.toUpperCase()}${g.s.weaponT > 0 ? ` (${g.s.weaponT.toFixed(0)}s)` : ''}`, 40, 104);
     ctx.fillStyle = g.s.dashCd <= 0 ? '#7de3ff' : '#5a648a';
     ctx.textAlign = 'left';
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(g.s.dashCd <= 0 ? '⚡ LƯỚT: SẴN SÀNG (Shift)' : `⚡ Lướt hồi ${g.s.dashCd.toFixed(1)}s`, 40, 128);
+    ctx.fillText(g.s.dashCd <= 0 ? '⚡ DASH: READY (Shift)' : `⚡ Dash cooldown ${g.s.dashCd.toFixed(1)}s`, 40, 128);
     ctx.fillStyle = '#ff8a9b';
     ctx.textAlign = 'right';
     ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Mạng: ${g.s.lives}  ·  Wave ${g.s.wave}  ·  Bom: ${g.s.bombs}`, W - 40, 78);
+    ctx.fillText(`Lives: ${g.s.lives}  ·  Wave ${g.s.wave}  ·  Bom: ${g.s.bombs}`, W - 40, 78);
     if (g.s.combo > 1) {
       ctx.fillStyle = '#ffd166';
       ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -388,24 +388,24 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9aa6d8';
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('A/D hoặc ←/→ di chuyển · Space bắn · Shift/X lướt tránh đạn · B bom · P tạm dừng', W / 2, H - 18);
+    ctx.fillText('A/D or ←/→ move · Space shoot · Shift/X dash to dodge · B bomb · P pause', W / 2, H - 18);
 
     if (g.phase === 'menu') {
       ctx.fillStyle = 'rgba(4,6,16,.55)';
       ctx.fillRect(0, 0, W, H);
       glass(ctx, W / 2 - 340, 120, 680, 440, 26, { top: 'rgba(20,30,80,.85)', fill: 'rgba(8,12,30,.9)', bottom: 'rgba(4,6,16,.95)', border: 'rgba(120,160,255,.4)', shadow: 38 });
       ctx.textAlign = 'center';
-      glowText(ctx, '🚀 BẮN TÀU VŨ TRỤ', W / 2, 200, { size: 42, color: '#a8dcff', glow: '#4de2ff', blur: 22 });
+      glowText(ctx, '🚀 SPACE SHOOTER', W / 2, 200, { size: 42, color: '#a8dcff', glow: '#4de2ff', blur: 22 });
       ctx.fillStyle = '#c9d2ff';
       ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Nhiều loại tàu địch, power-up, boss mỗi 5 wave, combo điểm.', W / 2, 250);
+      ctx.fillText('Many enemy ship types, power-ups, a boss every 5 waves, score combos.', W / 2, 250);
       ctx.fillStyle = '#9aa6d8';
       ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Power-up: R Tốc bắn · S Đạn tản · H Khiên · B Bom', W / 2, 282);
-      drawButton(ctx, startBtn, '▶  Bắt đầu', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#2a4a8a', '#4a63e8'], size: 23 });
+      ctx.fillText('Power-up: R Fire rate · S Spread shot · H Shield · B Bomb', W / 2, 282);
+      drawButton(ctx, startBtn, '▶  Start', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#2a4a8a', '#4a63e8'], size: 23 });
       ctx.fillStyle = 'rgba(255,255,255,.4)';
       ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best) || '—'}`, W / 2, 600);
+      ctx.fillText(`🏆 Best: ${fmt(g.best) || '—'}`, W / 2, 600);
     }
 
     if (g.phase === 'over') {
@@ -413,18 +413,18 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillRect(0, 0, W, H);
       glass(ctx, W / 2 - 300, H / 2 - 180, 600, 360, 26, { top: 'rgba(60,40,100,.85)', fill: 'rgba(12,14,28,.92)', bottom: 'rgba(4,6,12,.96)', border: 'rgba(140,170,255,.5)', shadow: 38 });
       ctx.textAlign = 'center';
-      glowText(ctx, '💀 KẾT THÚC', W / 2, H / 2 - 90, { size: 42, color: '#ff8a9b', glow: '#ff4d8d', blur: 22 });
+      glowText(ctx, '💀 GAME OVER', W / 2, H / 2 - 90, { size: 42, color: '#ff8a9b', glow: '#ff4d8d', blur: 22 });
       ctx.fillStyle = '#c9d2ff';
       ctx.font = `700 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Điểm: ${fmt(g.s.score)}  ·  Wave ${g.s.wave}`, W / 2, H / 2 - 30);
+      ctx.fillText(`Score: ${fmt(g.s.score)}  ·  Wave ${g.s.wave}`, W / 2, H / 2 - 30);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#9aa6d8';
       ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(g.newBest ? `🏆 KỶ LỤC MỚI! ${fmt(g.best)}` : `🏆 Kỷ lục: ${fmt(g.best)}`, W / 2, H / 2 + 10);
-      drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#2a4a8a', '#4a63e8'], size: 20 });
+      ctx.fillText(g.newBest ? `🏆 NEW RECORD! ${fmt(g.best)}` : `🏆 Best: ${fmt(g.best)}`, W / 2, H / 2 + 10);
+      drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#2a4a8a', '#4a63e8'], size: 20 });
       drawButton(ctx, menuBtn, '🏠  Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#2b3a8a', '#4a63e8'], size: 20 });
     }
 
-    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Nhấn P hoặc Space để tiếp tục · Esc về menu');
+    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Press P or Space to continue · Esc for menu');
 
     vignette(ctx, W, H, g.phase === 'menu' ? 0.35 : 0.45);
     grain(ctx, W, H, t, 0.07);

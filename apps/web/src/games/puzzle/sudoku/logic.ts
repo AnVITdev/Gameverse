@@ -4,9 +4,9 @@ export type DiffId = 'easy' | 'medium' | 'hard' | 'asia';
 export interface DiffDef { id: DiffId; name: string; icon: string; clues: number; base: number }
 
 export const DIFFS: DiffDef[] = [
-  { id: 'easy', name: 'Dễ', icon: '🟢', clues: 40, base: 1000 },
-  { id: 'medium', name: 'Thường', icon: '🟡', clues: 32, base: 1500 },
-  { id: 'hard', name: 'Khó', icon: '🔴', clues: 26, base: 2000 },
+  { id: 'easy', name: 'Easy', icon: '🟢', clues: 40, base: 1000 },
+  { id: 'medium', name: 'Normal', icon: '🟡', clues: 32, base: 1500 },
+  { id: 'hard', name: 'Hard', icon: '🔴', clues: 26, base: 2000 },
   { id: 'asia', name: 'ASIA', icon: '💀', clues: 22, base: 3000 },
 ];
 

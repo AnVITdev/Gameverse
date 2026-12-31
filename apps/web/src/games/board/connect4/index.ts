@@ -77,34 +77,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Thả quân vào cột. 4 quân cùng màu liên tiếp (ngang/dọc/chéo) thì thắng.',
-      'Bạn là Đỏ (đi trước), máy là Vàng.',
+      'Drop a piece into a column. 4 same-color pieces in a row (horizontal/vertical/diagonal) win.',
+      'You are Red (first), the AI is Yellow.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: ←/→ chọn cột, Enter/Space thả, H trợ giúp, Esc menu.',
-      '• Cảm ứng/chuột: chạm cột để thả.',
+      'Controls:',
+      '• Keyboard: ←/→ pick a column, Enter/Space drop, H help, Esc menu.',
+      '• Touch/mouse: tap a column to drop.',
       '',
-      'Hòa nếu bảng đầy.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Draw if the board fills up.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -117,8 +117,8 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#fff';
     ctx.font = '900 22px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText('Bạn (Đỏ ●)', 200, 700);
-    ctx.fillText('Máy (Vàng ■)', 1080, 700);
+    ctx.fillText('You (Red ●)', 200, 700);
+    ctx.fillText('CPU (Yellow ■)', 1080, 700);
 
     ctx.fillStyle = '#1f3b8f';
     rr(ctx, OX - 12, OY - 12, COLS * CELL + 24, ROWS * CELL + 24, 18);
@@ -136,17 +136,17 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.phase === 'help') {
       drawHelp();
     } else if (g.phase === 'menu') {
-      glowText(ctx, 'KẾT NỐI 4', W / 2, 180, { size: 64, color: '#ffe27a' });
+      glowText(ctx, 'CONNECT 4', W / 2, 180, { size: 64, color: '#ffe27a' });
       ctx.font = '600 20px system-ui'; ctx.fillStyle = '#cfd8ff';
       ctx.fillText(`Best: ${g.best}`, W / 2, 240);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else {
       ctx.font = '900 28px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-      ctx.fillText(g.s.turn === 1 ? 'Lượt bạn (Đỏ)' : 'Lượt máy (Vàng)', W / 2, 80);
+      ctx.fillText(g.s.turn === 1 ? 'Your turn (Red)' : 'AI turn (Yellow)', W / 2, 80);
       if (g.s.over) {
-        glowText(ctx, g.s.winner === 1 ? 'THẮNG!' : g.s.winner === 2 ? 'MÁY THẮNG!' : 'HÒA!', W / 2, 80, { size: 40, color: '#ffe27a' });
-        drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+        glowText(ctx, g.s.winner === 1 ? 'WINS!' : g.s.winner === 2 ? 'CPU WINS!' : 'DRAW!', W / 2, 80, { size: 40, color: '#ffe27a' });
+        drawButton(ctx, againBtn, 'Play again', { active: true });
         drawButton(ctx, menuBtn, 'Menu', {});
       }
     }

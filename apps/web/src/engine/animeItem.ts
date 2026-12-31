@@ -12,10 +12,10 @@ export const ITEM_KINDS: ItemKind[] = [
 ];
 
 export const ITEM_LABEL: Record<ItemKind, string> = {
-  coin: 'Xu vàng', gem: 'Ngọc', medkit: 'Băng cứu thương', ammo: 'Đạn', vest: 'Giáp',
-  helmet: 'Mũ bảo hiểm', gun: 'Súng', sword: 'Kiếm', potion: 'Bình thuốc', heart: 'Máu',
-  star: 'Sao', key: 'Chìa khóa', bomb: 'Bom', shield: 'Khiên', chest: 'Rương', crate: 'Thùng gỗ',
-  food: 'Cơm nắm', scroll: 'Cuộn giấy', orb: 'Cầu phép', trophy: 'Cúp',
+  coin: 'Gold Coin', gem: 'Gem', medkit: 'Medkit', ammo: 'Bullet', vest: 'Armor',
+  helmet: 'Helmet', gun: 'Gun', sword: 'Sword', potion: 'Potion', heart: 'Health',
+  star: 'Sao', key: 'Key', bomb: 'Bom', shield: 'Shield', chest: 'Chest', crate: 'Wooden Crate',
+  food: 'Rice Ball', scroll: 'Scroll', orb: 'Magic Orb', trophy: 'Trophy',
 };
 
 const OUT = 'rgba(16,12,30,0.9)';

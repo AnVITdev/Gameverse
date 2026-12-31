@@ -14,9 +14,9 @@ export const SERVE_DELAY = 1.1;
 
 export type AiLevel = 'easy' | 'normal' | 'hard' | 'asia';
 export const AI_LEVELS: { id: AiLevel; label: string; speed: number; err: number }[] = [
-  { id: 'easy', label: 'Dễ', speed: 330, err: 70 },
-  { id: 'normal', label: 'Thường', speed: 470, err: 26 },
-  { id: 'hard', label: 'Khó', speed: 620, err: 8 },
+  { id: 'easy', label: 'Easy', speed: 330, err: 70 },
+  { id: 'normal', label: 'Normal', speed: 470, err: 26 },
+  { id: 'hard', label: 'Hard', speed: 620, err: 8 },
   { id: 'asia', label: 'ASIA', speed: 820, err: 0 },
 ];
 

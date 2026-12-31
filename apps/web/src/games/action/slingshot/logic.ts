@@ -47,7 +47,7 @@ export interface SlingshotState {
   hits: number;
 }
 
-export const LEVEL_NAMES = ['Đồi Cỏ', 'Tháp Gỗ', 'Làng Nấm', 'Pháo Đài', 'Lâu Đài Lợn'];
+export const LEVEL_NAMES = ['Grass Hill', 'Wood Tower', 'Mushroom Village', 'Fortress', 'Pig Castle'];
 
 interface Layout {
   blocks: { x: number; y: number; w: number; h: number; hp: number }[];

@@ -59,15 +59,15 @@ export function markPlayed(id: string) {
 // ---------- Shared stats & achievements (gv:stats) ----------
 export interface Badge { id: string; name: string; icon: string; }
 export const BADGES: Badge[] = [
-  { id: 'first-play', name: 'Bắt đầu', icon: '🎮' },
-  { id: 'ten-plays', name: 'Mười ván', icon: '🔟' },
-  { id: 'fifty-plays', name: 'Bền bỉ', icon: '🎯' },
-  { id: 'explorer', name: 'Nhà thám hiểm', icon: '🧭' },
-  { id: 'collector', name: 'Sưu tầm', icon: '🗺️' },
-  { id: 'scorer', name: 'Cao thủ', icon: '🏆' },
-  { id: 'legend', name: 'Huyền thoại', icon: '👑' },
-  { id: 'streak', name: 'Chuỗi ngày', icon: '🔥' },
-  { id: 'daily', name: 'Thử thách ngày', icon: '📅' },
+  { id: 'first-play', name: 'Start', icon: '🎮' },
+  { id: 'ten-plays', name: 'Ten games', icon: '🔟' },
+  { id: 'fifty-plays', name: 'Persistent', icon: '🎯' },
+  { id: 'explorer', name: 'Explorer', icon: '🧭' },
+  { id: 'collector', name: 'Collector', icon: '🗺️' },
+  { id: 'scorer', name: 'Expert', icon: '🏆' },
+  { id: 'legend', name: 'Legendary', icon: '👑' },
+  { id: 'streak', name: 'Day streak', icon: '🔥' },
+  { id: 'daily', name: 'Daily challenge', icon: '📅' },
 ];
 
 let toastBox: HTMLDivElement | null = null;
@@ -134,7 +134,7 @@ export const stats = {
 };
 
 // ---------- Levels & XP (động lực quay lại) ----------
-export const LEVEL_TITLES = ['Tân binh', 'Người chơi', 'Thợ săn điểm', 'Cao thủ', 'Bậc thầy', 'Huyền thoại', 'Vua đấu trường', 'Bất tử'];
+export const LEVEL_TITLES = ['Rookie', 'Player', 'Score Hunter', 'Expert', 'Master', 'Legendary', 'Arena King', 'Immortal'];
 const LEVEL_XP = [0, 100, 260, 480, 760, 1100, 1500, 2000, 2600, 3300];
 export interface LevelInfo { level: number; title: string; base: number; next: number; into: number; need: number; pct: number; }
 export function levelInfo(xp: number): LevelInfo {
@@ -155,10 +155,10 @@ export function questsFrom(s: Stats): Quest[] {
   const t = s.today && s.today.day === k ? s.today : { day: k, plays: 0, ids: [], records: 0 };
   const claimed = s.questDay === k ? s.questClaimed : [];
   const defs = [
-    { id: 'play3', icon: '🎮', title: 'Chơi 3 ván hôm nay', target: 3, value: t.plays, stars: 1, xp: 30 },
-    { id: 'try2', icon: '🧭', title: 'Thử 2 trò khác nhau', target: 2, value: t.ids.length, stars: 1, xp: 40 },
-    { id: 'record1', icon: '🏆', title: 'Lập 1 kỷ lục mới', target: 1, value: t.records, stars: 2, xp: 50 },
-    { id: 'daily', icon: '📅', title: 'Hoàn thành thử thách hôm nay', target: 1, value: s.dailyDone === k ? 1 : 0, stars: 2, xp: 80 },
+    { id: 'play3', icon: '🎮', title: 'Play 3 games today', target: 3, value: t.plays, stars: 1, xp: 30 },
+    { id: 'try2', icon: '🧭', title: 'Try 2 different games', target: 2, value: t.ids.length, stars: 1, xp: 40 },
+    { id: 'record1', icon: '🏆', title: 'Set 1 new record', target: 1, value: t.records, stars: 2, xp: 50 },
+    { id: 'daily', icon: '📅', title: 'Complete today’s challenge', target: 1, value: s.dailyDone === k ? 1 : 0, stars: 2, xp: 80 },
   ];
   return defs.map((d) => ({
     id: d.id, icon: d.icon, title: d.title, target: d.target,
@@ -183,9 +183,9 @@ export function claimQuest(id: string): Quest | null {
   const ups = grantXp(s, q.xp);
   const added = refreshBadges(s);
   stats.save(s);
-  showToast(`Nhận thưởng: +${q.xp} XP, +${q.stars} ⭐`, '🎁');
-  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
-  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
+  showToast(`Claim reward: +${q.xp} XP, +${q.stars} ⭐`, '🎁');
+  for (let i = 0; i < ups; i++) showToast(`Level up ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
+  for (const b of added) showToast(`Badge unlocked: ${b.name}`, b.icon);
   return q;
 }
 /** Rung nhẹ trên thiết bị cảm ứng (an toàn khi không hỗ trợ). */
@@ -226,9 +226,9 @@ export function recordDaily() {
   const ups = first ? grantXp(s, 20) : 0;
   const added = refreshBadges(s);
   stats.save(s);
-  if (first) showToast('Hoàn thành thử thách hôm nay! +20 XP', '📅');
-  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
-  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
+  if (first) showToast('Today’s challenge complete! +20 XP', '📅');
+  for (let i = 0; i < ups; i++) showToast(`Level up ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
+  for (const b of added) showToast(`Badge unlocked: ${b.name}`, b.icon);
 }
 export function recordPlay(id: string) {
   const s = stats.get();
@@ -251,9 +251,9 @@ export function recordPlay(id: string) {
   const ups = grantXp(s, 10 + Math.min(10, Math.max(0, (s.streak - 1) * 2)));
   const added = refreshBadges(s);
   stats.save(s);
-  if (streakUp) showToast(`Chuỗi ${s.streak} ngày! Chơi mỗi ngày để giữ lửa`, '🔥');
-  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
-  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
+  if (streakUp) showToast(`Streak ${s.streak} days! Play every day to keep the fire`, '🔥');
+  for (let i = 0; i < ups; i++) showToast(`Level up ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
+  for (const b of added) showToast(`Badge unlocked: ${b.name}`, b.icon);
 }
 export function recordScore(id: string, score: number) {
   if (!Number.isFinite(score) || score <= 0) return;
@@ -270,9 +270,9 @@ export function recordScore(id: string, score: number) {
   }
   const added = refreshBadges(s);
   stats.save(s);
-  if (isRecord) showToast(`Kỷ lục mới: ${fmt(score)} điểm (+15 XP)`, '🏆');
-  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
-  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
+  if (isRecord) showToast(`New best: ${fmt(score)} points (+15 XP)`, '🏆');
+  for (let i = 0; i < ups; i++) showToast(`Level up ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
+  for (const b of added) showToast(`Badge unlocked: ${b.name}`, b.icon);
 }
 
 // ---------- Seeded RNG (for daily challenge) ----------
@@ -599,7 +599,7 @@ export function addTouchPad(st: Stage) {
     b.type = 'button';
     b.className = 'g-pad-btn ' + cls;
     b.textContent = label;
-    b.setAttribute('aria-label', key === ' ' ? 'Hành động' : key);
+    b.setAttribute('aria-label', key === ' ' ? 'Action' : key);
     const down = (e: Event) => {
       e.preventDefault();
       st.keys.add(key);
@@ -625,7 +625,7 @@ export function addTouchPad(st: Stage) {
 }
 
 /** Draw a standard pause notice over the game canvas. */
-export function drawPauseOverlay(ctx: Ctx, w: number, h: number, hint = 'Nhấn P để tiếp tục · Esc về menu') {
+export function drawPauseOverlay(ctx: Ctx, w: number, h: number, hint = 'Press P to continue · Esc for menu') {
   ctx.save();
   ctx.fillStyle = 'rgba(4,8,20,.62)';
   ctx.fillRect(0, 0, w, h);
@@ -635,7 +635,7 @@ export function drawPauseOverlay(ctx: Ctx, w: number, h: number, hint = 'Nhấn 
   ctx.shadowBlur = 22;
   ctx.fillStyle = '#fff';
   ctx.font = `900 ${Math.round(h * 0.085)}px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('⏸ TẠM DỪNG', w / 2, h / 2 - h * 0.03);
+  ctx.fillText('⏸ PAUSED', w / 2, h / 2 - h * 0.03);
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#b9c8ff';
   ctx.font = `600 ${Math.round(h * 0.03)}px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -647,7 +647,7 @@ export function addCorner(sfx: Sfx, st: Stage, standalone: boolean) {
   const bar = document.createElement('div');
   bar.className = 'g-corner';
   const mute = document.createElement('button');
-  mute.title = 'Bật / tắt âm thanh (phím M)';
+  mute.title = 'Sound on / off (M key)';
   mute.textContent = sfx.muted ? '🔇' : '🔊';
   const toggleMute = () => {
     sfx.unlock();
@@ -661,7 +661,7 @@ export function addCorner(sfx: Sfx, st: Stage, standalone: boolean) {
   window.addEventListener('keydown', onKey);
   bar.appendChild(mute);
   const fs = document.createElement('button');
-  fs.title = 'Toàn màn hình';
+  fs.title = 'Fullscreen';
   fs.textContent = '⛶';
   fs.onclick = () => {
     if (document.fullscreenElement) void document.exitFullscreen();

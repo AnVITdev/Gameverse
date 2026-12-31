@@ -2,10 +2,10 @@
 export type SizeKey = 'small' | 'medium' | 'large' | 'asia';
 export interface BoardConfig { rows: number; cols: number; mines: number; label: string; }
 export const CONFIGS: Record<SizeKey, BoardConfig> = {
-  small: { rows: 9, cols: 9, mines: 10, label: '9×9 · 10 mìn' },
-  medium: { rows: 16, cols: 16, mines: 40, label: '16×16 · 40 mìn' },
-  large: { rows: 16, cols: 30, mines: 99, label: '30×16 · 99 mìn' },
-  asia: { rows: 20, cols: 30, mines: 145, label: '30×20 · 145 mìn' },
+  small: { rows: 9, cols: 9, mines: 10, label: '9×9 · 10 mines' },
+  medium: { rows: 16, cols: 16, mines: 40, label: '16×16 · 40 mines' },
+  large: { rows: 16, cols: 30, mines: 99, label: '30×16 · 99 mines' },
+  asia: { rows: 20, cols: 30, mines: 145, label: '30×20 · 145 mines' },
 };
 export interface Cell { mine: boolean; adj: number; revealed: boolean; flagged: boolean; }
 export type Board = Cell[];

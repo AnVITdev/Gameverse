@@ -12,15 +12,15 @@ export interface UpgradeDef {
 }
 
 export const UPGRADES: UpgradeDef[] = [
-  { id: 'dmg', name: 'Lưỡi Sắc', desc: '+25% sát thương đòn đánh', icon: '⚔️' },
-  { id: 'bolts', name: 'Phân Thân', desc: '+1 tia bắn mỗi lượt', icon: '✨' },
-  { id: 'cd', name: 'Thần Tốc', desc: '-15% thời gian hồi đòn đánh', icon: '⚡' },
-  { id: 'speed', name: 'Phi Nước Đại', desc: '+12% tốc chạy', icon: '👟' },
-  { id: 'magnet', name: 'Nam Châm', desc: '+40% bán kính hút ngọc XP', icon: '🧲' },
-  { id: 'hp', name: 'Thể Lực', desc: '+25 máu tối đa và hồi đầy', icon: '❤️' },
-  { id: 'heal', name: 'Thuốc Bổ', desc: 'Hồi 40% máu ngay lập tức', icon: '🧪' },
-  { id: 'orb', name: 'Vệ Tinh', desc: '+1 quả cầu xoay quanh gây sát thương', icon: '🪐' },
-  { id: 'nova', name: 'Sóng Xung Kích', desc: 'Định kỳ nổ sóng gây sát thương quanh người', icon: '💫' },
+  { id: 'dmg', name: 'Sharp Blade', desc: '+25% attack damage', icon: '⚔️' },
+  { id: 'bolts', name: 'Split Shot', desc: '+1 projectile per attack', icon: '✨' },
+  { id: 'cd', name: 'Swiftness', desc: '-15% attack cooldown', icon: '⚡' },
+  { id: 'speed', name: 'Gallop', desc: '+12% run speed', icon: '👟' },
+  { id: 'magnet', name: 'Magnet', desc: '+40% XP gem pickup radius', icon: '🧲' },
+  { id: 'hp', name: 'Vitality', desc: '+25 max HP and full heal', icon: '❤️' },
+  { id: 'heal', name: 'Tonic', desc: 'Instantly heal 40% HP', icon: '🧪' },
+  { id: 'orb', name: 'Orbiter', desc: '+1 orb orbiting you that deals damage', icon: '🪐' },
+  { id: 'nova', name: 'Shockwave', desc: 'Periodically blasts a damaging wave around you', icon: '💫' },
 ];
 
 export interface RPlayer {

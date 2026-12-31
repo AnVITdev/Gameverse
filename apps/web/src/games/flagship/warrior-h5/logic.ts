@@ -46,32 +46,32 @@ export interface EnemyDef {
   gold: number;
 }
 export const ENEMY_DEFS: Record<EnemyKind, EnemyDef> = {
-  grunt: { hp: 48, dmg: 10, speed: 135, reach: 84, windup: 0.45, recover: 0.55, name: 'Cướp Đường', gold: 12 },
-  archer: { hp: 36, dmg: 12, speed: 125, reach: 520, windup: 0.5, recover: 0.5, name: 'Cung Thủ', gold: 14 },
-  brute: { hp: 120, dmg: 20, speed: 100, reach: 100, windup: 0.7, recover: 0.8, name: 'Tướng Cướp', gold: 26 },
-  boss: { hp: 420, dmg: 22, speed: 140, reach: 210, windup: 0.7, recover: 0.9, name: 'Thủ Lĩnh Cướp', gold: 70 },
+  grunt: { hp: 48, dmg: 10, speed: 135, reach: 84, windup: 0.45, recover: 0.55, name: 'Road Bandit', gold: 12 },
+  archer: { hp: 36, dmg: 12, speed: 125, reach: 520, windup: 0.5, recover: 0.5, name: 'Archer', gold: 14 },
+  brute: { hp: 120, dmg: 20, speed: 100, reach: 100, windup: 0.7, recover: 0.8, name: 'Bandit Captain', gold: 26 },
+  boss: { hp: 420, dmg: 22, speed: 140, reach: 210, windup: 0.7, recover: 0.9, name: 'Bandit Leader', gold: 70 },
 };
 
 export interface Spawn { kind: EnemyKind; t: number; hp?: number; dmg?: number; speed?: number; name?: string; }
 export interface WaveDef { name: string; spawns: Spawn[]; }
 export const WAVES: WaveDef[] = [
-  { name: 'Bọn cướp đường', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'grunt', t: 1.2 }, { kind: 'grunt', t: 2.1 }] },
-  { name: 'Cung thủ mai phục', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'archer', t: 1.5 }, { kind: 'grunt', t: 2.6 }, { kind: 'archer', t: 4.0 }] },
-  { name: 'Thủ lĩnh Cướp', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'grunt', t: 1.8 }, { kind: 'boss', t: 3.2 }] },
-  { name: 'Bầy thú đá', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'grunt', t: 1.1 }, { kind: 'grunt', t: 2.0 }, { kind: 'brute', t: 3.0 }, { kind: 'archer', t: 4.2 }] },
-  { name: 'Vệ binh bóng tối', spawns: [{ kind: 'archer', t: 0.3 }, { kind: 'brute', t: 1.4 }, { kind: 'grunt', t: 2.4 }, { kind: 'archer', t: 3.6 }, { kind: 'grunt', t: 4.8 }, { kind: 'brute', t: 6.0 }] },
-  { name: 'Ma Vương Hắc Ám', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'brute', t: 2.0 }, { kind: 'boss', t: 3.6, hp: 760, dmg: 28, speed: 165, name: 'Ma Vương Hắc Ám' }] },
+  { name: 'Road Bandits', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'grunt', t: 1.2 }, { kind: 'grunt', t: 2.1 }] },
+  { name: 'Ambush Archers', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'archer', t: 1.5 }, { kind: 'grunt', t: 2.6 }, { kind: 'archer', t: 4.0 }] },
+  { name: 'Bandit Leader', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'grunt', t: 1.8 }, { kind: 'boss', t: 3.2 }] },
+  { name: 'Stone Beasts', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'grunt', t: 1.1 }, { kind: 'grunt', t: 2.0 }, { kind: 'brute', t: 3.0 }, { kind: 'archer', t: 4.2 }] },
+  { name: 'Shadow Guards', spawns: [{ kind: 'archer', t: 0.3 }, { kind: 'brute', t: 1.4 }, { kind: 'grunt', t: 2.4 }, { kind: 'archer', t: 3.6 }, { kind: 'grunt', t: 4.8 }, { kind: 'brute', t: 6.0 }] },
+  { name: 'Dark Demon King', spawns: [{ kind: 'grunt', t: 0.3 }, { kind: 'brute', t: 2.0 }, { kind: 'boss', t: 3.6, hp: 760, dmg: 28, speed: 165, name: 'Dark Demon King' }] },
 ];
 
 export const UPGRADES: { id: UpgradeId; name: string; icon: string; desc: string; baseCost: number }[] = [
-  { id: 'atk', name: 'Rèn kiếm', icon: '⚔️', desc: '+6 sát thương mỗi đòn', baseCost: 50 },
-  { id: 'hp', name: 'Luyện giáp', icon: '🛡️', desc: '+30 máu tối đa và hồi đầy máu', baseCost: 40 },
-  { id: 'heal', name: 'Bình máu', icon: '🧪', desc: 'Hồi ngay 50% máu tối đa', baseCost: 25 },
+  { id: 'atk', name: 'Forge Sword', icon: '⚔️', desc: '+6 damage per hit', baseCost: 50 },
+  { id: 'hp', name: 'Harden Armor', icon: '🛡️', desc: '+30 max HP and full heal', baseCost: 40 },
+  { id: 'heal', name: 'Potion', icon: '🧪', desc: 'Instantly heal 50% of max HP', baseCost: 25 },
 ];
 
-const RANK_NAMES = ['', 'Tân Binh', 'Chiến Binh', 'Dũng Sĩ', 'Anh Hùng', 'Truyền Thuyết', 'Thần Thoại', 'Bất Tử', 'Thiên Đế'];
+const RANK_NAMES = ['', 'Rookie', 'Warrior', 'Warrior', 'Hero', 'Legendary', 'Mythic', 'Immortal', 'Celestial Emperor'];
 export function rankName(rank: number): string {
-  return RANK_NAMES[clamp(Math.round(rank), 1, 8)] ?? 'Tân Binh';
+  return RANK_NAMES[clamp(Math.round(rank), 1, 8)] ?? 'Rookie';
 }
 
 export interface Player {

@@ -24,7 +24,7 @@ const HERO: AnimeCharSpec = (() => {
     ...base,
     id: 'idle-knight',
     name: 'Rin',
-    title: 'Hiệp sĩ nhàn rỗi',
+    title: 'Idle Knight',
     weapon: 'greatsword',
     colors: { ...base.colors, outfit: '#3a6ae0', outfit2: '#1c2f7a', accent: '#ffd166', hair: '#f2e6c9', hairHi: '#ffffff' },
   };
@@ -249,7 +249,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.flash = boss ? 1 : 0.55;
     cam.shake(boss ? 0.6 : 0.25);
     const gold = s.lastKillGold;
-    addFloat(g.monX, 290, `+${fmt(gold)} vàng`, '#ffd166', boss ? 40 : 28);
+    addFloat(g.monX, 290, `+${fmt(gold)} gold`, '#ffd166', boss ? 40 : 28);
     const n = boss ? 26 : 12;
     for (let i = 0; i < n; i++) {
       g.coins.push({ x: g.monX + rand(-40, 40), y: 420 + rand(-30, 30), vx: rand(-160, 160), vy: rand(-420, -220), life: 1.1, gy: 640 + rand(-10, 20) });
@@ -259,7 +259,7 @@ export function mount(host: HTMLElement, standalone = false) {
       sfx.tone(523, 0.14, 'triangle', 0.18);
       sfx.tone(659, 0.14, 'triangle', 0.18, undefined, 0.12);
       sfx.tone(1046, 0.3, 'triangle', 0.18, undefined, 0.24);
-      g.banner = 'HẠ TRÙM!';
+      g.banner = 'BOSS DOWN!';
       g.bannerT = 1.4;
       const sc = gameScore(s);
       recordScore('idle', sc);
@@ -304,7 +304,7 @@ export function mount(host: HTMLElement, standalone = false) {
       // trùm xuất hiện → thông báo
       if (isBossStage(s.stage) && s.monster.boss && g.monTierShown !== s.stage) {
         g.monTierShown = s.stage;
-        g.banner = '⚠ TRÙM XUẤT HIỆN!';
+        g.banner = '⚠ BOSS INCOMING!';
         g.bannerT = 1.6;
         g.flash = 0.8;
         cam.shake(0.5);
@@ -335,14 +335,14 @@ export function mount(host: HTMLElement, standalone = false) {
         if (ev === 'crit') g.monHitT = Math.max(g.monHitT, 0.5);
         else if (ev === 'rage') {
           cam.shake(0.3);
-          g.banner = `🔥 CUỒNG NỘ! x2 sát thương ${RAGE_TIME}s`;
+          g.banner = `🔥 RAGE! x2 damage ${RAGE_TIME}s`;
           g.bannerT = 1.4;
-          addFloat(g.monX, 280, '🔥 CUỒNG NỘ!', '#ffb020', 34);
+          addFloat(g.monX, 280, '🔥 ENRAGED!', '#ffb020', 34);
           parts.burst(g.monX, 420, 34, { colors: ['#ffb020', '#ff5a3a', '#fff'], speed: 300, size: 5, life: 0.7 });
           sfx.tone(220, 0.16, 'sawtooth', 0.18, 440);
           sfx.tone(660, 0.22, 'triangle', 0.16, 990);
         } else if (ev === 'rageEnd') {
-          addFloat(g.monX, 280, 'Hết cuồng nộ', '#b9c4e8', 20);
+          addFloat(g.monX, 280, 'Rage over', '#b9c4e8', 20);
         }
       }
       if (g.autoFloatT <= 0 && g.monDieT <= 0) {
@@ -449,7 +449,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.bannerT > 0 && g.phase === 'play') {
       ctx.save();
       ctx.globalAlpha = clamp(g.bannerT / 0.4, 0, 1);
-      glowText(ctx, g.banner, W / 2, 140, { size: 44, color: g.banner.includes('TRÙM') ? '#ffb3c0' : '#ffe27a', glow: g.banner.includes('TRÙM') ? '#ff3a5a' : '#ffb020', blur: 22 });
+      glowText(ctx, g.banner, W / 2, 140, { size: 44, color: g.banner.includes('BOSS') ? '#ffb3c0' : '#ffe27a', glow: g.banner.includes('BOSS') ? '#ff3a5a' : '#ffb020', blur: 22 });
       ctx.restore();
     }
     vignette(ctx, W, H, 0.44);
@@ -462,13 +462,13 @@ export function mount(host: HTMLElement, standalone = false) {
     const cost = upgradeCost(s, id);
     if (buyUpgrade(s, id)) {
       g.buyFlash[idx] = 1;
-      addFloat(cardRect(idx).x + CARD_W / 2, CARD_Y - 12, '↑ NÂNG CẤP!', '#8affc4', 24);
+      addFloat(cardRect(idx).x + CARD_W / 2, CARD_Y - 12, '↑ UPGRADE!', '#8affc4', 24);
       parts.burst(cardRect(idx).x + CARD_W / 2, CARD_Y + CARD_H / 2, 12, { colors: ['#8affc4', '#ffd166', '#fff'], speed: 180, size: 4, life: 0.5 });
       sfx.tone(660, 0.08, 'triangle', 0.12);
       sfx.tone(990, 0.12, 'triangle', 0.12, undefined, 0.07);
     } else {
       sfx.tone(180, 0.07, 'square', 0.06);
-      addFloat(cardRect(idx).x + CARD_W / 2, CARD_Y - 10, `Thiếu ${fmt(cost - s.gold)} vàng`, '#ff9aa8', 20);
+      addFloat(cardRect(idx).x + CARD_W / 2, CARD_Y - 10, `Missing ${fmt(cost - s.gold)} gold`, '#ff9aa8', 20);
     }
   }
 
@@ -625,7 +625,7 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, g.monX - 150, yy - 24, 300, 38, 19); ctx.fill();
       ctx.fillStyle = '#ffe27a';
       ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('👆 Click quái để chém!', g.monX, yy + 2);
+      ctx.fillText('👆 Click a monster to slash!', g.monX, yy + 2);
       ctx.restore();
     }
 
@@ -663,25 +663,25 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(stageName(s.stage), 102, 44);
     ctx.fillStyle = '#c9d4f5';
     ctx.font = `600 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Đã hạ ${s.kills} quái · ${s.bossKills} trùm · Kỷ lục ${fmt(g.best)}`, 102, 66);
+    ctx.fillText(`Defeated ${s.kills} enemies · ${s.bossKills} bosses · Best ${fmt(g.best)}`, 102, 66);
     ctx.fillStyle = '#9fe8ff';
     ctx.font = `700 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Tầng tiếp: ${s.stage + 1}${isBossStage(s.stage + 1) ? ' (TRÙM)' : ''}`, 102, 84);
+    ctx.fillText(`Next floor: ${s.stage + 1}${isBossStage(s.stage + 1) ? ' (TRÙM)' : ''}`, 102, 84);
 
     // top-center: click & dps
     glass(ctx, W / 2 - 190, 14, 380, 56, 16, { sheen: t * 0.3 });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.font = `800 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`⚔️ Chém tay ${Math.round(clickDamage(s))}`, W / 2 - 88, 38);
+    ctx.fillText(`⚔️ Manual slash ${Math.round(clickDamage(s))}`, W / 2 - 88, 38);
     ctx.fillStyle = '#9fe8ff';
-    ctx.fillText(`✨ Tự đánh ${dps(s).toFixed(1)}/s`, W / 2 + 92, 38);
+    ctx.fillText(`✨ Auto attack ${dps(s).toFixed(1)}/s`, W / 2 + 92, 38);
     ctx.fillStyle = '#b9c4e8';
     ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
     if (s.rageT > 0) {
       ctx.fillStyle = '#ffb020';
       ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🔥 CUỒNG NỘ x2 SÁT THƯƠNG · ${s.rageT.toFixed(1)}s`, W / 2, 58);
+      ctx.fillText(`🔥 RAGE x2 DAMAGE · ${s.rageT.toFixed(1)}s`, W / 2, 58);
     } else {
       const rw = 150, rx = W / 2 - rw / 2;
       ctx.fillStyle = 'rgba(255,255,255,.12)';
@@ -690,7 +690,7 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, rx, 50, Math.max(4, rw * (s.rage / RAGE_NEED)), 8, 4); ctx.fill();
       ctx.fillStyle = '#c9b9a0';
       ctx.font = `600 11px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Chém tay ${s.rage}/${RAGE_NEED} → Cuồng Nộ x2`, W / 2, 72);
+      ctx.fillText(`Manual slash ${s.rage}/${RAGE_NEED} → Rage x2`, W / 2, 72);
     }
 
     // top-right: gold
@@ -701,7 +701,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`🪙 ${fmt(s.gold)}`, W - 158, 50);
     ctx.fillStyle = '#c9b99a';
     ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Tổng kiếm được ${fmt(s.totalGold)} · x${(1 + upgradeLevel(s, 'crown') * 0.15).toFixed(2)} vàng`, W - 158, 72);
+    ctx.fillText(`Total earned ${fmt(s.totalGold)} · x${(1 + upgradeLevel(s, 'crown') * 0.15).toFixed(2)} gold`, W - 158, 72);
 
     // upgrade cards
     const ids: UpgradeId[] = ['sword', 'aura', 'boots', 'crown'];
@@ -753,14 +753,14 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'right';
       ctx.fillStyle = can ? '#8affc4' : '#a89aa8';
       ctx.font = `700 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(can ? 'MUA ▲' : 'CHƯA ĐỦ VÀNG', r.x + r.w - 14, r.y + 82);
+      ctx.fillText(can ? 'MUA ▲' : 'NOT ENOUGH GOLD', r.x + r.w - 14, r.y + 82);
       ctx.restore();
     }
     ctx.save();
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,.42)';
     ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Space / click quái: chém tay · 1-4: mua nâng cấp · Esc: menu', 22, CARD_Y - 12);
+    ctx.fillText('Space / click a monster: manual slash · 1-4: buy upgrade · Esc: menu', 22, CARD_Y - 12);
     ctx.restore();
   }
 
@@ -784,15 +784,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 28;
     ctx.fillStyle = tg;
     ctx.font = `900 58px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('⚔️ ANH HÙNG NHÀN RỖI', W / 2, 152);
+    ctx.fillText('⚔️ IDLE HERO', W / 2, 152);
     ctx.restore();
     ctx.fillStyle = '#d9c8ff';
     ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('IDLE HERO · LEO TẦNG VÔ TẬN · TRÙM MỖI 10 TẦNG', W / 2, 190);
+    ctx.fillText('IDLE HERO · CLIMB ENDLESS FLOORS · BOSS EVERY 10 FLOORS', W / 2, 190);
     ctx.fillStyle = '#f0e6ff';
     ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Anh hùng tự động chém quái theo DPS. Click hoặc Space để chém tay mạnh hơn, nhận vàng khi hạ quái.', W / 2, 226);
-    ctx.fillText('Dùng vàng mua 4 nâng cấp (kiếm, hào quang, giày gió, vương miện) — phím 1 2 3 4 hoặc click thẻ.', W / 2, 252);
+    ctx.fillText('The hero attacks monsters automatically by DPS. Click or Space for a stronger manual slash, earn gold for kills.', W / 2, 226);
+    ctx.fillText('Spend gold on 4 upgrades (sword, aura, wind boots, crown) — keys 1 2 3 4 or click a card.', W / 2, 252);
 
     // showcase: hero vs monster
     ctx.save();
@@ -815,10 +815,10 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.stroke();
     }
 
-    drawButton(ctx, PLAY_BTN, '▶  Vào hang động', { hover: inRect(PLAY_BTN, px, py), size: 24, color: ['#5a2ac2', '#9a5cff'] });
+    drawButton(ctx, PLAY_BTN, '▶  Enter the cave', { hover: inRect(PLAY_BTN, px, py), size: 24, color: ['#5a2ac2', '#9a5cff'] });
     ctx.fillStyle = 'rgba(255,255,255,.46)';
     ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm · Thành tích lưu khi hạ trùm`, W / 2, 604);
+    ctx.fillText(`Your best: ${fmt(g.best)} points · Progress saved on boss kill`, W / 2, 604);
     ctx.restore();
   }
 

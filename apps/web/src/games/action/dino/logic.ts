@@ -239,10 +239,10 @@ export function nightAmount(score: number): number {
 
 export interface Rank { stars: number; title: string; }
 export function rankFor(score: number): Rank {
-  if (score >= 1000) return { stars: 3, title: 'Huyền thoại sa mạc' };
-  if (score >= 500) return { stars: 2, title: 'Cao thủ lướt gió' };
-  if (score >= 200) return { stars: 1, title: 'Tay chơi can đảm' };
-  return { stars: 0, title: 'Tân binh tập chạy' };
+  if (score >= 1000) return { stars: 3, title: 'Desert Legend' };
+  if (score >= 500) return { stars: 2, title: 'Wind Rider' };
+  if (score >= 200) return { stars: 1, title: 'Bold Player' };
+  return { stars: 0, title: 'Rookie Runner' };
 }
 
-export const OBSTACLE_NAMES: Record<ObstacleKind, string> = { cactus: 'Xương rồng', ptero: 'Thằn lằn bay' };
+export const OBSTACLE_NAMES: Record<ObstacleKind, string> = { cactus: 'Cactus', ptero: 'Flying Lizard' };

@@ -21,8 +21,8 @@ const MASTER: AnimeCharSpec = (() => {
   return {
     ...base,
     id: 'caro-master',
-    name: 'Kỳ Thủ',
-    title: 'Bậc thầy ca-rô',
+    name: 'Tactician',
+    title: 'Gomoku Master',
     weapon: 'fist',
     colors: { ...base.colors, outfit: '#9c3a7a', outfit2: '#4a153a', accent: '#ffd166', hair: '#3a1a12' },
   };
@@ -204,23 +204,23 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.shadowBlur = 26;
       ctx.fillStyle = tg;
       ctx.font = `900 60px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('⭕ CỜ CA-RÔ 5 Ô', W / 2, 186);
+      ctx.fillText('⭕ GOMOKU 5-IN-A-ROW', W / 2, 186);
       ctx.restore();
       ctx.fillStyle = '#f3d9ae';
       ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Bàn ${SIZE}×${SIZE} · Ai xếp đủ ${WIN_LEN} quân liên tiếp trước sẽ thắng.`, W / 2, 234);
+      ctx.fillText(`Board ${SIZE}×${SIZE} · First to line up ${WIN_LEN} in a row wins.`, W / 2, 234);
       ctx.fillStyle = '#c9b08a';
       ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Bạn đi quân X trước. Máy (O) biết chặn nước thắng và tấn công nước mở.', W / 2, 262);
-      drawButton(ctx, mode1Btn, '🤖 Đấu với máy', { hover: inRect(mode1Btn, st.ptr.x, st.ptr.y), size: 22, color: ['#1f6f8a', '#27b6d8'] });
-      drawButton(ctx, mode2Btn, '👥 2 người chơi', { hover: inRect(mode2Btn, st.ptr.x, st.ptr.y), size: 22, color: ['#9c3a7a', '#d84bd8'] });
+      ctx.fillText('You play X first. The AI (O) blocks winning lines and attacks open lines.', W / 2, 262);
+      drawButton(ctx, mode1Btn, '🤖 Play vs AI', { hover: inRect(mode1Btn, st.ptr.x, st.ptr.y), size: 22, color: ['#1f6f8a', '#27b6d8'] });
+      drawButton(ctx, mode2Btn, '👥 2 players', { hover: inRect(mode2Btn, st.ptr.x, st.ptr.y), size: 22, color: ['#9c3a7a', '#d84bd8'] });
       ctx.fillStyle = 'rgba(255,255,255,.45)';
       ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Một mình vs AI', mode1Btn.x + mode1Btn.w / 2, mode1Btn.y + mode1Btn.h + 22);
-      ctx.fillText('Chung máy', mode2Btn.x + mode2Btn.w / 2, mode2Btn.y + mode2Btn.h + 22);
+      ctx.fillText('Solo vs AI', mode1Btn.x + mode1Btn.w / 2, mode1Btn.y + mode1Btn.h + 22);
+      ctx.fillText('Hot-seat', mode2Btn.x + mode2Btn.w / 2, mode2Btn.y + mode2Btn.h + 22);
       ctx.fillStyle = '#ffd166';
       ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🏆 Đã thắng máy: ${g.wins} ván  ·  🤝 Hòa: ${g.draws} ván`, W / 2, 510);
+      ctx.fillText(`🏆 Beat the AI: ${g.wins} games  ·  🤝 Draws: ${g.draws} games`, W / 2, 510);
       drawAnimeChar(ctx, MASTER, W / 2 + 444, 620, 140, { pose: 'idle', facing: 'left', t, cache: false });
     } else {
       // HUD
@@ -228,16 +228,16 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#fff';
       ctx.font = `900 26px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('⭕ CỜ CA-RÔ', 38, 44);
+      ctx.fillText('⭕ GOMOKU', 38, 44);
       ctx.fillStyle = '#aeb8e8';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       const status = g.phase === 'play'
         ? (g.mode === 1
-          ? (g.turn === 1 ? 'Lượt của bạn (✕) — chọn ô trống' : 'Máy đang suy nghĩ… (○)')
-          : `Lượt của ${g.turn === 1 ? 'X (✕)' : 'O (○)'}`)
-        : (g.phase === 'draw' ? 'Ván hòa!' : `Người thắng: ${g.winner === 1 ? 'X (✕)' : 'O (○)'}`);
-      ctx.fillText(`${g.mode === 1 ? '1 người · vs máy' : '2 người chơi'}  ·  ${status}  ·  Thắng máy: ${g.wins}`, 38, 70);
-      drawButton(ctx, newBtn, '🔄 Chơi lại', { hover: inRect(newBtn, st.ptr.x, st.ptr.y), size: 14, color: ['#9c3a7a', '#d84bd8'] });
+          ? (g.turn === 1 ? 'Your turn (✕) — pick an empty cell' : 'AI is thinking… (○)')
+          : `Turn: ${g.turn === 1 ? 'X (✕)' : 'O (○)'}`)
+        : (g.phase === 'draw' ? 'Draw!' : `Winner: ${g.winner === 1 ? 'X (✕)' : 'O (○)'}`);
+      ctx.fillText(`${g.mode === 1 ? '1 player · vs AI' : '2 players'}  ·  ${status}  ·  Beat the AI: ${g.wins}`, 38, 70);
+      drawButton(ctx, newBtn, '🔄 Play again', { hover: inRect(newBtn, st.ptr.x, st.ptr.y), size: 14, color: ['#9c3a7a', '#d84bd8'] });
       drawButton(ctx, menuBtn, '🏠 Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 14, color: ['#3a4160', '#565f86'] });
 
       // board
@@ -342,7 +342,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (g.phase === 'win' || g.phase === 'draw') {
         ctx.fillStyle = 'rgba(4,6,16,.58)';
         ctx.fillRect(0, 0, W, H);
-        const title = g.phase === 'draw' ? '🤝 HÒA!' : g.mode === 1 ? (g.winner === 1 ? '🏆 BẠN THẮNG!' : '🤖 MÁY THẮNG!') : `🎉 ${g.winner === 1 ? 'X (✕)' : 'O (○)'} THẮNG!`;
+        const title = g.phase === 'draw' ? '🤝 DRAW!' : g.mode === 1 ? (g.winner === 1 ? '🏆 YOU WIN!' : '🤖 CPU WINS!') : `🎉 ${g.winner === 1 ? 'X (✕)' : 'O (○)'} WINS!`;
         glass(ctx, W / 2 - 320, 180, 640, 400, 26, {
           top: g.phase === 'win' && (g.mode === 2 || g.winner === 1) ? 'rgba(84,62,24,.92)' : 'rgba(50,26,36,.92)',
           fill: 'rgba(14,12,18,.9)', bottom: 'rgba(6,6,10,.95)',
@@ -354,9 +354,9 @@ export function mount(host: HTMLElement, standalone = false) {
         drawAnimePortrait(ctx, MASTER, W / 2 - 248, 296, 84, {});
         ctx.fillStyle = '#c9d2ff';
         ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(g.phase === 'draw' ? 'Bàn cờ đã kín, không ai tạo được 5 quân liên tiếp.' : '5 quân liên tiếp trên một hàng!', W / 2, 318);
-        drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#9c3a7a', '#d84bd8'] });
-        drawButton(ctx, menuBtn2, '🏠  Về menu', { hover: inRect(menuBtn2, st.ptr.x, st.ptr.y), size: 17, color: ['#3a4160', '#565f86'] });
+        ctx.fillText(g.phase === 'draw' ? 'The board is full; nobody made 5 in a row.' : '5 stones in a row!', W / 2, 318);
+        drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#9c3a7a', '#d84bd8'] });
+        drawButton(ctx, menuBtn2, '🏠  Main menu', { hover: inRect(menuBtn2, st.ptr.x, st.ptr.y), size: 17, color: ['#3a4160', '#565f86'] });
       }
     }
     vignette(ctx, W, H, g.phase === 'menu' ? 0.4 : 0.5);

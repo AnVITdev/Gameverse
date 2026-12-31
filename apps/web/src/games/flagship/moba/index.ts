@@ -103,7 +103,7 @@ export function mount(host: HTMLElement, standalone = false) {
     sfx.unlock();
     sfx.tone(392, 0.12, 'triangle', 0.14);
     sfx.tone(523, 0.12, 'triangle', 0.14, undefined, 0.1);
-    toast('Lính xuất phát sau 3 giây — đẩy đường và phá nhà chính!', '#9fd0ff');
+    toast('Minions spawn in 3 seconds — push lanes and destroy the enemy base!', '#9fd0ff');
   }
 
   function finish() {
@@ -152,7 +152,7 @@ export function mount(host: HTMLElement, standalone = false) {
           const v = s.units.find((u) => u.id === ev.victim);
           if (v) parts.burst(v.x, v.y, 26, { colors: ['#ffd166', '#ff6b5c', '#fff'], speed: 240, life: 0.7, size: 5 });
           if (ev.victim === s.playerId) { g.hurt = 1; g.hitStop = Math.max(g.hitStop, 0.08); cam.shake(0.25); }
-          if (ev.killer === s.playerId) { toast('Hạ gục đối thủ! +300 vàng', '#ffd166'); cam.shake(0.15); }
+          if (ev.killer === s.playerId) { toast('Enemy killed! +300 gold', '#ffd166'); cam.shake(0.15); }
         }
       } else if (ev.type === 'tower') {
         addFeed(ev.msg, ev.team === 1 ? '#7dffb2' : '#ff9d8a');
@@ -165,7 +165,7 @@ export function mount(host: HTMLElement, standalone = false) {
         if (ev.team === 0) addFeed(ev.msg, '#7dffb2');
       } else if (ev.type === 'level') {
         if (ev.unit === s.playerId) {
-          toast(`Lên cấp ${ev.lvl}!`, '#ffe27a');
+          toast(`Level up ${ev.lvl}!`, '#ffe27a');
           sfx.tone(660, 0.12, 'triangle', 0.12);
           sfx.tone(880, 0.16, 'triangle', 0.12, undefined, 0.09);
           const p = playerUnit(s);
@@ -228,14 +228,14 @@ export function mount(host: HTMLElement, standalone = false) {
             for (let i = 0; i < 4; i++) if (inRect(shopRects[i], c.x, c.y)) {
               if (buyItem(s, p, i)) {
                 sfx.tone(740, 0.1, 'triangle', 0.12);
-                toast(`Đã mua ${ITEMS[i].name}`, '#7dffb2');
+                toast(`Bought ${ITEMS[i].name}`, '#7dffb2');
               } else sfx.tone(180, 0.1, 'square', 0.08);
             }
           }
           for (let i = 0; i < 4; i++) if (st.pressed.has(String(i + 1))) {
             if (buyItem(s, p, i)) {
               sfx.tone(740, 0.1, 'triangle', 0.12);
-              toast(`Đã mua ${ITEMS[i].name}`, '#7dffb2');
+              toast(`Bought ${ITEMS[i].name}`, '#7dffb2');
             } else sfx.tone(180, 0.1, 'square', 0.08);
           }
         }
@@ -883,9 +883,9 @@ export function mount(host: HTMLElement, standalone = false) {
       glowText(ctx, `${Math.ceil(p.mp ?? 0)}/${Math.round(p.maxMp ?? 0)}`, 190, H - 53, { size: 9, weight: 700, color: '#06121e' });
       glowText(ctx, `🪙 ${Math.floor(p.gold ?? 0)}`, 32, H - 34, { size: 14, color: '#ffe27a', align: 'left' });
       const items = p.items ?? [];
-      glowText(ctx, items.length ? items.map((i) => ITEMS[i].icon).join(' ') : '(chưa có trang bị)', 118, H - 35, { size: 15, color: '#dfe6ff', align: 'left', weight: 600, blur: 0 });
+      glowText(ctx, items.length ? items.map((i) => ITEMS[i].icon).join(' ') : '(no items yet)', 118, H - 35, { size: 15, color: '#dfe6ff', align: 'left', weight: 600, blur: 0 });
       if (!p.alive) {
-        glowText(ctx, `Hồi sinh sau ${Math.ceil(p.respawn ?? 0)}s`, W / 2, H / 2 + 120, { size: 26, color: '#ff9d8a', glow: 'rgba(0,0,0,.8)' });
+        glowText(ctx, `Respawning in ${Math.ceil(p.respawn ?? 0)}s`, W / 2, H / 2 + 120, { size: 26, color: '#ff9d8a', glow: 'rgba(0,0,0,.8)' });
       }
     }
 
@@ -1003,9 +1003,9 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
     glass(ctx, W / 2 - 290, 150, 580, 420, 22, { top: 'rgba(34,44,96,.96)', fill: 'rgba(12,16,40,.96)', bottom: 'rgba(6,8,22,.97)', border: 'rgba(255,200,110,.4)' });
-    glowText(ctx, '🛒 Cửa hàng trang bị', W / 2, 196, { size: 24, color: '#ffe27a' });
+    glowText(ctx, '🛒 Item Shop', W / 2, 196, { size: 24, color: '#ffe27a' });
     const p = playerUnit(g.s);
-    glowText(ctx, `Vàng: ${Math.floor(p.gold ?? 0)}  ·  Túi đồ: ${(p.items ?? []).length}/6  ·  Nhấn 1–4 hoặc bấm để mua`, W / 2, 220, { size: 13, color: '#c4cdf5', weight: 600 });
+    glowText(ctx, `Gold: ${Math.floor(p.gold ?? 0)}  ·  Bag: ${(p.items ?? []).length}/6  ·  Press 1–4 or click to buy`, W / 2, 220, { size: 13, color: '#c4cdf5', weight: 600 });
     for (let i = 0; i < ITEMS.length; i++) {
       const it = ITEMS[i];
       const r = shopRects[i];
@@ -1019,13 +1019,13 @@ export function mount(host: HTMLElement, standalone = false) {
       const stats: string[] = [];
       if (it.atk) stats.push(`+${it.atk} ST`);
       if (it.hp) stats.push(`+${it.hp} HP`);
-      if (it.def) stats.push(`+${it.def} Giáp`);
-      if (it.speed) stats.push(`+${it.speed} Tốc độ`);
-      if (it.mp) stats.push(`+${it.mp} Năng lượng`);
+      if (it.def) stats.push(`+${it.def} Armor`);
+      if (it.speed) stats.push(`+${it.speed} Speed`);
+      if (it.mp) stats.push(`+${it.mp} Mana`);
       glowText(ctx, stats.join(' · '), r.x + 220, r.y + r.h / 2 + 1, { size: 12, color: '#9fd0ff', align: 'left', weight: 600 });
       glowText(ctx, `🪙 ${it.cost}`, r.x + r.w - 16, r.y + r.h / 2 + 1, { size: 15, color: can ? '#ffe27a' : '#ff8a7a', align: 'right', weight: 800 });
     }
-    glowText(ctx, 'Nhấn B để đóng', W / 2, 542, { size: 13, color: '#96a0d2', weight: 600 });
+    glowText(ctx, 'Press B to close', W / 2, 542, { size: 13, color: '#96a0d2', weight: 600 });
   }
 
   function drawPause() {
@@ -1033,11 +1033,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(4,8,20,.66)';
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
-    glowText(ctx, '⏸ TẠM DỪNG', W / 2, H / 2 - 20, { size: 52, color: '#fff', glow: 'rgba(110,180,255,.75)' });
-    glowText(ctx, 'Nhấn P để tiếp tục', W / 2, H / 2 + 40, { size: 20, color: '#b9c8ff', weight: 600 });
-    drawButton(ctx, pauseResumeBtn, '▶ Tiếp tục', { hover: inRect(pauseResumeBtn, st.ptr.x, st.ptr.y), size: 16 });
-    drawButton(ctx, pauseReplayBtn, '🔄 Chơi lại', { hover: inRect(pauseReplayBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#2b3a8a', '#4a63e8'] });
-    drawButton(ctx, pauseChampBtn, '⚔ Đổi tướng', { hover: inRect(pauseChampBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#8a2b4a', '#e04a6a'] });
+    glowText(ctx, '⏸ PAUSED', W / 2, H / 2 - 20, { size: 52, color: '#fff', glow: 'rgba(110,180,255,.75)' });
+    glowText(ctx, 'Press P to continue', W / 2, H / 2 + 40, { size: 20, color: '#b9c8ff', weight: 600 });
+    drawButton(ctx, pauseResumeBtn, '▶ Continue', { hover: inRect(pauseResumeBtn, st.ptr.x, st.ptr.y), size: 16 });
+    drawButton(ctx, pauseReplayBtn, '🔄 Play again', { hover: inRect(pauseReplayBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#2b3a8a', '#4a63e8'] });
+    drawButton(ctx, pauseChampBtn, '⚔ Change hero', { hover: inRect(pauseChampBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#8a2b4a', '#e04a6a'] });
   }
 
   function drawOver() {
@@ -1048,21 +1048,21 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
     glass(ctx, W / 2 - 330, 150, 660, 500, 26, { top: 'rgba(40,50,110,.95)', fill: 'rgba(12,16,40,.96)', bottom: 'rgba(6,8,22,.97)', border: 'rgba(160,190,255,.4)' });
-    glowText(ctx, won ? '🏆 CHIẾN THẮNG!' : '💀 THẤT BẠI', W / 2, 222, { size: 48, color: won ? '#ffe27a' : '#ff8a7a', glow: won ? 'rgba(255,210,100,.7)' : 'rgba(255,90,90,.6)' });
+    glowText(ctx, won ? '🏆 VICTORY!' : '💀 DEFEAT', W / 2, 222, { size: 48, color: won ? '#ffe27a' : '#ff8a7a', glow: won ? 'rgba(255,210,100,.7)' : 'rgba(255,90,90,.6)' });
     const p = playerUnit(s);
     const rows: [string, string][] = [
-      ['K/D/A (bạn)', `${p.kills ?? 0} / ${p.deaths ?? 0}`],
-      ['Cấp độ', `${p.lvl}`],
-      ['Vàng', `${Math.floor(p.gold ?? 0)}`],
-      ['Điểm hạ gục đội', `${s.kills[0]} - ${s.kills[1]}`],
-      ['Thời gian', fmtTime(s.time)],
+      ['K/D/A (you)', `${p.kills ?? 0} / ${p.deaths ?? 0}`],
+      ['Level', `${p.lvl}`],
+      ['Gold', `${Math.floor(p.gold ?? 0)}`],
+      ['Team kills', `${s.kills[0]} - ${s.kills[1]}`],
+      ['Time', fmtTime(s.time)],
     ];
     rows.forEach(([k, v], i) => {
       glowText(ctx, k, W / 2 - 200, 290 + i * 34, { size: 16, color: '#b9c8ff', align: 'left', weight: 600 });
       glowText(ctx, v, W / 2 + 200, 290 + i * 34, { size: 17, color: '#fff', align: 'right', weight: 800 });
     });
-    drawButton(ctx, againBtn, '▶ Chơi lại', { size: 20 });
-    drawButton(ctx, menuBtn, '☰ Về menu', { size: 20, color: ['#2b3a8a', '#4a63e8'] });
+    drawButton(ctx, againBtn, '▶ Play again', { size: 20 });
+    drawButton(ctx, menuBtn, '☰ Main menu', { size: 20, color: ['#2b3a8a', '#4a63e8'] });
   }
 
   // ---------- MENU ----------
@@ -1089,8 +1089,8 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
 
     glowText(ctx, '⚔️ GAMEVERSE MOBA', W / 2, 112, { size: 54, color: '#fff', glow: 'rgba(120,160,255,.8)' });
-    glowText(ctx, '3 đường · trụ · lính · rừng · 4 tướng Q/W/E/R · 3v3', W / 2, 158, { size: 18, color: '#b9c8ff', weight: 600 });
-    glowText(ctx, 'Chọn tướng của bạn', W / 2, 228, { size: 20, color: '#ffe27a', weight: 800 });
+    glowText(ctx, '3 lanes · towers · minions · jungle · 4 heroes Q/W/E/R · 3v3', W / 2, 158, { size: 18, color: '#b9c8ff', weight: 600 });
+    glowText(ctx, 'Choose your hero', W / 2, 228, { size: 20, color: '#ffe27a', weight: 800 });
 
     for (const pr of pickRects) {
       const def = CHAMPS[pr.kind];
@@ -1115,10 +1115,10 @@ export function mount(host: HTMLElement, standalone = false) {
       def.skills.forEach((sk, i) => {
         glowText(ctx, `${sk.icon} ${sk.key} ${sk.name}`, r.x + r.w / 2, cy + 196 + i * 18, { size: 11.5, color: '#c4cdf5', weight: 600, blur: 0 });
       });
-      if (sel) glowText(ctx, '✓ ĐÃ CHỌN', r.x + r.w / 2, cy + r.h - 18, { size: 12, color: '#ffe27a', weight: 800 });
+      if (sel) glowText(ctx, '✓ SELECTED', r.x + r.w / 2, cy + r.h - 18, { size: 12, color: '#ffe27a', weight: 800 });
     }
-    drawButton(ctx, startBtn, '▶ VÀO TRẬN', { size: 24, active: true, hover: true });
-    glowText(ctx, 'Di chuyển: WASD / phím mũi tên / giữ chuột · Kỹ năng: Q W E R hoặc bấm nút · Shop: B · Tạm dừng: P', W / 2, 686, { size: 13, color: '#96a0d2', weight: 600 });
+    drawButton(ctx, startBtn, '▶ ENTER BATTLE', { size: 24, active: true, hover: true });
+    glowText(ctx, 'Move: WASD / arrow keys / hold mouse · Abilities: Q W E R or click a button · Shop: B · Pause: P', W / 2, 686, { size: 13, color: '#96a0d2', weight: 600 });
     void t;
   }
 

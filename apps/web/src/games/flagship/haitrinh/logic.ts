@@ -50,132 +50,132 @@ export function dailySeedFor(key: string): number {
 export type FeatureGroup = 'world' | 'ship' | 'combat' | 'econ' | 'explore' | 'crew' | 'ui';
 export interface FeatureDef { id: string; name: string; desc: string; group: FeatureGroup; icon: string; }
 export const GROUPS: { id: FeatureGroup; label: string; icon: string }[] = [
-  { id: 'world', label: 'Thế Giới & Hành Trình', icon: '🧭' },
-  { id: 'ship', label: 'Con Tàu & Điều Khiển', icon: '⛵' },
-  { id: 'combat', label: 'Chiến Đấu & Sinh Tồn', icon: '⚔️' },
-  { id: 'econ', label: 'Kinh Tế & Hải Cảng', icon: '⚖️' },
-  { id: 'explore', label: 'Khám Phá & Nhiệm Vụ', icon: '🗺️' },
-  { id: 'crew', label: 'Thủy Thủ & Tiến Trình', icon: '👑' },
-  { id: 'ui', label: 'Giao Diện & Lưu', icon: '🎛️' },
+  { id: 'world', label: 'World & Voyage', icon: '🧭' },
+  { id: 'ship', label: 'Ship & Controls', icon: '⛵' },
+  { id: 'combat', label: 'Combat & Survival', icon: '⚔️' },
+  { id: 'econ', label: 'Economy & Ports', icon: '⚖️' },
+  { id: 'explore', label: 'Exploration & Quests', icon: '🗺️' },
+  { id: 'crew', label: 'Crew & Progress', icon: '👑' },
+  { id: 'ui', label: 'Interface & Saving', icon: '🎛️' },
 ];
 
 export const FEATURES: FeatureDef[] = [
   // A. Thế Giới & Hành Trình (16)
-  { id: 'world-open', name: 'Thế giới mở 6000m', desc: 'Đại dương rộng 6000×6000 đơn vị, đi đâu cũng được.', group: 'world', icon: '🌊' },
-  { id: 'world-12islands', name: 'Quần đảo 12 đảo', desc: '12 hòn đảo riêng biệt với tên gọi và truyền thuyết.', group: 'world', icon: '🏝️' },
-  { id: 'world-biomes', name: '7 vùng sinh thái', desc: 'San hô, rừng ngọc, núi lửa, băng giá, cổ tích, trăng, sương mù.', group: 'world', icon: '🌍' },
-  { id: 'world-fog', name: 'Sương mù chiến tranh', desc: 'Bản đồ mở dần khi tàu khám phá đại dương.', group: 'world', icon: '🌫️' },
-  { id: 'world-seed', name: 'Mùa hằng ngày', desc: 'Hành trình hôm nay dùng hạt giống riêng theo ngày.', group: 'world', icon: '📅' },
-  { id: 'world-compass', name: 'La bàn & chỉ hướng', desc: 'La bàn HUD và mũi tên chỉ điểm mốc, kho báu gần nhất.', group: 'world', icon: '🧭' },
-  { id: 'world-waypoint', name: 'Điểm mốc trên hải đồ', desc: 'Chạm vào hải đồ để đặt mũi tên dẫn đường.', group: 'world', icon: '📍' },
-  { id: 'world-seachart', name: 'Hải đồ toàn màn hình', desc: 'Mở bản đồ lớn bằng phím M để xem đảo, tàu, mốc.', group: 'world', icon: '🗺️' },
-  { id: 'world-landmarks', name: 'Hải đăng dẫn đường', desc: 'Đèn Hồn Ma mở toàn bộ hải đồ và soi sáng đêm tối.', group: 'world', icon: '🗼' },
-  { id: 'world-weather', name: 'Thời tiết động', desc: 'Nắng, gió, mưa, sương mù và bão chuyển đổi liên tục.', group: 'world', icon: '⛅' },
-  { id: 'world-daynight', name: 'Chu kỳ ngày đêm', desc: '24 giờ trong ngày; đêm tối ảnh hưởng tầm nhìn và quái vật.', group: 'world', icon: '🌙' },
-  { id: 'world-wind', name: 'Hệ thống gió', desc: 'Gió thuận đẩy tàu nhanh hơn, ngược gió ghì chậm.', group: 'world', icon: '💨' },
-  { id: 'world-currents', name: 'Hải lưu', desc: 'Ba dải hải lưu đẩy tàu theo dòng chảy.', group: 'world', icon: '➰' },
-  { id: 'world-shallows', name: 'Nước nông & ám tiêu', desc: 'Vùng nước nông ven đảo làm chậm tàu; đá ngầm gây sát thương.', group: 'world', icon: '🪨' },
-  { id: 'world-whirlpool', name: 'Xoáy nước', desc: 'Xoáy nước hút tàu, xoay mũi và giấu kho báu ở tâm.', group: 'world', icon: '🌀' },
-  { id: 'world-fogvisibility', name: 'Tầm nhìn thời tiết', desc: 'Sương mù và bão thu hẹp tầm nhìn của thuyền trưởng.', group: 'world', icon: '👁️' },
+  { id: 'world-open', name: '6000m open world', desc: 'An ocean 6000×6000 units wide — go anywhere.', group: 'world', icon: '🌊' },
+  { id: 'world-12islands', name: 'Archipelago of 12 islands', desc: '12 distinct islands with names and legends.', group: 'world', icon: '🏝️' },
+  { id: 'world-biomes', name: '7 biomes', desc: 'Coral, gem forest, volcano, ice, fairy-tale, moon, mist.', group: 'world', icon: '🌍' },
+  { id: 'world-fog', name: 'Fog of war', desc: 'The map opens as your ship explores the ocean.', group: 'world', icon: '🌫️' },
+  { id: 'world-seed', name: 'Daily run', desc: 'Today’s voyage uses its own daily seed.', group: 'world', icon: '📅' },
+  { id: 'world-compass', name: 'Compass & direction', desc: 'HUD compass and arrows pointing to the waypoint and nearest treasure.', group: 'world', icon: '🧭' },
+  { id: 'world-waypoint', name: 'Waypoint on the map', desc: 'Click the map to set a guiding arrow.', group: 'world', icon: '📍' },
+  { id: 'world-seachart', name: 'Fullscreen map', desc: 'Open the big map with M to see islands, ships and waypoints.', group: 'world', icon: '🗺️' },
+  { id: 'world-landmarks', name: 'Guiding lighthouse', desc: 'The Ghost Lantern reveals the whole map and lights up the night.', group: 'world', icon: '🗼' },
+  { id: 'world-weather', name: 'Dynamic weather', desc: 'Sun, wind, rain, fog and storms change constantly.', group: 'world', icon: '⛅' },
+  { id: 'world-daynight', name: 'Day-night cycle', desc: '24 hours a day; night affects visibility and monsters.', group: 'world', icon: '🌙' },
+  { id: 'world-wind', name: 'Wind system', desc: 'Tailwind speeds the ship up, headwind slows it down.', group: 'world', icon: '💨' },
+  { id: 'world-currents', name: 'Ocean currents', desc: 'Three current bands push the ship along their flow.', group: 'world', icon: '➰' },
+  { id: 'world-shallows', name: 'Shallows & reefs', desc: 'Coastal shallows slow the ship; reefs deal damage.', group: 'world', icon: '🪨' },
+  { id: 'world-whirlpool', name: 'Whirlpools', desc: 'Whirlpools pull the ship, spin it and hide treasure at the center.', group: 'world', icon: '🌀' },
+  { id: 'world-fogvisibility', name: 'Weather visibility', desc: 'Fog and storms narrow the captain’s view.', group: 'world', icon: '👁️' },
   // B. Con Tàu & Điều Khiển (16)
-  { id: 'ctrl-sail', name: 'Lái tàu bằng bàn phím', desc: 'W/S ga, A/D lái, hoặc phím mũi tên.', group: 'ship', icon: '⌨️' },
-  { id: 'ctrl-touch', name: 'Cảm ứng đa nút', desc: 'Nút lái, ga, pháo, tương tác, kỹ năng cho màn hình cảm ứng.', group: 'ship', icon: '📱' },
-  { id: 'ctrl-mouse', name: 'Ngắm & bắn bằng chuột', desc: 'Nhấp vào mặt biển để bắn pháo về hướng đó.', group: 'ship', icon: '🖱️' },
-  { id: 'ctrl-autotarget', name: 'Tự ngắm mục tiêu', desc: 'Phím Space tự chọn tàu địch gần nhất trong tầm.', group: 'ship', icon: '🎯' },
-  { id: 'ctrl-anchor', name: 'Thả neo phanh gấp', desc: 'Giữ X để thả neo, giảm tốc tức thì.', group: 'ship', icon: '⚓' },
-  { id: 'ctrl-boost', name: 'Căng buồm tăng tốc', desc: 'Shift bung buồm tăng 40% tốc độ trong 2 giây.', group: 'ship', icon: '🚀' },
-  { id: 'ship-hull', name: 'Thân tàu 5 cấp', desc: 'Nâng cấp thân tàu tăng máu tối đa và giáp.', group: 'ship', icon: '🛡️' },
-  { id: 'ship-sails', name: 'Cánh buồm 5 cấp', desc: 'Nâng cấp buồm tăng tốc độ và độ linh hoạt.', group: 'ship', icon: '⛵' },
-  { id: 'ship-cannons', name: 'Pháo thuyền 5 cấp', desc: 'Nâng cấp pháo tăng sát thương, tầm bắn, thêm nòng.', group: 'ship', icon: '💥' },
-  { id: 'ship-cargo', name: 'Khoang hàng 5 cấp', desc: 'Nâng cấp khoang chứa thêm 10 đơn vị mỗi cấp.', group: 'ship', icon: '📦' },
-  { id: 'ship-visual', name: 'Tàu đổi hình', desc: 'Cánh buồm, pháo và đuôi tàu thay đổi theo cấp nâng cấp.', group: 'ship', icon: '🎨' },
-  { id: 'ship-repair', name: 'Sửa chữa bằng gỗ', desc: 'Sửa thân tàu bằng gỗ và vàng tại cảng hoặc kỹ năng R.', group: 'ship', icon: '🔧' },
-  { id: 'ship-anchor-visual', name: 'Neo & bóng nước', desc: 'Khi thả neo, sóng lặng dần quanh mạn tàu.', group: 'ship', icon: '🪝' },
-  { id: 'ship-wake', name: 'Vệt sóng đuôi tàu', desc: 'Bọt trắng và sóng đuôi dài dần theo tốc độ.', group: 'ship', icon: '💦' },
-  { id: 'ship-lantern', name: 'Đèn lồng đêm', desc: 'Đèn lồng tỏa quầng sáng ấm khi màn đêm buông xuống.', group: 'ship', icon: '🏮' },
-  { id: 'ship-flags', name: 'Cờ hiệu tung bay', desc: 'Lá cờ đỏ trên cột buồm phấp phới theo gió.', group: 'ship', icon: '🚩' },
+  { id: 'ctrl-sail', name: 'Keyboard steering', desc: 'W/S throttle, A/D steer, or arrow keys.', group: 'ship', icon: '⌨️' },
+  { id: 'ctrl-touch', name: 'Multi-button touch', desc: 'Steer, throttle, cannon, interact and skill buttons for touch screens.', group: 'ship', icon: '📱' },
+  { id: 'ctrl-mouse', name: 'Mouse aim & fire', desc: 'Click the sea to fire cannons in that direction.', group: 'ship', icon: '🖱️' },
+  { id: 'ctrl-autotarget', name: 'Auto-target', desc: 'Space auto-picks the nearest enemy ship in range.', group: 'ship', icon: '🎯' },
+  { id: 'ctrl-anchor', name: 'Anchor brake', desc: 'Hold X to drop anchor and stop instantly.', group: 'ship', icon: '⚓' },
+  { id: 'ctrl-boost', name: 'Full sail boost', desc: 'Shift unfurls sails for +40% speed for 2 seconds.', group: 'ship', icon: '🚀' },
+  { id: 'ship-hull', name: '5-level hull', desc: 'Hull upgrades add max HP and armor.', group: 'ship', icon: '🛡️' },
+  { id: 'ship-sails', name: '5-level sails', desc: 'Sail upgrades add speed and agility.', group: 'ship', icon: '⛵' },
+  { id: 'ship-cannons', name: '5-level cannons', desc: 'Cannon upgrades add damage, range and barrels.', group: 'ship', icon: '💥' },
+  { id: 'ship-cargo', name: '5-level cargo hold', desc: 'Cargo upgrades add 10 units per level.', group: 'ship', icon: '📦' },
+  { id: 'ship-visual', name: 'Ship changes look', desc: 'Sails, cannons and stern change with upgrade level.', group: 'ship', icon: '🎨' },
+  { id: 'ship-repair', name: 'Repair with wood', desc: 'Repair the hull with wood and gold at port or with skill R.', group: 'ship', icon: '🔧' },
+  { id: 'ship-anchor-visual', name: 'Anchor & water shadow', desc: 'When anchored, waves calm around the hull.', group: 'ship', icon: '🪝' },
+  { id: 'ship-wake', name: 'Wake trail', desc: 'White foam and the wake lengthen with speed.', group: 'ship', icon: '💦' },
+  { id: 'ship-lantern', name: 'Night lantern', desc: 'The lantern glows warmly as night falls.', group: 'ship', icon: '🏮' },
+  { id: 'ship-flags', name: 'Flag waving', desc: 'The red flag on the mast flutters in the wind.', group: 'ship', icon: '🚩' },
   // C. Chiến Đấu & Sinh Tồn (16)
-  { id: 'combat-broadside', name: 'Bắn pháo hai mạn', desc: 'Khai hỏa đồng loạt dàn pháo hai bên mạn tàu.', group: 'combat', icon: '💣' },
-  { id: 'combat-projectile', name: 'Đạn pháo có vệt lửa', desc: 'Đạn pháo bay thẳng, có vệt lửa và nổ tung khi trúng.', group: 'combat', icon: '☄️' },
-  { id: 'combat-skills', name: 'Kỹ năng đặc biệt', desc: 'Ba kỹ năng Q/R/T với thời gian hồi riêng.', group: 'combat', icon: '✨' },
-  { id: 'combat-barrage', name: 'Bão Đạn (Q)', desc: 'Bắn 12 viên đạn tỏa tròn quanh tàu, mở khóa bởi Trống Sấm.', group: 'combat', icon: '🌠' },
-  { id: 'combat-whirl', name: 'Xoáy Nước (T)', desc: 'Tạo xoáy hút, gây sát thương và nuốt đạn địch, mở bởi Đinh Ba.', group: 'combat', icon: '🌪️' },
-  { id: 'combat-repair', name: 'Sửa chữa tức thời (R)', desc: 'Hồi 30+ máu tốn 4 gỗ và 12 vàng.', group: 'combat', icon: '🩹' },
-  { id: 'combat-ram', name: 'Đâm va tàu địch', desc: 'Lao tốc độ cao húc mạn tàu địch gây sát thương.', group: 'combat', icon: '🐏' },
-  { id: 'combat-boarding', name: 'Đổ bộ chiếm tàu', desc: 'Tàu địch yếu máu, áp sát nhấn E để thủy thủ tràn sang.', group: 'combat', icon: '🪜' },
-  { id: 'combat-pirates', name: 'Hải tặc tuần tra', desc: 'Tàu cướp và chiến thuyền tuần tra quanh Hang Hắc Thạch.', group: 'combat', icon: '🏴‍☠️' },
-  { id: 'combat-frigate', name: 'Chiến thuyền hộ tống', desc: 'Tàu địch bắn hai phát mỗi loạt, máu dày hơn.', group: 'combat', icon: '🚢' },
-  { id: 'combat-ghosts', name: 'Tàu ma đêm tối', desc: 'Tàu ma xuất hiện khi trời tối hoặc sương mù.', group: 'combat', icon: '👻' },
-  { id: 'combat-hunters', name: 'Thợ săn tiền thưởng', desc: 'Truy nã từ 2 sao sẽ triệu tàu săn nhanh và nguy hiểm.', group: 'combat', icon: '🏹' },
-  { id: 'combat-bounty', name: 'Truy nã & trả thưởng', desc: 'Tấn công tàu buôn tăng sao truy nã; trả vàng ở cảng để xóa.', group: 'combat', icon: '⭐' },
-  { id: 'combat-plunder', name: 'Cướp tàu buôn', desc: 'Tàu buôn bỏ chạy khi bị tấn công, đánh chìm để lấy hàng.', group: 'combat', icon: '💰' },
-  { id: 'combat-sharks', name: 'Cá mập tấn công', desc: 'Cá mập lao vào cắn tàu nếu bạn lượn gần bãi câu.', group: 'combat', icon: '🦈' },
-  { id: 'combat-kraken', name: 'Trùm Kraken 2 pha', desc: 'Kraken khổng lồ với xúc tu, mực độc và pha cuồng nộ.', group: 'combat', icon: '🐙' },
+  { id: 'combat-broadside', name: 'Broadside cannons', desc: 'Fire both side batteries at once.', group: 'combat', icon: '💣' },
+  { id: 'combat-projectile', name: 'Fiery cannon shots', desc: 'Cannonballs fly straight with a fire trail and explode on hit.', group: 'combat', icon: '☄️' },
+  { id: 'combat-skills', name: 'Special skills', desc: 'Three skills Q/R/T with their own cooldowns.', group: 'combat', icon: '✨' },
+  { id: 'combat-barrage', name: 'Bullet Storm (Q)', desc: 'Fires 12 shots around the ship; unlocked by Thunder Drum.', group: 'combat', icon: '🌠' },
+  { id: 'combat-whirl', name: 'Whirlpool (T)', desc: 'Creates a pulling vortex that damages and swallows enemy shots; unlocked by Trident.', group: 'combat', icon: '🌪️' },
+  { id: 'combat-repair', name: 'Instant repair (R)', desc: 'Restores 30+ HP for 4 wood and 12 gold.', group: 'combat', icon: '🩹' },
+  { id: 'combat-ram', name: 'Ram enemy ships', desc: 'Sprint into an enemy hull to deal damage.', group: 'combat', icon: '🐏' },
+  { id: 'combat-boarding', name: 'Board and capture ships', desc: 'When an enemy ship is low, get close and press E to send your crew over.', group: 'combat', icon: '🪜' },
+  { id: 'combat-pirates', name: 'Patrol Pirate', desc: 'Raiders and war galleys patrol around Blackrock Cave.', group: 'combat', icon: '🏴‍☠️' },
+  { id: 'combat-frigate', name: 'Escort Warship', desc: 'Enemy ships fire two shots per volley and have more HP.', group: 'combat', icon: '🚢' },
+  { id: 'combat-ghosts', name: 'Night Ghost Ship', desc: 'Ghost ships appear at night or in fog.', group: 'combat', icon: '👻' },
+  { id: 'combat-hunters', name: 'Bounty Hunter', desc: 'A wanted level of 2+ summons fast, dangerous hunter ships.', group: 'combat', icon: '🏹' },
+  { id: 'combat-bounty', name: 'Wanted & bounties', desc: 'Attacking merchant ships raises your wanted stars; pay gold at a port to clear them.', group: 'combat', icon: '⭐' },
+  { id: 'combat-plunder', name: 'Raid merchant ships', desc: 'Merchant ships flee when attacked; sink them to take their cargo.', group: 'combat', icon: '💰' },
+  { id: 'combat-sharks', name: 'Shark attacks', desc: 'Sharks dive in to bite the ship if you linger near fishing spots.', group: 'combat', icon: '🦈' },
+  { id: 'combat-kraken', name: '2-phase Kraken boss', desc: 'A giant Kraken with tentacles, poison ink and an enraged phase.', group: 'combat', icon: '🐙' },
   // D. Kinh Tế & Hải Cảng (14)
-  { id: 'port-dock', name: 'Cập cảng', desc: 'Áp sát bến cảng bất kỳ và nhấn E để mở giao diện cảng.', group: 'econ', icon: '⚓' },
-  { id: 'port-markets', name: '8 mặt hàng giao thương', desc: 'Vải, gia vị, ngọc trai, quặng, đá băng, cổ vật, rượu, dược thảo.', group: 'econ', icon: '📊' },
-  { id: 'port-prices', name: 'Giá động', desc: 'Giá mua bán biến động theo thời gian, tồn kho và vùng.', group: 'econ', icon: '💹' },
-  { id: 'port-demand', name: 'Hàng đặc sản & khan hiếm', desc: 'Cảng bán rẻ đặc sản địa phương và trả giá cao cho hàng cần.', group: 'econ', icon: '🏷️' },
-  { id: 'port-trade', name: 'Mua bán từng món', desc: 'Mua/bán từng đơn vị hoặc bán nhanh toàn bộ hàng.', group: 'econ', icon: '🔁' },
-  { id: 'port-stock', name: 'Kho cảng giới hạn', desc: 'Mỗi cảng chỉ có lượng hàng nhất định, bán hết sẽ khan.', group: 'econ', icon: '🏪' },
-  { id: 'port-shipyard', name: 'Xưởng đóng tàu', desc: 'Nâng cấp thân, buồm, pháo, khoang tại xưởng.', group: 'econ', icon: '🛠️' },
-  { id: 'port-crew', name: 'Quán rượu tuyển thủy thủ', desc: 'Thuê thêm thủy thủ tối đa 6 người.', group: 'econ', icon: '🍺' },
-  { id: 'port-provisions', name: 'Lương thực & gỗ', desc: 'Mua lương thực, gỗ sửa tàu tại cảng.', group: 'econ', icon: '🍞' },
-  { id: 'port-wages', name: 'Lương & bữa ăn hằng ngày', desc: 'Mỗi bình minh trả lương, trừ lương thực; thiếu sẽ mất tinh thần.', group: 'econ', icon: '🪙' },
-  { id: 'econ-ledger', name: 'Sổ thu chi', desc: 'Ghi lại tổng chi mua hàng và tổng thu bán hàng.', group: 'econ', icon: '📒' },
-  { id: 'econ-loot', name: 'Rương trôi & chiến lợi phẩm', desc: 'Tự động vớt gỗ, vàng, lương thực và hàng hóa trôi nổi.', group: 'econ', icon: '🎁' },
-  { id: 'econ-gold', name: 'Kho báu & kỷ lục vàng', desc: 'Tích lũy vàng, phá kỷ lục tài sản mỗi hành trình.', group: 'econ', icon: '🏆' },
-  { id: 'econ-blackmarket', name: 'Nộp phạt xóa truy nã', desc: 'Trả vàng tại cảng để xóa sao truy nã và đuổi thợ săn.', group: 'econ', icon: '⚖️' },
+  { id: 'port-dock', name: 'Dock at port', desc: 'Get close to any pier and press E to open the port screen.', group: 'econ', icon: '⚓' },
+  { id: 'port-markets', name: '8 trade goods', desc: 'Silk, spices, pearls, ore, ice stone, relics, rum, herbs.', group: 'econ', icon: '📊' },
+  { id: 'port-prices', name: 'Dynamic prices', desc: 'Prices change with time, stock and region.', group: 'econ', icon: '💹' },
+  { id: 'port-demand', name: 'Specialties & scarcity', desc: 'Ports sell local specialties cheap and pay high for goods they need.', group: 'econ', icon: '🏷️' },
+  { id: 'port-trade', name: 'Trade item by item', desc: 'Buy/sell single units or quickly sell all cargo.', group: 'econ', icon: '🔁' },
+  { id: 'port-stock', name: 'Limited port stock', desc: 'Each port has limited stock; selling it all makes it scarce.', group: 'econ', icon: '🏪' },
+  { id: 'port-shipyard', name: 'Shipyard', desc: 'Upgrade hull, sails, cannons and cargo at the shipyard.', group: 'econ', icon: '🛠️' },
+  { id: 'port-crew', name: 'Tavern crew hiring', desc: 'Hire up to 6 crew members.', group: 'econ', icon: '🍺' },
+  { id: 'port-provisions', name: 'Food & wood', desc: 'Buy food and repair wood at ports.', group: 'econ', icon: '🍞' },
+  { id: 'port-wages', name: 'Daily wages & meals', desc: 'Every dawn, wages and food are deducted; shortage lowers morale.', group: 'econ', icon: '🪙' },
+  { id: 'econ-ledger', name: 'Ledger', desc: 'Tracks total purchase spending and total sales income.', group: 'econ', icon: '📒' },
+  { id: 'econ-loot', name: 'Floating crates & loot', desc: 'Auto-collect floating wood, gold, food and cargo.', group: 'econ', icon: '🎁' },
+  { id: 'econ-gold', name: 'Treasure & gold best', desc: 'Accumulate gold and beat your wealth record each voyage.', group: 'econ', icon: '🏆' },
+  { id: 'econ-blackmarket', name: 'Pay fine to clear wanted level', desc: 'Pay gold at a port to clear wanted stars and call off hunters.', group: 'econ', icon: '⚖️' },
   // E. Khám Phá & Nhiệm Vụ (18)
-  { id: 'relic-six', name: '6 cổ vật huyền thoại', desc: 'Sáu cổ vật rải khắp quần đảo, mở sức mạnh và kết thúc.', group: 'explore', icon: '🏺' },
-  { id: 'relic-compass', name: 'La Bàn Hải Tặc', desc: 'Ở Đền Cổ Tích: chỉ hướng kho báu và +10% vàng chiến lợi phẩm.', group: 'explore', icon: '🧭' },
-  { id: 'relic-stormdrum', name: 'Trống Sấm', desc: 'Ở Đảo Băng Giá: mở khóa kỹ năng Bão Đạn (Q).', group: 'explore', icon: '🥁' },
-  { id: 'relic-sunstone', name: 'Đá Mặt Trời', desc: 'Ở Đảo Hỏa Sơn: giảm sát thương nhiệt, sét và bão.', group: 'explore', icon: '☀️' },
-  { id: 'relic-trident', name: 'Đinh Ba Biển Cả', desc: 'Ở Vịnh Sương Mù: mở khóa Xoáy Nước (T) và +15% sát thương.', group: 'explore', icon: '🔱' },
-  { id: 'relic-pearl', name: 'Ngọc Long Vương', desc: 'Ở Đảo Trăng Vàng (ban đêm): +30% sát thương vào Kraken.', group: 'explore', icon: '🫧' },
-  { id: 'relic-lantern', name: 'Đèn Hồn Ma', desc: 'Ở Mũi Hải Đăng: mở toàn bộ hải đồ, +15 tinh thần thủy thủ.', group: 'explore', icon: '🏮' },
-  { id: 'quest-main', name: 'Nhiệm vụ chính 5 chương', desc: '5 chương dẫn dắt từ tay lái mới tới huyền thoại biển cả.', group: 'explore', icon: '📜' },
-  { id: 'quest-side', name: 'Nhiệm vụ phụ', desc: 'Thương lộ, Săn cá, Dẹp cướp tự hoàn thành khi đủ điều kiện.', group: 'explore', icon: '📌' },
-  { id: 'quest-bountyboard', name: 'Bảng treo thưởng', desc: '3 nhiệm vụ ngắn thay mới liên tục, nhận ở bảng nhiệm vụ trong cảng.', group: 'explore', icon: '📋' },
-  { id: 'quest-rumors', name: 'Tin đồn quán rượu', desc: 'Hỏi chủ quán để nhận gợi ý về cổ vật, kho báu và Kraken.', group: 'explore', icon: '🍻' },
-  { id: 'dig-treasure', name: 'Đào kho báu', desc: 'Đến dấu X trên biển và nhấn E để đào 8 kho báu.', group: 'explore', icon: '⛏️' },
-  { id: 'explore-discovery', name: 'Thưởng khám phá', desc: 'Lần đầu tới đảo mới nhận +25 XP và đánh dấu hải đồ.', group: 'explore', icon: '🌟' },
-  { id: 'fish-minigame', name: 'Câu cá hai nhịp', desc: 'Chờ cá cắn, nhấn E giật cần rồi canh vạch xanh.', group: 'explore', icon: '🎣' },
-  { id: 'fish-species', name: 'Sổ 12 loài cá', desc: 'Ghi lại mọi loài cá đã câu vào nhật ký.', group: 'explore', icon: '🐟' },
-  { id: 'fish-record', name: 'Kỷ lục cân nặng', desc: 'Mỗi loài lưu con cá nặng nhất từng bắt.', group: 'explore', icon: '⚖️' },
-  { id: 'fish-conditions', name: 'Cá theo điều kiện', desc: 'Một số loài chỉ xuất hiện theo vùng, ban đêm hoặc thời tiết.', group: 'explore', icon: '🌦️' },
-  { id: 'night-moon', name: 'Nghi lễ Đảo Trăng Vàng', desc: 'Ngọc Long Vương chỉ hiện ra khi màn đêm buông xuống.', group: 'explore', icon: '🌕' },
+  { id: 'relic-six', name: '6 legendary relics', desc: 'Six relics spread across the archipelago unlock powers and the finale.', group: 'explore', icon: '🏺' },
+  { id: 'relic-compass', name: 'Pirate Compass', desc: 'At Fairytale Temple: points to treasure and +10% loot gold.', group: 'explore', icon: '🧭' },
+  { id: 'relic-stormdrum', name: 'Thunder Drum', desc: 'At Ice Island: unlocks Bullet Storm (Q).', group: 'explore', icon: '🥁' },
+  { id: 'relic-sunstone', name: 'Sun Stone', desc: 'At Volcano Island: reduces heat, lightning and storm damage.', group: 'explore', icon: '☀️' },
+  { id: 'relic-trident', name: 'Sea Trident', desc: 'At Mist Bay: unlocks Whirlpool (T) and +15% damage.', group: 'explore', icon: '🔱' },
+  { id: 'relic-pearl', name: 'Dragon King Pearl', desc: 'At Golden Moon Island (at night): +30% damage to the Kraken.', group: 'explore', icon: '🫧' },
+  { id: 'relic-lantern', name: 'Ghost Lantern', desc: 'At Lighthouse Cape: reveals the whole map, +15 crew morale.', group: 'explore', icon: '🏮' },
+  { id: 'quest-main', name: '5-chapter main quest', desc: '5 chapters lead from novice helmsman to legend of the sea.', group: 'explore', icon: '📜' },
+  { id: 'quest-side', name: 'Side quests', desc: 'Trade Route, Fishing and Pirate Clearing complete automatically when met.', group: 'explore', icon: '📌' },
+  { id: 'quest-bountyboard', name: 'Bounty board', desc: '3 short bounties refresh constantly; claim them at the port board.', group: 'explore', icon: '📋' },
+  { id: 'quest-rumors', name: 'Tavern rumors', desc: 'Ask the barkeep for hints about relics, treasure and the Kraken.', group: 'explore', icon: '🍻' },
+  { id: 'dig-treasure', name: 'Dig treasure', desc: 'Go to the X on the sea and press E to dig up 8 treasures.', group: 'explore', icon: '⛏️' },
+  { id: 'explore-discovery', name: 'Discovery bonus', desc: 'First visit to a new island gives +25 XP and marks the map.', group: 'explore', icon: '🌟' },
+  { id: 'fish-minigame', name: 'Two-step fishing', desc: 'Wait for a bite, press E to reel, then keep the needle on the green line.', group: 'explore', icon: '🎣' },
+  { id: 'fish-species', name: '12-fish logbook', desc: 'Records every fish species you catch.', group: 'explore', icon: '🐟' },
+  { id: 'fish-record', name: 'Weight records', desc: 'Saves the heaviest fish caught for each species.', group: 'explore', icon: '⚖️' },
+  { id: 'fish-conditions', name: 'Condition-based fish', desc: 'Some species appear only by region, at night or in certain weather.', group: 'explore', icon: '🌦️' },
+  { id: 'night-moon', name: 'Golden Moon Island ritual', desc: 'The Dragon King Pearl appears only after night falls.', group: 'explore', icon: '🌕' },
   // F. Thủy Thủ & Tiến Trình (10)
-  { id: 'crew-hire', name: 'Tuyển thủy thủ', desc: 'Thuê thủy thủ tại quán rượu, tối đa 6 người.', group: 'crew', icon: '🧑‍✈️' },
-  { id: 'crew-morale', name: 'Tinh thần thủy thủ', desc: 'Tinh thần cao tăng tốc tàu; đói lương, thiếu ăn làm giảm.', group: 'crew', icon: '💪' },
-  { id: 'crew-effect', name: 'Thủy thủ tăng sức mạnh', desc: 'Mỗi thủy thủ tăng tốc độ và giảm thời gian nạp pháo.', group: 'crew', icon: '🤝' },
-  { id: 'crew-food', name: 'Khẩu phần lương thực', desc: 'Thủy thủ ăn lương thực mỗi ngày; hết lương thực tàu chậm lại.', group: 'crew', icon: '🍲' },
-  { id: 'prog-xp', name: 'Kinh nghiệm thuyền trưởng', desc: 'Kiếm XP từ khám phá, chiến đấu, câu cá và nhiệm vụ.', group: 'crew', icon: '⭐' },
-  { id: 'prog-levelup', name: 'Lên cấp thuyền trưởng', desc: 'Lên cấp tăng máu tối đa, hồi máu và sát thương.', group: 'crew', icon: '⤴️' },
-  { id: 'prog-title', name: 'Danh hiệu thuyền trưởng', desc: 'Tân Binh → Thủy Thủ → Hoa Tiêu → Thuyền Trưởng → Huyền Thoại.', group: 'crew', icon: '👑' },
-  { id: 'boss-pirate', name: 'Thuyền Trưởng Bóng Đêm', desc: 'Hạ trùm hải tặc canh giữ Hang Hắc Thạch.', group: 'crew', icon: '☠️' },
-  { id: 'ending-legend', name: 'Kết thúc huyền thoại', desc: 'Đánh bại Kraken để nhận xếp hạng S/A/B/C.', group: 'crew', icon: '🏁' },
-  { id: 'prog-newgame', name: 'Hành trình mới', desc: 'Bắt đầu lại với độ khó mới, giữ kỷ lục và bách khoa.', group: 'crew', icon: '🔄' },
+  { id: 'crew-hire', name: 'Hire crew', desc: 'Hire crew at the tavern, up to 6.', group: 'crew', icon: '🧑‍✈️' },
+  { id: 'crew-morale', name: 'Crew morale', desc: 'High morale speeds the ship; unpaid or unfed crew lowers it.', group: 'crew', icon: '💪' },
+  { id: 'crew-effect', name: 'Crew boosts power', desc: 'Each crew member adds speed and reduces cannon reload time.', group: 'crew', icon: '🤝' },
+  { id: 'crew-food', name: 'Food rations', desc: 'Crew eats food daily; with no food the ship slows down.', group: 'crew', icon: '🍲' },
+  { id: 'prog-xp', name: 'Captain experience', desc: 'Earn XP from exploration, combat, fishing and quests.', group: 'crew', icon: '⭐' },
+  { id: 'prog-levelup', name: 'Captain level up', desc: 'Leveling up adds max HP, healing and damage.', group: 'crew', icon: '⤴️' },
+  { id: 'prog-title', name: 'Captain ranks', desc: 'Rookie → Sailor → Navigator → Captain → Legend.', group: 'crew', icon: '👑' },
+  { id: 'boss-pirate', name: 'Night Shadow Captain', desc: 'Defeat the pirate boss guarding Blackrock Cave.', group: 'crew', icon: '☠️' },
+  { id: 'ending-legend', name: 'Legend finale', desc: 'Defeat the Kraken to earn an S/A/B/C rank.', group: 'crew', icon: '🏁' },
+  { id: 'prog-newgame', name: 'New voyage', desc: 'Start over at a new difficulty; records and encyclopedia are kept.', group: 'crew', icon: '🔄' },
   // G. Giao Diện, Âm Thanh & Lưu (10)
-  { id: 'ui-hud', name: 'HUD đầy đủ', desc: 'Máu, vàng, lương thực, gió, giờ, XP, kỹ năng trên một màn hình.', group: 'ui', icon: '📺' },
-  { id: 'ui-minimap', name: 'Bản đồ nhỏ radar', desc: 'La bàn thu nhỏ hiển thị đảo, tàu địch, kho báu và mốc.', group: 'ui', icon: '🧿' },
-  { id: 'ui-questtracker', name: 'Nhật ký nhiệm vụ', desc: 'Theo dõi chương truyện chính và tiến độ nhiệm vụ phụ.', group: 'ui', icon: '📖' },
-  { id: 'ui-bossbar', name: 'Thanh máu trùm', desc: 'Thanh máu Kraken và trùm hải tặc hiển thị nổi bật.', group: 'ui', icon: '❤️‍🔥' },
-  { id: 'ui-toasts', name: 'Thông báo nổi', desc: 'Thông báo phần thưởng, mở khóa tính năng và sự kiện.', group: 'ui', icon: '🔔' },
-  { id: 'ui-codex', name: 'Bách khoa 100 tính năng', desc: 'Màn hình tra cứu 100 tính năng theo nhóm và trạng thái mở khóa.', group: 'ui', icon: '📚' },
-  { id: 'audio-sfx', name: 'Âm thanh tổng hợp', desc: 'Đại bác, vỡ gỗ, giật cá, tiền xu, sấm sét tạo bằng WebAudio.', group: 'ui', icon: '🔊' },
-  { id: 'audio-ambient', name: 'Âm thanh môi trường động', desc: 'Tiếng biển, gió, mưa và giai điệu shanty thay đổi theo tình huống.', group: 'ui', icon: '🌊' },
-  { id: 'access-settings', name: 'Trợ năng & cài đặt', desc: 'Tắt rung màn hình, giảm hiệu ứng, chất lượng đồ họa, âm lượng.', group: 'ui', icon: '♿' },
-  { id: 'qa-save', name: 'Tự động lưu & chơi tiếp', desc: 'Tự lưu vào localStorage và có nút Chơi tiếp ở menu.', group: 'ui', icon: '💾' },
+  { id: 'ui-hud', name: 'Full HUD', desc: 'HP, gold, food, wind, time, XP and skills on one screen.', group: 'ui', icon: '📺' },
+  { id: 'ui-minimap', name: 'Radar minimap', desc: 'A mini compass shows islands, enemies, treasure and waypoints.', group: 'ui', icon: '🧿' },
+  { id: 'ui-questtracker', name: 'Quest log', desc: 'Tracks the main story chapter and side quest progress.', group: 'ui', icon: '📖' },
+  { id: 'ui-bossbar', name: 'Boss health bar', desc: 'Kraken and pirate boss health bars stand out clearly.', group: 'ui', icon: '❤️‍🔥' },
+  { id: 'ui-toasts', name: 'Floating notifications', desc: 'Notifies rewards, feature unlocks and events.', group: 'ui', icon: '🔔' },
+  { id: 'ui-codex', name: 'Encyclopedia of 100 features', desc: 'A reference screen for 100 features by group and unlock state.', group: 'ui', icon: '📚' },
+  { id: 'audio-sfx', name: 'Synthesized audio', desc: 'Cannons, breaking wood, fishing reels, coins and thunder made with WebAudio.', group: 'ui', icon: '🔊' },
+  { id: 'audio-ambient', name: 'Dynamic ambient audio', desc: 'Sea, wind, rain and shanty tunes change with the situation.', group: 'ui', icon: '🌊' },
+  { id: 'access-settings', name: 'Accessibility & settings', desc: 'Turn off screen shake, reduce effects, graphics quality, volume.', group: 'ui', icon: '♿' },
+  { id: 'qa-save', name: 'Autosave & continue', desc: 'Auto-saves to localStorage and adds a Continue button in the menu.', group: 'ui', icon: '💾' },
 ];
 
 // ---------- Thực thể & kiểu dữ liệu ----------
 export type Weather = 'clear' | 'windy' | 'rain' | 'fog' | 'storm';
 export const WEATHER_LABEL: Record<Weather, string> = {
-  clear: 'Trời quang', windy: 'Gió lớn', rain: 'Mưa rào', fog: 'Sương mù', storm: 'Bão tố',
+  clear: 'Clear', windy: 'Strong wind', rain: 'Heavy rain', fog: 'Fog', storm: 'Storm',
 };
 export type Diff = 'easy' | 'normal' | 'hard';
-export const DIFF_LABEL: Record<Diff, string> = { easy: 'Thong Thả', normal: 'Hải Tặc', hard: 'Huyền Thoại' };
+export const DIFF_LABEL: Record<Diff, string> = { easy: 'Relaxed', normal: 'Pirate', hard: 'Legend' };
 export type GoodId = 'vai' | 'giavi' | 'ngoc' | 'quang' | 'dabang' | 'covat' | 'ruou' | 'duoc';
 export type RelicId = 'compass' | 'stormdrum' | 'sunstone' | 'trident' | 'pearl' | 'lantern';
 export type UpgradeKey = 'hull' | 'sail' | 'cannon' | 'cargo';
@@ -203,100 +203,100 @@ export interface UpgLevel { gold: number; wood: number }
 export interface UpgDef { name: string; icon: string; desc: string; costs: UpgLevel[] }
 
 export const ISLANDS: Island[] = [
-  { id: 'binhminh', name: 'Cảng Bình Minh', kind: 'port', x: 950, y: 950, r: 200, port: true, cheap: ['vai', 'ruou'], demand: ['giavi', 'ngoc'], desc: 'Hải cảng quê hương, chợ sầm uất và xưởng đóng tàu.' },
-  { id: 'sanho', name: 'Đảo San Hô', kind: 'reef', x: 2000, y: 620, r: 150, port: true, cheap: ['ngoc', 'ruou'], demand: ['quang', 'duoc'], desc: 'Vòng san hô ngọc bích, thiên đường câu cá.' },
-  { id: 'rungngoc', name: 'Đảo Rừng Ngọc', kind: 'jungle', x: 3000, y: 1250, r: 175, port: true, cheap: ['duoc', 'vai'], demand: ['quang', 'dabang'], desc: 'Rừng già quanh năm sương phủ, xuất khẩu thảo dược.' },
-  { id: 'hacthach', name: 'Hang Hắc Thạch', kind: 'pirate', x: 4250, y: 800, r: 170, port: false, cheap: [], demand: [], desc: 'Sào huyệt hải tặc, Thuyền Trưởng Bóng Đêm đang chờ.' },
-  { id: 'hoason', name: 'Đảo Hỏa Sơn', kind: 'volcano', x: 5200, y: 1550, r: 205, port: false, relic: 'sunstone', cheap: [], demand: [], desc: 'Núi lửa gầm gừ, nơi cất giữ Đá Mặt Trời.' },
-  { id: 'bangia', name: 'Đảo Băng Giá', kind: 'ice', x: 4950, y: 2750, r: 180, port: true, relic: 'stormdrum', cheap: ['dabang'], demand: ['ruou', 'giavi'], desc: 'Băng đảo vĩnh cửu với tiếng trống vọng trong bão tuyết.' },
-  { id: 'dentich', name: 'Đền Cổ Tích', kind: 'ruins', x: 3850, y: 2450, r: 155, port: false, relic: 'compass', cheap: [], demand: [], desc: 'Phế tích cổ đại giấu La Bàn Hải Tặc.' },
-  { id: 'haidang', name: 'Mũi Hải Đăng', kind: 'lighthouse', x: 3100, y: 3150, r: 150, port: true, relic: 'lantern', cheap: ['duoc', 'covat'], demand: ['ruou', 'dabang'], desc: 'Ngọn hải đăng soi sáng cả quần đảo.' },
-  { id: 'trangvang', name: 'Đảo Trăng Vàng', kind: 'moon', x: 4450, y: 4100, r: 160, port: true, relic: 'pearl', cheap: ['covat'], demand: ['ngoc', 'ruou'], desc: 'Đền thờ mặt trăng chỉ mở cửa khi đêm xuống.' },
-  { id: 'xuongrong', name: 'Hoang Mạc Xương Rồng', kind: 'desert', x: 2450, y: 4300, r: 190, port: false, cheap: [], demand: [], desc: 'Cát vàng cháy nắng, nơi chôn giấu kho báu cổ.' },
-  { id: 'vinhsuong', name: 'Vịnh Sương Mù', kind: 'mist', x: 1300, y: 3650, r: 165, port: false, relic: 'trident', cheap: [], demand: [], desc: 'Vùng biển ma ám với những con tàu không bóng người.' },
-  { id: 'longvuong', name: 'Long Vương Đảo', kind: 'lair', x: 1850, y: 5250, r: 230, port: false, cheap: [], demand: [], desc: 'Hang ổ của Kraken — chặng cuối của huyền thoại.' },
+  { id: 'binhminh', name: 'Dawn Port', kind: 'port', x: 950, y: 950, r: 200, port: true, cheap: ['vai', 'ruou'], demand: ['giavi', 'ngoc'], desc: 'Your home port with a busy market and a shipyard.' },
+  { id: 'sanho', name: 'Coral Island', kind: 'reef', x: 2000, y: 620, r: 150, port: true, cheap: ['ngoc', 'ruou'], demand: ['quang', 'duoc'], desc: 'A jade coral ring and a fishing paradise.' },
+  { id: 'rungngoc', name: 'Gem Forest Island', kind: 'jungle', x: 3000, y: 1250, r: 175, port: true, cheap: ['duoc', 'vai'], demand: ['quang', 'dabang'], desc: 'Ancient misty forest that exports herbs all year.' },
+  { id: 'hacthach', name: 'Blackrock Cave', kind: 'pirate', x: 4250, y: 800, r: 170, port: false, cheap: [], demand: [], desc: 'A pirate lair where the Night Shadow Captain waits.' },
+  { id: 'hoason', name: 'Volcano Island', kind: 'volcano', x: 5200, y: 1550, r: 205, port: false, relic: 'sunstone', cheap: [], demand: [], desc: 'A grumbling volcano that guards the Sun Stone.' },
+  { id: 'bangia', name: 'Ice Island', kind: 'ice', x: 4950, y: 2750, r: 180, port: true, relic: 'stormdrum', cheap: ['dabang'], demand: ['ruou', 'giavi'], desc: 'Eternal ice with drums echoing in the blizzard.' },
+  { id: 'dentich', name: 'Fairytale Temple', kind: 'ruins', x: 3850, y: 2450, r: 155, port: false, relic: 'compass', cheap: [], demand: [], desc: 'Ancient ruins hiding the Pirate Compass.' },
+  { id: 'haidang', name: 'Lighthouse Cape', kind: 'lighthouse', x: 3100, y: 3150, r: 150, port: true, relic: 'lantern', cheap: ['duoc', 'covat'], demand: ['ruou', 'dabang'], desc: 'The lighthouse lights up the whole archipelago.' },
+  { id: 'trangvang', name: 'Golden Moon Island', kind: 'moon', x: 4450, y: 4100, r: 160, port: true, relic: 'pearl', cheap: ['covat'], demand: ['ngoc', 'ruou'], desc: 'The moon temple opens only after nightfall.' },
+  { id: 'xuongrong', name: 'Cactus Wasteland', kind: 'desert', x: 2450, y: 4300, r: 190, port: false, cheap: [], demand: [], desc: 'Sun-scorched golden sand that hides ancient treasure.' },
+  { id: 'vinhsuong', name: 'Mist Bay', kind: 'mist', x: 1300, y: 3650, r: 165, port: false, relic: 'trident', cheap: [], demand: [], desc: 'A haunted sea with ships that have no crew.' },
+  { id: 'longvuong', name: 'Dragon King Island', kind: 'lair', x: 1850, y: 5250, r: 230, port: false, cheap: [], demand: [], desc: 'The Kraken’s lair — the final chapter of the legend.' },
 ];
 export const ISLAND_BY_ID: Record<string, Island> = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 
 export const GOODS: GoodDef[] = [
-  { id: 'vai', name: 'Vải lụa', base: 45, icon: '🧵' },
-  { id: 'giavi', name: 'Gia vị', base: 70, icon: '🌶️' },
-  { id: 'ngoc', name: 'Ngọc trai', base: 115, icon: '🫧' },
-  { id: 'quang', name: 'Quặng sắt', base: 55, icon: '⛏️' },
-  { id: 'dabang', name: 'Đá băng', base: 125, icon: '🧊' },
-  { id: 'covat', name: 'Cổ vật', base: 190, icon: '🏺' },
-  { id: 'ruou', name: 'Rượu hải tặc', base: 50, icon: '🍺' },
-  { id: 'duoc', name: 'Dược thảo', base: 60, icon: '🌿' },
+  { id: 'vai', name: 'Silk', base: 45, icon: '🧵' },
+  { id: 'giavi', name: 'Spices', base: 70, icon: '🌶️' },
+  { id: 'ngoc', name: 'Pearls', base: 115, icon: '🫧' },
+  { id: 'quang', name: 'Iron Ore', base: 55, icon: '⛏️' },
+  { id: 'dabang', name: 'Ice Stone', base: 125, icon: '🧊' },
+  { id: 'covat', name: 'Relic', base: 190, icon: '🏺' },
+  { id: 'ruou', name: 'Pirate Rum', base: 50, icon: '🍺' },
+  { id: 'duoc', name: 'Herbs', base: 60, icon: '🌿' },
 ];
 export const GOOD_BY_ID: Record<GoodId, GoodDef> = Object.fromEntries(GOODS.map((g) => [g.id, g])) as Record<GoodId, GoodDef>;
 
 export const RELICS: RelicDef[] = [
-  { id: 'compass', name: 'La Bàn Hải Tặc', icon: '🧭', desc: 'Chỉ hướng kho báu gần nhất, +10% vàng chiến lợi phẩm.', island: 'dentich', feature: 'relic-compass' },
-  { id: 'stormdrum', name: 'Trống Sấm', icon: '🥁', desc: 'Mở khóa Bão Đạn (Q).', island: 'bangia', feature: 'relic-stormdrum' },
-  { id: 'sunstone', name: 'Đá Mặt Trời', icon: '☀️', desc: 'Giảm một nửa sát thương nhiệt, sét và phạt thời tiết.', island: 'hoason', feature: 'relic-sunstone' },
-  { id: 'trident', name: 'Đinh Ba Biển Cả', icon: '🔱', desc: 'Mở khóa Xoáy Nước (T), +15% sát thương pháo.', island: 'vinhsuong', feature: 'relic-trident' },
-  { id: 'pearl', name: 'Ngọc Long Vương', icon: '🫧', desc: '+30% sát thương vào Kraken.', island: 'trangvang', feature: 'relic-pearl' },
-  { id: 'lantern', name: 'Đèn Hồn Ma', icon: '🏮', desc: 'Mở toàn bộ hải đồ, +15 tinh thần thủy thủ.', island: 'haidang', feature: 'relic-lantern' },
+  { id: 'compass', name: 'Pirate Compass', icon: '🧭', desc: 'Points to the nearest treasure, +10% loot gold.', island: 'dentich', feature: 'relic-compass' },
+  { id: 'stormdrum', name: 'Thunder Drum', icon: '🥁', desc: 'Unlocks Bullet Storm (Q).', island: 'bangia', feature: 'relic-stormdrum' },
+  { id: 'sunstone', name: 'Sun Stone', icon: '☀️', desc: 'Halves heat, lightning and weather damage.', island: 'hoason', feature: 'relic-sunstone' },
+  { id: 'trident', name: 'Sea Trident', icon: '🔱', desc: 'Unlocks Whirlpool (T), +15% cannon damage.', island: 'vinhsuong', feature: 'relic-trident' },
+  { id: 'pearl', name: 'Dragon King Pearl', icon: '🫧', desc: '+30% damage to the Kraken.', island: 'trangvang', feature: 'relic-pearl' },
+  { id: 'lantern', name: 'Ghost Lantern', icon: '🏮', desc: 'Reveals the whole map, +15 crew morale.', island: 'haidang', feature: 'relic-lantern' },
 ];
 export const RELIC_BY_ID: Record<RelicId, RelicDef> = Object.fromEntries(RELICS.map((r) => [r.id, r])) as Record<RelicId, RelicDef>;
 
 export const UPGRADES: Record<UpgradeKey, UpgDef> = {
   hull: {
-    name: 'Thân Tàu', icon: '🛡️', desc: '+24 máu tối đa, +1 giáp mỗi cấp.',
+    name: 'Hull', icon: '🛡️', desc: '+24 max HP, +1 armor per level.',
     costs: [{ gold: 140, wood: 4 }, { gold: 250, wood: 7 }, { gold: 400, wood: 11 }, { gold: 600, wood: 15 }, { gold: 850, wood: 20 }],
   },
   sail: {
-    name: 'Cánh Buồm', icon: '⛵', desc: '+9% tốc độ và +0.12 độ lái mỗi cấp.',
+    name: 'Sails', icon: '⛵', desc: '+9% speed and +0.12 handling per level.',
     costs: [{ gold: 120, wood: 5 }, { gold: 220, wood: 8 }, { gold: 360, wood: 12 }, { gold: 540, wood: 16 }, { gold: 760, wood: 22 }],
   },
   cannon: {
-    name: 'Pháo Thuyền', icon: '💥', desc: '+3 sát thương, +14 tầm bắn, -5% hồi pháo; cấp 2 & 4 thêm nòng.',
+    name: 'Cannons', icon: '💥', desc: '+3 damage, +14 range, -5% reload; levels 2 & 4 add a barrel.',
     costs: [{ gold: 160, wood: 4 }, { gold: 280, wood: 7 }, { gold: 440, wood: 11 }, { gold: 650, wood: 16 }, { gold: 900, wood: 22 }],
   },
   cargo: {
-    name: 'Khoang Hàng', icon: '📦', desc: '+10 sức chứa hàng mỗi cấp.',
+    name: 'Cargo Hold', icon: '📦', desc: '+10 cargo capacity per level.',
     costs: [{ gold: 110, wood: 4 }, { gold: 200, wood: 7 }, { gold: 330, wood: 10 }, { gold: 500, wood: 14 }, { gold: 720, wood: 19 }],
   },
 };
 
 export const ENEMY_DEFS: Record<EnemyKind, EnemyDef> = {
-  pirate: { name: 'Tàu Cướp', hp: 70, speed: 155, dmg: 8, range: 310, reload: 1.7, shots: 1, r: 20, hostile: true, aggro: 480, gold: 42, xp: 22, color: '#e0564f' },
-  frigate: { name: 'Chiến Thuyền Cướp', hp: 145, speed: 138, dmg: 12, range: 345, reload: 1.9, shots: 2, r: 26, hostile: true, aggro: 520, gold: 88, xp: 38, color: '#c23b6c' },
-  ghost: { name: 'Tàu Ma', hp: 95, speed: 150, dmg: 11, range: 330, reload: 1.6, shots: 1, r: 22, hostile: true, aggro: 520, gold: 58, xp: 32, color: '#7be0d6' },
-  hunter: { name: 'Tàu Săn Tiền Thưởng', hp: 165, speed: 182, dmg: 14, range: 360, reload: 1.45, shots: 2, r: 24, hostile: true, aggro: 760, gold: 75, xp: 46, color: '#ffb347' },
-  merchant: { name: 'Tàu Buôn', hp: 110, speed: 112, dmg: 0, range: 0, reload: 99, shots: 0, r: 24, hostile: false, aggro: 0, gold: 70, xp: 18, color: '#e8c07a' },
-  shark: { name: 'Cá Mập', hp: 38, speed: 196, dmg: 9, range: 36, reload: 1.1, shots: 0, r: 14, hostile: true, aggro: 340, gold: 14, xp: 12, color: '#5f8fb8' },
-  tentacle: { name: 'Xúc Tu Kraken', hp: 72, speed: 0, dmg: 9, range: 440, reload: 2.6, shots: 1, r: 24, hostile: true, aggro: 480, gold: 0, xp: 10, color: '#7a4fc9' },
-  captain: { name: 'Thuyền Trưởng Bóng Đêm', hp: 380, speed: 165, dmg: 17, range: 365, reload: 1.25, shots: 3, r: 32, hostile: true, aggro: 900, gold: 280, xp: 130, color: '#8b3dff' },
+  pirate: { name: 'Raider Ship', hp: 70, speed: 155, dmg: 8, range: 310, reload: 1.7, shots: 1, r: 20, hostile: true, aggro: 480, gold: 42, xp: 22, color: '#e0564f' },
+  frigate: { name: 'Raider Warship', hp: 145, speed: 138, dmg: 12, range: 345, reload: 1.9, shots: 2, r: 26, hostile: true, aggro: 520, gold: 88, xp: 38, color: '#c23b6c' },
+  ghost: { name: 'Ghost Ship', hp: 95, speed: 150, dmg: 11, range: 330, reload: 1.6, shots: 1, r: 22, hostile: true, aggro: 520, gold: 58, xp: 32, color: '#7be0d6' },
+  hunter: { name: 'Bounty Hunter Ship', hp: 165, speed: 182, dmg: 14, range: 360, reload: 1.45, shots: 2, r: 24, hostile: true, aggro: 760, gold: 75, xp: 46, color: '#ffb347' },
+  merchant: { name: 'Merchant Ship', hp: 110, speed: 112, dmg: 0, range: 0, reload: 99, shots: 0, r: 24, hostile: false, aggro: 0, gold: 70, xp: 18, color: '#e8c07a' },
+  shark: { name: 'Shark', hp: 38, speed: 196, dmg: 9, range: 36, reload: 1.1, shots: 0, r: 14, hostile: true, aggro: 340, gold: 14, xp: 12, color: '#5f8fb8' },
+  tentacle: { name: 'Kraken Tentacle', hp: 72, speed: 0, dmg: 9, range: 440, reload: 2.6, shots: 1, r: 24, hostile: true, aggro: 480, gold: 0, xp: 10, color: '#7a4fc9' },
+  captain: { name: 'Night Shadow Captain', hp: 380, speed: 165, dmg: 17, range: 365, reload: 1.25, shots: 3, r: 32, hostile: true, aggro: 900, gold: 280, xp: 130, color: '#8b3dff' },
 };
 
 export const FISH: FishDef[] = [
-  { id: 'camu', name: 'Cá Mú', icon: '🐠', rarity: 1, weight: 6, gold: 14, minW: 0.5, maxW: 2.2 },
-  { id: 'cahong', name: 'Cá Hồng', icon: '🐟', rarity: 1, weight: 6, gold: 18, minW: 0.6, maxW: 2.8 },
-  { id: 'cathu', name: 'Cá Thu', icon: '🐟', rarity: 2, weight: 3.5, gold: 28, minW: 1.2, maxW: 4.5 },
-  { id: 'cangu', name: 'Cá Ngừ', icon: '🐟', rarity: 2, weight: 3, gold: 36, minW: 2.5, maxW: 9 },
-  { id: 'cakiem', name: 'Cá Kiếm', icon: '🗡️', rarity: 3, weight: 1.6, gold: 62, minW: 8, maxW: 26 },
-  { id: 'camapnho', name: 'Cá Mập Nhỏ', icon: '🦈', rarity: 3, weight: 1.4, gold: 58, minW: 5, maxW: 18, biomes: ['reef', 'lair', 'mist'] },
-  { id: 'caden', name: 'Cá Đèn', icon: '💡', rarity: 2, weight: 2.2, gold: 40, minW: 0.2, maxW: 1.2, night: true },
-  { id: 'cabang', name: 'Cá Băng', icon: '❄️', rarity: 3, weight: 1.8, gold: 68, minW: 1, maxW: 5, biomes: ['ice'] },
-  { id: 'cala', name: 'Cá Lửa', icon: '🔥', rarity: 3, weight: 1.8, gold: 72, minW: 1, maxW: 4, biomes: ['volcano'] },
-  { id: 'cavang', name: 'Cá Vàng', icon: '🌟', rarity: 4, weight: 0.7, gold: 115, minW: 2, maxW: 6 },
-  { id: 'carong', name: 'Cá Rồng', icon: '🐉', rarity: 5, weight: 0.35, gold: 240, minW: 5, maxW: 16, biomes: ['lair', 'mist'] },
-  { id: 'cama', name: 'Cá Ma', icon: '👻', rarity: 4, weight: 0.8, gold: 135, minW: 1, maxW: 4, night: true, weather: ['fog', 'storm'], biomes: ['mist'] },
+  { id: 'camu', name: 'Grouper', icon: '🐠', rarity: 1, weight: 6, gold: 14, minW: 0.5, maxW: 2.2 },
+  { id: 'cahong', name: 'Snapper', icon: '🐟', rarity: 1, weight: 6, gold: 18, minW: 0.6, maxW: 2.8 },
+  { id: 'cathu', name: 'Mackerel', icon: '🐟', rarity: 2, weight: 3.5, gold: 28, minW: 1.2, maxW: 4.5 },
+  { id: 'cangu', name: 'Tuna', icon: '🐟', rarity: 2, weight: 3, gold: 36, minW: 2.5, maxW: 9 },
+  { id: 'cakiem', name: 'Swordfish', icon: '🗡️', rarity: 3, weight: 1.6, gold: 62, minW: 8, maxW: 26 },
+  { id: 'camapnho', name: 'Small Shark', icon: '🦈', rarity: 3, weight: 1.4, gold: 58, minW: 5, maxW: 18, biomes: ['reef', 'lair', 'mist'] },
+  { id: 'caden', name: 'Lanternfish', icon: '💡', rarity: 2, weight: 2.2, gold: 40, minW: 0.2, maxW: 1.2, night: true },
+  { id: 'cabang', name: 'Icefish', icon: '❄️', rarity: 3, weight: 1.8, gold: 68, minW: 1, maxW: 5, biomes: ['ice'] },
+  { id: 'cala', name: 'Firefish', icon: '🔥', rarity: 3, weight: 1.8, gold: 72, minW: 1, maxW: 4, biomes: ['volcano'] },
+  { id: 'cavang', name: 'Goldfish', icon: '🌟', rarity: 4, weight: 0.7, gold: 115, minW: 2, maxW: 6 },
+  { id: 'carong', name: 'Dragonfish', icon: '🐉', rarity: 5, weight: 0.35, gold: 240, minW: 5, maxW: 16, biomes: ['lair', 'mist'] },
+  { id: 'cama', name: 'Ghost Fish', icon: '👻', rarity: 4, weight: 0.8, gold: 135, minW: 1, maxW: 4, night: true, weather: ['fog', 'storm'], biomes: ['mist'] },
 ];
 export const FISH_BY_ID: Record<string, FishDef> = Object.fromEntries(FISH.map((f) => [f.id, f]));
 
 export const FISH_SPOTS: FishSpot[] = [
-  { x: 1330, y: 1140, biome: 'port', name: 'Bến Bình Minh' },
-  { x: 2000, y: 960, biome: 'reef', name: 'Vịnh San Hô' },
-  { x: 2360, y: 700, biome: 'reef', name: 'Rạn San Hô Đông' },
-  { x: 3090, y: 1620, biome: 'jungle', name: 'Vực Rừng Ngọc' },
-  { x: 1300, y: 3980, biome: 'mist', name: 'Bến Sương Mù' },
-  { x: 5330, y: 2900, biome: 'ice', name: 'Hồ Băng' },
-  { x: 5300, y: 1900, biome: 'volcano', name: 'Vũng Lửa' },
-  { x: 4740, y: 4380, biome: 'moon', name: 'Bến Trăng' },
-  { x: 1520, y: 5560, biome: 'lair', name: 'Vực Long Vương' },
-  { x: 3450, y: 3450, biome: 'lighthouse', name: 'Chân Hải Đăng' },
+  { x: 1330, y: 1140, biome: 'port', name: 'Dawn Pier' },
+  { x: 2000, y: 960, biome: 'reef', name: 'Coral Bay' },
+  { x: 2360, y: 700, biome: 'reef', name: 'East Coral Reef' },
+  { x: 3090, y: 1620, biome: 'jungle', name: 'Gem Forest Deep' },
+  { x: 1300, y: 3980, biome: 'mist', name: 'Mist Pier' },
+  { x: 5330, y: 2900, biome: 'ice', name: 'Ice Lake' },
+  { x: 5300, y: 1900, biome: 'volcano', name: 'Fire Pool' },
+  { x: 4740, y: 4380, biome: 'moon', name: 'Moon Pier' },
+  { x: 1520, y: 5560, biome: 'lair', name: 'Dragon King Deep' },
+  { x: 3450, y: 3450, biome: 'lighthouse', name: 'Lighthouse Foot' },
 ];
 
 export interface FlowZone { x: number; y: number; rx: number; ry: number; vx: number; vy: number }
@@ -331,13 +331,13 @@ export const CHESTS: ChestDef[] = [
 ];
 
 export const MAIN_QUESTS: { title: string; desc: string; gold: number; xp: number }[] = [
-  { title: 'Khởi Hành', desc: 'Khám phá 3 hòn đảo', gold: 100, xp: 60 },
-  { title: 'Hai Cổ Vật', desc: 'Thu thập 2 cổ vật huyền thoại', gold: 150, xp: 100 },
-  { title: 'Ngọn Hải Đăng', desc: 'Lấy Đèn Hồn Ma ở Mũi Hải Đăng', gold: 100, xp: 120 },
-  { title: 'Dẹp Loạn', desc: 'Đánh chìm 8 tàu địch', gold: 200, xp: 150 },
-  { title: 'Long Vương', desc: 'Đánh bại Kraken ở Long Vương Đảo', gold: 0, xp: 0 },
+  { title: 'Setting Sail', desc: 'Explore 3 islands', gold: 100, xp: 60 },
+  { title: 'Two Relics', desc: 'Collect 2 legendary relics', gold: 150, xp: 100 },
+  { title: 'The Lighthouse', desc: 'Get the Ghost Lantern at Lighthouse Cape', gold: 100, xp: 120 },
+  { title: 'Quelling Trouble', desc: 'Sink 8 enemy ships', gold: 200, xp: 150 },
+  { title: 'Dragon King', desc: 'Defeat the Kraken at Dragon King Island', gold: 0, xp: 0 },
 ];
-export const TITLES = ['Tân Binh', 'Thủy Thủ', 'Hoa Tiêu', 'Thuyền Phó', 'Thuyền Trưởng', 'Hải Vương', 'Huyền Thoại Biển Cả'];
+export const TITLES = ['Rookie', 'Sailor', 'Navigator', 'First Mate', 'Captain', 'Sea King', 'Legend of the Sea'];
 
 // ---------- Trạng thái trò chơi ----------
 export interface Enemy {
@@ -448,21 +448,21 @@ export function makeBounty(s: HS): Bounty {
   const id = s.nextId++;
   if (type === 'pirate') {
     const need = rint(s, 2, 3);
-    return { id, type, need, prog: 0, gold: 80 + need * 22, xp: 45 + need * 8, label: `Đánh chìm ${need} tàu hải tặc` };
+    return { id, type, need, prog: 0, gold: 80 + need * 22, xp: 45 + need * 8, label: `Sink ${need} pirate ships` };
   }
   if (type === 'fish') {
     const need = rint(s, 1, 2);
-    return { id, type, need, prog: 0, gold: 55 + need * 25, xp: 35 + need * 10, label: `Câu ${need} con cá` };
+    return { id, type, need, prog: 0, gold: 55 + need * 25, xp: 35 + need * 10, label: `Catch ${need} fish` };
   }
   if (type === 'discover') {
     const need = rint(s, 1, 2);
-    return { id, type, need, prog: 0, gold: 65 + need * 25, xp: 40 + need * 10, label: `Khám phá ${need} hòn đảo mới` };
+    return { id, type, need, prog: 0, gold: 65 + need * 25, xp: 40 + need * 10, label: `Explore ${need} new islands` };
   }
   if (type === 'treasure') {
-    return { id, type, need: 1, prog: 0, gold: 120, xp: 70, label: 'Đào 1 kho báu giấu kín' };
+    return { id, type, need: 1, prog: 0, gold: 120, xp: 70, label: 'Dig up 1 hidden treasure' };
   }
   const need = rint(s, 2, 3);
-  return { id, type, need, prog: 0, gold: 60 + need * 20, xp: 35 + need * 8, label: `Bán ${need} đơn vị hàng cho cảng` };
+  return { id, type, need, prog: 0, gold: 60 + need * 20, xp: 35 + need * 8, label: `Sell ${need} units of cargo for ports` };
 }
 
 export function createGame(opts: CreateOpts = {}): HS {
@@ -501,9 +501,9 @@ export function createGame(opts: CreateOpts = {}): HS {
     stock,
     fish: {}, fishing: null,
     bounties: [], sideQuests: [
-      { id: 'trade', name: 'Thương Lộ', desc: 'Kiếm 300 vàng lợi nhuận giao thương', need: 300, gold: 150, wood: 0, xp: 80, done: false },
-      { id: 'fish', name: 'Săn Cá', desc: 'Câu 5 con cá', need: 5, gold: 100, wood: 6, xp: 60, done: false },
-      { id: 'pirate', name: 'Dẹp Cướp', desc: 'Đánh chìm 6 tàu hải tặc', need: 6, gold: 200, wood: 0, xp: 120, done: false },
+      { id: 'trade', name: 'Trade Route', desc: 'Earn 300 gold in trade profit', need: 300, gold: 150, wood: 0, xp: 80, done: false },
+      { id: 'fish', name: 'Fishing', desc: 'Catch 5 fish', need: 5, gold: 100, wood: 6, xp: 60, done: false },
+      { id: 'pirate', name: 'Pirate Clearing', desc: 'Sink 6 pirate ships', need: 6, gold: 200, wood: 0, xp: 120, done: false },
     ],
     mainIdx: 0,
     counters: { kills: 0, shipsSunk: 0, pirateKills: 0, merchantSunk: 0, discovered: 0, fishCaught: 0, treasures: 0, tradeSpent: 0, tradeRevenue: 0, questsDone: 0, goldEarned: 0 },
@@ -682,16 +682,16 @@ export function getRumor(s: HS): string {
   if (missing.length) {
     const r = missing[0];
     const isl = ISLAND_BY_ID[r.island];
-    if (r.id === 'pearl') return `Tin đồn: ${r.name} chỉ xuất hiện ở ${isl.name} khi màn đêm buông xuống (19:00–05:00).`;
-    return `Tin đồn: ${r.name} đang được giấu ở ${isl.name}. Hãy cập bến gần đảo và nhấn E để khám phá.`;
+    if (r.id === 'pearl') return `Rumor: ${r.name} appears only at ${isl.name} after nightfall (19:00–05:00).`;
+    return `Rumor: ${r.name} is hidden at ${isl.name}. Dock near the island and press E to explore.`;
   }
   const chest = s.chests.find((c) => !c.opened);
   if (chest) {
     const near = ISLANDS.slice().sort((a, b) => dist(chest.x, chest.y, a.x, a.y) - dist(chest.x, chest.y, b.x, b.y))[0];
-    return `Tin đồn: có dấu X kho báu gần ${near.name}. La Bàn Hải Tặc sẽ chỉ đúng hướng.`;
+    return `Rumor: there is an X treasure mark near ${near.name}. The Pirate Compass will point the way.`;
   }
-  if (!s.krakenDefeated) return 'Tin đồn: Kraken đang ngủ ở Long Vương Đảo. Cần ít nhất 4 cổ vật mới đánh thức được nó.';
-  return 'Tin đồn: cả đại dương đang kể tên bạn — Huyền Thoại Biển Cả!';
+  if (!s.krakenDefeated) return 'Rumor: the Kraken sleeps at Dragon King Island. You need at least 4 relics to wake it.';
+  return 'Rumor: the whole ocean speaks your name — Legend of the Sea!';
 }
 
 // ---------- Nhiệm vụ & treo thưởng ----------
@@ -741,7 +741,7 @@ export function refreshQuests(s: HS): void {
     s.mainIdx++;
     s.counters.questsDone++;
     unlock(s, 'quest-main');
-    s.events.push({ t: 'quest', text: `Hoàn thành chương ${i + 1}: ${q.title}`, value: q.gold });
+    s.events.push({ t: 'quest', text: `Chapter complete ${i + 1}: ${q.title}`, value: q.gold });
     if (q.xp > 0) addXp(s, q.xp);
     if (s.gold >= 500) unlock(s, 'econ-gold');
   }
@@ -753,7 +753,7 @@ export function refreshQuests(s: HS): void {
       s.wood += sq.wood;
       s.counters.questsDone++;
       unlock(s, 'quest-side');
-      s.events.push({ t: 'quest', text: `Nhiệm vụ phụ: ${sq.name}`, value: sq.gold });
+      s.events.push({ t: 'quest', text: `Side quest: ${sq.name}`, value: sq.gold });
       addXp(s, sq.xp);
     }
   }
@@ -764,7 +764,7 @@ export function claimBounty(s: HS, idx: number): boolean {
   s.gold += b.gold; s.counters.goldEarned += b.gold;
   s.counters.questsDone++;
   unlock(s, 'quest-bountyboard');
-  s.events.push({ t: 'quest', text: `Treo thưởng: ${b.label}`, value: b.gold });
+  s.events.push({ t: 'quest', text: `Bounty: ${b.label}`, value: b.gold });
   addXp(s, b.xp);
   s.bounties[idx] = makeBounty(s);
   return true;
@@ -893,7 +893,7 @@ export function useBarrage(s: HS): boolean {
   }
   s.qCd = 9;
   unlock(s, 'combat-barrage'); unlock(s, 'combat-skills');
-  pushEvent(s, { t: 'skill', name: 'Bão Đạn' });
+  pushEvent(s, { t: 'skill', name: 'Bullet Storm' });
   return true;
 }
 export function useWhirl(s: HS): boolean {
@@ -904,7 +904,7 @@ export function useWhirl(s: HS): boolean {
   s.maelstrom = { x: wx, y: wy, t: 0, max: 4.6 };
   s.tCd = 13;
   unlock(s, 'combat-whirl'); unlock(s, 'combat-skills');
-  pushEvent(s, { t: 'skill', name: 'Xoáy Nước' });
+  pushEvent(s, { t: 'skill', name: 'Whirlpool' });
   return true;
 }
 export function useRepair(s: HS): boolean {
@@ -1346,7 +1346,7 @@ function updateEnemies(s: HS, dt: number): void {
       pushEvent(s, { t: 'boss', name: 'Kraken' });
     } else {
       s.hintT = (s.hintT ?? 0) - dt;
-      if (s.hintT <= 0) { s.hintT = 14; pushEvent(s, { t: 'hint', text: `Kraken cần ${4 - s.relics.length} cổ vật nữa mới xuất hiện.` }); }
+      if (s.hintT <= 0) { s.hintT = 14; pushEvent(s, { t: 'hint', text: `The Kraken needs ${4 - s.relics.length} more relics to appear.` }); }
     }
   }
   if (s.kraken) {
@@ -1572,7 +1572,7 @@ export function portNear(s: HS): Island | null {
 export function featureUnlocked(s: HS, id: string): boolean { return !!s.codex[id]; }
 export function unlockedFeatures(s: HS): number { return Object.keys(s.codex).length; }
 export function questText(s: HS): string {
-  if (s.mainIdx >= MAIN_QUESTS.length) return 'Huyền thoại đã trọn vẹn!';
+  if (s.mainIdx >= MAIN_QUESTS.length) return 'The legend is complete!';
   const q = MAIN_QUESTS[s.mainIdx];
   const p = mainProgress(s);
   return `Ch.${s.mainIdx + 1}: ${q.title} (${p.cur}/${p.need}) — ${q.desc}`;

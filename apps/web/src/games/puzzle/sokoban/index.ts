@@ -376,13 +376,13 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 16;
     ctx.fillStyle = tg;
     ctx.font = `900 26px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`📦 Màn ${g.level + 1}: ${lv.name}`, 30, 44);
+    ctx.fillText(`📦 Level ${g.level + 1}: ${lv.name}`, 30, 44);
     ctx.restore();
     // stats pills
     const pills: [string, string, string][] = [
-      ['Bước', String(g.steps), '#8fd0ff'],
-      ['Đẩy', String(g.pushes), '#ffd166'],
-      ['Chuẩn', String(lv.par), '#b57bff'],
+      ['Moves', String(g.steps), '#8fd0ff'],
+      ['Pushes', String(g.pushes), '#ffd166'],
+      ['Par', String(lv.par), '#b57bff'],
     ];
     pills.forEach(([l, v, c], i) => {
       const x = 30 + i * 150;
@@ -408,13 +408,13 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     ctx.fillStyle = '#6f7ab5';
     ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('3★ nếu ≤ chuẩn bước', 500, 44);
+    ctx.fillText('3★ if ≤ par moves', 500, 44);
 
     // side buttons
-    drawButton(ctx, undoBtn, '↶  Hoàn tác (U)', { hover: inRect(undoBtn, st.ptr.x, st.ptr.y), disabled: !g.undo.length || g.phase !== 'play', size: 16 });
-    drawButton(ctx, restartBtn, '🔄  Chơi lại (R)', { hover: inRect(restartBtn, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
-    drawButton(ctx, hintBtn, '💡  Gợi ý 1 bước', { hover: inRect(hintBtn, st.ptr.x, st.ptr.y), color: ['#8a6a1f', '#c99a2a'], size: 16, disabled: g.phase !== 'play' });
-    drawButton(ctx, levelsBtn, '📋  Chọn màn', { hover: inRect(levelsBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
+    drawButton(ctx, undoBtn, '↶  Undo (U)', { hover: inRect(undoBtn, st.ptr.x, st.ptr.y), disabled: !g.undo.length || g.phase !== 'play', size: 16 });
+    drawButton(ctx, restartBtn, '🔄  Play again (R)', { hover: inRect(restartBtn, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
+    drawButton(ctx, hintBtn, '💡  Hint 1 move', { hover: inRect(hintBtn, st.ptr.x, st.ptr.y), color: ['#8a6a1f', '#c99a2a'], size: 16, disabled: g.phase !== 'play' });
+    drawButton(ctx, levelsBtn, '📋  Select level', { hover: inRect(levelsBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
 
     // dpad
     const labels: Record<string, string> = { up: '▲', left: '◀', down: '▼', right: '▶' };
@@ -440,11 +440,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#6f7ab5';
     ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Phím mũi tên / WASD', 1135, 540);
-    ctx.fillText('hoặc bấm nút', 1135, 558);
+    ctx.fillText('Arrow keys / WASD', 1135, 540);
+    ctx.fillText('or tap the buttons', 1135, 558);
     ctx.fillStyle = 'rgba(160,170,220,.5)';
     ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Esc: chọn màn', 1135, 590);
+    ctx.fillText('Esc: select stage', 1135, 590);
     void t;
   }
 
@@ -465,14 +465,14 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 28;
     ctx.fillStyle = tg;
     ctx.font = `900 50px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('📦 ĐẨY THÙNG', W / 2, y + 74);
+    ctx.fillText('📦 SOKOBAN', W / 2, y + 74);
     ctx.restore();
     ctx.fillStyle = '#ffd166';
     ctx.font = `800 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`SOKOBAN · ${LEVELS.length} MÀN · ĐẨY HẾT THÙNG VÀO Ô SÁNG`, W / 2, y + 104);
+    ctx.fillText(`SOKOBAN · ${LEVELS.length} STAGE · PUSH ALL CRATES ONTO THE LIT CELLS`, W / 2, y + 104);
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Điều khiển: phím mũi tên / WASD, U hoặc Z: hoàn tác, R: chơi lại. Bạn chỉ đẩy được, không kéo!', W / 2, y + 138);
+    ctx.fillText('Controls: arrow keys / WASD, U or Z: undo, R: restart. You can only push, not pull!', W / 2, y + 138);
     // level grid 4x2
     for (let i = 0; i < LEVELS.length; i++) {
       const col = i % 5, row = Math.floor(i / 5);
@@ -499,7 +499,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#fff';
       ctx.font = `800 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Màn ${i + 1}`, cx, by + 102);
+      ctx.fillText(`Level ${i + 1}`, cx, by + 102);
       ctx.fillStyle = '#9aa6dd';
       ctx.font = `600 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(LEVELS[i].name, cx, by + 124);
@@ -513,13 +513,13 @@ export function mount(host: HTMLElement, standalone = false) {
       } else {
         ctx.fillStyle = '#6f7ab5';
         ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText('Chưa hoàn thành', cx, by + 150);
+        ctx.fillText('Not completed', cx, by + 150);
       }
     }
     ctx.fillStyle = 'rgba(255,255,255,.35)';
     ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('Thùng xanh = đã vào ô đích. Hoàn tác không giới hạn.', W / 2, y + ph - 22);
+    ctx.fillText('Blue crate = on target. Unlimited undo.', W / 2, y + ph - 22);
     ctx.restore();
     void menuBtn;
     void t;
@@ -533,7 +533,7 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, x, y, pw, ph, 26, { top: 'rgba(84,62,24,.92)', fill: 'rgba(14,14,22,.88)', bottom: 'rgba(6,6,10,.94)', border: 'rgba(255, 210, 100, .7)', glow: 'rgba(255,200,90,.4)', sheen: t, shadow: 36 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, '🎉 HOÀN THÀNH!', W / 2, y + 72, { size: 44, color: '#ffd166', glow: '#ffb020', blur: 24 });
+    glowText(ctx, '🎉 COMPLETE!', W / 2, y + 72, { size: 44, color: '#ffd166', glow: '#ffb020', blur: 24 });
     // stars pop animation
     for (let i = 0; i < 3; i++) {
       const delay = i * 0.18;
@@ -558,17 +558,17 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `700 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Màn ${g.level + 1}: ${LEVELS[g.level].name}`, W / 2, y + 232);
+    ctx.fillText(`Level ${g.level + 1}: ${LEVELS[g.level].name}`, W / 2, y + 232);
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#9aa6dd';
     const pr = g.progress[String(g.level)];
-    ctx.fillText(`Bước: ${g.steps}  ·  Lượt đẩy: ${g.pushes}  ·  Chuẩn: ${LEVELS[g.level].par} bước`, W / 2, y + 266);
+    ctx.fillText(`Moves: ${g.steps}  ·  Pushes: ${g.pushes}  ·  Par: ${LEVELS[g.level].par} steps`, W / 2, y + 266);
     ctx.fillStyle = g.starsNow === 3 ? '#7dffb2' : '#8a95c9';
-    ctx.fillText(g.starsNow === 3 ? 'Tuyệt vời! Bạn đạt chuẩn 3 sao.' : `Kỷ lục của màn: ${pr ? pr.steps : g.steps} bước`, W / 2, y + 296);
+    ctx.fillText(g.starsNow === 3 ? 'Great! You reached the 3-star par.' : `Stage best: ${pr ? pr.steps : g.steps} steps`, W / 2, y + 296);
     const hasNext = g.level + 1 < LEVELS.length;
-    if (hasNext) drawButton(ctx, nextBtn, '➡  Màn tiếp', { hover: inRect(nextBtn, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'], size: 18 });
-    drawButton(ctx, retryBtn, '🔄  Chơi lại', { active: !hasNext, hover: inRect(retryBtn, st.ptr.x, st.ptr.y), size: 18 });
-    drawButton(ctx, menuBtn2, '📋  Chọn màn', { hover: inRect(menuBtn2, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 17 });
+    if (hasNext) drawButton(ctx, nextBtn, '➡  Next stage', { hover: inRect(nextBtn, st.ptr.x, st.ptr.y), color: ['#1d7a78', '#22a6a1'], size: 18 });
+    drawButton(ctx, retryBtn, '🔄  Play again', { active: !hasNext, hover: inRect(retryBtn, st.ptr.x, st.ptr.y), size: 18 });
+    drawButton(ctx, menuBtn2, '📋  Select level', { hover: inRect(menuBtn2, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 17 });
     ctx.restore();
     void t;
   }

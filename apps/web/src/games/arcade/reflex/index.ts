@@ -131,34 +131,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Đèn ĐỎ thì chờ. Đèn XANH bật thì bấm thật nhanh!',
-      '5 lượt. Bấm sớm (đèn đỏ) là mất lượt.',
+      'Wait on RED. Tap fast when the light turns GREEN!',
+      '5 rounds. Tapping early (red light) loses the round.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: Space/Enter = bấm, H = trợ giúp (qua menu), Esc = menu.',
-      '• Cảm ứng/chuột: chạm vùng đèn hoặc nút Bấm.',
+      'Controls:',
+      '• Keyboard: Space/Enter = tap, H = help (via menu), Esc = menu.',
+      '• Touch/mouse: tap the light area or the Tap button.',
       '',
-      'Điểm = 1200 − thời gian phản xạ nhanh nhất (ms).',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Score = 1200 − fastest reaction time (ms).',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -194,29 +194,29 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (g.phase === 'menu') {
       ctx.font = '900 58px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 24;
-      ctx.fillText('PHẢN XẠ', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText('REFLEX', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '700 23px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('Đèn ĐỎ thì chờ. Đèn XANH bật thì bấm thật nhanh!', W / 2, 242);
+      ctx.fillText('Wait on RED. Tap fast when the light turns GREEN!', W / 2, 242);
       ctx.fillStyle = '#9fb4ff'; ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText('5 lượt · bấm sớm (đèn đỏ) là mất lượt · chạm hoặc Space/Enter', W / 2, 292);
+      ctx.fillText('5 rounds · tapping early (red light) loses the round · tap or Space/Enter', W / 2, 292);
       ctx.fillStyle = '#ffe27a'; ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(g.bestMs > 0 ? `🏆 Nhanh nhất: ${g.bestMs} ms  ·  Kỷ lục: ${fmt(g.best)} điểm` : 'Chưa có kỷ lục', W / 2, 360);
+      ctx.fillText(g.bestMs > 0 ? `🏆 Fastest: ${g.bestMs} ms  ·  Best: ${fmt(g.best)} points` : 'No record yet', W / 2, 360);
       ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
-      ctx.fillText('Độ khó:', W / 2, 406);
+      ctx.fillText('Difficulty:', W / 2, 406);
       for (const d of ['easy', 'normal', 'hard'] as ReflexDifficulty[]) {
-        const label = d === 'easy' ? 'Dễ' : d === 'normal' ? 'Thường' : 'Khó';
+        const label = d === 'easy' ? 'Easy' : d === 'normal' ? 'Normal' : 'Hard';
         drawButton(ctx, diffBtns[d], label, { active: g.difficulty === d });
       }
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s as ReflexState;
       ctx.font = '900 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Lượt ${Math.min(s.attempts + 1, s.maxAttempts)}/${s.maxAttempts}`, W / 2, 92);
+      ctx.fillText(`Turn ${Math.min(s.attempts + 1, s.maxAttempts)}/${s.maxAttempts}`, W / 2, 92);
       ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#7dffb2';
-      ctx.fillText(`Chuỗi: ${s.streak} (tốt nhất ${s.maxStreak})`, W / 2, 160);
+      ctx.fillText(`Streak: ${s.streak} (best ${s.maxStreak})`, W / 2, 160);
       ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
-      ctx.fillText(s.phase === 'go' ? '⚡ BẤM NGAY!' : s.phase === 'ready' ? '⏳ Chờ đèn xanh...' : s.phase === 'result' ? (s.falseStart ? '❌ Bấm sớm quá!' : `✅ ${Math.round(s.reactionMs ?? 0)} ms`) : 'Chuẩn bị...', W / 2, 130);
+      ctx.fillText(s.phase === 'go' ? '⚡ TAP NOW!' : s.phase === 'ready' ? '⏳ Wait for green...' : s.phase === 'result' ? (s.falseStart ? '❌ Too early!' : `✅ ${Math.round(s.reactionMs ?? 0)} ms`) : 'Get ready...', W / 2, 130);
       const on = s.phase === 'go';
       const ready = s.phase === 'ready';
       const base = on ? ['#7dffb2', '#1e9e63'] : ready ? ['#ff6b6b', '#9a1f2e'] : ['#3a4a8c', '#1d2752'];
@@ -232,20 +232,20 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, PAD.x + 14, PAD.y + 12, PAD.w - 28, 46, 22); ctx.fill();
       ctx.font = '900 64px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
       ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 8;
-      ctx.fillText(s.phase === 'result' ? (s.falseStart ? '❌' : `${Math.round(s.reactionMs ?? 0)} ms`) : on ? 'BẤM!' : ready ? 'CHỜ...' : '...', PAD.x + PAD.w / 2, PAD.y + PAD.h / 2 + 6);
+      ctx.fillText(s.phase === 'result' ? (s.falseStart ? '❌' : `${Math.round(s.reactionMs ?? 0)} ms`) : on ? 'TAP!' : ready ? 'WAIT...' : '...', PAD.x + PAD.w / 2, PAD.y + PAD.h / 2 + 6);
       ctx.restore();
-      if (s.phase !== 'result') drawButton(ctx, reactBtn, '👆 Bấm / Space', { color: ['#2b3a8a', '#4a63e8'], size: 26 });
+      if (s.phase !== 'result') drawButton(ctx, reactBtn, '👆 Tap / Space', { color: ['#2b3a8a', '#4a63e8'], size: 26 });
     } else {
       ctx.font = '900 56px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 22;
-      ctx.fillText('KẾT QUẢ', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText('RESULT', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Nhanh nhất: ${g.s.best === Infinity ? '--' : Math.round(g.s.best)} ms  ·  Trung bình: ${g.avgMs} ms`, W / 2, 260);
-      ctx.fillText(`Chuỗi tốt nhất: ${g.s.maxStreak}  ·  Bấm sớm: ${g.s.falseStarts}`, W / 2, 300);
-      ctx.fillText(`Điểm: ${fmt(g.score)}`, W / 2, 340);
+      ctx.fillText(`Fastest: ${g.s.best === Infinity ? '--' : Math.round(g.s.best)} ms  ·  Average: ${g.avgMs} ms`, W / 2, 260);
+      ctx.fillText(`Best streak: ${g.s.maxStreak}  ·  Early taps: ${g.s.falseStarts}`, W / 2, 300);
+      ctx.fillText(`Score: ${fmt(g.score)}`, W / 2, 340);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${fmt(g.best)}`, W / 2, 360);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(g.newBest ? '🏆 New best!' : `Best: ${fmt(g.best)}`, W / 2, 360);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

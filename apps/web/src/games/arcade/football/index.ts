@@ -25,7 +25,7 @@ function teamSpec(team: 'home' | 'away', i: number): AnimeCharSpec {
   return {
     ...base,
     id: `fb-${team}-${i}`,
-    name: team === 'home' ? 'Đội Đỏ' : 'Đội Xanh',
+    name: team === 'home' ? 'Red Team' : 'Blue Team',
     weapon: 'fist',
     colors: {
       ...base.colors,
@@ -65,7 +65,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function startMatch() {
     g.match = createMatch();
     g.trail = [];
-    g.banner = { text: 'TRẬN ĐẤU BẮT ĐẦU!', sub: 'Bạn là Đội Đỏ — tấn công lưới bên phải', t: 1.4, color: '#ffffff' };
+    g.banner = { text: 'MATCH START!', sub: 'You are Red Team — attack the goal on the right', t: 1.4, color: '#ffffff' };
     g.kickoffFlash = 1;
     g.phase = 'play';
     cam.x = FIELD.w / 2;
@@ -115,18 +115,18 @@ export function mount(host: HTMLElement, standalone = false) {
           g.charge = 0;
         } else if (ev === 'powerShot') {
           cam.shake(0.28);
-          g.banner = { text: 'SÚT MẠNH!', sub: 'Cú sút xoáy hiểm hóc', t: 0.8, color: '#ffd166' };
+          g.banner = { text: 'POWER SHOT!', sub: 'Tricky curve shot', t: 0.8, color: '#ffd166' };
           sfx.tone(160, 0.14, 'sawtooth', 0.2, 60);
           sfx.noise(0.18, 0.2, 1600, 0.8);
           parts.burst(s.ball.x, s.ball.y, 20, { colors: ['#ffd166', '#fff', '#ff9f6b'], speed: 260, size: 4.5, life: 0.5 });
         } else if (ev === 'save') {
-          g.banner = { text: 'CỨU THUA!', sub: 'Thủ môn cản phá', t: 0.9, color: '#9fe6ff' };
+          g.banner = { text: 'COMEBACK!', sub: 'Goalkeeper save', t: 0.9, color: '#9fe6ff' };
           sfx.tone(300, 0.1, 'triangle', 0.14, 220);
           parts.burst(s.ball.x, s.ball.y, 14, { colors: ['#9fe6ff', '#fff'], speed: 200, size: 3.5, life: 0.4 });
         } else if (ev.startsWith('goal:')) {
           const home = ev.endsWith('home');
           cam.shake(0.6);
-          g.banner = { text: 'GOL!!!', sub: home ? 'Đội Đỏ ghi bàn!' : 'Đội Xanh ghi bàn!', t: 1.7, color: home ? '#ffd166' : '#7fb8ff' };
+          g.banner = { text: 'GOL!!!', sub: home ? 'Red Team scores!' : 'Blue Team scores!', t: 1.7, color: home ? '#ffd166' : '#7fb8ff' };
           const cols = home ? ['#ff5a5a', '#ffd166', '#fff', '#ff9f6b'] : ['#4a8cff', '#6affd6', '#fff', '#b6a0ff'];
           parts.burst(s.ball.x, s.ball.y, 70, { colors: cols, speed: 460, size: 6, life: 1.2, grav: 260 });
           sfx.tone(523, 0.16, 'triangle', 0.18);
@@ -185,7 +185,7 @@ export function mount(host: HTMLElement, standalone = false) {
         rr(ctx, bx, by, Math.max(14, bw * g.charge), 14, 7); ctx.fillStyle = gr; ctx.fill();
         ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(g.charge > 0.75 ? 'SÚT MẠNH!' : 'TÍCH LỰC — thả Space để sút', W / 2, by - 12);
+        ctx.fillText(g.charge > 0.75 ? 'POWER SHOT!' : 'CHARGING — release Space to shoot', W / 2, by - 12);
         ctx.restore();
       }
       if (g.banner.t > 0 && g.phase === 'play') drawBanner(ctx, g.banner);
@@ -333,7 +333,7 @@ function drawPitch(ctx: Ctx, t: number) {
     ctx.fillRect(-70, top ? y - wallH - 2 : y - 4, w + 140, 3);
   }
   // ad panels along the bottom board
-  const ads = ['GAMEVERSE', 'BÓNG ĐÁ', 'SVĐ 2.5D', 'GOL!', 'ANIME CUP'];
+  const ads = ['GAMEVERSE', 'SOCCER', '2.5D STADIUM', 'GOL!', 'ANIME CUP'];
   for (let i = 0; i < 5; i++) {
     const ax = 30 + i * 192;
     ctx.fillStyle = i % 2 === 0 ? 'rgba(255,209,102,.22)' : 'rgba(127,184,255,.22)';
@@ -526,17 +526,17 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   ctx.shadowBlur = 30;
   ctx.fillStyle = tg;
   ctx.font = `900 64px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('⚽ BÓNG ĐÁ SÂN CỎ', W / 2, 172);
+  ctx.fillText('⚽ GRASS SOCCER', W / 2, 172);
   ctx.restore();
   ctx.fillStyle = '#c8ffd8';
   ctx.font = `700 20px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText('ANIME FOOTBALL 4v4', W / 2, 210);
   ctx.fillStyle = '#b8d6c4';
   ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('WASD / phím mũi tên để di chuyển cầu thủ gần bóng nhất · SPACE hoặc J để sút', W / 2, 252);
+  ctx.fillText('WASD / arrow keys to move the player nearest the ball · SPACE or J to kick', W / 2, 252);
   ctx.fillStyle = '#8fb6a0';
   ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Giữ hướng lên/xuống khi sút để nhắm góc · Ghi nhiều bàn hơn Đội Xanh trong 90 giây', W / 2, 280);
+  ctx.fillText('Hold up/down while kicking to aim the corner · Score more goals than Blue Team in 90 seconds', W / 2, 280);
 
   // showcase: two anime players face off with the ball
   drawAnimeChar(ctx, HOME_SPECS[3], W / 2 - 150, 452, 150, { pose: 'run', facing: 'right', t, cache: false });
@@ -546,14 +546,14 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   drawBall(ctx, W / 2, 438, t * 1.2);
   ctx.fillStyle = '#ff8a8a';
   ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('ĐỘI ĐỎ (BẠN)', W / 2 - 150, 308);
+  ctx.fillText('RED TEAM (YOU)', W / 2 - 150, 308);
   ctx.fillStyle = '#8ab8ff';
-  ctx.fillText('ĐỘI XANH (MÁY)', W / 2 + 150, 308);
+  ctx.fillText('BLUE TEAM (AI)', W / 2 + 150, 308);
 
-  drawButton(ctx, PLAY_BTN, '▶  Vào sân', { hover: inRect(PLAY_BTN, px, py), size: 25, color: ['#158a4a', '#2fd47a'] });
+  drawButton(ctx, PLAY_BTN, '▶  Enter arena', { hover: inRect(PLAY_BTN, px, py), size: 25, color: ['#158a4a', '#2fd47a'] });
   ctx.fillStyle = 'rgba(255,255,255,.42)';
   ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục của bạn: ${store.get<number>('football:best', 0)} điểm`, W / 2, 602);
+  ctx.fillText(`Your best: ${store.get<number>('football:best', 0)} points`, W / 2, 602);
   ctx.restore();
 }
 
@@ -577,9 +577,9 @@ function drawHud(ctx: Ctx, t: number, s: MatchState) {
   ctx.fillText(String(s.scoreAway), bx + bw - 96, by + 36);
   ctx.fillStyle = '#ff8a8a';
   ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('ĐỘI ĐỎ', bx + 96, by + 58);
+  ctx.fillText('RED TEAM', bx + 96, by + 58);
   ctx.fillStyle = '#8ab8ff';
-  ctx.fillText('ĐỘI XANH', bx + bw - 96, by + 58);
+  ctx.fillText('BLUE TEAM', bx + bw - 96, by + 58);
   const mm = Math.floor(s.time / 60);
   const ss = Math.floor(s.time % 60);
   ctx.fillStyle = s.time < 15 ? '#ff8a8a' : '#ffffff';
@@ -592,10 +592,10 @@ function drawHud(ctx: Ctx, t: number, s: MatchState) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffd166';
   ctx.font = `900 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('BẠN · Đội Đỏ', 84, 38);
+  ctx.fillText('YOU · Red Team', 84, 38);
   ctx.fillStyle = '#a9b8d8';
   ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('WASD di chuyển · giữ SPACE sút mạnh', 84, 58);
+  ctx.fillText('WASD move · hold SPACE for a strong shot', 84, 58);
 
   // right HUD: rival portrait
   glass(ctx, W - 254, 16, 232, 62, 16, { sheen: t * 0.3 });
@@ -603,10 +603,10 @@ function drawHud(ctx: Ctx, t: number, s: MatchState) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#7fb8ff';
   ctx.font = `900 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Đội Xanh', W - 190, 38);
+  ctx.fillText('Blue Team', W - 190, 38);
   ctx.fillStyle = '#a9b8d8';
   ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Máy điều khiển', W - 190, 58);
+  ctx.fillText('AI controlled', W - 190, 58);
 }
 
 function drawOver(ctx: Ctx, t: number, s: MatchState, px: number, py: number) {
@@ -624,7 +624,7 @@ function drawOver(ctx: Ctx, t: number, s: MatchState, px: number, py: number) {
   });
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  glowText(ctx, win ? '🏆 CHIẾN THẮNG!' : draw ? '🤝 HÒA!' : '💔 THUA CUỘC!', W / 2, 232, {
+  glowText(ctx, win ? '🏆 VICTORY!' : draw ? '🤝 DRAW!' : '💔 YOU LOSE!', W / 2, 232, {
     size: 50, color: win ? '#ffd166' : draw ? '#dfe8ff' : '#ff9aa4', glow: win ? '#ffb020' : draw ? '#7fb8ff' : '#ff4050', blur: 26,
   });
   ctx.fillStyle = '#ffffff';
@@ -632,8 +632,8 @@ function drawOver(ctx: Ctx, t: number, s: MatchState, px: number, py: number) {
   ctx.fillText(`${s.scoreHome} - ${s.scoreAway}`, W / 2, 318);
   ctx.fillStyle = '#c9d2ff';
   ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(win ? 'Cú sút tuyệt vời! Đội Đỏ thắng trận.' : draw ? 'Trận đấu cân tài cân sức.' : 'Đội Xanh nhanh hơn lần này — phục thù nào!', W / 2, 356);
-  drawButton(ctx, AGAIN_BTN, '🔄  Đá lại', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#158a4a', '#2fd47a'] });
-  drawButton(ctx, MENU_BTN, '🏠  Về menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
+  ctx.fillText(win ? 'Great shot! Red Team wins the match.' : draw ? 'An even match.' : 'Blue Team was faster this time — get revenge!', W / 2, 356);
+  drawButton(ctx, AGAIN_BTN, '🔄  Play again', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#158a4a', '#2fd47a'] });
+  drawButton(ctx, MENU_BTN, '🏠  Main menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
   ctx.restore();
 }

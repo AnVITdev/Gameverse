@@ -3,10 +3,10 @@ export const DIRS4: Record<string, [number, number]> = { ArrowUp: [0, -1], Arrow
 
 export type Putype = 'phase' | 'slow' | 'x2' | 'shrink';
 export const POW_INFO: Record<Putype, { name: string; color: string; icon: string }> = {
-  phase: { name: 'Xuyên thân', color: '#b57bff', icon: '👻' },
-  slow: { name: 'Chậm thời gian', color: '#6fc8ff', icon: '⏳' },
-  x2: { name: 'Nhân đôi điểm', color: '#ffd166', icon: '×2' },
-  shrink: { name: 'Thu ngắn', color: '#7dffb2', icon: '−' },
+  phase: { name: 'Phase', color: '#b57bff', icon: '👻' },
+  slow: { name: 'Slow time', color: '#6fc8ff', icon: '⏳' },
+  x2: { name: 'Double points', color: '#ffd166', icon: '×2' },
+  shrink: { name: 'Shrink', color: '#7dffb2', icon: '−' },
 };
 
 export interface Cell { x: number; y: number; }

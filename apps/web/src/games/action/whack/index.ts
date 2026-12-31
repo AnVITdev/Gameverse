@@ -92,7 +92,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (r.hit) {
       if (r.fever) {
         g.flashGold = 0.35;
-        g.floats.push({ x: W / 2, y: 150, text: '🔥 FEVER x2 ĐIỂM!', t: 1.2, color: '#ffb020' });
+        g.floats.push({ x: W / 2, y: 150, text: '🔥 FEVER x2 POINTS!', t: 1.2, color: '#ffb020' });
         sfx.tone(660, 0.12, 'triangle', 0.16);
         sfx.tone(990, 0.2, 'triangle', 0.16, undefined, 0.09);
       }
@@ -108,7 +108,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     } else {
       g.shake = 0.16;
-      g.floats.push({ x: px, y: py - 20, text: 'trượt', t: 0.55, color: '#ff9fb0' });
+      g.floats.push({ x: px, y: py - 20, text: 'miss', t: 0.55, color: '#ff9fb0' });
       sfx.tone(160, 0.07, 'square', 0.06);
     }
   }
@@ -182,19 +182,19 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.shadowBlur = 26;
       ctx.fillStyle = tg;
       ctx.font = `900 56px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('🔨 ĐẬP CHUỘT', W / 2, 186);
+      ctx.fillText('🔨 WHACK-A-MOLE', W / 2, 186);
       ctx.restore();
       ctx.fillStyle = '#d6e8c9';
       ctx.font = `500 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Chuột thò lên khỏi hang — đập càng nhanh càng nhiều điểm.', W / 2, 234);
+      ctx.fillText('Moles pop out of holes — hit faster for more points.', W / 2, 234);
       ctx.fillStyle = '#93b08a';
       ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('45 giây · chuột vàng 50 điểm · tránh bom 💣 · chuỗi 8 bật FEVER x2 điểm.', W / 2, 264);
+      ctx.fillText('45 seconds · golden mole 50 points · avoid bombs 💣 · 8-hit streak triggers FEVER x2 points.', W / 2, 264);
       // 3 quy tắc nhỏ
       const cards: [string, string, string][] = [
-        ['🐭', 'Chuột thường', '10 điểm × chuỗi'],
-        ['✨', 'Chuột vàng', '50 điểm, thò nhanh hơn'],
-        ['💣', 'Bom nổ', 'Chuỗi 8 → FEVER x2 điểm'],
+        ['🐭', 'Normal mole', '10 points × streak'],
+        ['✨', 'Golden mole', '50 points, pops faster'],
+        ['💣', 'Bomb', 'Streak 8 → FEVER x2 points'],
       ];
       for (let i = 0; i < 3; i++) {
         const x = 348 + i * 200;
@@ -213,20 +213,20 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.font = `500 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.fillText(cards[i][2], x + 92, 394);
       }
-      drawButton(ctx, startBtn, '▶  Bắt đầu', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#3a8a2a', '#7ad83a'], size: 23 });
+      drawButton(ctx, startBtn, '▶  Start', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#3a8a2a', '#7ad83a'], size: 23 });
       ctx.fillStyle = 'rgba(255,255,255,.42)';
       ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best) || '—'}   ·   🔥 Chuỗi cao nhất: x${g.bestCombo || 0}`, W / 2, 608);
+      ctx.fillText(`🏆 Best: ${fmt(g.best) || '—'}   ·   🔥 Best streak: x${g.bestCombo || 0}`, W / 2, 608);
       ctx.fillStyle = 'rgba(255,255,255,.32)';
       ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Dùng chuột / chạm để đập · Space để bắt đầu · Esc về menu', W / 2, 636);
+      ctx.fillText('Use mouse / tap to hit · Space to start · Esc for menu', W / 2, 636);
     } else {
       // ---------- HUD ----------
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#fff';
       ctx.font = `900 28px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('🔨 ĐẬP CHUỘT', 54, 50);
+      ctx.fillText('🔨 WHACK-A-MOLE', 54, 50);
       const left = timeLeft(g.s);
       const frac = clamp(left / DURATION, 0, 1);
       const bx = 54, by = 68, bw = 360, bh = 12;
@@ -251,13 +251,13 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(fmt(g.s.score), W / 2, 58);
       ctx.fillStyle = '#9ab38f';
       ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('ĐIỂM', W / 2, 82);
+      ctx.fillText('SCORE', W / 2, 82);
       // chuỗi bên phải
       ctx.textAlign = 'right';
       const mult = 1 + Math.min(g.s.combo, 10) * 0.25;
       ctx.fillStyle = g.s.combo >= 2 ? '#ffd166' : '#9ab38f';
       ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🔥 Chuỗi x${g.s.combo}  (×${mult.toFixed(2).replace(/0$/, '')})`, W - 112, 60);
+      ctx.fillText(`🔥 Streak x${g.s.combo}  (×${mult.toFixed(2).replace(/0$/, '')})`, W - 112, 60);
       if (g.s.feverT > 0) {
         ctx.fillStyle = '#ffb020';
         ctx.font = `900 18px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -265,7 +265,7 @@ export function mount(host: HTMLElement, standalone = false) {
       } else {
         ctx.fillStyle = '#9ab38f';
         ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best) || '—'}`, W - 112, 86);
+        ctx.fillText(`🏆 Best: ${fmt(g.best) || '—'}`, W - 112, 86);
       }
 
       // ---------- bàn hang chuột ----------
@@ -475,28 +475,28 @@ export function mount(host: HTMLElement, standalone = false) {
       glass(ctx, W / 2 - 330, H / 2 - 210, 660, 420, 26, { top: 'rgba(84,62,24,.9)', fill: 'rgba(14,14,22,.9)', bottom: 'rgba(6,6,10,.95)', border: 'rgba(255,210,100,.7)', glow: 'rgba(255,200,90,.4)', shadow: 38 });
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      glowText(ctx, '⏱ HẾT GIỜ!', W / 2, H / 2 - 130, { size: 46, color: '#ffd166', glow: '#ffb020', blur: 24 });
+      glowText(ctx, '⏱ TIME UP!', W / 2, H / 2 - 130, { size: 46, color: '#ffd166', glow: '#ffb020', blur: 24 });
       ctx.font = `800 30px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#ffe9a8';
       ctx.fillText('⭐'.repeat(rank.stars) + '☆'.repeat(3 - rank.stars), W / 2, H / 2 - 78);
       ctx.fillStyle = '#fff';
       ctx.font = `900 38px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`${fmt(g.s.score)} điểm`, W / 2, H / 2 - 26);
+      ctx.fillText(`${fmt(g.s.score)} points`, W / 2, H / 2 - 26);
       ctx.fillStyle = '#c9d2ff';
       ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(rank.title, W / 2, H / 2 + 4);
       ctx.fillStyle = '#93a0d8';
       ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Đập trúng ${g.s.hits} (vàng ${g.s.golds})  ·  Chuỗi cao nhất x${g.s.bestCombo}  ·  Chính xác ${acc}%`, W / 2, H / 2 + 36);
+      ctx.fillText(`Hits ${g.s.hits} (gold ${g.s.golds})  ·  Best streak x${g.s.bestCombo}  ·  Accuracy ${acc}%`, W / 2, H / 2 + 36);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#93a0d8';
       ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(g.newBest ? `🏆 KỶ LỤC MỚI!  ${fmt(g.s.score)}` : `🏆 Kỷ lục: ${fmt(g.best)}`, W / 2, H / 2 + 66);
-      drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#3a8a2a', '#7ad83a'], size: 20 });
+      ctx.fillText(g.newBest ? `🏆 NEW RECORD!  ${fmt(g.s.score)}` : `🏆 Best: ${fmt(g.best)}`, W / 2, H / 2 + 66);
+      drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#3a8a2a', '#7ad83a'], size: 20 });
       drawButton(ctx, menuBtn, '🏠  Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#2b3a8a', '#4a63e8'], size: 20 });
       ctx.restore();
     }
 
-    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Nhấn P hoặc Space để tiếp tục · Esc về menu');
+    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Press P or Space to continue · Esc for menu');
     vignette(ctx, W, H, g.phase === 'menu' ? 0.4 : 0.5);
     grain(ctx, W, H, t, 0.07);
     ctx.restore();

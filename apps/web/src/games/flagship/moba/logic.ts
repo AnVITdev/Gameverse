@@ -39,43 +39,43 @@ export interface ChampDef {
 
 export const CHAMPS: Record<ChampKind, ChampDef> = {
   kiem: {
-    name: 'Kiếm Sĩ', emoji: '⚔️', color: '#ff7a59', role: 'Cận chiến',
+    name: 'Swordsman', emoji: '⚔️', color: '#ff7a59', role: 'Melee',
     hp: 640, mp: 220, atk: 58, def: 18, range: 78, speed: 168,
     skills: [
-      { key: 'Q', name: 'Chém Xoáy', icon: '🌀', cd: 4, mp: 30, range: 90, dmg: 34, desc: 'Chém vòng quanh, sát thương diện rộng.' },
-      { key: 'W', name: 'Lướt Kiếm', icon: '💨', cd: 6, mp: 35, range: 150, dmg: 18, desc: 'Lao tới trước, gây sát thương trên đường lướt.' },
-      { key: 'E', name: 'Khiên Sắt', icon: '🛡️', cd: 10, mp: 30, range: 0, dmg: 0, desc: 'Tạo lớp khiên hấp thụ sát thương 3 giây.' },
-      { key: 'R', name: 'Xoáy Kiếm', icon: '🌪️', cd: 32, mp: 80, range: 125, dmg: 78, desc: 'Tuyệt kỹ xoáy kiếm diện rộng cực mạnh.' },
+      { key: 'Q', name: 'Whirlwind Slash', icon: '🌀', cd: 4, mp: 30, range: 90, dmg: 34, desc: 'Slashes around you for area damage.' },
+      { key: 'W', name: 'Sword Dash', icon: '💨', cd: 6, mp: 35, range: 150, dmg: 18, desc: 'Dashes forward, damaging along the path.' },
+      { key: 'E', name: 'Iron Shield', icon: '🛡️', cd: 10, mp: 30, range: 0, dmg: 0, desc: 'Creates a shield that absorbs damage for 3 seconds.' },
+      { key: 'R', name: 'Blade Spin', icon: '🌪️', cd: 32, mp: 80, range: 125, dmg: 78, desc: 'A powerful spinning area ultimate.' },
     ],
   },
   phap: {
-    name: 'Pháp Sư', emoji: '🔮', color: '#9d6bff', role: 'Phép thuật',
+    name: 'Mage', emoji: '🔮', color: '#9d6bff', role: 'Magic',
     hp: 520, mp: 320, atk: 52, def: 10, range: 300, speed: 158,
     skills: [
-      { key: 'Q', name: 'Cầu Lửa', icon: '🔥', cd: 3, mp: 35, range: 330, dmg: 42, desc: 'Bắn cầu lửa bay xa gây sát thương phép.' },
-      { key: 'W', name: 'Băng Phong', icon: '❄️', cd: 8, mp: 45, range: 135, dmg: 16, desc: 'Đóng băng quanh thân, làm chậm kẻ địch.' },
-      { key: 'E', name: 'Dịch Chuyển', icon: '✨', cd: 9, mp: 40, range: 175, dmg: 0, desc: 'Dịch chuyển tức thời theo hướng chỉ định.' },
-      { key: 'R', name: 'Thiên Thạch', icon: '☄️', cd: 38, mp: 100, range: 290, dmg: 92, desc: 'Gọi thiên thạch rơi xuống điểm chỉ định.' },
+      { key: 'Q', name: 'Fireball', icon: '🔥', cd: 3, mp: 35, range: 330, dmg: 42, desc: 'Fires a long-range fireball dealing magic damage.' },
+      { key: 'W', name: 'Frost Nova', icon: '❄️', cd: 8, mp: 45, range: 135, dmg: 16, desc: 'Freezes around you and slows enemies.' },
+      { key: 'E', name: 'Blink', icon: '✨', cd: 9, mp: 40, range: 175, dmg: 0, desc: 'Instantly teleports in the chosen direction.' },
+      { key: 'R', name: 'Meteor', icon: '☄️', cd: 38, mp: 100, range: 290, dmg: 92, desc: 'Calls a meteor down on the target point.' },
     ],
   },
   xathu: {
-    name: 'Xạ Thủ', emoji: '🏹', color: '#4de2ff', role: 'Xạ kích',
+    name: 'Marksman', emoji: '🏹', color: '#4de2ff', role: 'Volley',
     hp: 540, mp: 240, atk: 60, def: 12, range: 285, speed: 162,
     skills: [
-      { key: 'Q', name: 'Xuyên Tiễn', icon: '🎯', cd: 3.5, mp: 30, range: 360, dmg: 32, desc: 'Mũi tên xuyên qua nhiều mục tiêu.' },
-      { key: 'W', name: 'Tăng Tốc', icon: '⚡', cd: 9, mp: 25, range: 0, dmg: 0, desc: 'Tăng tốc chạy 40% trong 3 giây.' },
-      { key: 'E', name: 'Lùi Bước', icon: '👟', cd: 9, mp: 35, range: 140, dmg: 0, desc: 'Lùi nhanh về phía sau để thoát thân.' },
-      { key: 'R', name: 'Mưa Tên', icon: '🏹', cd: 36, mp: 90, range: 300, dmg: 68, desc: 'Trút mưa tên lên vùng chỉ định.' },
+      { key: 'Q', name: 'Piercing Arrow', icon: '🎯', cd: 3.5, mp: 30, range: 360, dmg: 32, desc: 'An arrow that pierces multiple targets.' },
+      { key: 'W', name: 'Speed Up', icon: '⚡', cd: 9, mp: 25, range: 0, dmg: 0, desc: '+40% run speed for 3 seconds.' },
+      { key: 'E', name: 'Retreat', icon: '👟', cd: 9, mp: 35, range: 140, dmg: 0, desc: 'Quickly steps back to escape.' },
+      { key: 'R', name: 'Arrow Rain', icon: '🏹', cd: 36, mp: 90, range: 300, dmg: 68, desc: 'Rains arrows on the target area.' },
     ],
   },
   satthu: {
-    name: 'Sát Thủ', emoji: '🗡️', color: '#ffd166', role: 'Ám sát',
+    name: 'Assassin', emoji: '🗡️', color: '#ffd166', role: 'Assassinate',
     hp: 560, mp: 240, atk: 64, def: 11, range: 88, speed: 180,
     skills: [
-      { key: 'Q', name: 'Ám Ảnh', icon: '🗡️', cd: 3.5, mp: 30, range: 120, dmg: 40, desc: 'Lao tới kẻ địch rồi chém mạnh quanh thân.' },
-      { key: 'W', name: 'Phi Tiêu', icon: '🎯', cd: 5, mp: 30, range: 320, dmg: 34, desc: 'Bắn phi tiêu xuyên qua nhiều mục tiêu.' },
-      { key: 'E', name: 'Ẩn Thân', icon: '🌫️', cd: 12, mp: 40, range: 0, dmg: 0, desc: 'Tan vào bóng tối: tăng tốc và hồi máu.' },
-      { key: 'R', name: 'Trảm Hồn', icon: '💀', cd: 34, mp: 90, range: 110, dmg: 95, desc: 'Nhát chém cực mạnh quanh thân, làm chậm kẻ địch.' },
+      { key: 'Q', name: 'Shadow Step', icon: '🗡️', cd: 3.5, mp: 30, range: 120, dmg: 40, desc: 'Dashes to an enemy and slashes hard around you.' },
+      { key: 'W', name: 'Darts', icon: '🎯', cd: 5, mp: 30, range: 320, dmg: 34, desc: 'Fires darts that pierce multiple targets.' },
+      { key: 'E', name: 'Stealth', icon: '🌫️', cd: 12, mp: 40, range: 0, dmg: 0, desc: 'Melts into shadow: speed up and heal.' },
+      { key: 'R', name: 'Soul Reap', icon: '💀', cd: 34, mp: 90, range: 110, dmg: 95, desc: 'A very strong slash around you that slows enemies.' },
     ],
   },
 };
@@ -92,10 +92,10 @@ export interface ItemDef {
   mp: number;
 }
 export const ITEMS: ItemDef[] = [
-  { id: 'kiem', name: 'Kiếm Sắt', icon: '⚔️', cost: 300, atk: 12, hp: 0, def: 0, speed: 0, mp: 0 },
-  { id: 'giap', name: 'Giáp Thép', icon: '🛡️', cost: 300, atk: 0, hp: 130, def: 10, speed: 0, mp: 0 },
-  { id: 'gay', name: 'Trượng Phép', icon: '🔮', cost: 340, atk: 14, hp: 0, def: 0, speed: 0, mp: 40 },
-  { id: 'giay', name: 'Giày Tốc', icon: '👟', cost: 260, atk: 0, hp: 30, def: 3, speed: 26, mp: 0 },
+  { id: 'kiem', name: 'Iron Sword', icon: '⚔️', cost: 300, atk: 12, hp: 0, def: 0, speed: 0, mp: 0 },
+  { id: 'giap', name: 'Steel Armor', icon: '🛡️', cost: 300, atk: 0, hp: 130, def: 10, speed: 0, mp: 0 },
+  { id: 'gay', name: 'Magic Staff', icon: '🔮', cost: 340, atk: 14, hp: 0, def: 0, speed: 0, mp: 40 },
+  { id: 'giay', name: 'Swift Boots', icon: '👟', cost: 260, atk: 0, hp: 30, def: 3, speed: 26, mp: 0 },
 ];
 
 export interface Unit {
@@ -339,10 +339,10 @@ export function emit(s: MobaState, ev: MobaEvent) {
 
 function label(u: Unit): string {
   if (u.kind === 'champ' && u.champ) return `${CHAMPS[u.champ].emoji} ${CHAMPS[u.champ].name}${u.id === 0 ? '' : ''}`;
-  if (u.kind === 'tower') return '🗼 Trụ';
-  if (u.kind === 'base') return '🏰 Nhà chính';
-  if (u.kind === 'camp') return u.buff ? '🐉 Bùa rừng' : '🐗 Quái rừng';
-  return u.team === 0 ? '🛡 Lính đỏ' : '⚔ Lính xanh';
+  if (u.kind === 'tower') return '🗼 Tower';
+  if (u.kind === 'base') return '🏰 Base';
+  if (u.kind === 'camp') return u.buff ? '🐉 Jungle Buff' : '🐗 Jungle Monster';
+  return u.team === 0 ? '🛡 Red Minions' : '⚔ Blue minions';
 }
 
 function gainExp(s: MobaState, u: Unit, amount: number) {
@@ -389,7 +389,7 @@ export function applyDamage(s: MobaState, target: Unit, raw: number, attacker: U
     }
     emit(s, {
       type: 'kill', killer: killer ? killer.id : 0, victim: target.id, victimKind: 'champ',
-      msg: `${label(target)}${killer ? ' bị hạ bởi ' + label(killer) : ' đã ngã xuống'}`,
+      msg: `${label(target)}${killer ? ' was killed by ' + label(killer) : ' has fallen'}`,
     });
     void color;
   } else if (target.kind === 'minion') {
@@ -408,7 +408,7 @@ export function applyDamage(s: MobaState, target: Unit, raw: number, attacker: U
       killer.gold = (killer.gold ?? 0) + 180;
       gainExp(s, killer, 120);
     }
-    emit(s, { type: 'tower', team: target.team, msg: `🗼 Trụ ${target.team === 0 ? 'Đỏ' : 'Xanh'} bị phá!` });
+    emit(s, { type: 'tower', team: target.team, msg: `🗼 Tower ${target.team === 0 ? 'Red' : 'Blue'} destroyed!` });
   } else if (target.kind === 'camp') {
     if (killer) {
       killer.gold = (killer.gold ?? 0) + (target.buff ? 90 : 55);
@@ -416,10 +416,10 @@ export function applyDamage(s: MobaState, target: Unit, raw: number, attacker: U
       if (target.buff) killer.buffT = 12;
     }
     target.respawnAt = s.time + (target.buff ? 35 : 25);
-    emit(s, { type: 'camp', team: killer ? killer.team : 0, buff: !!target.buff, msg: target.buff ? '🐉 Đã hạ bùa rừng — nhận bùa lợi!' : '🐗 Đã hạ quái rừng' });
+    emit(s, { type: 'camp', team: killer ? killer.team : 0, buff: !!target.buff, msg: target.buff ? '🐉 Jungle buff slain — buff gained!' : '🐗 Jungle monster slain' });
   } else if (target.kind === 'base') {
     s.winner = target.team === 0 ? 1 : 0;
-    emit(s, { type: 'base', winner: s.winner, msg: `🏆 Nhà chính ${target.team === 0 ? 'Đỏ' : 'Xanh'} vỡ! ${s.winner === 0 ? 'Đội Đỏ' : 'Đội Xanh'} chiến thắng!` });
+    emit(s, { type: 'base', winner: s.winner, msg: `🏆 Base ${target.team === 0 ? 'Red' : 'Blue'} destroyed! ${s.winner === 0 ? 'Red Team' : 'Blue Team'} wins!` });
   }
 }
 
@@ -870,7 +870,7 @@ function spawnWave(s: MobaState) {
       }
     }
   }
-  emit(s, { type: 'spawn', msg: `⚔ Đợt lính #${s.waveN} xuất phát!` });
+  emit(s, { type: 'spawn', msg: `⚔ Minion wave #${s.waveN} spawned!` });
 }
 
 function updateProjectiles(s: MobaState, dt: number) {

@@ -111,34 +111,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Xì dách: rút bài để tổng gần 21 nhất mà không vượt.',
-      'Nhà cái rút đến 17. A = 1 hoặc 11, J/Q/K = 10.',
+      'Blackjack: draw cards to get as close to 21 as possible without going over.',
+      'The dealer draws to 17. A = 1 or 11, J/Q/K = 10.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: H = rút (Hit), S = dừng (Stand), Esc = menu.',
-      '• Cảm ứng/chuột: chạm nút Rút/Dừng.',
+      'Controls:',
+      '• Keyboard: H = hit, S = stand, Esc = menu.',
+      '• Touch/mouse: tap Hit/Stand.',
       '',
-      'Thắng +100 + giá trị tay; hòa +50.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Win +100 + hand value; push +50.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -148,16 +148,16 @@ export function mount(host: HTMLElement, standalone = false) {
     drawAnimeChar(ctx, spec, 260, 520, 180, { pose: 'idle', facing: 'right', t, cache: false });
     drawAnimeChar(ctx, spec, 1020, 520, 180, { pose: 'idle', facing: 'left', t, cache: false });
     ctx.fillStyle = '#fff'; ctx.font = '900 24px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('Bạn', 260, 620); ctx.fillText('Nhà cái', 1020, 620);
+    ctx.fillText('You', 260, 620); ctx.fillText('Dealer', 1020, 620);
 
     if (g.phase === 'help') {
       drawHelp();
     } else if (g.phase === 'menu') {
-      glowText(ctx, 'XÌ DÁCH', W / 2, 180, { size: 64, color: '#ffe27a' });
+      glowText(ctx, 'BLACKJACK', W / 2, 180, { size: 64, color: '#ffe27a' });
       ctx.font = '600 20px system-ui'; ctx.fillStyle = '#cfd8ff';
       ctx.fillText(`Best: ${g.best}`, W / 2, 240);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else {
       const s = g.s;
       s.player.cards.forEach((c, i) => drawCard(180 + i * 80, 300, c));
@@ -168,15 +168,15 @@ export function mount(host: HTMLElement, standalone = false) {
         } else drawCard(880 + i * 80, 300, c);
       });
       ctx.font = '900 28px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-      ctx.fillText(`Bạn: ${handValue(s.player)}`, W / 2 - 200, 260);
-      ctx.fillText(`Nhà cái: ${s.phase === 'play' ? '?' : handValue(s.dealer)}`, W / 2 + 200, 260);
+      ctx.fillText(`You: ${handValue(s.player)}`, W / 2 - 200, 260);
+      ctx.fillText(`Dealer: ${s.phase === 'play' ? '?' : handValue(s.dealer)}`, W / 2 + 200, 260);
       if (s.phase === 'play') {
-        drawButton(ctx, hitBtn, 'Rút (H)', { active: true });
-        drawButton(ctx, standBtn, 'Dừng (S)', {});
+        drawButton(ctx, hitBtn, 'Hit (H)', { active: true });
+        drawButton(ctx, standBtn, 'Stand (S)', {});
       }
       if (s.phase === 'over') {
-        glowText(ctx, s.result === 'win' ? 'THẮNG!' : s.result === 'lose' ? 'THUA!' : 'HÒA!', W / 2, 120, { size: 52, color: '#ffe27a' });
-        drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+        glowText(ctx, s.result === 'win' ? 'WINS!' : s.result === 'lose' ? 'THUA!' : 'DRAW!', W / 2, 120, { size: 52, color: '#ffe27a' });
+        drawButton(ctx, againBtn, 'Play again', { active: true });
         drawButton(ctx, menuBtn, 'Menu', {});
       }
     }

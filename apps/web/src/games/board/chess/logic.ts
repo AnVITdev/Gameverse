@@ -13,7 +13,7 @@ export const KNIGHT = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2
 export const BACK: PT[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
 export const FILES = 'abcdefgh';
 export const GLYPH: Record<PT, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-export const VI_NAME: Record<PT, string> = { k: 'Vua', q: 'Hậu', r: 'Xe', b: 'Tượng', n: 'Mã', p: 'Tốt' };
+export const VI_NAME: Record<PT, string> = { k: 'Vua', q: 'Queen', r: 'Xe', b: 'Bishop', n: 'Code', p: 'Pawn' };
 export const VAL: Record<PT, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 
 export const PST: Record<PT, number[]> = {
@@ -367,7 +367,7 @@ export function outcome(s: CState, keys: string[]): Outcome {
 // ---------- đồng hồ ván cờ ----------
 export interface TimeOption { label: string; secs: number; }
 export const TIME_OPTIONS: TimeOption[] = [
-  { label: 'Không giờ', secs: 0 },
+  { label: 'No clock', secs: 0 },
   { label: 'Rapid 10p', secs: 600 },
   { label: 'Blitz 3p', secs: 180 },
 ];

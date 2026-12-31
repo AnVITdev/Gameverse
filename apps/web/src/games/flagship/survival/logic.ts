@@ -25,13 +25,13 @@ export interface Weapon {
   pref: number;
 }
 export const WEAPONS: Weapon[] = [
-  { name: 'Súng ngắn', dmg: 14, cd: 0.34, speed: 1150, spread: 0.025, range: 820, pellets: 1, color: '#ffe27a', pref: 380 },
-  { name: 'Tiểu liên', dmg: 9, cd: 0.115, speed: 1250, spread: 0.085, range: 760, pellets: 1, color: '#8fe6ff', pref: 300 },
-  { name: 'Súng trường', dmg: 28, cd: 0.56, speed: 1550, spread: 0.012, range: 1350, pellets: 1, color: '#ff9f7a', pref: 560 },
-  { name: 'Súng săn', dmg: 10, cd: 0.85, speed: 1050, spread: 0.2, range: 520, pellets: 5, color: '#ffd166', pref: 190 },
+  { name: 'Pistol', dmg: 14, cd: 0.34, speed: 1150, spread: 0.025, range: 820, pellets: 1, color: '#ffe27a', pref: 380 },
+  { name: 'SMG', dmg: 9, cd: 0.115, speed: 1250, spread: 0.085, range: 760, pellets: 1, color: '#8fe6ff', pref: 300 },
+  { name: 'Rifle', dmg: 28, cd: 0.56, speed: 1550, spread: 0.012, range: 1350, pellets: 1, color: '#ff9f7a', pref: 560 },
+  { name: 'Shotgun', dmg: 10, cd: 0.85, speed: 1050, spread: 0.2, range: 520, pellets: 5, color: '#ffd166', pref: 190 },
 ];
 /** tên bậc súng cho UI (theo chỉ số weapon) */
-export const WEAPON_TIERS = ['Thường', 'Hiếm', 'Sử thi', 'Huyền thoại'];
+export const WEAPON_TIERS = ['Normal', 'Rare', 'Epic', 'Legendary'];
 
 /** bán kính vòng bo qua từng giai đoạn (bắt đầu 1500 → cuối 40) */
 export const ZONE_RADII = [1500, 920, 580, 330, 150, 40];
@@ -56,9 +56,9 @@ export interface CharacterDef {
   color: string;
 }
 export const CHARACTERS: CharacterDef[] = [
-  { id: 'alok', name: 'Alok', emoji: '🎧', skill: 'Nhạc hồi phục', desc: 'Hồi 45 máu và chạy nhanh hơn 4 giây', cd: 22, color: '#7dffb2' },
-  { id: 'kelly', name: 'Kelly', emoji: '👟', skill: 'Nước rút', desc: 'Tăng tốc chạy 60% trong 3,5 giây', cd: 14, color: '#ffe27a' },
-  { id: 'chrono', name: 'Chrono', emoji: '🛡️', skill: 'Khiên thời gian', desc: 'Tạo khiên 60 điểm chặn đòn đánh', cd: 26, color: '#8fe6ff' },
+  { id: 'alok', name: 'Alok', emoji: '🎧', skill: 'Heal Tune', desc: 'Heals 45 HP and runs faster for 4 seconds', cd: 22, color: '#7dffb2' },
+  { id: 'kelly', name: 'Kelly', emoji: '👟', skill: 'Sprint', desc: '+60% run speed for 3.5 seconds', cd: 14, color: '#ffe27a' },
+  { id: 'chrono', name: 'Chrono', emoji: '🛡️', skill: 'Time Shield', desc: 'Creates a 60-point shield that blocks attacks', cd: 26, color: '#8fe6ff' },
 ];
 
 export interface Fighter {
@@ -174,8 +174,8 @@ export interface StepEvents {
 }
 
 const BOT_NAMES = [
-  'Sói Xám', 'Báo Đốm', 'Cá Mập', 'Kền Kền', 'Hổ Đất', 'Rắn Độc', 'Gấu Núi', 'Đại Bàng',
-  'Tê Giác', 'Bò Tót', 'Cáo Lửa', 'Linh Cẩu', 'Sư Tử', 'Hắc Lang', 'Rồng Xanh',
+  'Grey Wolf', 'Cheetah', 'Shark', 'Vulture', 'Tiger', 'Viper', 'Mountain Bear', 'Eagle',
+  'Rhino', 'Bull', 'Fire Fox', 'Hyena', 'Lion', 'Black Wolf', 'Blue Dragon',
 ];
 const BOT_HUES = [
   '#ff7a59', '#ff5d8f', '#c77dff', '#ffb703', '#8ac926', '#4cc9f0', '#f72585', '#ff9f1c',
@@ -214,7 +214,7 @@ function makeFighter(id: number, name: string, bot: boolean, x: number, y: numbe
 
 export function newGame(rng: () => number = Math.random): SurvivalState {
   const fighters: Fighter[] = [];
-  const player = makeFighter(0, 'Bạn', false, 0, 0, '#3df5ff', PLAYER_SPEED);
+  const player = makeFighter(0, 'You', false, 0, 0, '#3df5ff', PLAYER_SPEED);
   fighters.push(player);
   for (let i = 0; i < BOTS; i++) {
     const a = (i / BOTS) * Math.PI * 2 + 0.4;
@@ -407,7 +407,7 @@ function killFighter(s: SurvivalState, f: Fighter, killer: Fighter | null, rng: 
   f.hp = 0;
   if (killer && killer.id !== f.id) killer.kills++;
   if (killer && killer.id === 0) s.kills++;
-  const text = reason === 'zone' ? `☠️ Vòng bo nuốt ${f.name}` : killer ? `${killer.id === 0 ? 'Bạn' : killer.name} hạ ${f.name}` : `${f.name} gục ngã`;
+  const text = reason === 'zone' ? `☠️ Zone consumed ${f.name}` : killer ? `${killer.id === 0 ? 'You' : killer.name} kills ${f.name}` : `${f.name} deaths`;
   s.feed.unshift({ text, t: 4, color: f.id === 0 ? '#ff8fa3' : killer?.id === 0 ? '#7dffb2' : '#ffd6a8' });
   if (s.feed.length > 5) s.feed.length = 5;
   if (reason === 'shot') dropLoot(s, f, rng);
@@ -714,11 +714,11 @@ export function stepGame(s: SurvivalState, dt: number, inp: StepIn, rng: () => n
 }
 
 export function rankLabel(rank: number): string {
-  if (rank === 1) return 'Vô địch đảo!';
-  if (rank <= 3) return 'Trụ lại tới top 3';
-  if (rank <= 5) return 'Chiến binh dày dạn';
-  if (rank <= 10) return 'Tay súng cứng cựa';
-  return 'Tân binh tập sự';
+  if (rank === 1) return 'Island champion!';
+  if (rank <= 3) return 'Reach top 3';
+  if (rank <= 5) return 'Battle-Hardened';
+  if (rank <= 10) return 'Sharp Shooter';
+  return 'Rookie';
 }
 
 export function rankStars(rank: number): number {

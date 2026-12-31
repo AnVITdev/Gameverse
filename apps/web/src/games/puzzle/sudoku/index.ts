@@ -21,7 +21,7 @@ const SAGE: AnimeCharSpec = (() => {
     ...base,
     id: 'sudoku-sage',
     name: 'Mina',
-    title: 'Hiền triết số học',
+    title: 'Number Sage',
     weapon: 'staff',
     colors: { ...base.colors, outfit: '#2a4fc4', outfit2: '#13246a', accent: '#4de2ff', hair: '#9fe8ff', hairHi: '#e6f8ff' },
   };
@@ -103,7 +103,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (s.solved) return;
     const idx = s.cursor;
     if (s.given[idx]) {
-      g.flash = 'Ô này là số cố định của đề';
+      g.flash = 'This cell is a fixed puzzle number';
       g.flashT = 1.4;
       return;
     }
@@ -119,7 +119,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function doHint() {
     const s = g.s;
     if (s.hintsLeft <= 0) {
-      g.flash = 'Đã hết lượt gợi ý';
+      g.flash = 'No hints left';
       g.flashT = 1.4;
       return;
     }
@@ -216,7 +216,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     if (g.phase === 'menu') drawMenu(t);
     else if (g.phase === 'win') drawWin(t);
-    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Nhấn P hoặc Space để tiếp tục');
+    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Press P or Space to continue');
     if (g.flashT > 0) {
       ctx.save();
       ctx.globalAlpha = clamp(g.flashT * 2, 0, 1);
@@ -352,12 +352,12 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#fff';
     ctx.font = `900 20px ${font}`;
-    ctx.fillText('🧩 ĐIỀN SỐ SUDOKU', PANEL_X + 18, 52);
+    ctx.fillText('🧩 SUDOKU', PANEL_X + 18, 52);
     drawAnimePortrait(ctx, SAGE, 36, 44, 58, {});
     const d = diffDef(s.diff);
     ctx.fillStyle = '#ffe27a';
     ctx.font = `700 14px ${font}`;
-    ctx.fillText(g.daily ? '📅 Thử thách hôm nay' : `${d.icon} ${d.name}`, PANEL_X + 18, 78);
+    ctx.fillText(g.daily ? '📅 Daily challenge' : `${d.icon} ${d.name}`, PANEL_X + 18, 78);
     ctx.fillStyle = '#cfe0ff';
     ctx.font = `800 17px ${font}`;
     ctx.fillText(`⏱ ${fmtTime(s.t)}`, PANEL_X + 190, 66);
@@ -368,7 +368,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#9fb4e8';
     ctx.font = `600 13px ${font}`;
-    ctx.fillText(`🏆 Kỷ lục: ${store.get<number>(bestKey(s.diff), 0)}`, PANEL_X + PANEL_W - 16, 66);
+    ctx.fillText(`🏆 Best: ${store.get<number>(bestKey(s.diff), 0)}`, PANEL_X + PANEL_W - 16, 66);
     ctx.textAlign = 'left';
 
     // bàn phím số
@@ -385,29 +385,29 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = done ? 'rgba(160,175,220,.45)' : '#b9c8ff';
       ctx.font = `700 12px ${font}`;
-      ctx.fillText(done ? '✓' : `còn ${rem[v]}`, r.x + r.w - 10, r.y + r.h - 13);
+      ctx.fillText(done ? '✓' : `left: ${rem[v]}`, r.x + r.w - 10, r.y + r.h - 13);
       ctx.textAlign = 'left';
     }
-    drawButton(ctx, eraseBtn, '⌫  Xóa (Delete)', { hover: inRect(eraseBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#3a4a68', '#56688c'] });
-    drawButton(ctx, hintBtn, `💡  Gợi ý (${s.hintsLeft})  [H]`, {
+    drawButton(ctx, eraseBtn, '⌫  Delete', { hover: inRect(eraseBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#3a4a68', '#56688c'] });
+    drawButton(ctx, hintBtn, `💡  Hint (${s.hintsLeft})  [H]`, {
       hover: s.hintsLeft > 0 && inRect(hintBtn, st.ptr.x, st.ptr.y),
       size: 18,
       color: s.hintsLeft > 0 ? ['#a85a12', '#e09a2b'] : ['#3a3f56', '#4a5068'],
       disabled: s.hintsLeft <= 0,
     });
-    drawButton(ctx, pauseBtn, '⏸  Tạm dừng (P)', { hover: inRect(pauseBtn, st.ptr.x, st.ptr.y), size: 15, color: ['#26356e', '#3c50a0'] });
-    drawButton(ctx, menuBtn, '🏠  Về menu (Esc)', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 15, color: ['#26356e', '#3c50a0'] });
+    drawButton(ctx, pauseBtn, '⏸  Pause (P)', { hover: inRect(pauseBtn, st.ptr.x, st.ptr.y), size: 15, color: ['#26356e', '#3c50a0'] });
+    drawButton(ctx, menuBtn, '🏠  Main menu (Esc)', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 15, color: ['#26356e', '#3c50a0'] });
 
     // thẻ hướng dẫn
     glass(ctx, PANEL_X, 468, PANEL_W, 182, 16, { top: 'rgba(22,32,86,.86)', fill: 'rgba(10,16,44,.8)', bottom: 'rgba(6,10,28,.9)', border: 'rgba(130,160,255,.34)', shadow: 14 });
     ctx.fillStyle = '#9fb4e8';
     ctx.font = `700 13px ${font}`;
-    ctx.fillText('CÁCH CHƠI', PANEL_X + 18, 496);
+    ctx.fillText('HOW TO PLAY', PANEL_X + 18, 496);
     const tips: [string, string][] = [
-      ['🖱️', 'Bấm ô rồi bấm số, hoặc dùng phím mũi tên + phím 1–9.'],
-      ['🧠', 'Mỗi hàng, cột và khối 3×3 phải có đủ số 1–9, không trùng.'],
-      ['❌', 'Điền sai bị đếm lỗi (trừ điểm). Số đỏ là ô sai — xóa rồi điền lại.'],
-      ['💡', '3 lượt gợi ý mỗi ván. Hoàn thành nhanh, ít lỗi để điểm cao hơn.'],
+      ['🖱️', 'Click a cell then a number, or use arrow keys + keys 1–9.'],
+      ['🧠', 'Each row, column and 3×3 box must have 1–9 with no repeats.'],
+      ['❌', 'Wrong entries count as mistakes (minus points). Red numbers are wrong — clear and refill.'],
+      ['💡', '3 hints per game. Finish fast with few mistakes for a higher score.'],
     ];
     tips.forEach(([ic, txt], i) => {
       const y = 526 + i * 30;
@@ -438,21 +438,21 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 24;
     ctx.fillStyle = tg;
     ctx.font = `900 54px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('🧩 ĐIỀN SỐ SUDOKU', W / 2, 156);
+    ctx.fillText('🧩 SUDOKU', W / 2, 156);
     drawAnimeChar(ctx, SAGE, 134, 620, 196, { pose: 'idle', facing: 'right', t, cache: false });
     drawAnimeChar(ctx, SAGE, W - 134, 614, 170, { pose: 'attack', facing: 'left', t: t + 0.4, cache: false });
     ctx.restore();
     ctx.fillStyle = '#d6e4ff';
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Điền đủ số 1–9 vào bàn 9×9: mỗi hàng, cột và khối 3×3 không trùng số.', W / 2, 204);
+    ctx.fillText('Fill 1–9 into the 9×9 board: no repeats in any row, column or 3×3 box.', W / 2, 204);
     ctx.fillStyle = '#a9c0e8';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Đề được tạo ngẫu nhiên mỗi ván và luôn có đúng một lời giải.', W / 2, 236);
+    ctx.fillText('Each game generates a random puzzle with exactly one solution.', W / 2, 236);
     const tips: [string, string][] = [
-      ['🖱️', 'Chọn ô rồi điền số bằng bàn phím số'],
-      ['💡', '3 lượt gợi ý mỗi ván'],
-      ['❌', 'Điền sai bị trừ điểm'],
-      ['🏆', 'Kỷ lục riêng cho từng mức'],
+      ['🖱️', 'Pick a cell then enter a number with the number pad'],
+      ['💡', '3 hints per game'],
+      ['❌', 'Mistakes cost points'],
+      ['🏆', 'Separate best per level'],
     ];
     tips.forEach(([ic, txt], i) => {
       const col = i % 2, row = Math.floor(i / 2);
@@ -467,7 +467,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9fb4e8';
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('CHỌN MỨC ĐỘ', W / 2, 376);
+    ctx.fillText('CHOOSE LEVEL', W / 2, 376);
     DIFFS.forEach((d, i) => {
       const r = diffRect(i);
       const hover = inRect(r, st.ptr.x, st.ptr.y);
@@ -493,24 +493,24 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(`${d.icon} ${d.name}`, r.x + r.w / 2, r.y + 38);
       ctx.fillStyle = 'rgba(255,255,255,.82)';
       ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`${d.clues} ô cho sẵn`, r.x + r.w / 2, r.y + 60);
+      ctx.fillText(`${d.clues} given cells`, r.x + r.w / 2, r.y + 60);
       const best = store.get<number>(bestKey(d.id), 0);
       const bt = store.get<number>(timeKey(d.id), 0);
       ctx.fillStyle = 'rgba(255,255,255,.7)';
       ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(best > 0 ? `🏆 ${best} · ⏱ ${fmtTime(bt)}` : 'Chưa có kỷ lục', r.x + r.w / 2, r.y + 80);
+      ctx.fillText(best > 0 ? `🏆 ${best} · ⏱ ${fmtTime(bt)}` : 'No record yet', r.x + r.w / 2, r.y + 80);
     });
     ctx.fillStyle = 'rgba(200,215,255,.5)';
     ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(200,215,255,.55)';
     ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-          ctx.fillText('Bấm 1 / 2 / 3 / 4 để chọn nhanh mức độ', W / 2, 578);
+          ctx.fillText('Press 1 / 2 / 3 / 4 to pick a level quickly', W / 2, 578);
     const dailyBest = store.get<number>(dailyKey(), 0);
-    drawButton(ctx, dailyBtn, '📅  Thử thách hôm nay', { hover: inRect(dailyBtn, st.ptr.x, st.ptr.y), size: 19, color: ['#7a4a12', '#e09a2b'] });
+    drawButton(ctx, dailyBtn, '📅  Daily challenge', { hover: inRect(dailyBtn, st.ptr.x, st.ptr.y), size: 19, color: ['#7a4a12', '#e09a2b'] });
     ctx.fillStyle = 'rgba(255,255,255,.42)';
     ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(dailyBest > 0 ? `Cùng đề cho mọi người hôm nay · Điểm hôm nay: ${dailyBest}` : 'Cùng một đề cho mọi người hôm nay · Bấm Space để vào', W / 2, 628);
+    ctx.fillText(dailyBest > 0 ? `Same puzzle for everyone today · Today’s score: ${dailyBest}` : 'The same puzzle for everyone today · Press Space to enter', W / 2, 628);
   }
 
   function drawWin(t: number) {
@@ -524,21 +524,21 @@ export function mount(host: HTMLElement, standalone = false) {
     });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, g.newBest ? '🏆 KỶ LỤC MỚI!' : '🎉 HOÀN THÀNH!', W / 2, 204, { size: 44, color: g.newBest ? '#ffd166' : '#fff', glow: g.newBest ? '#ffb020' : '#3d8bff', blur: 24 });
+    glowText(ctx, g.newBest ? '🏆 NEW RECORD!' : '🎉 COMPLETE!', W / 2, 204, { size: 44, color: g.newBest ? '#ffd166' : '#fff', glow: g.newBest ? '#ffb020' : '#3d8bff', blur: 24 });
     ctx.fillStyle = '#fff';
     ctx.font = `900 52px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`${s.score} điểm`, W / 2, 280);
+    ctx.fillText(`${s.score} points`, W / 2, 280);
     ctx.fillStyle = '#b9d0f2';
     ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
     const d = diffDef(s.diff);
-    ctx.fillText(`${g.daily ? '📅 Thử thách hôm nay' : `${d.icon} Mức ${d.name}`} · ⏱ ${fmtTime(s.t)} · ❌ ${s.mistakes} lỗi · 💡 ${HINTS_PER_GAME - s.hintsLeft} gợi ý`, W / 2, 322);
+    ctx.fillText(`${g.daily ? '📅 Daily Challenge' : `${d.icon} Level ${d.name}`} · ⏱ ${fmtTime(s.t)} · ❌ ${s.mistakes} mistakes · 💡 ${HINTS_PER_GAME - s.hintsLeft} hints`, W / 2, 322);
     const prev = store.get<number>(g.daily ? dailyKey() : bestKey(s.diff), 9e9);
     ctx.fillStyle = '#9fb4e8';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(g.newBest ? 'Bạn vừa lập kỷ lục mới!' : g.daily ? `Điểm thử thách hôm nay: ${prev >= 9e9 ? 0 : prev}` : `Kỷ lục mức ${d.name}: ${prev >= 9e9 ? 0 : prev} điểm`, W / 2, 356);
+    ctx.fillText(g.newBest ? 'You just set a new record!' : g.daily ? `Daily challenge score: ${prev >= 9e9 ? 0 : prev}` : `Level best ${d.name}: ${prev >= 9e9 ? 0 : prev} points`, W / 2, 356);
     if (g.winT > 0.6) {
-      drawButton(ctx, newBtn, '🔄  Chơi màn mới', { hover: inRect(newBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#1c4fc2', '#3d8bff'] });
-      drawButton(ctx, backBtn, '🏠  Về menu', { hover: inRect(backBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#3a4a68', '#56688c'] });
+      drawButton(ctx, newBtn, '🔄  New game', { hover: inRect(newBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#1c4fc2', '#3d8bff'] });
+      drawButton(ctx, backBtn, '🏠  Main menu', { hover: inRect(backBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#3a4a68', '#56688c'] });
     }
     // pháo hoa giấy nhỏ
     const rng = (i: number) => Math.abs(Math.sin(i * 12.9898 + 4.1414) * 43758.5453) % 1;

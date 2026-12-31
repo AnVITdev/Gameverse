@@ -48,7 +48,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const colors = ['#ff4d6d', '#4de2ff', '#ffe27a', '#7dffb2'];
   const dark = ['#7a1830', '#12566e', '#7a6418', '#15603e'];
   const labels = ['1', '2', '3', '4'];
-  const colorNames = ['Đỏ', 'Xanh dương', 'Vàng', 'Xanh lá'];
+  const colorNames = ['Red', 'Blue', 'Gold', 'Green'];
   const againBtn: Rect = { x: W / 2 - 240, y: 620, w: 220, h: 58 };
   const menuBtn: Rect = { x: W / 2 + 20, y: 620, w: 220, h: 58 };
   const settingsBtn: Rect = { x: W - 170, y: 18, w: 150, h: 40 };
@@ -142,34 +142,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Máy sáng lần lượt 4 màu — bạn lặp lại đúng thứ tự.',
-      'Càng lâu chuỗi càng dài. Sai một lần là thua.',
+      'The machine lights 4 colors in turn — repeat the exact order.',
+      'The longer it goes, the longer the sequence. One mistake and it’s over.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: 1-4 = 4 màu (Đỏ/Xanh dương/Vàng/Xanh lá), H = trợ giúp, Esc = menu.',
-      '• Cảm ứng/chuột: chạm 4 ô màu.',
+      'Controls:',
+      '• Keyboard: 1-4 = 4 colors (Red/Blue/Yellow/Green), H = help, Esc = menu.',
+      '• Touch/mouse: tap the 4 color pads.',
       '',
-      'Điểm = cấp × 20.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Score = level × 20.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -210,21 +210,21 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (g.phase === 'menu') {
       ctx.font = '900 58px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 24;
-      ctx.fillText('NHỚ MÀU', W / 2, 170); ctx.shadowBlur = 0;
+      ctx.fillText('COLOR MEMORY', W / 2, 170); ctx.shadowBlur = 0;
       ctx.font = '700 23px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('Máy sáng lần lượt 4 màu — bạn lặp lại đúng thứ tự. Càng lâu chuỗi càng dài.', W / 2, 232);
+      ctx.fillText('The machine lights 4 colors in turn — repeat the exact order. The longer it goes, the longer the sequence.', W / 2, 232);
       ctx.fillStyle = '#9fb4ff'; ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText('⌨ Phím 1–4 hoặc 🖱 chạm 4 ô màu (Đỏ/Xanh dương/Vàng/Xanh lá)', W / 2, 280);
+      ctx.fillText('⌨ Keys 1–4 or 🖱 tap the 4 color pads (Red/Blue/Yellow/Green)', W / 2, 280);
       ctx.fillStyle = '#ffe27a'; ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(`🏆 Kỷ lục: ${g.best} điểm`, W / 2, 350);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      ctx.fillText(`🏆 Best: ${g.best} points`, W / 2, 350);
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s as SimonState;
       ctx.font = '900 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Cấp ${s.level}`, W / 2, 92);
+      ctx.fillText(`Lv ${s.level}`, W / 2, 92);
       ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
-      ctx.fillText(g.showing ? '👀 Ghi nhớ thứ tự...' : '👆 Lặp lại thứ tự (phím 1–4)', W / 2, 138);
+      ctx.fillText(g.showing ? '👀 Memorize the order...' : '👆 Repeat the order (keys 1–4)', W / 2, 138);
       const highlight = g.showing && g.showIndex < s.sequence.length && g.timer < 0.36 ? s.sequence[g.showIndex] : -1;
       btns.forEach((b, i) => {
         const lit = highlight === i || g.pressed === i;
@@ -248,13 +248,13 @@ export function mount(host: HTMLElement, standalone = false) {
     } else {
       ctx.font = '900 56px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 22;
-      ctx.fillText('KẾT QUẢ', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText('RESULT', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Bạn nhớ đúng đến cấp ${g.s.level}`, W / 2, 260);
-      ctx.fillText(`Điểm: ${g.s.level * 20}`, W / 2, 312);
+      ctx.fillText(`You reached level ${g.s.level}`, W / 2, 260);
+      ctx.fillText(`Score: ${g.s.level * 20}`, W / 2, 312);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${g.best}`, W / 2, 364);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(g.newBest ? '🏆 New best!' : `Best: ${g.best}`, W / 2, 364);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

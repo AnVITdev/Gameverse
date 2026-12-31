@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Đấu Trường Sinh Tồn — Survivors</title>
+<title>Survival Arena — Survivors</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0d1020;color:#e9e9f2;font-family:"Segoe UI",system-ui,sans-serif}
 #bar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:6px 10px;background:rgba(12,15,28,.8);z-index:3;font-size:13px}
@@ -27,42 +27,42 @@ canvas{display:block;width:100vw;height:100vh}
 </div>
 <canvas id="c"></canvas>
 <div id="overlay"><div class="panel">
-  <h1>Đấu Trường Sinh Tồn</h1>
-  <p>Di chuyển bằng WASD/Mũi tên. Nhân vật tự bắn quái gần nhất. Hút ngọc XP, lên cấp chọn nâng cấp. Sống càng lâu càng nhiều điểm. Quái xuất hiện theo thời gian, boss mỗi 60s.</p>
-  <button id="startBtn">Chơi ngay</button>
+  <h1>Survival Arena</h1>
+  <p>Move with WASD or the arrow keys. Your character auto-shoots the nearest monster. Collect XP gems, level up, and pick upgrades. The longer you survive, the higher your score. Monsters appear over time, with a boss every 60s.</p>
+  <button id="startBtn">Play now</button>
 </div></div>
 <script>
 const canvas=document.getElementById('c');const ctx=canvas.getContext('2d');
 let W,H;function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}resize();addEventListener('resize',resize);
 let player, enemies=[], bullets=[], gems=[], particles=[];
 let keys=new Set(), score=0, time=0, gameOver=false, started=false, paused=false;
-let xp=0,xpNeed=20,level=1;
+let xp=0,xpNeed=20,level=1,nextBoss=60;
 const upgrades=[
- {name:'Sát thương +',desc:'+3 damage',apply:()=>{player.dmg+=3;}},
- {name:'Tốc bắn +',desc:'Bắn nhanh hơn',apply:()=>{player.fireCd=Math.max(0.15,player.fireCd-0.05);}},
- {name:'Tốc chạy +',desc:'+40 tốc',apply:()=>{player.speed+=40;}},
- {name:'Máu +',desc:'+20 máu tối đa',apply:()=>{player.maxHp+=20;player.hp+=20;}},
- {name:'Nam châm +',desc:'Hút ngọc xa hơn',apply:()=>{player.magnet+=40;}},
- {name:'Đa tia',desc:'+1 tia bắn',apply:()=>{player.shots+=1;}},
+ {name:'Damage +',desc:'+3 damage',apply:()=>{player.dmg+=3;}},
+ {name:'Fire rate +',desc:'Shoot faster',apply:()=>{player.fireCd=Math.max(0.15,player.fireCd-0.05);}},
+ {name:'Move speed +',desc:'+40 speed',apply:()=>{player.speed+=40;}},
+ {name:'Health +',desc:'+20 max health',apply:()=>{player.maxHp+=20;player.hp+=20;}},
+ {name:'Magnet +',desc:'Pull gems from farther',apply:()=>{player.magnet+=40;}},
+ {name:'Multi-shot',desc:'+1 shot',apply:()=>{player.shots+=1;}},
 ];
 function init(){
  player={x:W/2,y:H/2,vx:0,vy:0,hp:100,maxHp:100,speed:180,dmg:8,fireCd:0.5,fireT:0,shots:1,magnet:90,r:12,angle:0};
- enemies=[];bullets=[];gems=[];particles=[];score=0;time=0;xp=0;xpNeed=20;level=1;gameOver=false;
+ enemies=[];bullets=[];gems=[];particles=[];score=0;time=0;xp=0;xpNeed=20;level=1;gameOver=false;nextBoss=60;
 }
-function spawnEnemy(){
+function spawnEnemy(isBoss=false){
  const side=Math.floor(Math.random()*4);
  let x,y;
  if(side===0){x=Math.random()*W;y=-20;}
  else if(side===1){x=W+20;y=Math.random()*H;}
  else if(side===2){x=Math.random()*W;y=H+20;}
  else{x=-20;y=Math.random()*H;}
- const isBoss = (time>0 && Math.floor(time)%60===0 && enemies.length<1);
  const hp=isBoss?200: (10+time*0.5);
  const sp=isBoss?60: (50+Math.random()*40);
  enemies.push({x,y,hp,maxHp:hp,speed:sp,r:isBoss?26:12,dmg:isBoss?20:8,color:isBoss?'#ff3b5c':'#7c8cff',boss:isBoss});
 }
 function update(dt){
  time+=dt;
+ if(time>=nextBoss){ nextBoss+=60; if(!enemies.some(e=>e.boss)) spawnEnemy(true); }
  if(Math.random()<dt*0.8) spawnEnemy();
  // player move
  let mx=0,my=0;
@@ -133,14 +133,8 @@ function checkLevel(){
 function showUpgrade(){
  const choices=[];const used=new Set();
  while(choices.length<3){const i=Math.floor(Math.random()*upgrades.length);if(used.has(i))continue;used.add(i);choices.push({i,u:upgrades[i]});}
- const upg=document.getElementById('upg');upg.innerHTML='';
- for(const c of choices){
-   const b=document.createElement('button');b.textContent=c.u.name+' — '+c.u.desc;
-   b.onclick=()=>{c.u.apply();paused=false;document.getElementById('overlay').style.display='none';};
-   upg.appendChild(b);
- }
  document.getElementById('overlay').style.display='flex';
- document.querySelector('#overlay .panel').innerHTML='<h1>Lên cấp '+level+'!</h1><p>Chọn 1 nâng cấp:</p><div id="upg"></div>';
+ document.querySelector('#overlay .panel').innerHTML='<h1>Level up '+level+'!</h1><p>Choose 1 upgrade:</p><div id="upg"></div>';
  // re-add buttons
  const upg2=document.getElementById('upg');
  for(const c of choices){
@@ -154,7 +148,7 @@ function endGame(){
  const best=+localStorage.getItem('surv_best')||0;
  if(score>best) localStorage.setItem('surv_best',score);
  document.getElementById('overlay').style.display='flex';
- document.querySelector('#overlay .panel').innerHTML='<h1>Bạn đã ngã xuống</h1><p>Điểm: '+score+' • Sống '+Math.floor(time)+'s • Kỷ lục: '+Math.max(score,best)+'</p><button onclick="location.reload()">Chơi lại</button>';
+ document.querySelector('#overlay .panel').innerHTML='<h1>You have fallen</h1><p>Score: '+score+' • Survived '+Math.floor(time)+'s • Best: '+Math.max(score,best)+'</p><button onclick="location.reload()">Play again</button>';
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 let last=performance.now();
@@ -196,4 +190,3 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-PY

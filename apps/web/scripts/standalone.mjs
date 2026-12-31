@@ -29,16 +29,16 @@ for (const [id, meta] of Object.entries(GAMES)) {
   const js = res.outputFiles.find((f) => f.path.endsWith('.js'))?.text ?? '';
   const css = res.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';
   const html = `<!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="description" content="${meta.title} - game offline, tai ve la choi.">
+<meta name="description" content="${meta.title} — offline game, download and play.">
 <title>${meta.title}</title>
 <style>${css}</style>
 </head>
 <body class="standalone">
-<a href="../index.html" style="position:fixed;top:8px;left:8px;z-index:9999;padding:6px 12px;border-radius:10px;background:rgba(6,8,20,.85);color:#fff;text-decoration:none;font:700 13px system-ui,sans-serif;border:1px solid rgba(255,255,255,.2)">← Hub</a>
+<a href="../index.html" style="position:fixed;top:8px;left:8px;z-index:9999;padding:6px 12px;border-radius:10px;background:rgba(6,8,20,.85);color:#fff;text-decoration:none;font:700 13px system-ui,sans-serif;border:1px solid rgba(255,255,255,.2)">← Home</a>
 <div id="app"></div>
 <script>window.__GV_CHAR_BASE='../characters/main/';</script>
 <script>${js}</script>

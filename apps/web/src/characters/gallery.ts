@@ -9,22 +9,22 @@ import { getActiveHeroId, setActiveHero } from './active';
 
 const RARITY_COLOR: Record<string, string> = { SSR: '#ffd166', SR: '#b98cff', R: '#5ad6ff' };
 const ELEMENT_COLOR: Record<string, string> = {
-  'Hỏa': '#ff7a45', 'Thủy': '#4aa8ff', 'Phong': '#6affd6', 'Lôi': '#ffd93d', 'Quang': '#fff0a8',
-  'Ám': '#b06aff', 'Băng': '#8ae8ff', 'Mộc': '#7ad68a', 'Thổ': '#d6a060', 'Tinh': '#ff9ad6',
+  'Fire': '#ff7a45', 'Water': '#4aa8ff', 'Wind': '#6affd6', 'Lightning': '#ffd93d', 'Light': '#fff0a8',
+  'Dark': '#b06aff', 'Ice': '#8ae8ff', 'Wood': '#7ad68a', 'Earth': '#d6a060', 'Star': '#ff9ad6',
 };
 const GAME_LABEL: Record<string, string> = {
-  moba: 'Liên Quân', pubg: 'PUBG', gta6: 'GTA 6', survival: 'Đảo sinh tồn', warzone: 'Warzone',
-  'warrior-h5': 'Chiến binh H5', roguelike: 'Roguelike', horror: 'Kinh dị', zombie: 'Zombie', boom: 'Boom',
-  drift: 'Drift', football: 'Bóng đá', basketball: 'Bóng rổ', tetris: 'Tetris', snake: 'Rắn săn mồi',
-  minesweeper: 'Dò mìn', sudoku: 'Sudoku', chess: 'Cờ vua', mahjong: 'Mạt chược', pikachu: 'Pikachu',
-  memory: 'Lật thẻ', flappy: 'Flappy', brick: 'Brick', pong: 'Pong', space: 'Bắn không gian',
-  tank: 'Xe tăng', td: 'Thủ thành', idle: 'Idle', rhythm: 'Nhịp điệu', dino: 'Khủng long',
+  moba: 'Arena', pubg: 'PUBG', gta6: 'GTA 6', survival: 'Survival Island', warzone: 'Warzone',
+  'warrior-h5': 'H5 Warrior', roguelike: 'Roguelike', horror: 'Horror', zombie: 'Zombie', boom: 'Boom',
+  drift: 'Drift', football: 'Soccer', basketball: 'Basketball', tetris: 'Tetris', snake: 'Snake',
+  minesweeper: 'Minesweeper', sudoku: 'Sudoku', chess: 'Chess', mahjong: 'Mahjong', pikachu: 'Pikachu',
+  memory: 'Memory', flappy: 'Flappy', brick: 'Brick', pong: 'Pong', space: 'Space shooter',
+  tank: 'Tank', td: 'Tower defense', idle: 'Idle', rhythm: 'Rhythm', dino: 'Dino',
 };
 const STAT_LABEL: Array<[keyof Hero['stats'], string, string]> = [
-  ['attack', 'Tấn công', '#ff7a6a'],
-  ['speed', 'Tốc độ', '#6affd6'],
-  ['defense', 'Phòng thủ', '#7ab8ff'],
-  ['magic', 'Phép thuật', '#c79bff'],
+  ['attack', 'Attack', '#ff7a6a'],
+  ['speed', 'Speed', '#6affd6'],
+  ['defense', 'Defense', '#7ab8ff'],
+  ['magic', 'Magic', '#c79bff'],
 ];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] ?? c));
@@ -54,32 +54,32 @@ function paint(canvas: HTMLCanvasElement, hero: Hero, big = false) {
 function mount(host: HTMLElement) {
   const roleSet = Array.from(new Set(HEROES.map((h) => h.role)));
   const elementSet = Array.from(new Set(HEROES.map((h) => h.element)));
-  const state = { q: '', role: 'Tất cả', element: 'Tất cả' };
+  const state = { q: '', role: 'All', element: 'All' };
 
   host.innerHTML = `
     <header class="ch-head">
       <a class="ch-logo" href="./index.html"><span>🎮</span>Game<em>Verse</em></a>
       <div class="ch-title">
-        <h1>100 NHÂN VẬT</h1>
-        <p>Bộ sưu tập nhân vật chính phong cách anime · chọn một người để chơi trong game</p>
+        <h1>100 CHARACTERS</h1>
+        <p>Anime-style main character collection · pick one to play in the games</p>
       </div>
-      <a class="ch-back" href="./npcs.html">1000 nhân vật phụ →</a>
-      <a class="ch-back" href="./index.html#games">← Kho game</a>
+      <a class="ch-back" href="./npcs.html">1000 NPCs →</a>
+      <a class="ch-back" href="./index.html#games">← Game Library</a>
     </header>
     <div class="ch-tools">
-      <label class="ch-search"><span>🔍</span><input id="ch-search" type="search" placeholder="Tìm tên hoặc danh hiệu…" autocomplete="off"></label>
-      <button id="ch-random" class="ch-btn" type="button">🎲 Chọn ngẫu nhiên</button>
+      <label class="ch-search"><span>🔍</span><input id="ch-search" type="search" placeholder="Search name or title…" autocomplete="off"></label>
+      <button id="ch-random" class="ch-btn" type="button">🎲 Random pick</button>
       <span id="ch-count" class="ch-count"></span>
     </div>
     <div class="ch-filter">
-      <div id="ch-roles" class="ch-chips" role="group" aria-label="Lọc theo vai trò"></div>
-      <div id="ch-elements" class="ch-chips" role="group" aria-label="Lọc theo hệ"></div>
+      <div id="ch-roles" class="ch-chips" role="group" aria-label="Filter by role"></div>
+      <div id="ch-elements" class="ch-chips" role="group" aria-label="Filter by element"></div>
     </div>
     <main id="ch-grid" class="ch-grid"></main>
-    <p id="ch-empty" class="ch-empty" hidden>Không có nhân vật phù hợp. Thử từ khóa khác.</p>
+    <p id="ch-empty" class="ch-empty" hidden>No matching characters. Try another keyword.</p>
     <section class="ch-items">
-      <h2>Vật phẩm anime</h2>
-      <p>Bộ vật phẩm dùng chung: xu, ngọc, súng, kiếm, thuốc, giáp, rương và nhiều món khác.</p>
+      <h2>Anime items</h2>
+      <p>Shared item set: coins, gems, guns, swords, potions, armor, chests and more.</p>
       <div id="ch-items" class="ch-item-grid"></div>
     </section>
     <div id="ch-sheet" class="ch-sheet" hidden></div>
@@ -94,12 +94,12 @@ function mount(host: HTMLElement) {
   const search = $('#ch-search') as HTMLInputElement;
 
   function buildChips(box: HTMLElement, values: string[], key: 'role' | 'element') {
-    box.innerHTML = ['Tất cả', ...values]
-      .map((v) => `<button type="button" class="ch-chip${v === 'Tất cả' ? ' on' : ''}" data-${key}="${esc(v)}">${esc(v)}</button>`)
+    box.innerHTML = ['All', ...values]
+      .map((v) => `<button type="button" class="ch-chip${v === 'All' ? ' on' : ''}" data-${key}="${esc(v)}">${esc(v)}</button>`)
       .join('');
     for (const chip of Array.from(box.querySelectorAll<HTMLButtonElement>('.ch-chip'))) {
       chip.addEventListener('click', () => {
-        state[key] = chip.dataset[key] ?? 'Tất cả';
+        state[key] = chip.dataset[key] ?? 'All';
         for (const c of Array.from(box.querySelectorAll('.ch-chip'))) c.classList.toggle('on', c === chip);
         render();
       });
@@ -109,8 +109,8 @@ function mount(host: HTMLElement) {
   function shown(): Hero[] {
     const q = state.q.trim().toLowerCase();
     return HEROES.filter((h) => {
-      if (state.role !== 'Tất cả' && h.role !== state.role) return false;
-      if (state.element !== 'Tất cả' && h.element !== state.element) return false;
+      if (state.role !== 'All' && h.role !== state.role) return false;
+      if (state.element !== 'All' && h.element !== state.element) return false;
       if (!q) return true;
       return `${h.name} ${h.title} ${h.role} ${h.element}`.toLowerCase().includes(q);
     });
@@ -134,7 +134,7 @@ function mount(host: HTMLElement) {
       const hero = getHero(canvas.dataset.canvas ?? '');
       if (hero) paint(canvas, hero);
     }
-    count.textContent = `${list.length}/${HERO_COUNT} nhân vật`;
+    count.textContent = `${list.length}/${HERO_COUNT} characters`;
     empty.hidden = list.length > 0;
   }
 
@@ -144,18 +144,18 @@ function mount(host: HTMLElement) {
     const isActive = h.id === getActiveHeroId();
     sheet.innerHTML = `<div class="ch-sheet-bg" data-close="1"></div>
       <div class="ch-sheet-panel" role="dialog" aria-label="${esc(h.name)}">
-        <button class="ch-sheet-close" type="button" data-close="1" aria-label="Đóng">✕</button>
+        <button class="ch-sheet-close" type="button" data-close="1" aria-label="Close">✕</button>
         <div class="ch-sheet-art"><canvas id="ch-big"></canvas><span class="ch-rarity big" style="--r:${RARITY_COLOR[h.rarity]}">${h.rarity}</span></div>
         <div class="ch-sheet-info">
           <h2>${esc(h.name)}</h2>
           <p class="ch-sheet-title">${esc(h.title)}</p>
-          <div class="ch-chips static"><span class="ch-chip on" style="--c:${ELEMENT_COLOR[h.element]}">${esc(h.element)}</span><span class="ch-chip">${esc(h.role)}</span><span class="ch-chip">chơi ở ${esc(GAME_LABEL[h.game] ?? h.game)}</span></div>
+          <div class="ch-chips static"><span class="ch-chip on" style="--c:${ELEMENT_COLOR[h.element]}">${esc(h.element)}</span><span class="ch-chip">${esc(h.role)}</span><span class="ch-chip">In ${esc(GAME_LABEL[h.game] ?? h.game)}</span></div>
           <p class="ch-quote">“${esc(h.quote)}”</p>
           <div class="ch-stats">${STAT_LABEL.map(([k, label, color]) => {
             const v = h.stats[k];
             return `<div class="ch-stat"><span>${label}</span><b>${v}</b><i style="--w:${v}%;--c:${color}"></i></div>`;
           }).join('')}</div>
-          <button class="ch-pick" type="button" id="ch-pick">${isActive ? '✓ ĐANG DÙNG NHÂN VẬT NÀY' : 'CHỌN NHÂN VẬT NÀY'}</button>
+          <button class="ch-pick" type="button" id="ch-pick">${isActive ? '✓ ACTIVE CHARACTER' : 'SELECT THIS CHARACTER'}</button>
         </div>
       </div>`;
     sheet.hidden = false;
@@ -167,7 +167,7 @@ function mount(host: HTMLElement) {
     }
     sheet.querySelector<HTMLButtonElement>('#ch-pick')?.addEventListener('click', () => {
       setActiveHero(h.id);
-      showToast(`Đã chọn ${h.name}. Vào game để dùng nhân vật này.`);
+      showToast(`Selected ${h.name}. Enter a game to play as this character.`);
       render();
       openSheet(h.id);
     });
@@ -241,4 +241,4 @@ function mount(host: HTMLElement) {
   });
 }
 
-export { mount };
+export { mount };

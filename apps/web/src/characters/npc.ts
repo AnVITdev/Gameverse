@@ -35,12 +35,12 @@ export const NPC_GAMES = [
 ] as const;
 
 export const NPC_GAME_LABEL: Record<string, string> = {
-  moba: 'Liên Quân', pubg: 'PUBG', gta6: 'GTA 6', survival: 'Đảo sinh tồn', warzone: 'Warzone',
-  'warrior-h5': 'Chiến binh H5', roguelike: 'Roguelike', horror: 'Kinh dị', zombie: 'Zombie', boom: 'Boom',
-  drift: 'Drift', football: 'Bóng đá', basketball: 'Bóng rổ', tetris: 'Tetris', snake: 'Rắn săn mồi',
-  minesweeper: 'Dò mìn', sudoku: 'Sudoku', chess: 'Cờ vua', mahjong: 'Mạt chược', pikachu: 'Pikachu',
-  memory: 'Lật thẻ', flappy: 'Flappy', brick: 'Brick', pong: 'Pong', space: 'Bắn không gian',
-  tank: 'Xe tăng', td: 'Thủ thành', idle: 'Idle', rhythm: 'Nhịp điệu', dino: 'Khủng long',
+  moba: 'Arena', pubg: 'PUBG', gta6: 'GTA 6', survival: 'Survival Island', warzone: 'Warzone',
+  'warrior-h5': 'H5 Warrior', roguelike: 'Roguelike', horror: 'Horror', zombie: 'Zombie', boom: 'Boom',
+  drift: 'Drift', football: 'Soccer', basketball: 'Basketball', tetris: 'Tetris', snake: 'Snake',
+  minesweeper: 'Minesweeper', sudoku: 'Sudoku', chess: 'Chess', mahjong: 'Mahjong', pikachu: 'Pikachu',
+  memory: 'Memory', flappy: 'Flappy', brick: 'Brick', pong: 'Pong', space: 'Space shooter',
+  tank: 'Tank', td: 'Tower defense', idle: 'Idle', rhythm: 'Rhythm', dino: 'Dino',
 };
 
 const SURNAMES = [
@@ -55,33 +55,33 @@ const GIVEN = [
   'Chika', 'Ryota', 'Sana', 'Koji', 'Natsumi', 'Yuuto', 'Hikari', 'Mao', 'Tatsuya', 'Noa',
 ];
 
-const ROLES = ['Kiếm sĩ', 'Pháp sư', 'Sát thủ', 'Cung thủ', 'Hộ vệ', 'Xạ thủ', 'Chiến binh', 'Triệu hồi', 'Y sư', 'Du đãng'];
-const ELEMENTS = ['Hỏa', 'Thủy', 'Phong', 'Lôi', 'Quang', 'Ám', 'Băng', 'Mộc', 'Thổ', 'Tinh'];
+const ROLES = ['Swordsman', 'Mage', 'Assassin', 'Archer', 'Guardian', 'Marksman', 'Warrior', 'Summoner', 'Healer', 'Rogue'];
+const ELEMENTS = ['Fire', 'Water', 'Wind', 'Lightning', 'Light', 'Dark', 'Ice', 'Wood', 'Earth', 'Star'];
 
 const WEAPON_BY_ROLE: Record<string, WeaponType[]> = {
-  'Kiếm sĩ': ['katana', 'katana', 'greatsword'],
-  'Pháp sư': ['staff'],
-  'Sát thủ': ['dual_pistol', 'katana', 'fist'],
-  'Cung thủ': ['bow', 'bow', 'rifle'],
-  'Hộ vệ': ['shield', 'spear'],
-  'Xạ thủ': ['rifle', 'sniper', 'dual_pistol'],
-  'Chiến binh': ['greatsword', 'spear', 'fist'],
-  'Triệu hồi': ['staff'],
-  'Y sư': ['staff'],
-  'Du đãng': ['dual_pistol', 'katana', 'fist'],
+  'Swordsman': ['katana', 'katana', 'greatsword'],
+  'Mage': ['staff'],
+  'Assassin': ['dual_pistol', 'katana', 'fist'],
+  'Archer': ['bow', 'bow', 'rifle'],
+  'Guardian': ['shield', 'spear'],
+  'Marksman': ['rifle', 'sniper', 'dual_pistol'],
+  'Warrior': ['greatsword', 'spear', 'fist'],
+  'Summoner': ['staff'],
+  'Healer': ['staff'],
+  'Rogue': ['dual_pistol', 'katana', 'fist'],
 };
 
 const OUTFIT_BY_ROLE: Record<string, OutfitStyle[]> = {
-  'Kiếm sĩ': ['kimono', 'coat', 'jacket'],
-  'Pháp sư': ['robe', 'dress', 'coat'],
-  'Sát thủ': ['suit', 'jacket', 'hoodie'],
-  'Cung thủ': ['hoodie', 'dress', 'pleated'],
-  'Hộ vệ': ['armor', 'jacket'],
-  'Xạ thủ': ['suit', 'jacket'],
-  'Chiến binh': ['armor', 'jacket'],
-  'Triệu hồi': ['robe', 'dress'],
-  'Y sư': ['dress', 'robe', 'pleated'],
-  'Du đãng': ['coat', 'hoodie', 'pleated'],
+  'Swordsman': ['kimono', 'coat', 'jacket'],
+  'Mage': ['robe', 'dress', 'coat'],
+  'Assassin': ['suit', 'jacket', 'hoodie'],
+  'Archer': ['hoodie', 'dress', 'pleated'],
+  'Guardian': ['armor', 'jacket'],
+  'Marksman': ['suit', 'jacket'],
+  'Warrior': ['armor', 'jacket'],
+  'Summoner': ['robe', 'dress'],
+  'Healer': ['dress', 'robe', 'pleated'],
+  'Rogue': ['coat', 'hoodie', 'pleated'],
 };
 
 const HAIRS: Array<{ hair: string; hi: string; dark: string }> = [
@@ -112,20 +112,20 @@ const OUTFITS: Array<{ outfit: string; outfit2: string }> = [
 ];
 const ACCENTS = ['#ffd166', '#ff6a8a', '#6affd6', '#9ab8ff', '#ffb56a', '#c6a8ff', '#7dff9a', '#ff9ad6'];
 const QUOTES = [
-  'Đi đường này thì nhanh hơn.',
-  'Tôi chỉ làm việc của mình.',
-  'Đừng đứng chắn đường.',
-  'Hôm nay trời đẹp nhỉ.',
-  'Tôi đã thấy ngươi từ xa.',
-  'Cẩn thận phía sau.',
-  'Giữ khoảng cách giúp tôi.',
-  'Tôi không có ý xấu.',
-  'Mau lên, sắp muộn rồi.',
-  'Đừng lo, tôi biết chỗ này.',
-  'Tôi đứng đây canh cho.',
-  'Ngươi mạnh hơn tôi tưởng.',
-  'Tôi còn phải về sớm.',
-  'Đổi ca rồi, về thôi.',
+  'This way is faster.',
+  'I just do my job.',
+  'Don’t block the way.',
+  'Nice weather today.',
+  'I saw you from afar.',
+  'Watch your back.',
+  'Please keep your distance.',
+  'I mean no harm.',
+  'Hurry, we’re late.',
+  'Don’t worry, I know this place.',
+  'I’ll keep watch here.',
+  'You’re stronger than I thought.',
+  'I have to get home early.',
+  'Shift’s over, let’s go.',
 ];
 
 const slug = (i: number) => `npc-${String(i + 1).padStart(4, '0')}`;

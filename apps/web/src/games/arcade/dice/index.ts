@@ -121,34 +121,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      '5 ván. Bấm "Lắc xúc xắc" để cả hai bên lắc.',
-      'Ai cao hơn thắng ván; hòa không tính điểm.',
+      '5 rounds. Press “Roll dice“ for both sides to roll.',
+      'Higher roll wins the round; a tie scores nothing.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: Enter/Space = lắc, H = trợ giúp, Esc = menu.',
-      '• Cảm ứng/chuột: chạm nút Lắc.',
+      'Controls:',
+      '• Keyboard: Enter/Space = roll, H = help, Esc = menu.',
+      '• Touch/mouse: tap Roll.',
       '',
-      'Điểm = ván thắng×10 + (thắng chung cuộc? 50 : 0).',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Score = rounds won×10 + (match won? 50 : 0).',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -158,45 +158,45 @@ export function mount(host: HTMLElement, standalone = false) {
     drawAnimeChar(ctx, animeSpec, 260, 520, 180, { pose: 'idle', facing: 'right', t, cache: false });
     drawAnimeChar(ctx, animeSpec, 1020, 520, 180, { pose: 'idle', facing: 'left', t, cache: false });
     ctx.fillStyle = '#fff'; ctx.font = '900 28px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('Bạn', 260, 620); ctx.fillText('Máy', 1020, 620);
+    ctx.fillText('You', 260, 620); ctx.fillText('CPU', 1020, 620);
 
     if (g.phase === 'help') {
       drawHelp();
     } else if (g.phase === 'menu') {
-      glowText(ctx, 'XÚC XẮC ĐỐI QUYẾT', W / 2, 180, { size: 56, color: '#ffe27a' });
+      glowText(ctx, 'DICE DUEL', W / 2, 180, { size: 56, color: '#ffe27a' });
       ctx.font = '600 20px system-ui'; ctx.fillStyle = '#cfd8ff';
       ctx.fillText(`Best: ${g.best}`, W / 2, 230);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s;
       ctx.font = '900 36px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-      ctx.fillText(`Ván ${Math.min(s.round + 1, ROUNDS)}/${ROUNDS}`, W / 2, 120);
+      ctx.fillText(`Match ${Math.min(s.round + 1, ROUNDS)}/${ROUNDS}`, W / 2, 120);
       ctx.font = '700 24px system-ui';
-      ctx.fillText(`Bạn ${s.playerScore} : ${s.aiScore} Máy`, W / 2, 160);
+      ctx.fillText(`You ${s.playerScore} : ${s.aiScore} CPU`, W / 2, 160);
       if (s.last) {
         drawDie(420, 360, s.last.player, 150);
         drawDie(860, 360, s.last.ai, 150);
         ctx.font = '900 40px system-ui';
         ctx.fillStyle = s.last.winner === 'player' ? '#7dffb2' : s.last.winner === 'ai' ? '#ff9fb0' : '#ffe27a';
-        ctx.fillText(s.last.winner === 'player' ? 'Bạn thắng ván!' : s.last.winner === 'ai' ? 'Máy thắng ván!' : 'Hòa!', W / 2, 260);
+        ctx.fillText(s.last.winner === 'player' ? 'You win the round!' : s.last.winner === 'ai' ? 'AI wins the round!' : 'Draw!', W / 2, 260);
       } else {
         ctx.font = '600 22px system-ui'; ctx.fillStyle = '#cfd8ff';
-        ctx.fillText('Bấm "Lắc xúc xắc" để bắt đầu', W / 2, 360);
+        ctx.fillText('Press “Roll dice“ to start', W / 2, 360);
       }
-      if (!s.over) drawButton(ctx, rollBtn, '🎲 Lắc xúc xắc', { active: true });
+      if (!s.over) drawButton(ctx, rollBtn, '🎲 Roll dice', { active: true });
       else {
         ctx.font = '900 44px system-ui'; ctx.fillStyle = '#ffe27a';
-        ctx.fillText(finalWinner(s) === 'player' ? '🏆 Bạn thắng!' : finalWinner(s) === 'ai' ? 'Máy thắng!' : 'Hòa!', W / 2, 470);
-        drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+        ctx.fillText(finalWinner(s) === 'player' ? '🏆 You win!' : finalWinner(s) === 'ai' ? 'AI wins!' : 'Draw!', W / 2, 470);
+        drawButton(ctx, againBtn, 'Play again', { active: true });
         drawButton(ctx, menuBtn, 'Menu', {});
       }
     } else if (g.phase === 'over') {
-      glowText(ctx, 'KẾT THÚC', W / 2, 180, { size: 56, color: '#ffe27a' });
+      glowText(ctx, 'GAME OVER', W / 2, 180, { size: 56, color: '#ffe27a' });
       ctx.font = '700 28px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-      ctx.fillText(`Bạn ${g.s.playerScore} : ${g.s.aiScore} Máy`, W / 2, 260);
-      ctx.fillText(g.newBest ? 'Best mới!' : `Best: ${g.best}`, W / 2, 310);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(`You ${g.s.playerScore} : ${g.s.aiScore} CPU`, W / 2, 260);
+      ctx.fillText(g.newBest ? 'New best!' : `Best: ${g.best}`, W / 2, 310);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

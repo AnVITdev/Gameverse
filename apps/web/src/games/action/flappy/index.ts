@@ -18,8 +18,8 @@ const PILOT: AnimeCharSpec = (() => {
   return {
     ...base,
     id: 'flappy-pilot',
-    name: 'Bé Phi',
-    title: 'Phi công vỗ cánh',
+    name: 'Little Phi',
+    title: 'Flapper Pilot',
     weapon: 'none',
     colors: { ...base.colors, outfit: '#ffc22e', outfit2: '#a86a0a', accent: '#5ac8ff', hair: '#ff8a3d', hairHi: '#ffd08a' },
   };
@@ -444,16 +444,16 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#fff';
       ctx.font = `900 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('🐤 VƯỢT CHƯỚNG NGẠI', 96, 46);
+      ctx.fillText('🐤 FLAPPY FLIGHT', 96, 46);
       ctx.fillStyle = '#cfe8ff';
       ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Kỷ lục: ${g.best}  ·  Tốc độ tăng dần`, 96, 66);
+      ctx.fillText(`Best: ${g.best}  ·  Speed rises`, 96, 66);
 
       if (g.phase === 'play' && !g.fs.started) {
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(10,40,70,.85)';
         ctx.font = `800 22px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText('Nhấn Space / chạm để vỗ cánh!', W / 2, 210 + Math.sin(t * 4) * 4);
+        ctx.fillText('Press Space / tap to flap!', W / 2, 210 + Math.sin(t * 4) * 4);
       }
       if (g.phase === 'over' && g.deathT >= 0.45) {
         ctx.fillStyle = 'rgba(4,16,32,.48)';
@@ -466,7 +466,7 @@ export function mount(host: HTMLElement, standalone = false) {
         });
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        glowText(ctx, g.newBest ? '🏆 KỶ LỤC MỚI!' : '💥 VA CHẠM!', W / 2, 228, { size: 46, color: g.newBest ? '#ffd166' : '#fff', glow: g.newBest ? '#ffb020' : '#5ac8ff', blur: 24 });
+        glowText(ctx, g.newBest ? '🏆 NEW RECORD!' : '💥 CRASH!', W / 2, 228, { size: 46, color: g.newBest ? '#ffd166' : '#fff', glow: g.newBest ? '#ffb020' : '#5ac8ff', blur: 24 });
         const medal = g.fs.score >= 30 ? '🥇' : g.fs.score >= 15 ? '🥈' : g.fs.score >= 5 ? '🥉' : '🐣';
         drawAnimePortrait(ctx, PILOT, W / 2 - 268, 206, 70, {});
         drawAnimeChar(ctx, PILOT, W / 2 + 286, 560, 118, { pose: g.newBest ? 'attack' : 'hurt', facing: 'left', t, cache: false });
@@ -474,15 +474,15 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillText(medal, W / 2, 322);
         ctx.fillStyle = '#fff';
         ctx.font = `900 44px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(`${g.fs.score} điểm`, W / 2, 384);
+        ctx.fillText(`${g.fs.score} points`, W / 2, 384);
         ctx.fillStyle = '#b9d6f2';
         ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(g.newBest ? `Kỷ lục cũ đã bị phá! Kỷ lục mới: ${g.best}` : `Kỷ lục của bạn: ${g.best} điểm`, W / 2, 418);
-        drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#c2691a', '#f59e0b'] });
-        drawButton(ctx, menuBtn2, '🏠  Về menu', { hover: inRect(menuBtn2, st.ptr.x, st.ptr.y), size: 17, color: ['#3a4a68', '#56688c'] });
+        ctx.fillText(g.newBest ? `Old record broken! New best: ${g.best}` : `Your best: ${g.best} points`, W / 2, 418);
+        drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#c2691a', '#f59e0b'] });
+        drawButton(ctx, menuBtn2, '🏠  Main menu', { hover: inRect(menuBtn2, st.ptr.x, st.ptr.y), size: 17, color: ['#3a4a68', '#56688c'] });
       }
     }
-    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Nhấn P hoặc Space để tiếp tục');
+    if (g.phase === 'pause') drawPauseOverlay(ctx, W, H, 'Press P or Space to continue');
     vignette(ctx, W, H, 0.22);
     grain(ctx, W, H, t, 0.07);
     ctx.restore();
@@ -506,16 +506,16 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 26;
     ctx.fillStyle = tg;
     ctx.font = `900 52px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('🐤 VƯỢT CHƯỚNG NGẠI', W / 2, 164);
+    ctx.fillText('🐤 FLAPPY FLIGHT', W / 2, 164);
     ctx.restore();
     ctx.fillStyle = '#d6ecff';
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Vỗ cánh bay qua các ống xanh. Càng nhiều điểm, tốc độ càng nhanh!', W / 2, 212);
+    ctx.fillText('Flap through the green pipes. More points, more speed!', W / 2, 212);
     ctx.fillStyle = '#a9c8e8';
     ctx.font = `500 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Nhấn Space / ↑ / W hoặc chạm chuột, ngón tay để vỗ cánh. Đừng chạm ống hay mặt đất!', W / 2, 244);
+    ctx.fillText('Press Space / ↑ / W or click, tap to flap. Don’t touch the pipes or the ground!', W / 2, 244);
     // how-to icons row
-    const tips: [string, string][] = [['👆', 'Chạm / Space để vỗ cánh'], ['🟩', 'Bay qua khe giữa 2 ống'], ['⚡', 'Tốc độ tăng dần theo điểm'], ['🏆', 'Lưu kỷ lục trên máy']];
+    const tips: [string, string][] = [['👆', 'Tap / Space to flap'], ['🟩', 'Fly through the gap between 2 pipes'], ['⚡', 'Speed rises with score'], ['🏆', 'Best score saved on this device']];
     tips.forEach(([ic, txt], i) => {
       const col = i % 2, row = Math.floor(i / 2);
       const x = W / 2 - 250 + col * 340;
@@ -530,11 +530,11 @@ export function mount(host: HTMLElement, standalone = false) {
     });
     drawAnimeChar(ctx, PILOT, 122, 610, 178, { pose: 'idle', facing: 'right', t, cache: false });
     drawAnimeChar(ctx, PILOT, W - 118, 606, 150, { pose: 'idle', facing: 'left', t: t + 0.5, cache: false });
-    drawButton(ctx, startBtn, '▶  Chơi ngay', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 23, color: ['#c2691a', '#f59e0b'] });
+    drawButton(ctx, startBtn, '▶  Play now', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 23, color: ['#c2691a', '#f59e0b'] });
     ctx.fillStyle = 'rgba(255,255,255,.4)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(g.best > 0 ? `Kỷ lục của bạn: ${g.best} điểm` : 'Chưa có kỷ lục — đặt kỷ lục đầu tiên nhé!', W / 2, 606);
+    ctx.fillText(g.best > 0 ? `Your best: ${g.best} points` : 'No record yet — set the first one!', W / 2, 606);
     motes(ctx, W, H, t, { colors: ['#fff6c9', '#ffe58a'], n: 16, seed: 8, rise: 8, area: [180, 60, 920, 520] });
   }
 

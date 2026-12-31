@@ -114,11 +114,11 @@ export function mount(host: HTMLElement, standalone = false) {
         g.flash = smash ? 0.2 : 0.12;
         if (smash) {
           g.shake = Math.max(g.shake, 0.14);
-          g.call = 'ĐẬP MẠNH!';
+          g.call = 'SMASH!';
           g.callT = 0.8;
           sfx.noise(0.06, 0.08, 2200, 1.4);
         } else if (ev.rally > 0 && ev.rally % 5 === 0) {
-          g.call = `CHUỖI x${ev.rally}!`;
+          g.call = `RALLY x${ev.rally}!`;
           g.callT = 0.9;
           sfx.tone(900, 0.08, 'triangle', 0.1, 1200);
         }
@@ -254,7 +254,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const left = Math.max(0, g.p.serveT);
       ctx.save();
       ctx.globalAlpha = clamp(left / 0.45, 0, 1);
-      glowText(ctx, 'GIAO BÓNG', FX0 + FIELD_W / 2, FY0 + FIELD_H / 2 + 12, { size: 30, color: '#bfe9ff', glow: '#3df5ff', blur: 16 });
+      glowText(ctx, 'SERVE', FX0 + FIELD_W / 2, FY0 + FIELD_H / 2 + 12, { size: 30, color: '#bfe9ff', glow: '#3df5ff', blur: 16 });
       ctx.restore();
     }
     ctx.restore();
@@ -275,14 +275,14 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = 'rgba(3,6,16,.62)';
       ctx.fillRect(0, 0, W, H);
       glass(ctx, W / 2 - 260, H / 2 - 130, 520, 250, 24, { top: 'rgba(40,66,120,.9)', fill: 'rgba(10,18,38,.92)', bottom: 'rgba(4,8,18,.96)', border: 'rgba(140,200,255,.55)', glow: 'rgba(80,150,255,.25)', sheen: t, shadow: 40 });
-      glowText(ctx, '⏸ TẠM DỪNG', W / 2, H / 2 - 44, { size: 42, color: '#dff3ff', glow: '#6fb8ff', blur: 18 });
+      glowText(ctx, '⏸ PAUSED', W / 2, H / 2 - 44, { size: 42, color: '#dff3ff', glow: '#6fb8ff', blur: 18 });
       ctx.fillStyle = '#b9c8ee';
       ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('Nhấn P hoặc Space để chơi tiếp · Esc để về menu', W / 2, H / 2 + 8);
+      ctx.fillText('Press P or Space to continue · Esc for menu', W / 2, H / 2 + 8);
       ctx.fillStyle = '#7fc9ff';
       ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('W / S (hoặc ↑ / ↓) · kéo chuột để điều khiển vợt trái ở chế độ 1 người', W / 2, H / 2 + 44);
+      ctx.fillText('W / S (or ↑ / ↓) · move the mouse to control the left paddle in 1-player mode', W / 2, H / 2 + 44);
     }
     if (g.phase === 'over') drawOver(t);
     if (g.flash > 0) {
@@ -323,23 +323,23 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(':', W / 2, 58);
     ctx.fillStyle = '#7fa6e0';
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(g.twoP ? 'NGƯỜI 1 · W/S' : 'BẠN · W/S', W / 2 - 90, 100);
-    ctx.fillText(g.twoP ? 'NGƯỜI 2 · ↑/↓' : 'MÁY', W / 2 + 90, 100);
+    ctx.fillText(g.twoP ? 'PLAYER 1 · W/S' : 'YOU · W/S', W / 2 - 90, 100);
+    ctx.fillText(g.twoP ? 'PLAYER 2 · ↑/↓' : 'CPU', W / 2 + 90, 100);
     // chỉ số bên trái / phải
     ctx.textAlign = 'left';
     ctx.fillStyle = '#8fa9dd';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`🏆 Thắng: ${g.wins}`, 34, 34);
-    ctx.fillText(`🔥 Chuỗi đỡ dài nhất: ${p.rallies}`, 34, 58);
+    ctx.fillText(`🏆 Wins: ${g.wins}`, 34, 34);
+    ctx.fillText(`🔥 Longest rally: ${p.rallies}`, 34, 58);
     ctx.textAlign = 'right';
-    ctx.fillText('Chạm 7 điểm để thắng · P tạm dừng', W - 34, 34);
-    ctx.fillText(`Kỷ lục chuỗi: ${g.bestRally}`, W - 34, 58);
+    ctx.fillText('First to 7 points wins · P pause', W - 34, 34);
+    ctx.fillText(`Rally best: ${g.bestRally}`, W - 34, 58);
     // tốc độ bóng / chuỗi đỡ hiện tại: góc dưới phải trong sân
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(140,175,230,.55)';
     ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(
-      p.serveT <= 0 ? `Tốc độ bóng ${Math.round(ballSpeed(p.ball))} · Chuỗi đỡ ${p.rallies}` : `Chuỗi đỡ ${p.rallies}`,
+      p.serveT <= 0 ? `Ball speed ${Math.round(ballSpeed(p.ball))} · Rally ${p.rallies}` : `Rally ${p.rallies}`,
       FX0 + FIELD_W - 18,
       FY0 + FIELD_H - 14,
     );
@@ -353,30 +353,30 @@ export function mount(host: HTMLElement, standalone = false) {
       top: 'rgba(34,58,112,.9)', fill: 'rgba(8,16,36,.9)', bottom: 'rgba(4,8,18,.95)',
       border: 'rgba(130,200,255,.5)', glow: 'rgba(70,150,255,.25)', sheen: t, shadow: 46,
     });
-    glowText(ctx, '🏓 BÓNG BÀN', W / 2, 176, { size: 56, color: '#eaf7ff', glow: '#4cc9ff', blur: 26 });
+    glowText(ctx, '🏓 TABLE TENNIS', W / 2, 176, { size: 56, color: '#eaf7ff', glow: '#4cc9ff', blur: 26 });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#a9c4f5';
     ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Chạm 7 điểm trước đối thủ · bóng càng đỡ lâu càng nhanh', W / 2, 230);
+    ctx.fillText('First to 7 points wins · longer rallies speed the ball up', W / 2, 230);
     ctx.fillStyle = '#8fa9dd';
     ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('W / S (hoặc ↑ / ↓) — kéo chuột khi chơi 1 người', W / 2, 262);
-    ctx.fillText('Chế độ 2 người: người 1 dùng W/S, người 2 dùng ↑/↓', W / 2, 288);
+    ctx.fillText('W / S (or ↑ / ↓) — move mouse in 1-player mode', W / 2, 262);
+    ctx.fillText('2-player mode: player 1 uses W/S, player 2 uses ↑/↓', W / 2, 288);
     ctx.fillStyle = '#7fd0ff';
     ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`🏆 Đã thắng máy: ${g.wins} ván   ·   🔥 Kỷ lục chuỗi đỡ: ${g.bestRally}`, W / 2, 324);
+    ctx.fillText(`🏆 Beat the AI: ${g.wins} games   ·   🔥 Rally best: ${g.bestRally}`, W / 2, 324);
     AI_LEVELS.forEach((lv, i) => {
       drawButton(ctx, levelBtn(i), `🤖 ${lv.label}`, { active: g.level === lv.id, hover: inRect(levelBtn(i), st.ptr.x, st.ptr.y), size: 15, color: ['#2b3a8a', '#4a63e8'] });
     });
-    drawButton(ctx, oneBtn, '🤖 1 người vs Máy', { hover: inRect(oneBtn, st.ptr.x, st.ptr.y), color: ['#0f6fa8', '#2bb8ff'], size: 20 });
-    drawButton(ctx, twoBtn, '👥 2 người chơi', { hover: inRect(twoBtn, st.ptr.x, st.ptr.y), color: ['#a8431f', '#ff8a4c'], size: 20 });
+    drawButton(ctx, oneBtn, '🤖 1 player vs AI', { hover: inRect(oneBtn, st.ptr.x, st.ptr.y), color: ['#0f6fa8', '#2bb8ff'], size: 20 });
+    drawButton(ctx, twoBtn, '👥 2 players', { hover: inRect(twoBtn, st.ptr.x, st.ptr.y), color: ['#a8431f', '#ff8a4c'], size: 20 });
     ctx.fillStyle = '#6f84b5';
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Phím tắt: Space / 1 — chơi với máy · 2 — 2 người chơi', W / 2, 506);
+    ctx.fillText('Shortcuts: Space / 1 — play vs AI · 2 — 2 players', W / 2, 506);
     ctx.fillStyle = '#94a9d6';
     ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Bóng đập vào mép vợt sẽ bật chéo, đập giữa vợt bóng bay thẳng.', W / 2, 574);
-    ctx.fillText('Đừng để bóng ra ngoài sân về phía mình!', W / 2, 600);
+    ctx.fillText('Hitting the paddle edge angles the ball; hitting the center sends it straight.', W / 2, 574);
+    ctx.fillText('Don’t let the ball leave the court on your side!', W / 2, 600);
   }
 
   function drawOver(t: number) {
@@ -390,8 +390,8 @@ export function mount(host: HTMLElement, standalone = false) {
       sheen: t, shadow: 40,
     });
     const title = g.twoP
-      ? p.winner === 1 ? '🏆 NGƯỜI 1 THẮNG!' : '🏆 NGƯỜI 2 THẮNG!'
-      : win ? '🏆 BẠN THẮNG!' : '😵 MÁY THẮNG!';
+      ? p.winner === 1 ? '🏆 PLAYER 1 WINS!' : '🏆 PLAYER 2 WINS!'
+      : win ? '🏆 YOU WIN!' : '😵 CPU WINS!';
     glowText(ctx, title, W / 2, H / 2 - 122, { size: 46, color: win || g.twoP ? '#ffd166' : '#ff9fb0', glow: win || g.twoP ? '#ffb020' : '#ff5a7a', blur: 24 });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8f2ff';
@@ -399,15 +399,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`${p.s1} : ${p.s2}`, W / 2, H / 2 - 36);
     ctx.fillStyle = '#a9c4f5';
     ctx.font = `600 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Chuỗi đỡ dài nhất ván này: ${p.rallies}`, W / 2, H / 2 + 4);
+    ctx.fillText(`Longest rally this game: ${p.rallies}`, W / 2, H / 2 + 4);
     ctx.fillStyle = g.newRally ? '#7dffb2' : '#8fa9dd';
     ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(g.newRally ? `🔥 KỶ LỤC CHUỖI MỚI: ${g.bestRally}` : `🔥 Kỷ lục chuỗi đỡ: ${g.bestRally}  ·  🏆 Thắng máy: ${g.wins}`, W / 2, H / 2 + 36);
-    drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#0f6fa8', '#2bb8ff'], size: 20 });
+    ctx.fillText(g.newRally ? `🔥 NEW RALLY RECORD: ${g.bestRally}` : `🔥 Rally best: ${g.bestRally}  ·  🏆 Beat the AI: ${g.wins}`, W / 2, H / 2 + 36);
+    drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#0f6fa8', '#2bb8ff'], size: 20 });
     drawButton(ctx, menuBtn, '🏠  Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#2b3a8a', '#4a63e8'], size: 20 });
     ctx.fillStyle = '#6f84b5';
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('R / Space — chơi lại · Esc — về menu', W / 2, H / 2 + 118);
+    ctx.fillText('R / Space — play again · Esc — main menu', W / 2, H / 2 + 118);
   }
 
   return () => { stop(); fx.dispose(); st.destroy(); };

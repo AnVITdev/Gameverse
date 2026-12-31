@@ -19,7 +19,7 @@ const RACER: AnimeCharSpec = (() => {
     ...base,
     id: 'drift-racer',
     name: 'Kaze',
-    title: 'Tay đua drift',
+    title: 'Drift Racer',
     weapon: 'fist',
     colors: { ...base.colors, outfit: '#d92b4b', outfit2: '#5a1024', accent: '#ffd166', hair: '#ffd166', hairHi: '#fff3c4' },
   };
@@ -229,7 +229,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.skid = [];
     g.smokeT = 0;
     g.driftPop = 0;
-    g.banner = 'VÒNG 1 / ' + LAPS;
+    g.banner = 'ROUND 1 / ' + LAPS;
     g.bannerT = 1.6;
     g.flash = 0.7;
     g.phase = 'play';
@@ -306,7 +306,7 @@ export function mount(host: HTMLElement, standalone = false) {
         } else if (ev === 'lap') {
           cam.shake(0.35);
           g.flash = 0.8;
-          g.banner = s.lap >= LAPS ? 'HOÀN THÀNH!' : `VÒNG ${s.lap + 1} / ${LAPS}`;
+          g.banner = s.lap >= LAPS ? 'COMPLETE!' : `ROUND ${s.lap + 1} / ${LAPS}`;
           g.bannerT = 1.6;
           sfx.tone(660, 0.12, 'triangle', 0.16);
           sfx.tone(880, 0.2, 'triangle', 0.16, undefined, 0.1);
@@ -555,17 +555,17 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   ctx.shadowBlur = 30;
   ctx.fillStyle = tg;
   ctx.font = `900 58px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('🏎️ ĐUA XE DRIFT', W / 2, 162);
+  ctx.fillText('🏎️ DRIFT RACING', W / 2, 162);
   ctx.restore();
   ctx.fillStyle = '#ffc9b0';
   ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('DRIFT CIRCUIT · 3 VÒNG', W / 2, 200);
+  ctx.fillText('DRIFT CIRCUIT · 3 LAPS', W / 2, 200);
   ctx.fillStyle = '#f0d6c9';
   ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('W / ↑ ga · S / ↓ phanh · A D / ← → lái · SPACE hoặc SHIFT phanh tay để drift', W / 2, 240);
+  ctx.fillText('W / ↑ gas · S / ↓ brake · A D / ← → steer · SPACE or SHIFT handbrake to drift', W / 2, 240);
   ctx.fillStyle = '#c9a99e';
   ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Chạy đúng vòng qua các vòng vàng theo thứ tự · Drift càng lâu combo càng cao · Ra cỏ sẽ chậm lại', W / 2, 266);
+  ctx.fillText('Run the lap through the yellow rings in order · Longer drifts raise the combo · Grass slows you down', W / 2, 266);
 
   // car showcase
   ctx.save();
@@ -577,10 +577,10 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   ctx.restore();
   drawAnimeChar(ctx, RACER, W / 2 - 290, 470, 150, { pose: 'idle', facing: 'right', t, cache: false });
 
-  drawButton(ctx, PLAY_BTN, '▶  Xuất phát', { hover: inRect(PLAY_BTN, px, py), size: 25, color: ['#c21e3e', '#ff4d6a'] });
+  drawButton(ctx, PLAY_BTN, '▶  Start', { hover: inRect(PLAY_BTN, px, py), size: 25, color: ['#c21e3e', '#ff4d6a'] });
   ctx.fillStyle = 'rgba(255,255,255,.45)';
   ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục của bạn: ${fmt(store.get<number>('drift:best', 0))} điểm`, W / 2, 610);
+  ctx.fillText(`Your best: ${fmt(store.get<number>('drift:best', 0))} points`, W / 2, 610);
   ctx.restore();
 }
 
@@ -592,7 +592,7 @@ function drawHud(ctx: Ctx, t: number, s: DriftState, best: number) {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ffd166';
   ctx.font = `900 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`VÒNG ${Math.min(LAPS, s.lap + 1)} / ${LAPS}`, 88, 42);
+  ctx.fillText(`ROUND ${Math.min(LAPS, s.lap + 1)} / ${LAPS}`, 88, 42);
   const mm = Math.floor(s.lapTime / 60), ss = Math.floor(s.lapTime % 60);
   const ms = Math.floor((s.lapTime % 1) * 100);
   ctx.fillStyle = '#ffffff';
@@ -600,7 +600,7 @@ function drawHud(ctx: Ctx, t: number, s: DriftState, best: number) {
   ctx.fillText(`${mm}:${String(ss).padStart(2, '0')}.${String(ms).padStart(2, '0')}`, 88, 64);
   ctx.fillStyle = '#b9c4e8';
   ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Tổng ${s.time.toFixed(1)}s · Kỷ lục ${fmt(best)}`, 88, 82);
+  ctx.fillText(`Total ${s.time.toFixed(1)}s · Best ${fmt(best)}`, 88, 82);
 
   // drift score panel (kept clear of the top-right corner buttons)
   glass(ctx, W - 440, 14, 300, 76, 18, { sheen: t * 0.3 });
@@ -610,10 +610,10 @@ function drawHud(ctx: Ctx, t: number, s: DriftState, best: number) {
   ctx.fillText(`${fmt(Math.round(s.driftBanked + s.drift))}`, W - 158, 46);
   ctx.fillStyle = '#b9c4e8';
   ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(s.drift > 0 ? `DRIFT x${s.driftCombo} · đang cộng điểm` : 'ĐIỂM DRIFT', W - 158, 68);
+  ctx.fillText(s.drift > 0 ? `DRIFT x${s.driftCombo} · scoring` : 'DRIFT SCORE', W - 158, 68);
   ctx.fillStyle = s.boost > 0 ? '#ffb020' : `rgba(255,209,102,${s.drift > 0 ? 0.9 : 0.35})`;
   ctx.font = `800 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(s.boost > 0 ? `🔥 TURBO ${s.boost.toFixed(1)}s · ${Math.round(Math.max(0, s.car.speed))} km/h` : `Tốc độ ${Math.round(Math.max(0, s.car.speed))} km/h · drift nạp turbo`, W - 158, 82);
+  ctx.fillText(s.boost > 0 ? `🔥 TURBO ${s.boost.toFixed(1)}s · ${Math.round(Math.max(0, s.car.speed))} km/h` : `Speed ${Math.round(Math.max(0, s.car.speed))} km/h · drifting charges turbo`, W - 158, 82);
 
   // speed arc bottom-left
   glass(ctx, 20, H - 96, 200, 80, 18, { sheen: t * 0.3 });
@@ -702,20 +702,20 @@ function drawDone(ctx: Ctx, t: number, s: DriftState, px: number, py: number) {
   });
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  glowText(ctx, '🏁 VỀ ĐÍCH!', W / 2, 222, { size: 52, color: '#ffd166', glow: '#ffb020', blur: 26 });
+  glowText(ctx, '🏁 FINISH!', W / 2, 222, { size: 52, color: '#ffd166', glow: '#ffb020', blur: 26 });
   drawAnimePortrait(ctx, RACER, W / 2 - 250, 300, 86, {});
   drawAnimeChar(ctx, RACER, W / 2 + 250, 344, 118, { pose: 'attack', facing: 'left', t: 0, cache: false });
   ctx.fillStyle = '#fff';
   ctx.font = `900 46px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`${fmt(raceScore(s))} điểm`, W / 2, 300);
+  ctx.fillText(`${fmt(raceScore(s))} points`, W / 2, 300);
   ctx.fillStyle = '#e8dcc0';
   ctx.font = `700 18px 'Be Vietnam Pro', system-ui, sans-serif`;
   const mm = Math.floor(s.time / 60), ss = (s.time % 60).toFixed(1);
-  ctx.fillText(`Tổng thời gian ${mm}:${ss.padStart(4, '0')}  ·  Vòng tốt nhất ${s.bestLap.toFixed(1)}s`, W / 2, 340);
+  ctx.fillText(`Total time ${mm}:${ss.padStart(4, '0')}  ·  Best lap ${s.bestLap.toFixed(1)}s`, W / 2, 340);
   ctx.fillStyle = '#c9b99a';
   ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Điểm drift ${fmt(Math.round(s.driftBanked + s.drift))}`, W / 2, 372);
-  drawButton(ctx, AGAIN_BTN, '🔄  Đua lại', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#c21e3e', '#ff4d6a'] });
-  drawButton(ctx, MENU_BTN, '🏠  Về menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
+  ctx.fillText(`Drift score ${fmt(Math.round(s.driftBanked + s.drift))}`, W / 2, 372);
+  drawButton(ctx, AGAIN_BTN, '🔄  Race again', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#c21e3e', '#ff4d6a'] });
+  drawButton(ctx, MENU_BTN, '🏠  Main menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
   ctx.restore();
 }

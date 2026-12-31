@@ -16,15 +16,15 @@ const W = 1280, H = 720;
 const BG_IMG = sceneImg(BG);
 const NUM_COLORS = ['', '#6fd3ff', '#7dffb2', '#ffd166', '#ff9f6b', '#ff6b8a', '#d48bff', '#f0f4ff', '#b8c4ff'];
 const SIZE_KEYS: SizeKey[] = ['small', 'medium', 'large', 'asia'];
-const SIZE_LABELS: Record<SizeKey, string> = { small: '😀 Dễ', medium: '🙂 Vừa', large: '😤 Khó', asia: '💀 ASIA' };
+const SIZE_LABELS: Record<SizeKey, string> = { small: '😀 Easy', medium: '🙂 Medium', large: '😤 Hard', asia: '💀 ASIA' };
 const SIZE_COLORS: Record<SizeKey, [string, string]> = { small: ['#1f8a5a', '#26c281'], medium: ['#2b3a8a', '#4a63e8'], large: ['#7a2b4a', '#d84b6b'], asia: ['#3a1a6a', '#8a3ae0'] };
 const SAPPER: AnimeCharSpec = (() => {
   const base = ANIME_PRESETS.find((p) => p.id === 'gta-police')!;
   return {
     ...base,
     id: 'ms-sapper',
-    name: 'Thợ Gỡ Mìn',
-    title: 'Chuyên gia dò mìn',
+    name: 'Minesweeper',
+    title: 'Minesweeper Expert',
     weapon: 'fist',
     colors: { ...base.colors, outfit: '#2b3a8a', outfit2: '#16204e', accent: '#6fd3ff', hair: '#2a3a6a' },
   };
@@ -263,14 +263,14 @@ export function mount(host: HTMLElement, standalone = false) {
       glass(ctx, W / 2 - 340, 90, 680, 480, 26, { top: 'rgba(40,58,128,.88)', fill: 'rgba(12,17,44,.86)', bottom: 'rgba(6,8,24,.94)', border: 'rgba(110,160,255,.5)', glow: 'rgba(110,170,255,.25)', sheen: t, shadow: 40 });
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      glowText(ctx, '💣 DÒ MÌN', W / 2, 186, { size: 58, color: '#eaf4ff', glow: '#6fd3ff', blur: 26 });
+      glowText(ctx, '💣 MINESWEEPER', W / 2, 186, { size: 58, color: '#eaf4ff', glow: '#6fd3ff', blur: 26 });
       ctx.fillStyle = '#c9d2ff';
       ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Mở hết ô an toàn, cắm cờ vào mìn. Lần mở đầu luôn an toàn!', W / 2, 226);
+      ctx.fillText('Open all safe cells, flag the mines. The first open is always safe!', W / 2, 226);
       ctx.fillStyle = '#9aa6dd';
       ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Chuột trái: mở ô  ·  Chuột phải: cắm cờ  ·  Phím F: bật/tắt chế độ cờ', W / 2, 258);
-      ctx.fillText('Bấm vào số đã mở khi đủ cờ xung quanh: mở nhanh các ô còn lại', W / 2, 282);
+      ctx.fillText('Left click: open cell  ·  Right click: flag  ·  F key: toggle flag mode', W / 2, 258);
+      ctx.fillText('Click an opened number when enough flags surround it: quick-open the rest', W / 2, 282);
       for (const k of SIZE_KEYS) {
         const cfg = CONFIGS[k];
         const b = store.get<number>('minesweeper:best:' + k, 0);
@@ -280,7 +280,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillText(cfg.label, sizeBtns[k].x + sizeBtns[k].w / 2, sizeBtns[k].y + sizeBtns[k].h + 20);
         ctx.fillStyle = 'rgba(255,255,255,.4)';
         ctx.font = `500 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(b > 0 ? `Kỷ lục: ${b.toFixed(1)}s` : 'Chưa có kỷ lục', sizeBtns[k].x + sizeBtns[k].w / 2, sizeBtns[k].y + sizeBtns[k].h + 38);
+        ctx.fillText(b > 0 ? `Best: ${b.toFixed(1)}s` : 'No record yet', sizeBtns[k].x + sizeBtns[k].w / 2, sizeBtns[k].y + sizeBtns[k].h + 38);
       }
       drawAnimeChar(ctx, SAPPER, W / 2 + 438, 596, 132, { pose: 'idle', facing: 'left', t, cache: false });
     } else {
@@ -289,13 +289,13 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#fff';
       ctx.font = `900 26px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('💣 DÒ MÌN', 40, 44);
+      ctx.fillText('💣 MINESWEEPER', 40, 44);
       ctx.fillStyle = '#aeb8e8';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       const remaining = Math.max(0, g.mines - g.flags);
-      ctx.fillText(`${CONFIGS[g.key].label}  ·  Còn lại: ${remaining}  ·  ⏱ ${Math.floor(g.time)}s  ·  Kỷ lục: ${g.best > 0 ? g.best.toFixed(1) + 's' : '—'}`, 40, 70);
-      drawButton(ctx, flagBtn, g.flagMode ? '🚩 Cờ: BẬT' : '🚩 Cờ: TẮT', { hover: inRect(flagBtn, st.ptr.x, st.ptr.y), size: 15, color: g.flagMode ? ['#9c3a7a', '#d84bd8'] : ['#3a4160', '#565f86'] });
-      drawButton(ctx, resetBtn, '🔄 Chơi lại', { hover: inRect(resetBtn, st.ptr.x, st.ptr.y), size: 14, color: ['#2b3a8a', '#4a63e8'] });
+      ctx.fillText(`${CONFIGS[g.key].label}  ·  Left: ${remaining}  ·  ⏱ ${Math.floor(g.time)}s  ·  Best: ${g.best > 0 ? g.best.toFixed(1) + 's' : '—'}`, 40, 70);
+      drawButton(ctx, flagBtn, g.flagMode ? '🚩 Flags: ON' : '🚩 Flags: OFF', { hover: inRect(flagBtn, st.ptr.x, st.ptr.y), size: 15, color: g.flagMode ? ['#9c3a7a', '#d84bd8'] : ['#3a4160', '#565f86'] });
+      drawButton(ctx, resetBtn, '🔄 Play again', { hover: inRect(resetBtn, st.ptr.x, st.ptr.y), size: 14, color: ['#2b3a8a', '#4a63e8'] });
       drawButton(ctx, menuBtn, '🏠 Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 14, color: ['#3a4160', '#565f86'] });
 
       // board panel
@@ -350,7 +350,7 @@ export function mount(host: HTMLElement, standalone = false) {
         });
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        glowText(ctx, win ? (g.newBest ? '🏆 KỶ LỤC MỚI!' : '🎉 CHIẾN THẮNG!') : '💥 TRÚNG MÌN!', W / 2, 280, { size: 46, color: win ? '#ffd166' : '#ff8a94', glow: win ? '#ffb020' : '#ff4050', blur: 24 });
+        glowText(ctx, win ? (g.newBest ? '🏆 NEW RECORD!' : '🎉 VICTORY!') : '💥 HIT A MINE!', W / 2, 280, { size: 46, color: win ? '#ffd166' : '#ff8a94', glow: win ? '#ffb020' : '#ff4050', blur: 24 });
         drawAnimePortrait(ctx, SAPPER, W / 2 - 248, 300, 84, {});
         if (!win) {
           ctx.fillStyle = '#ff8a94';
@@ -361,12 +361,12 @@ export function mount(host: HTMLElement, standalone = false) {
         }
         ctx.fillStyle = '#c9d2ff';
         ctx.font = `700 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(win ? `Thời gian: ${g.time.toFixed(1)}s  ·  Kỷ lục: ${g.best.toFixed(1)}s` : `Bạn đã mở nhầm mìn sau ${g.time.toFixed(0)}s`, W / 2, 336);
+        ctx.fillText(win ? `Time: ${g.time.toFixed(1)}s  ·  Best: ${g.best.toFixed(1)}s` : `You opened a mine after ${g.time.toFixed(0)}s`, W / 2, 336);
         ctx.fillStyle = '#9aa6dd';
         ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-        ctx.fillText(win ? 'Xuất sắc! Thử cỡ bàn lớn hơn nhé.' : 'Đừng nản — lần sau cắm cờ kỹ hơn!', W / 2, 368);
-        drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#2b3a8a', '#4a63e8'] });
-        drawButton(ctx, changeBtn, '📐  Đổi cỡ bàn', { hover: inRect(changeBtn, st.ptr.x, st.ptr.y), size: 17, color: ['#3a4160', '#565f86'] });
+        ctx.fillText(win ? 'Excellent! Try a bigger board.' : 'Don’t give up — flag more carefully next time!', W / 2, 368);
+        drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#2b3a8a', '#4a63e8'] });
+        drawButton(ctx, changeBtn, '📐  Change board size', { hover: inRect(changeBtn, st.ptr.x, st.ptr.y), size: 17, color: ['#3a4160', '#565f86'] });
       }
     }
     vignette(ctx, W, H, g.phase === 'menu' ? 0.4 : 0.5);

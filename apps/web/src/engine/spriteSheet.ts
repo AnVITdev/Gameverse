@@ -10,7 +10,7 @@ export function loadSpriteSheet(url: string, frameW: number, frameH: number, fra
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve({ image, frameW, frameH, frames });
-    image.onerror = () => reject(new Error(`Không tải được sprite sheet: ${url}`));
+    image.onerror = () => reject(new Error(`Could not load sprite sheet: ${url}`));
     image.src = url;
   });
 }

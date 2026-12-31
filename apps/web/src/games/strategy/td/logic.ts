@@ -45,9 +45,9 @@ export type TowerType = 'arrow' | 'cannon' | 'frost';
 export interface TowerDef { type: TowerType; name: string; icon: string; cost: number; dmg: number; range: number; rate: number; splash: number; slow: number; slowT: number; }
 
 export const TOWER_DEFS: Record<TowerType, TowerDef> = {
-  arrow: { type: 'arrow', name: 'Tháp Cung', icon: '🏹', cost: 60, dmg: 15, range: 180, rate: 1.15, splash: 0, slow: 0, slowT: 0 },
-  cannon: { type: 'cannon', name: 'Pháo Lửa', icon: '💥', cost: 110, dmg: 48, range: 155, rate: 0.45, splash: 72, slow: 0, slowT: 0 },
-  frost: { type: 'frost', name: 'Tháp Băng', icon: '❄️', cost: 90, dmg: 9, range: 165, rate: 0.95, splash: 0, slow: 0.45, slowT: 1.3 },
+  arrow: { type: 'arrow', name: 'Arrow Tower', icon: '🏹', cost: 60, dmg: 15, range: 180, rate: 1.15, splash: 0, slow: 0, slowT: 0 },
+  cannon: { type: 'cannon', name: 'Fire Cannon', icon: '💥', cost: 110, dmg: 48, range: 155, rate: 0.45, splash: 72, slow: 0, slowT: 0 },
+  frost: { type: 'frost', name: 'Ice Tower', icon: '❄️', cost: 90, dmg: 9, range: 165, rate: 0.95, splash: 0, slow: 0.45, slowT: 1.3 },
 };
 export const TOWER_LIST: TowerType[] = ['arrow', 'cannon', 'frost'];
 
@@ -357,5 +357,5 @@ export function gameScore(s: TDState): number {
 }
 
 export function waveLabel(s: TDState): string {
-  return s.waveActive ? `ĐỢT ${s.wave} / ${WAVES}` : s.wave === 0 ? 'SẴN SÀNG' : s.wave >= WAVES ? 'HOÀN THÀNH' : `ĐỢT ${s.wave} / ${WAVES} · NGHỈ`;
+  return s.waveActive ? `WAVE ${s.wave} / ${WAVES}` : s.wave === 0 ? 'READY' : s.wave >= WAVES ? 'COMPLETE' : `WAVE ${s.wave} / ${WAVES} · REST`;
 }

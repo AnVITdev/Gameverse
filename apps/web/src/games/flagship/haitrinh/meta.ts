@@ -135,12 +135,12 @@ export function normalizeProfile(raw: unknown, today: string = dateKey()): HaiPr
 // ---------- Cấp bậc Danh vọng (meta level) ----------
 export interface ProfileRank { xp: number; name: string; icon: string; perk: string; bonus: PendingBonus }
 export const PROFILE_RANKS: ProfileRank[] = [
-  { xp: 0, name: 'Tân Binh', icon: '⚓', perk: 'Chưa có đặc quyền — ra khơi tích luỹ Danh vọng', bonus: { gold: 0, wood: 0, food: 0 } },
-  { xp: 150, name: 'Thủy Thủ', icon: '🧭', perk: '+20 vàng khởi đầu mỗi chuyến', bonus: { gold: 20, wood: 0, food: 0 } },
-  { xp: 400, name: 'Hoa Tiêu', icon: '🗺️', perk: '+20 vàng, +2 gỗ khởi đầu mỗi chuyến', bonus: { gold: 20, wood: 2, food: 0 } },
-  { xp: 800, name: 'Thuyền Phó', icon: '⚔️', perk: '+40 vàng, +2 gỗ, +1 lương thực khởi đầu', bonus: { gold: 40, wood: 2, food: 1 } },
-  { xp: 1400, name: 'Thuyền Trưởng', icon: '👑', perk: '+60 vàng, +3 gỗ, +1 lương thực khởi đầu', bonus: { gold: 60, wood: 3, food: 1 } },
-  { xp: 2200, name: 'Huyền Thoại', icon: '🏆', perk: '+90 vàng, +4 gỗ, +2 lương thực khởi đầu', bonus: { gold: 90, wood: 4, food: 2 } },
+  { xp: 0, name: 'Rookie', icon: '⚓', perk: 'No perks yet — set sail to earn Reputation', bonus: { gold: 0, wood: 0, food: 0 } },
+  { xp: 150, name: 'Sailor', icon: '🧭', perk: '+20 starting gold per voyage', bonus: { gold: 20, wood: 0, food: 0 } },
+  { xp: 400, name: 'Navigator', icon: '🗺️', perk: '+20 gold, +2 starting wood per voyage', bonus: { gold: 20, wood: 2, food: 0 } },
+  { xp: 800, name: 'First Mate', icon: '⚔️', perk: '+40 gold, +2 wood, +1 starting food', bonus: { gold: 40, wood: 2, food: 1 } },
+  { xp: 1400, name: 'Captain', icon: '👑', perk: '+60 gold, +3 wood, +1 starting food', bonus: { gold: 60, wood: 3, food: 1 } },
+  { xp: 2200, name: 'Legend', icon: '🏆', perk: '+90 gold, +4 wood, +2 starting food', bonus: { gold: 90, wood: 4, food: 2 } },
 ];
 
 export interface RankInfo {
@@ -167,27 +167,27 @@ export interface AchievementDef {
 }
 
 export const ACHIEVEMENTS: AchievementDef[] = [
-  { id: 'first-run', icon: '🛶', name: 'Ra khơi lần đầu', desc: 'Hoàn thành chuyến hải trình đầu tiên', tier: 'bronze', need: 1, xp: 40, gold: 0, cur: (p) => p.stats.runs },
-  { id: 'discover-5', icon: '🏝️', name: 'Nhà thám hiểm', desc: 'Khám phá 5 hòn đảo khác nhau', tier: 'bronze', need: 5, xp: 60, gold: 0, cur: (p) => p.islands.length },
-  { id: 'discover-12', icon: '🗺️', name: 'Hải đồ trọn vẹn', desc: 'Khám phá đủ 12 hòn đảo', tier: 'gold', need: 12, xp: 140, gold: 60, cur: (p) => p.islands.length },
-  { id: 'relic-1', icon: '🏺', name: 'Cổ vật đầu tiên', desc: 'Thu thập 1 cổ vật huyền thoại', tier: 'bronze', need: 1, xp: 50, gold: 0, cur: (p) => p.relics.length },
-  { id: 'relic-6', icon: '👑', name: 'Bộ sưu tập cổ vật', desc: 'Sở hữu đủ 6 cổ vật qua các chuyến đi', tier: 'gold', need: 6, xp: 160, gold: 80, cur: (p) => p.relics.length },
-  { id: 'fish-5', icon: '🎣', name: 'Tay câu cừ khôi', desc: 'Câu được 5 loài cá khác nhau', tier: 'bronze', need: 5, xp: 70, gold: 0, cur: (p) => p.fish.length },
-  { id: 'fish-12', icon: '🐉', name: 'Bậc thầy câu cá', desc: 'Câu đủ 12 loài cá trong hải trình', tier: 'gold', need: 12, xp: 180, gold: 80, cur: (p) => p.fish.length },
-  { id: 'sunk-10', icon: '⚔️', name: 'Hải tặc tập sự', desc: 'Đánh chìm 10 tàu địch', tier: 'bronze', need: 10, xp: 60, gold: 0, cur: (p) => p.stats.shipsSunk },
-  { id: 'sunk-50', icon: '💀', name: 'Sát thủ đại dương', desc: 'Đánh chìm 50 tàu địch', tier: 'silver', need: 50, xp: 140, gold: 60, cur: (p) => p.stats.shipsSunk },
-  { id: 'treasure-4', icon: '⛏️', name: 'Thợ săn kho báu', desc: 'Đào 4 kho báu giấu kín', tier: 'bronze', need: 4, xp: 70, gold: 0, cur: (p) => p.stats.treasures },
-  { id: 'rich-3000', icon: '💰', name: 'Thương nhân giàu có', desc: 'Kiếm 3.000 vàng cộng dồn', tier: 'silver', need: 3000, xp: 90, gold: 0, cur: (p) => p.stats.goldEarned },
-  { id: 'quests-12', icon: '📜', name: 'Người hoàn thành', desc: 'Hoàn thành 12 nhiệm vụ các loại', tier: 'bronze', need: 12, xp: 80, gold: 0, cur: (p) => p.stats.questsDone },
-  { id: 'win-1', icon: '🏆', name: 'Huyền thoại đầu tiên', desc: 'Đánh bại Kraken lần đầu tiên', tier: 'silver', need: 1, xp: 120, gold: 80, cur: (p) => p.stats.wins },
-  { id: 'win-hard', icon: '🔥', name: 'Bất khả chiến bại', desc: 'Chiến thắng ở độ khó Huyền Thoại', tier: 'gold', need: 1, xp: 160, gold: 100, cur: (p) => p.stats.winsByDiff.hard ?? 0 },
-  { id: 'daily-1', icon: '📅', name: 'Ngày đầu tiên', desc: 'Hoàn thành 1 Hành trình hằng ngày', tier: 'bronze', need: 1, xp: 40, gold: 0, cur: (p) => p.totalDaily },
-  { id: 'daily-5', icon: '🧭', name: 'Hoa tiêu hành trình', desc: 'Hoàn thành 5 Hành trình hằng ngày', tier: 'silver', need: 5, xp: 100, gold: 0, cur: (p) => p.totalDaily },
-  { id: 'streak-3', icon: '🔥', name: 'Lửa nhiệt huyết', desc: 'Ra khơi 3 ngày liên tiếp', tier: 'bronze', need: 3, xp: 70, gold: 0, cur: (p) => p.bestStreak },
-  { id: 'streak-7', icon: '🗓️', name: 'Tuần lễ vàng', desc: 'Ra khơi 7 ngày liên tiếp', tier: 'gold', need: 7, xp: 160, gold: 100, cur: (p) => p.bestStreak },
-  { id: 'days-7', icon: '🌊', name: 'Tuần lễ trên biển', desc: 'Ra khơi vào 7 ngày khác nhau', tier: 'silver', need: 7, xp: 140, gold: 80, cur: (p) => p.daysPlayed.length },
-  { id: 'codex-50', icon: '📚', name: 'Học giả', desc: 'Mở khóa 50 tính năng trong Bách khoa', tier: 'silver', need: 50, xp: 80, gold: 0, cur: (p) => p.features.length },
-  { id: 'codex-100', icon: '🧠', name: 'Bách khoa toàn thư', desc: 'Mở khóa đủ 100 tính năng', tier: 'gold', need: 100, xp: 200, gold: 100, cur: (p) => p.features.length },
+  { id: 'first-run', icon: '🛶', name: 'First Voyage', desc: 'Complete your first voyage', tier: 'bronze', need: 1, xp: 40, gold: 0, cur: (p) => p.stats.runs },
+  { id: 'discover-5', icon: '🏝️', name: 'Explorer', desc: 'Explore 5 different islands', tier: 'bronze', need: 5, xp: 60, gold: 0, cur: (p) => p.islands.length },
+  { id: 'discover-12', icon: '🗺️', name: 'Complete Map', desc: 'Explore all 12 islands', tier: 'gold', need: 12, xp: 140, gold: 60, cur: (p) => p.islands.length },
+  { id: 'relic-1', icon: '🏺', name: 'First Relic', desc: 'Collect 1 legendary relic', tier: 'bronze', need: 1, xp: 50, gold: 0, cur: (p) => p.relics.length },
+  { id: 'relic-6', icon: '👑', name: 'Relic Collection', desc: 'Own all 6 relics across voyages', tier: 'gold', need: 6, xp: 160, gold: 80, cur: (p) => p.relics.length },
+  { id: 'fish-5', icon: '🎣', name: 'Skilled Angler', desc: 'Catch 5 different fish species', tier: 'bronze', need: 5, xp: 70, gold: 0, cur: (p) => p.fish.length },
+  { id: 'fish-12', icon: '🐉', name: 'Fishing Master', desc: 'Catch all 12 fish species in the voyage', tier: 'gold', need: 12, xp: 180, gold: 80, cur: (p) => p.fish.length },
+  { id: 'sunk-10', icon: '⚔️', name: 'Apprentice Pirate', desc: 'Sink 10 enemy ships', tier: 'bronze', need: 10, xp: 60, gold: 0, cur: (p) => p.stats.shipsSunk },
+  { id: 'sunk-50', icon: '💀', name: 'Ocean Slayer', desc: 'Sink 50 enemy ships', tier: 'silver', need: 50, xp: 140, gold: 60, cur: (p) => p.stats.shipsSunk },
+  { id: 'treasure-4', icon: '⛏️', name: 'Treasure Hunter', desc: 'Dig up 4 hidden treasures', tier: 'bronze', need: 4, xp: 70, gold: 0, cur: (p) => p.stats.treasures },
+  { id: 'rich-3000', icon: '💰', name: 'Wealthy Merchant', desc: 'Earn 3,000 gold in total', tier: 'silver', need: 3000, xp: 90, gold: 0, cur: (p) => p.stats.goldEarned },
+  { id: 'quests-12', icon: '📜', name: 'Achiever', desc: 'Complete 12 quests of any type', tier: 'bronze', need: 12, xp: 80, gold: 0, cur: (p) => p.stats.questsDone },
+  { id: 'win-1', icon: '🏆', name: 'First Legend', desc: 'Defeat the Kraken for the first time', tier: 'silver', need: 1, xp: 120, gold: 80, cur: (p) => p.stats.wins },
+  { id: 'win-hard', icon: '🔥', name: 'Unbeatable', desc: 'Win on Legend difficulty', tier: 'gold', need: 1, xp: 160, gold: 100, cur: (p) => p.stats.winsByDiff.hard ?? 0 },
+  { id: 'daily-1', icon: '📅', name: 'Day One', desc: 'Complete 1 Daily Voyage', tier: 'bronze', need: 1, xp: 40, gold: 0, cur: (p) => p.totalDaily },
+  { id: 'daily-5', icon: '🧭', name: 'Voyage Navigator', desc: 'Complete 5 Daily Voyages', tier: 'silver', need: 5, xp: 100, gold: 0, cur: (p) => p.totalDaily },
+  { id: 'streak-3', icon: '🔥', name: 'Burning Passion', desc: 'Set sail 3 days in a row', tier: 'bronze', need: 3, xp: 70, gold: 0, cur: (p) => p.bestStreak },
+  { id: 'streak-7', icon: '🗓️', name: 'Golden Week', desc: 'Set sail 7 days in a row', tier: 'gold', need: 7, xp: 160, gold: 100, cur: (p) => p.bestStreak },
+  { id: 'days-7', icon: '🌊', name: 'Week at Sea', desc: 'Set sail on 7 different days', tier: 'silver', need: 7, xp: 140, gold: 80, cur: (p) => p.daysPlayed.length },
+  { id: 'codex-50', icon: '📚', name: 'Scholar', desc: 'Unlock 50 Encyclopedia features', tier: 'silver', need: 50, xp: 80, gold: 0, cur: (p) => p.features.length },
+  { id: 'codex-100', icon: '🧠', name: 'Encyclopedia Complete', desc: 'Unlock all 100 features', tier: 'gold', need: 100, xp: 200, gold: 100, cur: (p) => p.features.length },
 ];
 export const ACHIEVEMENT_COUNT = ACHIEVEMENTS.length;
 
@@ -322,14 +322,14 @@ export interface DailyGoalDef { metric: GoalMetric; need: number; icon: string; 
 
 function goal(metric: GoalMetric, need: number): DailyGoalDef {
   switch (metric) {
-    case 'discover': return { metric, need, icon: '🏝️', short: `Khám phá ${need} đảo`, label: `Khám phá ${need} hòn đảo mới` };
-    case 'fish': return { metric, need, icon: '🎣', short: `Câu ${need} cá`, label: `Câu ${need} con cá` };
-    case 'sink': return { metric, need, icon: '⚔️', short: `Hạ ${need} tàu`, label: `Đánh chìm ${need} tàu địch` };
-    case 'treasure': return { metric, need, icon: '⛏️', short: `Kho báu ×${need}`, label: `Đào ${need} kho báu giấu kín` };
-    case 'relic': return { metric, need, icon: '🏺', short: `Cổ vật ×${need}`, label: `Thu thập ${need} cổ vật huyền thoại` };
-    case 'trade': return { metric, need, icon: '📦', short: `Lãi buôn ${need}🪙`, label: `Kiếm ${need} vàng lợi nhuận buôn bán` };
-    case 'gold': return { metric, need, icon: '🪙', short: `Kiếm ${need}🪙`, label: `Kiếm ${need} vàng trong hành trình` };
-    case 'quest': return { metric, need, icon: '📜', short: `Nhiệm vụ ×${need}`, label: `Hoàn thành ${need} nhiệm vụ` };
+    case 'discover': return { metric, need, icon: '🏝️', short: `Explore ${need} islands`, label: `Explore ${need} new islands` };
+    case 'fish': return { metric, need, icon: '🎣', short: `Catch ${need} fish`, label: `Catch ${need} fish` };
+    case 'sink': return { metric, need, icon: '⚔️', short: `Defeat ${need} ships`, label: `Sink ${need} enemy ships` };
+    case 'treasure': return { metric, need, icon: '⛏️', short: `Treasure ×${need}`, label: `Dig ${need} hidden treasures` };
+    case 'relic': return { metric, need, icon: '🏺', short: `Relics ×${need}`, label: `Collect ${need} legendary relics` };
+    case 'trade': return { metric, need, icon: '📦', short: `Trade profit ${need}🪙`, label: `Earn ${need} gold in trade profit` };
+    case 'gold': return { metric, need, icon: '🪙', short: `Earn ${need}🪙`, label: `Earn ${need} gold this voyage` };
+    case 'quest': return { metric, need, icon: '📜', short: `Quests ×${need}`, label: `Completed ${need} quests` };
   }
 }
 
@@ -422,13 +422,13 @@ export interface WeeklyDef {
   need: number; xp: number; gold: number;
 }
 export const WEEKLY_DEFS: WeeklyDef[] = [
-  { id: 'w-sink', icon: '⚔️', name: 'Dẹp loạn vùng biển', desc: 'Đánh chìm 18 tàu địch', metric: 'shipsSunk', need: 18, xp: 150, gold: 80 },
-  { id: 'w-fish', icon: '🎣', name: 'Mùa cá bội thu', desc: 'Câu 12 con cá', metric: 'fishCaught', need: 12, xp: 150, gold: 80 },
-  { id: 'w-treasure', icon: '⛏️', name: 'Kho báu thất lạc', desc: 'Mở 4 kho báu', metric: 'treasures', need: 4, xp: 150, gold: 70 },
-  { id: 'w-discover', icon: '🏝️', name: 'Vòng quanh quần đảo', desc: 'Khám phá 10 hòn đảo', metric: 'discovered', need: 10, xp: 140, gold: 70 },
-  { id: 'w-gold', icon: '💰', name: 'Vàng đầy khoang', desc: 'Kiếm 1.500 vàng', metric: 'goldEarned', need: 1500, xp: 160, gold: 90 },
-  { id: 'w-quest', icon: '📜', name: 'Tay sai đắc lực', desc: 'Hoàn thành 12 nhiệm vụ', metric: 'questsDone', need: 12, xp: 150, gold: 80 },
-  { id: 'w-relic', icon: '🏺', name: 'Săn lùng cổ vật', desc: 'Thu thập 2 cổ vật', metric: 'relics', need: 2, xp: 150, gold: 90 },
+  { id: 'w-sink', icon: '⚔️', name: 'Clear the Seas', desc: 'Sink 18 enemy ships', metric: 'shipsSunk', need: 18, xp: 150, gold: 80 },
+  { id: 'w-fish', icon: '🎣', name: 'Bountiful Catch', desc: 'Catch 12 fish', metric: 'fishCaught', need: 12, xp: 150, gold: 80 },
+  { id: 'w-treasure', icon: '⛏️', name: 'Lost Treasure', desc: 'Open 4 treasures', metric: 'treasures', need: 4, xp: 150, gold: 70 },
+  { id: 'w-discover', icon: '🏝️', name: 'Around the Archipelago', desc: 'Explore 10 islands', metric: 'discovered', need: 10, xp: 140, gold: 70 },
+  { id: 'w-gold', icon: '💰', name: 'Hold Full of Gold', desc: 'Earn 1,500 gold', metric: 'goldEarned', need: 1500, xp: 160, gold: 90 },
+  { id: 'w-quest', icon: '📜', name: 'Right-Hand Crew', desc: 'Complete 12 quests', metric: 'questsDone', need: 12, xp: 150, gold: 80 },
+  { id: 'w-relic', icon: '🏺', name: 'Relic Hunt', desc: 'Collect 2 relics', metric: 'relics', need: 2, xp: 150, gold: 90 },
 ];
 
 /** Thứ Hai của tuần chứa ngày `today` (YYYY-MM-DD). */
@@ -638,7 +638,7 @@ export function applyStartBonuses(p: HaiProfile, s: HS): PendingBonus {
   return total;
 }
 
-/** Chỉ cộng quà đang chờ (khi "Chơi Tiếp" sau một ngày vắng) — đặc quyền cấp bậc đã cộng lúc mở chuyến. */
+/** Chỉ cộng quà đang chờ (khi "Continue" sau một ngày vắng) — đặc quyền cấp bậc đã cộng lúc mở chuyến. */
 export function applyPendingBonus(p: HaiProfile, s: HS): PendingBonus {
   const b = { ...p.pending };
   addBonus(s, b);
@@ -725,8 +725,8 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
   if (claimable) {
     return {
       tag: 'weekly', icon: '🎁',
-      title: `Nhận thưởng tuần: ${claimable.def.icon} ${claimable.def.name}`,
-      detail: `+${claimable.def.xp} XP, +${claimable.def.gold} 🪙 đang chờ trong Hồ sơ (H)`,
+      title: `Claim weekly reward: ${claimable.def.icon} ${claimable.def.name}`,
+      detail: `+${claimable.def.xp} XP, +${claimable.def.gold} 🪙 waiting in Profile (H)`,
     };
   }
 
@@ -742,10 +742,10 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
       // Chọn mục tiêu đã gần xong nhất để tạo cảm giác sắp hoàn tất
       let pick = open[0];
       for (const r of open) if (r.cur / r.def.need > pick.cur / pick.def.need) pick = r;
-      const reward = `Hành trình hôm nay ${doneCount}/3 · thưởng ${dailyRewardXp(p.streak)} XP + ${dailyRewardGold(p.streak)} 🪙`;
+      const reward = `Today’s voyage ${doneCount}/3 · reward ${dailyRewardXp(p.streak)} XP + ${dailyRewardGold(p.streak)} 🪙`;
       return {
         tag: 'daily', icon: pick.def.icon,
-        title: `Làm tiếp: ${pick.def.label}`, detail: `${pick.cur}/${pick.def.need} · ${reward}`,
+        title: `Next: ${pick.def.label}`, detail: `${pick.cur}/${pick.def.need} · ${reward}`,
       };
     }
   }
@@ -756,8 +756,8 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
   if (nearWeek) {
     return {
       tag: 'weekly', icon: nearWeek.def.icon,
-      title: `Thử thách tuần: ${nearWeek.def.name}`,
-      detail: `${nearWeek.cur}/${nearWeek.def.need} · còn ${daysLeft} ngày · +${nearWeek.def.xp} XP, +${nearWeek.def.gold} 🪙`,
+      title: `Weekly challenge: ${nearWeek.def.name}`,
+      detail: `${nearWeek.cur}/${nearWeek.def.need} · left ${daysLeft} days · +${nearWeek.def.xp} XP, +${nearWeek.def.gold} 🪙`,
     };
   }
 
@@ -765,8 +765,8 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
   if (nearAch && nearAch.pct >= 0.45) {
     return {
       tag: 'achievement', icon: '🏆',
-      title: `Gần mở khóa: ${nearAch.def.name}`,
-      detail: `${nearAch.cur}/${nearAch.need} · còn ${nearAch.left} nữa · +${nearAch.def.xp} XP${nearAch.def.gold ? `, +${nearAch.def.gold} 🪙` : ''}`,
+      title: `Almost unlocked: ${nearAch.def.name}`,
+      detail: `${nearAch.cur}/${nearAch.need} · left ${nearAch.left} more · +${nearAch.def.xp} XP${nearAch.def.gold ? `, +${nearAch.def.gold} 🪙` : ''}`,
     };
   }
 
@@ -774,8 +774,8 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
   if (rm.toMilestone > 0) {
     return {
       tag: 'streak', icon: '🔥',
-      title: `Còn ${rm.toMilestone} ngày tới mốc 7 ngày`,
-      detail: `Mốc 7 ngày: +90 🪙 +3 🪵 +1 🍞 + ${rm.shields >= rm.maxShields ? 'Khiên Chuỗi (đã đầy)' : '1 Khiên Chuỗi'}`,
+      title: `Left: ${rm.toMilestone} days to the 7-day milestone`,
+      detail: `7-day milestone: +90 🪙 +3 🪵 +1 🍞 + ${rm.shields >= rm.maxShields ? 'Streak Shield (full)' : '1 Streak Shield'}`,
     };
   }
 
@@ -783,15 +783,15 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
   if (rk.next) {
     return {
       tag: 'rank', icon: rk.next.icon,
-      title: `Còn ${rk.next.xp - p.xp} XP lên ${rk.next.name}`,
-      detail: `Đặc quyền: ${rk.next.perk}`,
+      title: `Left: ${rk.next.xp - p.xp} XP to ${rk.next.name}`,
+      detail: `Perk: ${rk.next.perk}`,
     };
   }
 
   return {
     tag: 'island', icon: '🏝️',
-    title: `Khám phá thêm hòn đảo mới`,
-    detail: `Bộ sưu tập: ${p.islands.length}/12 đảo · ${p.relics.length} cổ vật · ${p.achievements ? Object.keys(p.achievements).length : 0} thành tựu`,
+    title: `Explore more new islands`,
+    detail: `Collection: ${p.islands.length}/12 islands · ${p.relics.length} relics · ${p.achievements ? Object.keys(p.achievements).length : 0} achievements`,
   };
 }
 

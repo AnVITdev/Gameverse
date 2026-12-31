@@ -50,18 +50,18 @@ export const CRIT_MULT = 2.2;
 
 const MONSTERS: { name: string; icon: string }[] = [
   { name: 'Slime Xanh', icon: '🟢' },
-  { name: 'Sói Rừng', icon: '🐺' },
-  { name: 'Yêu Tinh', icon: '👺' },
-  { name: 'Golem Đá', icon: '🗿' },
-  { name: 'Bọ Cạp Lửa', icon: '🦂' },
-  { name: 'Rồng Con', icon: '🐉' },
-  { name: 'Quỷ Bóng Đêm', icon: '👹' },
+  { name: 'Forest Wolf', icon: '🐺' },
+  { name: 'Goblin', icon: '👺' },
+  { name: 'Stone Golem', icon: '🗿' },
+  { name: 'Fire Scorpion', icon: '🦂' },
+  { name: 'Baby Dragon', icon: '🐉' },
+  { name: 'Night Shade Demon', icon: '👹' },
 ];
 const BOSSES: { name: string; icon: string }[] = [
   { name: 'Vua Slime', icon: '👑' },
-  { name: 'Chúa Sói Bạc', icon: '🐲' },
-  { name: 'Ma Vương Đá', icon: '💀' },
-  { name: 'Rồng Địa Ngục', icon: '🔥' },
+  { name: 'Silver Wolf King', icon: '🐲' },
+  { name: 'Stone Demon King', icon: '💀' },
+  { name: 'Hell Dragon', icon: '🔥' },
 ];
 
 export function createGame(): IdleState {
@@ -74,10 +74,10 @@ export function createGame(): IdleState {
     bossKills: 0,
     monster: { name: '', icon: '', tier: 0, boss: false, hp: 1, maxHp: 1, gold: 0 },
     upgrades: [
-      { id: 'sword', name: 'Kiếm Sắc', icon: '⚔️', desc: '+3 sát thương mỗi cú chém tay', level: 0, baseCost: 12, growth: 1.32 },
-      { id: 'aura', name: 'Hào Quang', icon: '✨', desc: '+4 DPS tự động mỗi giây', level: 0, baseCost: 15, growth: 1.34 },
-      { id: 'boots', name: 'Giày Gió', icon: '👟', desc: '+8% tốc độ đánh tự động', level: 0, baseCost: 30, growth: 1.55 },
-      { id: 'crown', name: 'Vương Miện', icon: '👑', desc: '+15% vàng nhận được', level: 0, baseCost: 40, growth: 1.6 },
+      { id: 'sword', name: 'Sharp Sword', icon: '⚔️', desc: '+3 damage per manual slash', level: 0, baseCost: 12, growth: 1.32 },
+      { id: 'aura', name: 'Aura', icon: '✨', desc: '+4 automatic DPS per second', level: 0, baseCost: 15, growth: 1.34 },
+      { id: 'boots', name: 'Wind Boots', icon: '👟', desc: '+8% auto attack speed', level: 0, baseCost: 30, growth: 1.55 },
+      { id: 'crown', name: 'Crown', icon: '👑', desc: '+15% gold earned', level: 0, baseCost: 40, growth: 1.6 },
     ],
     events: [],
     lastHitDmg: 0,
@@ -221,5 +221,5 @@ export function gameScore(s: IdleState): number {
 }
 
 export function stageName(stage: number): string {
-  return stage % BOSS_EVERY === 0 ? `TẦNG ${stage} · TRÙM` : `TẦNG ${stage}`;
+  return stage % BOSS_EVERY === 0 ? `FLOOR ${stage} · BOSS` : `FLOOR ${stage}`;
 }

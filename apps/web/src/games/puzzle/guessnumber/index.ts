@@ -138,34 +138,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Máy chọn số bí mật từ 1 đến 100. Bạn có 8 lượt để đoán đúng.',
-      'Mỗi lần đoán sẽ có gợi ý Cao hơn ↑ hoặc Thấp hơn ↓.',
+      'The computer picks a secret number from 1 to 100. You have 8 tries to guess it.',
+      'Each guess gives a Higher ↑ or Lower ↓ hint.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: gõ số 0-9, Backspace xóa, Enter gửi, H trợ giúp, Esc menu.',
-      '• Cảm ứng/chuột: chạm bàn phím số trên màn hình.',
+      'Controls:',
+      '• Keyboard: type 0-9, Backspace deletes, Enter submits, H help, Esc menu.',
+      '• Touch/mouse: tap the on-screen number pad.',
       '',
-      'Gợi ý: dùng tìm kiếm nhị phân để đoán nhanh.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Tip: use binary search to guess faster.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -188,19 +188,19 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (g.phase === 'menu') {
       ctx.font = '900 58px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 24;
-      ctx.fillText('ĐOÁN SỐ', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText('GUESS THE NUMBER', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '700 23px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('Máy chọn số bí mật từ 1 đến 100. Bạn có 8 lượt để đoán đúng.', W / 2, 242);
+      ctx.fillText('The computer picks a secret number from 1 to 100. You have 8 tries to guess it.', W / 2, 242);
       ctx.fillStyle = '#9fb4ff'; ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText('Mỗi lần đoán sẽ có gợi ý Cao hơn ↑ hoặc Thấp hơn ↓ · bàn phím số hoặc gõ phím', W / 2, 292);
+      ctx.fillText('Each guess gives a Higher ↑ or Lower ↓ hint · number pad or keyboard', W / 2, 292);
       ctx.fillStyle = '#ffe27a'; ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best)} điểm`, W / 2, 360);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      ctx.fillText(`🏆 Best: ${fmt(g.best)} points`, W / 2, 360);
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s as GuessNumberState;
       ctx.font = '900 28px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Lượt ${Math.min(s.attempts + 1, s.maxAttempts)}/${s.maxAttempts}`, W / 2, 68);
+      ctx.fillText(`Turn ${Math.min(s.attempts + 1, s.maxAttempts)}/${s.maxAttempts}`, W / 2, 68);
       ctx.fillStyle = 'rgba(10,14,38,.78)';
       rr(ctx, W / 2 - 130, 96, 260, 92, 22); ctx.fill();
       ctx.strokeStyle = g.flash > 0 ? 'rgba(255,226,122,.9)' : 'rgba(140,160,255,.5)';
@@ -213,13 +213,13 @@ export function mount(host: HTMLElement, standalone = false) {
       const shown = g.history.slice(-8);
       shown.forEach((h, i) => {
         ctx.fillStyle = h.hint === 'higher' ? '#7fd6ff' : h.hint === 'lower' ? '#ff9fb0' : '#7dffb2';
-        ctx.fillText(`${h.n}  ${h.hint === 'higher' ? '↑ Cao hơn' : h.hint === 'lower' ? '↓ Thấp hơn' : '✓ Đúng'}`, 850, 122 + i * 34);
+        ctx.fillText(`${h.n}  ${h.hint === 'higher' ? '↑ Higher' : h.hint === 'lower' ? '↓ Lower' : '✓ Correct'}`, 850, 122 + i * 34);
       });
       if (s.hint) {
         ctx.textAlign = 'center';
         ctx.font = '900 24px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.fillStyle = s.hint === 'higher' ? '#7fd6ff' : s.hint === 'lower' ? '#ff9fb0' : '#7dffb2';
-        ctx.fillText(s.hint === 'higher' ? 'Gợi ý: số bí mật CAO hơn ↑' : s.hint === 'lower' ? 'Gợi ý: số bí mật THẤP hơn ↓' : 'Đúng rồi!', W / 2, 236);
+        ctx.fillText(s.hint === 'higher' ? 'Hint: secret number is HIGHER ↑' : s.hint === 'lower' ? 'Hint: secret number is LOWER ↓' : 'Correct!', W / 2, 236);
       }
       if (!s.over) {
         for (const k of keys) {
@@ -239,23 +239,23 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.textBaseline = 'alphabetic';
       } else {
         ctx.font = '900 40px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
-        ctx.fillText('Hết lượt!', W / 2, 420);
+        ctx.fillText('Out of tries!', W / 2, 420);
         ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-        ctx.fillText(`Số bí mật là ${s.target}`, W / 2, 466);
-        drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+        ctx.fillText(`The secret number is ${s.target}`, W / 2, 466);
+        drawButton(ctx, againBtn, 'Play again', { active: true });
         drawButton(ctx, menuBtn, 'Menu', {});
       }
     } else {
       const s = g.s as GuessNumberState;
       ctx.font = '900 56px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 22;
-      ctx.fillText(s.won ? '🏆 ĐOÁN ĐÚNG!' : 'HẾT LƯỢT', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText(s.won ? '🏆 CORRECT!' : 'OUT OF TRIES', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(s.won ? `Đúng số ${s.target} sau ${s.attempts} lượt` : `Số bí mật là ${s.target}`, W / 2, 260);
-      ctx.fillText(s.won ? `Điểm: ${fmt(Math.max(10, (s.maxAttempts - s.attempts + 1) * 20))}` : 'Điểm: 0', W / 2, 312);
+      ctx.fillText(s.won ? `Guessed in ${s.target} sau ${s.attempts} tries` : `The secret number is ${s.target}`, W / 2, 260);
+      ctx.fillText(s.won ? `Score: ${fmt(Math.max(10, (s.maxAttempts - s.attempts + 1) * 20))}` : 'Score: 0', W / 2, 312);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${fmt(g.best)}`, W / 2, 364);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(g.newBest ? '🏆 New best!' : `Best: ${fmt(g.best)}`, W / 2, 364);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

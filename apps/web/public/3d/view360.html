@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bảo Tàng 3D 360° — toà nhà, xe, động vật, con người, phố, bầu trời</title>
+<title>Museum 3D 360° — buildings, vehicles, animals, people, streets, sky</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1020; color: #e9e9f2;
@@ -58,22 +58,22 @@
   <aside id="side">
     <div class="top">
       <a class="back" href="./index.html">← Khu 3D 360°</a>
-      <h1>Bảo Tàng <span>3D 360°</span></h1>
-      <p>Toà nhà, xe cộ, động vật, con người, đường phố và bầu trời 360° — model CC0 thật, xoay góc nhìn tự do 360°.</p>
+      <h1>Museum <span>3D 360°</span></h1>
+      <p>Buildings, vehicles, animals, people, streets, and a 360° sky — real CC0 models, free 360° viewing.</p>
     </div>
     <div id="tabs"></div>
-    <input id="search" type="search" placeholder="Tìm model: building, horse, sedan…">
+    <input id="search" type="search" placeholder="Search models: building, horse, sedan…">
     <div id="list"></div>
   </aside>
   <main id="stage">
     <div id="hud"><b id="hName">—</b><small id="hInfo"></small></div>
     <div id="ctrl">
-      <button id="bAuto" title="Camera tự xoay 360°">⟳ Tự xoay 360°</button>
-      <button id="bReset" title="Về góc nhìn ban đầu">↺ Về giữa</button>
-      <button id="bWire" title="Xem khung lưới">▦ Lưới</button>
+      <button id="bAuto" title="Auto-rotate camera 360°">⟳ Auto-rotate 360°</button>
+      <button id="bReset" title="Back to the initial view">↺ Recenter</button>
+      <button id="bWire" title="View wireframe grid">▦ Grid</button>
     </div>
-    <div id="tip">Kéo chuột / một ngón: xoay 360° quanh model · Cuộn / chụm 2 ngón: phóng to thu nhỏ · Chuột phải / 2 ngón kéo: dịch chuyển · Phím ← → xoay, ↑ ↓ nâng hạ</div>
-    <div id="load">Đang tải bảo tàng 3D…</div>
+    <div id="tip">Drag mouse / one finger: rotate 360° around the model · Scroll / pinch 2 fingers: zoom in and out · Right mouse / 2-finger drag: pan · ← → keys rotate, ↑ ↓ raise/lower</div>
+    <div id="load">Loading 3D museum…</div>
   </main>
 </div>
 <script type="importmap">
@@ -222,13 +222,17 @@ function frameObject(obj, size) {
   return Math.max(1.4, b2.getSize(new THREE.Vector3()).y);
 }
 
+let viewSeq = 0;
 async function showSky(item) {
+  const seq = ++viewSeq;
   $('hName').textContent = item.name;
   $('hInfo').textContent = item.group + ' · ' + item.license + ' · ảnh cầu 360° (equirectangular)';
   $('load').classList.remove('hidden');
   $('load').textContent = 'Đang tải ảnh bầu trời 360°…';
   try {
     const tex = await rgbe.loadAsync(item.file);
+    if (seq !== viewSeq) return;
+    if (skyTexture) skyTexture.dispose();
     tex.mapping = THREE.EquirectangularReflectionMapping;
     skyTexture = tex;
     scene.background = tex;
@@ -247,13 +251,16 @@ async function showSky(item) {
     current.add(orb);
     $('bAuto').classList.add('on');
   } catch (err) {
-    scene.background = new THREE.Color(0x223055);
-    $('hInfo').textContent = 'Không tải được HDRI: ' + (err && err.message || err);
+    if (seq === viewSeq) {
+      scene.background = new THREE.Color(0x223055);
+      $('hInfo').textContent = 'Không tải được HDRI: ' + (err && err.message || err);
+    }
   }
-  $('load').classList.add('hidden');
+  if (seq === viewSeq) $('load').classList.add('hidden');
 }
 
 async function showModel(item) {
+  const seq = ++viewSeq;
   $('hName').textContent = item.name;
   $('hInfo').textContent = (item.group || '') + ' · ' + (item.license || 'CC0');
   $('load').classList.remove('hidden');
@@ -274,6 +281,7 @@ async function showModel(item) {
     controls.autoRotateSpeed = 1.6;
     clearCurrent();
     const gltf = await loader.loadAsync(item.file);
+    if (seq !== viewSeq) return;
     const root = gltf.scene;
     root.traverse((o) => {
       if (o.isMesh || o.isSkinnedMesh) {
@@ -299,7 +307,7 @@ async function showModel(item) {
   } catch (err) {
     $('hInfo').textContent = 'Lỗi tải model: ' + (err && err.message || err);
   }
-  $('load').classList.add('hidden');
+  if (seq === viewSeq) $('load').classList.add('hidden');
 }
 
 function select(item, btn) {

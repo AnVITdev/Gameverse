@@ -199,7 +199,7 @@ export function mount(host: HTMLElement, standalone = false) {
     // Gợi ý xoay ngang khi cầm điện thoại dọc để chữ và nút to, dễ chạm hơn.
     const rot = document.createElement('div');
     rot.className = 'g-rotate';
-    rot.textContent = '📱 Xoay ngang để chơi to và rõ hơn';
+    rot.textContent = '📱 Rotate to landscape for a bigger, clearer view';
     st.wrap.appendChild(rot);
   }
   const settings: Settings = { ...DEFAULT_SETTINGS, ...store.get<Partial<Settings>>(SET_KEY, {}) };
@@ -256,11 +256,11 @@ export function mount(host: HTMLElement, standalone = false) {
     const rk = rankOf(g.profile);
     if (rk.idx > rankBefore) {
       // Thăng cấp đã có dải chúc mừng lớn — không xếp thêm toast DOM để khỏi rối
-      celebrate('THĂNG CẤP DANH VỌNG!', `${rk.def.icon} ${rk.def.name} — ${rk.def.perk}`, '⬆️');
+      celebrate('REPUTATION RANK UP!', `${rk.def.icon} ${rk.def.name} — ${rk.def.perk}`, '⬆️');
     } else if (unlocked.length) {
       const a = unlocked[0];
-      celebrate('MỞ KHÓA THÀNH TỰU!', `${a.icon} ${a.name} — +${a.xp} XP${a.gold ? `, +${a.gold} 🪙` : ''}`, '🏆');
-      if (unlocked.length > 1) g.celebrateSub += `  (+${unlocked.length - 1} thành tựu khác)`;
+      celebrate('ACHIEVEMENT UNLOCKED!', `${a.icon} ${a.name} — +${a.xp} XP${a.gold ? `, +${a.gold} 🪙` : ''}`, '🏆');
+      if (unlocked.length > 1) g.celebrateSub += `  (+${unlocked.length - 1} other achievements)`;
     }
   }
   /** Ghi nhận ngày mới: nối chuỗi, tặng quà chuỗi, cuộn tuần mới. */
@@ -278,19 +278,19 @@ export function mount(host: HTMLElement, standalone = false) {
         const cb = res.comeback;
         const parts = [`+${cb.gold + (res.reward?.gold ?? 0)} 🪙`, `+${cb.wood + (res.reward?.wood ?? 0)} 🪵`, `+${cb.food + (res.reward?.food ?? 0)} 🍞`, `+${cb.xp + (res.reward?.xp ?? 0)} XP`];
         if (announce) {
-          showToast(`Chào mừng trở lại sau ${cb.days} ngày! Quà trở lại + ngày mới: ${parts.join(' ')}`, '🎁');
-          celebrate('CHÀO MỪNG TRỞ LẠI, THUYỀN TRƯỞNG!', `Quà trở lại sau ${cb.days} ngày: ${parts.join(' ')} · Chuỗi mới bắt đầu từ hôm nay`, '🎁');
+          showToast(`Welcome back after ${cb.days} days! Return gift + new day: ${parts.join(' ')}`, '🎁');
+          celebrate('WELCOME BACK, CAPTAIN!', `Return gift after ${cb.days} days: ${parts.join(' ')} · New streak starts today`, '🎁');
         }
       } else if (announce) {
         if (res.shieldUsed) {
-          if (res.reward) showToast(`🛡️ Khiên Chuỗi giữ chuỗi ${res.streak} ngày! ${streakParts.join(' ')} vào quỹ khởi hành`, '🛡️');
-          celebrate('KHIÊN CHUỖI ĐÃ GIỮ CHUỖI!', `Bạn lỡ 1 ngày nhưng Khiên Chuỗi đã bảo vệ chuỗi ${res.streak} ngày · còn ${g.profile.shields} 🛡️`, '🛡️');
+          if (res.reward) showToast(`🛡️ Streak Shield kept your streak ${res.streak} days! ${streakParts.join(' ')} to voyage fund`, '🛡️');
+          celebrate('STREAK SHIELD SAVED YOUR STREAK!', `You missed 1 day but Streak Shield protected your ${res.streak} days · ${g.profile.shields} 🛡️ left`, '🛡️');
         } else if (res.reward) {
-          showToast(`Chuỗi ${res.streak} ngày! ${streakParts.join(' ')} vào quỹ khởi hành`, '🔥');
+          showToast(`Streak ${res.streak} days! ${streakParts.join(' ')} to voyage fund`, '🔥');
         }
         if (res.shieldEarned) {
-          showToast(`🛡️ Mốc ${res.streak} ngày: nhận 1 Khiên Chuỗi (${g.profile.shields}/${MAX_SHIELDS}) — lỡ 1 ngày sẽ không mất chuỗi`, '🛡️');
-          if (g.celebrateT <= 0.2) celebrate(`MỐC ${res.streak} NGÀY!`, `Nhận 1 Khiên Chuỗi (${g.profile.shields}/${MAX_SHIELDS}) · Quà chuỗi đã vào quỹ khởi hành`, '🛡️');
+          showToast(`🛡️ Milestone ${res.streak} days: earn 1 Streak Shield (${g.profile.shields}/${MAX_SHIELDS}) — missing 1 day won’t break your streak`, '🛡️');
+          if (g.celebrateT <= 0.2) celebrate(`MILESTONE ${res.streak} DAYS!`, `Earn 1 Streak Shield (${g.profile.shields}/${MAX_SHIELDS}) · Streak gift added to voyage fund`, '🛡️');
         }
       }
       notifyMeta(res.unlocked, r0);
@@ -314,15 +314,15 @@ export function mount(host: HTMLElement, standalone = false) {
       if (dr.first) {
         unlocked = unlocked.concat(dr.unlocked);
         if (notify) {
-          showToast(`Hành trình ngày hoàn tất! +${dr.xp} XP, +${dr.gold} 🪙 vào quỹ khởi hành`, '🌅');
-          if (g.celebrateT <= 0.2) celebrate('HÀNH TRÌNH NGÀY HOÀN TẤT!', `+${dr.xp} XP · +${dr.gold} 🪙 đã vào quỹ khởi hành`, '🌅');
+          showToast(`Daily voyage complete! +${dr.xp} XP, +${dr.gold} 🪙 to voyage fund`, '🌅');
+          if (g.celebrateT <= 0.2) celebrate('DAILY VOYAGE COMPLETE!', `+${dr.xp} XP · +${dr.gold} 🪙 added to voyage fund`, '🌅');
         }
       }
     }
     if (notify) {
       for (const it of weeklyView(g.profile, today).items) {
         if (it.done && !it.claimed && !doneBefore.has(it.def.id)) {
-          showToast(`Xong thử thách tuần: ${it.def.icon} ${it.def.name} — mở Hồ sơ (H) để nhận +${it.def.xp} XP, +${it.def.gold} 🪙`, '🎯');
+          showToast(`Weekly challenge complete: ${it.def.icon} ${it.def.name} — open Profile (H) to claim +${it.def.xp} XP, +${it.def.gold} 🪙`, '🎯');
         }
       }
       notifyMeta(unlocked, r0);
@@ -397,9 +397,9 @@ export function mount(host: HTMLElement, standalone = false) {
     if (bonus.wood) gift.push(`+${bonus.wood} 🪵`);
     if (bonus.food) gift.push(`+${bonus.food} 🍞`);
     const sub = daily
-      ? `Hành trình ${today} · 3 mục tiêu · thưởng ${dailyRewardXp(g.profile.streak)} XP + ${dailyRewardGold(g.profile.streak)} 🪙`
+      ? `Voyage ${today} · 3 goals · reward ${dailyRewardXp(g.profile.streak)} XP + ${dailyRewardGold(g.profile.streak)} 🪙`
       : `${DIFF_LABEL[g.diff]} · ${titleOf(s)}${gift.length ? ` · 🎁 ${gift.join(' ')}` : ''}`;
-    addBanner(daily ? `🌅 Hành trình ${today}` : '⛵ Ra khơi!', sub, 2.6, '#ffe08a');
+    addBanner(daily ? `🌅 Voyage ${today}` : '⛵ Set sail!', sub, 2.6, '#ffe08a');
     saveNow();
     saveProfile();
     sfx.unlock();
@@ -428,9 +428,9 @@ export function mount(host: HTMLElement, standalone = false) {
     if (pend.gold) giftParts.push(`+${pend.gold} 🪙`);
     if (pend.wood) giftParts.push(`+${pend.wood} 🪵`);
     if (pend.food) giftParts.push(`+${pend.food} 🍞`);
-    if (giftParts.length) showToast(`Quà quay lại: ${giftParts.join(' ')}`, '🎁');
+    if (giftParts.length) showToast(`Comeback gift: ${giftParts.join(' ')}`, '🎁');
     syncProfile(s, false);
-    addBanner('⛵ Chào mừng trở lại!', `${titleOf(s)} · ${fmt(s.gold)} vàng · ${s.relics.length}/6 cổ vật`, 2.2, '#b8f2ff');
+    addBanner('⛵ Welcome back!', `${titleOf(s)} · ${fmt(s.gold)} gold · ${s.relics.length}/6 relics`, 2.2, '#b8f2ff');
     saveNow();
     saveProfile();
     sfx.unlock();
@@ -456,7 +456,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.lastDailyDone = !!(s.daily && s.dailyKey && g.profile.dailyDone === s.dailyKey);
     saveProfile();
     notifyMeta(res.unlocked, res.rankBefore);
-    if (res.daily) showToast(`Hành trình ngày hoàn tất! +${res.daily.xp} XP, +${res.daily.gold} 🪙`, '🌅');
+    if (res.daily) showToast(`Daily voyage complete! +${res.daily.xp} XP, +${res.daily.gold} 🪙`, '🌅');
     sfx.drone(false);
     if (s.phase === 'win') {
       [523, 659, 784, 1047, 1319].forEach((f, i) => sfx.tone(f, 0.24, 'triangle', 0.17, undefined, i * 0.12));
@@ -490,7 +490,7 @@ export function mount(host: HTMLElement, standalone = false) {
           break;
         case 'sunk': {
           sfx.noise(0.34, 0.22, 150, 0.5); sfx.tone(65, 0.36, 'sawtooth', 0.17, 32);
-          addShake(0.42); addFloat(s.x, s.y - 34, `☠️ ${ev.name ?? 'Tàu địch'} +${v} 🪙`, '#ffd166', 18);
+          addShake(0.42); addFloat(s.x, s.y - 34, `☠️ ${ev.name ?? 'Enemy ship'} +${v} 🪙`, '#ffd166', 18);
           for (let i = 0; i < 14; i++) addFloat(s.x + (Math.random() - 0.5) * 60, s.y - 20 + Math.random() * 20, '🪙', '#ffe08a', 13 + Math.random() * 4);
           // Nổ ngay tại chỗ tàu địch vừa chìm (góc nhìn thứ nhất thấy rõ ở xa)
           const ex = ev.x ?? s.x, ey = ev.y ?? s.y;
@@ -510,18 +510,18 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.tone(760, 0.07, 'triangle', 0.09, 980);
           break;
         case 'relic':
-          addBanner(`✨ ${ev.icon ?? '🏺'} ${ev.name ?? 'Cổ vật'}!`, `Cổ vật ${s.relics.length}/6 — ${RELIC_BY_ID[s.relics[s.relics.length - 1]]?.desc ?? ''}`, 2.6, '#ffe08a');
+          addBanner(`✨ ${ev.icon ?? '🏺'} ${ev.name ?? 'Relic'}!`, `Relic ${s.relics.length}/6 — ${RELIC_BY_ID[s.relics[s.relics.length - 1]]?.desc ?? ''}`, 2.6, '#ffe08a');
           g.flash = 0.7; sfx.tone(523, 0.12, 'triangle', 0.15); sfx.tone(784, 0.16, 'triangle', 0.15, undefined, 0.1); sfx.tone(1047, 0.3, 'triangle', 0.15, undefined, 0.22);
           parts.burst(s.x, s.y, 26, { colors: ['#ffe08a', '#fff', '#9fe8ff'], speed: 240, size: 5, life: 0.8 });
           wfx(s.x, s.y, 'fx_magic_02', { n: 1, speed: 0, s0: 46, s1: 130, life: 0.9, a: 0.85, add: true, tint: '#ffe08a', vr: 1.5 });
           wfx(s.x, s.y, 'fx_star_01', { n: 7, speed: 150, s0: 18, s1: 42, life: 0.7, a: 0.95, add: true, tint: '#ffe9a8', vr: 2 });
           break;
         case 'relicLocked':
-          addFloat(s.x, s.y - 32, '🌕 Ngọc Long Vương chỉ hiện ban đêm (19:00–05:00)!', '#d9c8ff', 16);
+          addFloat(s.x, s.y - 32, '🌕 Dragon King Pearl appears only at night (19:00–05:00)!', '#d9c8ff', 16);
           sfx.tone(200, 0.14, 'square', 0.08);
           break;
         case 'discover':
-          addBanner(`🏝️ Khám phá ${ev.name ?? ''}`, `${s.counters.discovered}/${ISLANDS.length} hòn đảo — +25 XP`, 2, '#b8f2ff');
+          addBanner(`🏝️ Explore ${ev.name ?? ''}`, `${s.counters.discovered}/${ISLANDS.length} islands — +25 XP`, 2, '#b8f2ff');
           sfx.tone(620, 0.09, 'triangle', 0.11); sfx.tone(830, 0.14, 'triangle', 0.1, undefined, 0.08);
           break;
         case 'chest':
@@ -532,13 +532,13 @@ export function mount(host: HTMLElement, standalone = false) {
           break;
         case 'fishStart':
           if (s.fishing) wfx(s.fishing.spotX, s.fishing.spotY, 'fx_circle_01', { n: 1, speed: 0, s0: 18, s1: 54, life: 0.6, a: 0.7, add: true, tint: '#dff4ff' });
-          sfx.tone(300, 0.12, 'sine', 0.08, 420); addFloat(s.x, s.y - 30, '🎣 Thả cần...', '#b8f2ff', 16); break;
+          sfx.tone(300, 0.12, 'sine', 0.08, 420); addFloat(s.x, s.y - 30, '🎣 Casting line...', '#b8f2ff', 16); break;
         case 'fishBite':
           if (s.fishing) {
             wfx(s.fishing.spotX, s.fishing.spotY, 'fx_circle_02', { n: 1, speed: 0, s0: 20, s1: 64, life: 0.45, a: 0.9, add: true, tint: '#ffe9a8' });
             wfx(s.fishing.spotX, s.fishing.spotY, 'fx_smoke_02', { n: 2, speed: 50, s0: 16, s1: 34, life: 0.5, a: 0.5, tint: '#dff4ff' });
           }
-          sfx.tone(920, 0.09, 'square', 0.1); addFloat(s.x, s.y - 30, '❗ Cá cắn!', '#ffd166', 18); break;
+          sfx.tone(920, 0.09, 'square', 0.1); addFloat(s.x, s.y - 30, '❗ Fish on!', '#ffd166', 18); break;
         case 'fishCatch': {
           const f = s.fishing;
           if (f) {
@@ -552,13 +552,13 @@ export function mount(host: HTMLElement, standalone = false) {
         }
         case 'fishMiss':
           if (s.fishing) wfx(s.fishing.spotX, s.fishing.spotY, 'fx_circle_01', { n: 1, speed: 0, s0: 16, s1: 44, life: 0.5, a: 0.5, add: true, tint: '#cfe9ff' });
-          addFloat(s.x, s.y - 30, 'Cá thoát mất rồi...', '#ff9aa8', 16); sfx.tone(210, 0.16, 'triangle', 0.1, 140); break;
+          addFloat(s.x, s.y - 30, 'The fish got away...', '#ff9aa8', 16); sfx.tone(210, 0.16, 'triangle', 0.1, 140); break;
         case 'skill':
-          addFloat(s.x, s.y - 36, `✨ ${ev.name ?? 'Kỹ năng'}!`, '#c8b8ff', 18); addShake(0.2);
-          wfx(s.x, s.y, 'fx_twirl_02', { n: 4, speed: 120, s0: 26, s1: 64, life: 0.55, a: 0.9, add: true, tint: ev.name === 'Bão Đạn' ? '#ffd27a' : '#9fe8ff', vr: 6 });
+          addFloat(s.x, s.y - 36, `✨ ${ev.name ?? 'Skill'}!`, '#c8b8ff', 18); addShake(0.2);
+          wfx(s.x, s.y, 'fx_twirl_02', { n: 4, speed: 120, s0: 26, s1: 64, life: 0.55, a: 0.9, add: true, tint: ev.name === 'Bullet Storm' ? '#ffd27a' : '#9fe8ff', vr: 6 });
           sfx.tone(520, 0.1, 'sawtooth', 0.1, 880); break;
         case 'levelup':
-          addBanner(`⬆️ Cấp ${ev.level ?? s.level} — ${titleOf(s)}`, `Máu tối đa ${shipMaxHp(s)} · sát thương ${cannonDmgOf(s).toFixed(1)}`, 2.4, '#a8f0c8');
+          addBanner(`⬆️ Level ${ev.level ?? s.level} — ${titleOf(s)}`, `Max HP ${shipMaxHp(s)} · damage ${cannonDmgOf(s).toFixed(1)}`, 2.4, '#a8f0c8');
           g.flash = 0.6; addShake(0.25);
           sfx.tone(523, 0.12, 'triangle', 0.13); sfx.tone(659, 0.12, 'triangle', 0.13, undefined, 0.09); sfx.tone(880, 0.24, 'triangle', 0.13, undefined, 0.18);
           parts.burst(s.x, s.y, 20, { colors: ['#a8f0c8', '#ffe08a', '#fff'], speed: 210, size: 4, life: 0.7 });
@@ -566,7 +566,7 @@ export function mount(host: HTMLElement, standalone = false) {
           wfx(s.x, s.y, 'fx_star_02', { n: 6, speed: 140, s0: 16, s1: 40, life: 0.65, a: 0.95, add: true, tint: '#ffe08a', vr: 2 });
           break;
         case 'quest':
-          addBanner(`📜 ${ev.text ?? 'Hoàn thành nhiệm vụ'}`, v > 0 ? `Thưởng +${v} vàng` : 'Tiến trình huyền thoại', 2.6, '#ffe08a');
+          addBanner(`📜 ${ev.text ?? 'Quest complete'}`, v > 0 ? `Reward +${v} gold` : 'Legend progress', 2.6, '#ffe08a');
           sfx.tone(660, 0.1, 'triangle', 0.12); sfx.tone(880, 0.18, 'triangle', 0.12, undefined, 0.09);
           wfx(s.x, s.y, 'fx_star_04', { n: 4, speed: 110, s0: 16, s1: 36, life: 0.6, a: 0.9, add: true, tint: '#ffe08a' });
           break;
@@ -578,21 +578,21 @@ export function mount(host: HTMLElement, standalone = false) {
           break;
         }
         case 'board':
-          addBanner(`🪜 Đổ bộ thành công!`, `Chiếm ${ev.name ?? 'tàu địch'} + thưởng`, 1.8, '#ffd166'); addShake(0.3);
+          addBanner(`🪜 Landed successfully!`, `Captured ${ev.name ?? 'enemy ship'} + bonus`, 1.8, '#ffd166'); addShake(0.3);
           wfx(s.x, s.y, 'fx_star_02', { n: 5, speed: 140, s0: 16, s1: 40, life: 0.55, a: 0.9, add: true, tint: '#ffd166' });
           break;
         case 'boardFail':
-          addFloat(s.x, s.y - 32, 'Tàu địch còn >30% máu mới đổ bộ được!', '#ff9aa8', 15); sfx.tone(170, 0.1, 'square', 0.08); break;
+          addFloat(s.x, s.y - 32, 'You can only land on an enemy ship above 30% HP!', '#ff9aa8', 15); sfx.tone(170, 0.1, 'square', 0.08); break;
         case 'noGold':
-          addFloat(s.x, s.y - 32, 'Thiếu vàng!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
+          addFloat(s.x, s.y - 32, 'Not enough gold!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
         case 'noStock':
-          addFloat(s.x, s.y - 32, 'Cảng hết hàng rồi!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
+          addFloat(s.x, s.y - 32, 'The port is out of stock!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
         case 'cargoFull':
-          addFloat(s.x, s.y - 32, 'Khoang hàng đã đầy!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
+          addFloat(s.x, s.y - 32, 'The cargo hold is full!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
         case 'noMaterial':
-          addFloat(s.x, s.y - 32, 'Thiếu gỗ hoặc vàng!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
+          addFloat(s.x, s.y - 32, 'Not enough wood or gold!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
         case 'crewFull':
-          addFloat(s.x, s.y - 32, 'Thủy thủ đoàn đã đủ 6 người!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
+          addFloat(s.x, s.y - 32, 'The crew already has 6 members!', '#ff9aa8', 16); sfx.tone(160, 0.1, 'square', 0.08); break;
         case 'buy':
           sfx.tone(600, 0.06, 'triangle', 0.09); addFloat(s.x, s.y - 30, `Mua ${ev.amount ?? 1} ${GOOD_BY_ID[(ev.good ?? 'vai') as GoodId].icon} −${v} 🪙`, '#ffd9a0', 15, false); break;
         case 'sell':
@@ -618,11 +618,11 @@ export function mount(host: HTMLElement, standalone = false) {
           wfx(s.x, s.y, 'fx_smoke_01', { n: 2, speed: 50, s0: 16, s1: 36, life: 0.45, a: 0.45, tint: '#cdd6e4' });
           if (ev.kind === 'rock') {
             sfx.tone(64, 0.26, 'sawtooth', 0.14, 34);
-            addFloat(s.x, s.y - 36, `💥 Đá ngầm −${v} HP`, '#ffb370', 17);
+            addFloat(s.x, s.y - 36, `💥 Reef −${v} HP`, '#ffb370', 17);
           } else if (ev.kind === 'heat') {
-            addFloat(s.x, s.y - 36, `🔥 Sức nóng −${v} HP`, '#ff9a6b', 15);
+            addFloat(s.x, s.y - 36, `🔥 Heat −${v} HP`, '#ff9a6b', 15);
           } else if (ev.kind === 'lightning') {
-            addFloat(s.x, s.y - 36, `⚡ Sét đánh −${v} HP`, '#fff2a8', 16);
+            addFloat(s.x, s.y - 36, `⚡ Lightning strike −${v} HP`, '#fff2a8', 16);
           } else {
             addFloat(s.x, s.y - 36, `−${v} HP`, '#ff8f9c', 16);
           }
@@ -636,12 +636,12 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.tone(330, 0.3, 'sine', 0.07, 220); break;
         case 'dawn': {
           const wages = v;
-          addBanner('🌅 Bình minh', `Trả lương thủy thủ −${wages} 🪙 · lương thực ${Math.max(0, s.food)}`, 2, '#ffe3a8');
+          addBanner('🌅 Dawn', `Crew wages paid −${wages} 🪙 · food ${Math.max(0, s.food)}`, 2, '#ffe3a8');
           sfx.tone(392, 0.14, 'sine', 0.1); sfx.tone(523, 0.24, 'sine', 0.1, undefined, 0.12);
           break;
         }
         case 'noWage':
-          addFloat(s.x, s.y - 32, 'Thiếu vàng trả lương — tinh thần giảm!', '#ff9aa8', 15); break;
+          addFloat(s.x, s.y - 32, 'Not enough gold for wages — morale drops!', '#ff9aa8', 15); break;
         case 'lightning':
           g.lightning = 0.55; addShake(0.28);
           sfx.noise(0.4, 0.16, 90, 0.5);
@@ -652,16 +652,16 @@ export function mount(host: HTMLElement, standalone = false) {
           }
           break;
         case 'hunter':
-          addBanner('🏹 Thợ săn tiền thưởng truy nã bạn!', `Truy nã ${s.bountyStars}★ — trả vàng ở cảng để xóa`, 2.2, '#ffb3b8');
+          addBanner('🏹 A bounty hunter is hunting you!', `Wanted ${s.bountyStars}★ — pay gold at a port to clear`, 2.2, '#ffb3b8');
           sfx.tone(150, 0.3, 'sawtooth', 0.12, 100); break;
         case 'wanted':
-          addFloat(s.x, s.y - 34, `⭐ Truy nã ${v} sao`, '#ffb347', 17); break;
+          addFloat(s.x, s.y - 34, `⭐ Wanted ${v} sao`, '#ffb347', 17); break;
         case 'merchantFlee':
-          addFloat(s.x, s.y - 30, '💰 Tàu buôn bỏ chạy!', '#ffe08a', 16);
+          addFloat(s.x, s.y - 30, '💰 The merchant ship fled!', '#ffe08a', 16);
           wfx(s.x, s.y, 'fx_smoke_03', { n: 3, speed: 80, s0: 18, s1: 44, life: 0.55, a: 0.45, tint: '#e8e2d2' });
           break;
         case 'boss': {
-          addBanner(`☠️ ${ev.name ?? 'Trùm'} xuất hiện!`, ev.name === 'Kraken' ? 'Đánh vào lõi — né mực độc và xúc tu' : 'Hạ gục Thuyền Trưởng Bóng Đêm để nhận thưởng lớn', 2.8, '#ff9aa8');
+          addBanner(`☠️ ${ev.name ?? 'Trùm'} appeared!`, ev.name === 'Kraken' ? 'Hit the core — dodge poison ink and tentacles' : 'Defeat the Night Shadow Captain for a big reward', 2.8, '#ff9aa8');
           addShake(0.55); g.flash = 0.35;
           sfx.tone(70, 0.6, 'sawtooth', 0.16, 42); sfx.noise(0.5, 0.14, 100, 0.6);
           const lair = ISLAND_BY_ID.longvuong;
@@ -671,7 +671,7 @@ export function mount(host: HTMLElement, standalone = false) {
           break;
         }
         case 'bossDown':
-          addBanner(`☠️ Hạ gục ${ev.name ?? 'trùm'}!`, `Thưởng +${v} 🪙`, 2.4, '#ffd166');
+          addBanner(`☠️ Defeated ${ev.name ?? 'trùm'}!`, `Reward +${v} 🪙`, 2.4, '#ffd166');
           g.flash = 0.6; addShake(0.6); sfx.tone(98, 0.4, 'sawtooth', 0.16, 50);
           for (let i = 0; i < 20; i++) addFloat(s.x + (Math.random() - 0.5) * 80, s.y - 20 + Math.random() * 30, '🪙', '#ffe08a', 14 + Math.random() * 5);
           {
@@ -682,7 +682,7 @@ export function mount(host: HTMLElement, standalone = false) {
           }
           break;
         case 'krakenRage': {
-          addBanner('🐙 Kraken cuồng nộ!', 'Pha 2: xúc tu nhanh hơn, mực độc dày đặc', 2.2, '#ff9aa8');
+          addBanner('🐙 Kraken enraged!', 'Phase 2: faster tentacles, dense poison ink', 2.2, '#ff9aa8');
           addShake(0.7); g.flash = 0.4; sfx.tone(58, 0.7, 'sawtooth', 0.18, 30);
           const lair = ISLAND_BY_ID.longvuong;
           wfx(lair.x, lair.y, 'fx_fire_01', { n: 3, speed: 60, s0: 70, s1: 150, life: 0.6, a: 0.85, add: true, tint: '#ff6a8a', vr: 2 });
@@ -760,7 +760,7 @@ export function mount(host: HTMLElement, standalone = false) {
           y: clamp((c.y - MAP.y) / MAP.s, 0, 1) * WORLD,
         };
         sfx.tone(640, 0.07, 'triangle', 0.1);
-        addFloat(c.x, c.y - 14, '📍 Điểm mốc', '#ffe08a', 14, false);
+        addFloat(c.x, c.y - 14, '📍 Waypoint', '#ffe08a', 14, false);
       }
     }
   }
@@ -832,8 +832,8 @@ export function mount(host: HTMLElement, standalone = false) {
             const res = claimWeekly(g.profile, i, today, Date.now());
             if (res) {
               saveProfile();
-              showToast(`Nhận thưởng tuần: ${res.def.name} — +${res.xp} XP, +${res.gold} 🪙`, res.def.icon);
-              celebrate('HOÀN TẤT THỬ THÁCH TUẦN!', `${res.def.icon} ${res.def.name} — +${res.xp} XP, +${res.gold} 🪙`, '🎯');
+              showToast(`Claim weekly reward: ${res.def.name} — +${res.xp} XP, +${res.gold} 🪙`, res.def.icon);
+              celebrate('WEEKLY CHALLENGE COMPLETE!', `${res.def.icon} ${res.def.name} — +${res.xp} XP, +${res.gold} 🪙`, '🎯');
               notifyMeta(res.unlocked, r0);
               sfx.unlock();
               sfx.tone(660, 0.08, 'triangle', 0.1); sfx.tone(880, 0.14, 'triangle', 0.1, undefined, 0.08);
@@ -1128,7 +1128,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
   // --- Hàng 1: chuỗi + Khiên Chuỗi + hạng ---
   ctx.textAlign = 'left';
   ctx.font = `800 12.5px ${FONT}`; ctx.fillStyle = '#ffd98a';
-  const stTxt = `🔥 ${p.streak} ngày`;
+  const stTxt = `🔥 ${p.streak} days`;
   ctx.fillText(stTxt, x0, r.y + 17);
   const sw = ctx.measureText(stTxt).width;
   for (let i = 0; i < rm.maxShields; i++) {
@@ -1185,10 +1185,10 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
   // --- Hàng 4: Tân thủ (nếu còn bước) hoặc tổng quan tuần / hôm nay ---
   const c = s.codex;
   const steps: [boolean, string][] = [
-    [!!c['ctrl-sail'], g.touch ? '◀ ▶ ⛵: ra khơi & lái tàu' : 'W/A/D: giương buồm & lái'],
-    [!!c['combat-broadside'], g.touch ? '💥: bắn pháo vào địch' : 'Space/chuột: bắn pháo'],
-    [!!c['ctrl-boost'], g.touch ? '💨: tăng tốc (2 giây)' : 'Shift: tăng tốc (2 giây)'],
-    [!!(c['port-dock'] || c['dig-treasure'] || c['fish-minigame']), g.touch ? '👆: cập bến · câu · đào' : 'E: cập bến · câu cá · đào kho'],
+    [!!c['ctrl-sail'], g.touch ? '◀ ▶ ⛵: set sail & steer' : 'W/A/D: raise sails & steer'],
+    [!!c['combat-broadside'], g.touch ? '💥: fire cannons at enemies' : 'Space/mouse: fire cannons'],
+    [!!c['ctrl-boost'], g.touch ? '💨: boost (2 seconds)' : 'Shift: boost (2 seconds)'],
+    [!!(c['port-dock'] || c['dig-treasure'] || c['fish-minigame']), g.touch ? '👆: dock · fish · dig' : 'E: dock · fish · dig treasure'],
   ];
   const tutDone = steps.filter((q) => q[0]).length;
   const showTut = g.tutT > 0 && tutDone < steps.length;
@@ -1199,7 +1199,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
     ctx.save();
     ctx.globalAlpha = 0.35 + 0.65 * a;
     ctx.font = `800 10.5px ${FONT}`; ctx.fillStyle = '#ffe3a0';
-    ctx.fillText(`🧭 Tân thủ · ${tutDone}/${steps.length}`, x0, by + 6);
+    ctx.fillText(`🧭 Rookie · ${tutDone}/${steps.length}`, x0, by + 6);
     ctx.textAlign = 'right'; ctx.font = `600 9.5px ${FONT}`; ctx.fillStyle = 'rgba(190,214,255,.7)';
     ctx.fillText(g.touch ? '🗺️ 📚 ⏸️' : 'B · C · P', x1, by + 6);
     ctx.textAlign = 'left';
@@ -1216,10 +1216,10 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
   } else {
     ctx.font = `800 10.5px ${FONT}`; ctx.fillStyle = '#ffe08a';
     const wDone = wk.items.filter((i) => i.done).length;
-    ctx.fillText('🎯 Thử thách tuần', x0, by + 6);
+    ctx.fillText('🎯 Weekly challenges', x0, by + 6);
     ctx.textAlign = 'right'; ctx.font = `700 10px ${FONT}`;
     ctx.fillStyle = wk.claimable > 0 ? '#9df5c0' : 'rgba(190,214,250,.84)';
-    ctx.fillText(wk.claimable > 0 ? `${wDone}/3 · 🎁 chờ nhận!` : `${wDone}/3 · còn ${wk.daysLeft} ngày`, x1, by + 6);
+    ctx.fillText(wk.claimable > 0 ? `${wDone}/3 · 🎁 claim ready!` : `${wDone}/3 · left: ${wk.daysLeft} days`, x1, by + 6);
     ctx.textAlign = 'left';
     const nw = wk.items.filter((i) => !i.done).sort((a, b) => (b.cur / b.def.need) - (a.cur / a.def.need))[0];
     const wItem = nw ?? wk.items.find((i) => i.done && !i.claimed) ?? wk.items[0];
@@ -1237,7 +1237,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
     const liveDaily = !!(s.daily && s.dailyKey === today && !dDone);
     const dv = liveDaily ? dailyProgress(s, today, p.streak) : null;
     ctx.font = `700 10px ${FONT}`; ctx.fillStyle = dDone ? '#9df5c0' : '#dbe6ff';
-    ctx.fillText(dDone ? '🌅 Hôm nay hoàn tất ✓ — hẹn ngày mai!' : liveDaily ? `🌅 Hành trình ${dv!.doneCount}/3 mục tiêu` : `🌅 Hàng Ngày: thưởng +${dailyRewardXp(p.streak)} XP, +${dailyRewardGold(p.streak)} 🪙`, x0, by + 45, iw);
+    ctx.fillText(dDone ? '🌅 Today complete ✓ — see you tomorrow!' : liveDaily ? `🌅 Voyage ${dv!.doneCount}/3 goals` : `🌅 Daily: reward +${dailyRewardXp(p.streak)} XP, +${dailyRewardGold(p.streak)} 🪙`, x0, by + 45, iw);
     if (liveDaily) {
       rr(ctx, x0, by + 51, iw, 4, 2); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
       if (dv!.doneCount > 0) { rr(ctx, x0 + 1, by + 52, Math.max(3, (iw - 2) * clamp(dv!.doneCount / 3, 0, 1)), 2, 1); ctx.fillStyle = '#ffd166'; ctx.fill(); }
@@ -1268,7 +1268,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   let titleFs = 14.5;
-  const titleTxt = `Thuyền trưởng · ${titleOf(s)}`;
+  const titleTxt = `Captain · ${titleOf(s)}`;
   ctx.font = `800 ${titleFs}px ${FONT}`;
   while (ctx.measureText(titleTxt).width > 182 && titleFs > 10) { titleFs -= 0.5; ctx.font = `800 ${titleFs}px ${FONT}`; }
   ctx.fillStyle = '#ffe8a3';
@@ -1307,7 +1307,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
     glass(ctx, 14, 85, 114, 27, 12, { fill: 'rgba(10,16,36,.55)', bottom: 'rgba(6,10,26,.62)', shadow: 6 });
     ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.font = `700 11.5px ${FONT}`; ctx.fillStyle = 'rgba(214,224,250,.84)';
-    ctx.fillText('🔒 Cổ vật 0/6', 26, 99);
+    ctx.fillText('🔒 Relics 0/6', 26, 99);
     ctx.restore();
   } else {
     for (let i = 0; i < RELICS.length; i++) {
@@ -1356,7 +1356,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
     ctx.font = `700 14px ${FONT}`;
     ctx.fillStyle = '#ffb347';
     ctx.shadowColor = '#ff6b3d'; ctx.shadowBlur = 10;
-    ctx.fillText(`${'⭐'.repeat(s.bountyStars)} Truy nã ${s.bountyStars} sao`, 695, 66);
+    ctx.fillText(`${'⭐'.repeat(s.bountyStars)} Wanted ${s.bountyStars} sao`, 695, 66);
     ctx.restore();
   }
   // Thanh máu trùm
@@ -1389,7 +1389,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
       }
       ctx.strokeStyle = 'rgba(255,200,140,.6)'; ctx.lineWidth = 1.5; rr(ctx, bx, by, bw, bh, 10); ctx.stroke();
       ctx.font = `900 12.5px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
-      ctx.fillText(`☠️ THUYỀN TRƯỞNG BÓNG ĐÊM  ${Math.ceil(cap.hp)}/${cap.maxHp}`, bx + bw / 2, by + bh / 2 + 1);
+      ctx.fillText(`☠️ NIGHT SHADOW CAPTAIN  ${Math.ceil(cap.hp)}/${cap.maxHp}`, bx + bw / 2, by + bh / 2 + 1);
       ctx.restore();
     }
   }
@@ -1547,7 +1547,7 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
   rr(ctx, r.x + 18, r.y + r.h - 26, r.w - 36, 18, 9); ctx.fill();
   ctx.strokeStyle = 'rgba(140,190,255,.24)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = '#d6ecff';
-  ctx.fillText(`${g.touch ? 'Hải đồ' : 'Hải đồ · B'}  (${fmt(s.x)}, ${fmt(s.y)})`, r.x + r.w / 2, r.y + r.h - 17);
+  ctx.fillText(`${g.touch ? 'Map' : 'Map · B'}  (${fmt(s.x)}, ${fmt(s.y)})`, r.x + r.w / 2, r.y + r.h - 17);
   ctx.restore();
 }
 
@@ -1587,12 +1587,12 @@ function drawPrompt(ctx: Ctx, g: UIState, s: HS) {
   if (s.fishing || s.phase !== 'playing') return;
   let text = '';
   let hot = false;
-  const kb = g.touch ? 'Dùng' : 'E';
+  const kb = g.touch ? 'Use' : 'E';
   for (const e of s.enemies) {
     if (!ENEMY_DEFS[e.kind].hostile) continue;
     if (dist(s.x, s.y, e.x, e.y) < 100) {
-      if (e.hp <= e.maxHp * 0.3) { text = `🪜 ${kb}: Đổ bộ ${ENEMY_DEFS[e.kind].name}!`; hot = true; }
-      else text = '⚔️ Đánh tới <30% máu để đổ bộ tàu địch';
+      if (e.hp <= e.maxHp * 0.3) { text = `🪜 ${kb}: Land ${ENEMY_DEFS[e.kind].name}!`; hot = true; }
+      else text = '⚔️ Reduce to <30% HP to board an enemy ship';
       break;
     }
   }
@@ -1601,26 +1601,26 @@ function drawPrompt(ctx: Ctx, g: UIState, s: HS) {
       if (!isl.relic || hasRelic(s, isl.relic)) continue;
       if (dist(s.x, s.y, isl.x, isl.y) > isl.r + 105) continue;
       const rl = RELIC_BY_ID[isl.relic];
-      if (isl.relic === 'pearl' && !isNight(s.hour)) { text = '🌙 Cổ vật chỉ hiện ban đêm (19:00–05:00)'; }
-      else { text = `${kb}: Thu thập ${rl.icon} ${rl.name}`; hot = true; }
+      if (isl.relic === 'pearl' && !isNight(s.hour)) { text = '🌙 Relics appear only at night (19:00–05:00)'; }
+      else { text = `${kb}: Collect ${rl.icon} ${rl.name}`; hot = true; }
       break;
     }
   }
   if (!text) {
     for (const c of s.chests) {
       if (c.opened || dist(s.x, s.y, c.x, c.y) > 72) continue;
-      text = `⛏️ ${kb}: Đào kho báu`; hot = true; break;
+      text = `⛏️ ${kb}: Dig treasure`; hot = true; break;
     }
   }
   if (!text) {
     for (const isl of ISLANDS) {
       if (!isl.port || dist(s.x, s.y, isl.x, isl.y) > isl.r + 115) continue;
-      text = `⚓ ${kb}: Cập bến ${isl.name}`; hot = true; break;
+      text = `⚓ ${kb}: Dock ${isl.name}`; hot = true; break;
     }
   }
   if (!text) {
     const sp = fishSpotNear(s, 95);
-    if (sp) { text = `🎣 ${kb}: Câu cá tại ${sp.name}`; hot = true; }
+    if (sp) { text = `🎣 ${kb}: Fish at ${sp.name}`; hot = true; }
   }
   if (!text) return;
   const y = g.touch ? 484 : 598;
@@ -1651,21 +1651,21 @@ function drawFishUI(ctx: Ctx, g: UIState, s: HS, t: number) {
   if (f.phase === 'wait') {
     ctx.fillStyle = '#d5ecff';
     const dots = '.'.repeat(1 + (Math.floor(t * 3) % 3));
-    ctx.fillText(`🎣 ${fd.icon} Chờ cá cắn${dots}`, W / 2, y + 34);
+    ctx.fillText(`🎣 ${fd.icon} Waiting for a bite${dots}`, W / 2, y + 34);
     ctx.font = `600 12.5px ${FONT}`; ctx.fillStyle = 'rgba(200,220,255,.8)';
-    ctx.fillText('Thả cần tại điểm câu — kiên nhẫn nhé thuyền trưởng', W / 2, y + 62);
+    ctx.fillText('Cast your line at a fishing spot — be patient, captain', W / 2, y + 62);
   } else if (f.phase === 'hook') {
     const p = 0.6 + 0.4 * Math.sin(t * 14);
     ctx.fillStyle = `rgb(255,${Math.round(150 + 80 * p)},${Math.round(70 + 40 * p)})`;
     ctx.font = `900 19px ${FONT}`;
-    ctx.fillText(`❗ CÁ CẮN!  ${fd.icon}`, W / 2, y + 30);
+    ctx.fillText(`❗ FISH ON!  ${fd.icon}`, W / 2, y + 30);
     ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#ffe8a8';
-    ctx.fillText(g.touch ? 'Chạm nút Dùng (👆) để giật cần ngay!' : 'Nhấn E để giật cần ngay!', W / 2, y + 60);
+    ctx.fillText(g.touch ? 'Tap the Use button (👆) to reel in now!' : 'Press E to reel in now!', W / 2, y + 60);
     rr(ctx, x + 30, y + 78, w - 60, 6, 3); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill();
     rr(ctx, x + 30, y + 78, (w - 60) * clamp(1 - f.t / 1.5, 0, 1), 6, 3); ctx.fillStyle = '#ff9f5a'; ctx.fill();
   } else {
     ctx.fillStyle = '#e8f6ff';
-    ctx.fillText(`${fd.icon} Giật cần! Canh kim trong vùng xanh rồi ${g.touch ? 'chạm nút Dùng (👆)' : 'nhấn E'}`, W / 2, y + 22);
+    ctx.fillText(`${fd.icon} Reel in! Keep the needle in the green zone then ${g.touch ? 'tap Use (👆)' : 'press E'}`, W / 2, y + 22);
     const bx = x + 34, bw = w - 68, by = y + 44, bh = 18;
     rr(ctx, bx, by, bw, bh, 9); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
     const zx = bx + clamp(f.zm - 0.2, 0, 1) * bw, zw = Math.min(0.4, 1) * bw;
@@ -1677,7 +1677,7 @@ function drawFishUI(ctx: Ctx, g: UIState, s: HS, t: number) {
     rr(ctx, mxp - 3.5, by - 5, 7, bh + 10, 3.5); ctx.fill();
     ctx.shadowBlur = 0;
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(220,235,255,.85)';
-    ctx.fillText(g.touch ? 'Chạm nút Dùng (👆) khi kim nằm trên vạch xanh' : 'Nhấn E khi kim nằm trên vạch xanh', W / 2, y + 79);
+    ctx.fillText(g.touch ? 'Tap the Use button (👆) when the needle is on the green line' : 'Press E when the needle is on the green line', W / 2, y + 79);
   }
   ctx.restore();
 }
@@ -1718,21 +1718,21 @@ function drawTouchUI(ctx: Ctx, g: UIState, s: HS, t: number, st: Stage) {
   };
   const hid = (r: Rect) => inRect(r, p.x, p.y);
   const dn = (r: Rect) => p.down && hid(r);
-  btn(T.left, '◀', 'Lái trái', { active: dn(T.left) });
-  btn(T.right, '▶', 'Lái phải', { active: dn(T.right) });
-  btn(T.q, '🌠', 'Bão', { active: dn(T.q), cd: s.qCd, lock: !hasRelic(s, 'stormdrum') });
-  btn(T.t, '🌪️', 'Xoáy', { active: dn(T.t), cd: s.tCd, lock: !hasRelic(s, 'trident') });
-  btn(T.r, '🩹', 'Vá', { active: dn(T.r), cd: s.rCd });
+  btn(T.left, '◀', 'Steer left', { active: dn(T.left) });
+  btn(T.right, '▶', 'Steer right', { active: dn(T.right) });
+  btn(T.q, '🌠', 'Storm', { active: dn(T.q), cd: s.qCd, lock: !hasRelic(s, 'stormdrum') });
+  btn(T.t, '🌪️', 'Whirlpool', { active: dn(T.t), cd: s.tCd, lock: !hasRelic(s, 'trident') });
+  btn(T.r, '🩹', 'Patch', { active: dn(T.r), cd: s.rCd });
   btn(T.anchor, '⚓', 'Neo', { active: dn(T.anchor) });
-  btn(T.boost, '💨', 'Tăng', { active: dn(T.boost) });
-  btn(T.fire, '💥', 'Bắn', { active: dn(T.fire) });
-  btn(T.sail, '⛵', 'Buồm', { active: dn(T.sail) });
-  btn(T.interact, '👆', 'Dùng', { active: hid(T.interact) && p.down });
+  btn(T.boost, '💨', 'Boost', { active: dn(T.boost) });
+  btn(T.fire, '💥', 'Fire', { active: dn(T.fire) });
+  btn(T.sail, '⛵', 'Sail', { active: dn(T.sail) });
+  btn(T.interact, '👆', 'Use', { active: hid(T.interact) && p.down });
   if (g.touchHint > 0) {
     ctx.save();
     ctx.globalAlpha = clamp(g.touchHint, 0, 1);
     ctx.font = `700 15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const hint = 'Giữ ◀ ▶ để lái · Giữ ⛵ để ra khơi · 💥 bắn · Dùng tương tác';
+    const hint = 'Hold ◀ ▶ to steer · Hold ⛵ to sail · 💥 fire · Use to interact';
     const tw = ctx.measureText(hint).width;
     rr(ctx, W / 2 - tw / 2 - 18, 74, tw + 36, 32, 16);
     ctx.fillStyle = 'rgba(6,14,36,.86)'; ctx.fill();
@@ -1841,7 +1841,7 @@ function portPanelBg(ctx: Ctx, isl: Island, g: UIState, s: HS, px: number, py: n
     border: 'rgba(156,194,255,.42)', shadow: 28, sheen: 0.1,
   });
   const tabIcons = ['🛒', '🛠️', '🍺', '📋'];
-  const tabLabels = ['Chợ', 'Xưởng', 'Quán', 'Thưởng'];
+  const tabLabels = ['Market', 'Workshop', 'Shop', 'Rewards'];
   for (let i = 0; i < tabs.length; i++) {
     const r = R.portTab(i), on = g.tab === tabs[i];
     pbtn(ctx, r, `${tabIcons[i]} ${tabLabels[i]}`, {
@@ -1889,14 +1889,14 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
   if (g.tab === 'market') {
     const rows = marketRows(s, isl.id);
     ctx.textAlign = 'left'; ctx.font = `700 11.5px ${FONT}`; ctx.fillStyle = 'rgba(180,208,255,.75)';
-    ctx.fillText('MẶT HÀNG', 156, 158 - 7);
-    ctx.fillText('PHÂN LOẠI', 398, 151);
+    ctx.fillText('GOODS', 156, 158 - 7);
+    ctx.fillText('CATEGORY', 398, 151);
     ctx.fillText('TRONG KHO', 500, 151);
-    ctx.fillText('ĐANG CHỞ', 612, 151);
+    ctx.fillText('CARGO', 612, 151);
     ctx.textAlign = 'center';
     ctx.fillText('MUA', 784, 151);
-    ctx.fillText('BÁN', 876, 151);
-    ctx.fillText('BÁN NHANH', 974, 151);
+    ctx.fillText('SELL', 876, 151);
+    ctx.fillText('QUICK SELL', 974, 151);
     const cap = cargoCapOf(s), used = cargoUsed(s);
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i], y = 168 + i * 48;
@@ -1908,8 +1908,8 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       ctx.fillText(row.icon, 154, y + 17);
       ctx.font = `700 13.5px ${FONT}`; ctx.fillStyle = '#f2f6ff';
       ctx.fillText(row.name, 184, y + 17);
-      if (row.tag === 'cheap') tagBadge(ctx, 398, y + 7, 'RẺ', '#9df5b8', 'rgba(28,110,66,.6)');
-      else if (row.tag === 'demand') tagBadge(ctx, 398, y + 7, 'CẦN', '#ffd9a0', 'rgba(140,82,26,.6)');
+      if (row.tag === 'cheap') tagBadge(ctx, 398, y + 7, 'CHEAP', '#9df5b8', 'rgba(28,110,66,.6)');
+      else if (row.tag === 'demand') tagBadge(ctx, 398, y + 7, 'WANTED', '#ffd9a0', 'rgba(140,82,26,.6)');
       else { ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(170,190,230,.4)'; ctx.fillText('—', 398, y + 17); }
       ctx.font = `600 12.5px ${FONT}`; ctx.fillStyle = row.stock > 0 ? '#cfe2ff' : '#ff9aa8';
       ctx.fillText(`${row.stock}`, 500, y + 17);
@@ -1918,15 +1918,15 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       const br = R.rowBuy(i), sr = R.rowSell(i), ar = R.rowSellAll(i);
       pbtn(ctx, br, `${row.buy}`, { enabled: canBuy, hover: canBuy && inRect(br, px, py), color: 'rgba(38,120,86,.95)', size: 12.5 });
       pbtn(ctx, sr, `${row.sell}`, { enabled: canSell, hover: canSell && inRect(sr, px, py), color: 'rgba(150,96,30,.95)', size: 12.5 });
-      pbtn(ctx, ar, 'Bán hết', { enabled: canSell, hover: canSell && inRect(ar, px, py), color: 'rgba(120,64,164,.95)', size: 11.5 });
+      pbtn(ctx, ar, 'Sell all', { enabled: canSell, hover: canSell && inRect(ar, px, py), color: 'rgba(120,64,164,.95)', size: 11.5 });
     }
     ctx.textAlign = 'left'; ctx.font = `600 12px ${FONT}`;
-    ctx.fillStyle = '#ffd166'; ctx.fillText('💡 Bí kíp:', 150, 602);
+    ctx.fillStyle = '#ffd166'; ctx.fillText('💡 Tip:', 150, 602);
     ctx.fillStyle = 'rgba(205,222,255,.82)';
-    ctx.fillText('Mua hàng đang "RẺ" ở đảo này rồi chở tới nơi "CẦN" để bán chênh lệch. Kho hàng mỗi cảng tái tạo theo ngày và thời tiết.', 216, 602);
+    ctx.fillText('Buy goods that are “CHEAP“ on this island, then carry them where they are “WANTED“ to sell for profit. Port stock restocks by day and weather.', 216, 602);
   } else if (g.tab === 'shipyard') {
     ctx.textAlign = 'left'; ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#d7e6ff';
-    ctx.fillText(`🛡️ ${Math.ceil(s.hp)}/${shipMaxHp(s)} máu   ·   💥 ${cannonDmgOf(s).toFixed(1)} sát thương   ·   ⏱️ ${reloadTimeOf(s).toFixed(2)}s nạp   ·   📦 ${cargoCapOf(s)} sức chứa   ·   👤 ${s.crew}/6 thủy thủ`, 150, 168);
+    ctx.fillText(`🛡️ ${Math.ceil(s.hp)}/${shipMaxHp(s)} HP   ·   💥 ${cannonDmgOf(s).toFixed(1)} damage   ·   ⏱️ ${reloadTimeOf(s).toFixed(2)}s reload   ·   📦 ${cargoCapOf(s)} capacity   ·   👤 ${s.crew}/6 crew`, 150, 168);
     const keys: UpgradeKey[] = ['hull', 'sail', 'cannon', 'cargo'];
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i], def = UPGRADES[k], lv = s.upgrades[k], bx = 150 + i * 208, cx = bx - 8, cy = 196;
@@ -1936,7 +1936,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       ctx.fillText(def.icon, cx + 10, cy + 28);
       ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#ffe8a3'; ctx.fillText(def.name, cx + 36, cy + 28, 94);
       ctx.font = `700 10.5px ${FONT}`; ctx.fillStyle = '#9fe8ff'; ctx.textAlign = 'right';
-      ctx.fillText(lv >= 5 ? 'TỐI ĐA' : `Cấp ${lv}/5`, cx + 186, cy + 28);
+      ctx.fillText(lv >= 5 ? 'MAX' : `Lv ${lv}/5`, cx + 186, cy + 28);
       // pips
       for (let p = 0; p < 5; p++) {
         rr(ctx, cx + 12 + p * 22, cy + 40, 17, 4, 2);
@@ -1945,7 +1945,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       ctx.textAlign = 'left'; ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(210,225,255,.82)';
       const lines = wrapLines(ctx, def.desc, 172).slice(0, 2);
       lines.forEach((ln, li) => ctx.fillText(ln, cx + 12, cy + 58 + li * 14));
-      const label = lv >= 5 ? 'Đã tối đa' : cost ? `${cost.gold} 🪙 · ${cost.wood} 🪵` : '—';
+      const label = lv >= 5 ? 'Already max' : cost ? `${cost.gold} 🪙 · ${cost.wood} 🪵` : '—';
       pbtn(ctx, R.upgBtn(i), label, { enabled: can, hover: can && inRect(R.upgBtn(i), px, py), color: 'rgba(44,108,196,.95)', size: 12.5 });
     }
     // Khung xem trước tàu + cấp nâng cấp (lấp khoảng trống giữa thẻ nâng cấp và hàng nút)
@@ -1962,10 +1962,10 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
     drawMiniShip(ctx, 236, 406, t);
     ctx.restore();
     ctx.textAlign = 'left'; ctx.font = `800 13.5px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-    ctx.fillText('⛵ Tàu của bạn', 324, 375);
+    ctx.fillText('⛵ Your ship', 324, 375);
     ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = 'rgba(180,214,255,.75)';
-    ctx.fillText('Nâng cấp để tàu mạnh hơn mỗi hải trình', 440, 376);
-    const sum: [string, UpgradeKey][] = [['🛡️ Thân tàu', 'hull'], ['⛵ Cánh buồm', 'sail'], ['💥 Pháo thuyền', 'cannon'], ['📦 Khoang hàng', 'cargo']];
+    ctx.fillText('Upgrade to make your ship stronger every voyage', 440, 376);
+    const sum: [string, UpgradeKey][] = [['🛡️ Hull', 'hull'], ['⛵ Sails', 'sail'], ['💥 Cannons', 'cannon'], ['📦 Cargo Hold', 'cargo']];
     for (let i = 0; i < sum.length; i++) {
       const [nm, k] = sum[i], colI = i % 2, rowI = (i / 2) | 0, x0 = 324 + colI * 226, y0 = 402 + rowI * 26, lv = s.upgrades[k];
       ctx.textAlign = 'left'; ctx.font = `700 11.5px ${FONT}`; ctx.fillStyle = '#e4eeff';
@@ -1979,32 +1979,32 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
     }
     // Hàng nút tiện ích
     const re = inRect(R.repair, px, py), he = inRect(R.hire, px, py), fe = inRect(R.fine, px, py);
-    pbtn(ctx, R.repair, '🔧 Sửa chữa tàu', { enabled: s.hp < shipMaxHp(s), hover: re && s.hp < shipMaxHp(s), color: 'rgba(38,124,96,.95)' });
-    pbtn(ctx, R.hire, '🧑‍✈️ Thuê thủy thủ', { enabled: s.crew < 6, hover: he && s.crew < 6, color: 'rgba(46,92,174,.95)' });
-    pbtn(ctx, R.fine, `⚖️ Nộp phạt (${s.bountyStars}⭐)`, { enabled: s.bountyStars > 0, hover: fe && s.bountyStars > 0, color: 'rgba(150,72,48,.95)' });
+    pbtn(ctx, R.repair, '🔧 Repair ship', { enabled: s.hp < shipMaxHp(s), hover: re && s.hp < shipMaxHp(s), color: 'rgba(38,124,96,.95)' });
+    pbtn(ctx, R.hire, '🧑‍✈️ Hire crew', { enabled: s.crew < 6, hover: he && s.crew < 6, color: 'rgba(46,92,174,.95)' });
+    pbtn(ctx, R.fine, `⚖️ Pay fine (${s.bountyStars}⭐)`, { enabled: s.bountyStars > 0, hover: fe && s.bountyStars > 0, color: 'rgba(150,72,48,.95)' });
     const ff = inRect(R.buyFood, px, py), fw = inRect(R.buyWood, px, py);
-    pbtn(ctx, R.buyFood, '🍞 Mua lương thực', { hover: ff, color: 'rgba(144,104,40,.95)', size: 12.5 });
-    pbtn(ctx, R.buyWood, '🪵 Mua gỗ sửa tàu', { hover: fw, color: 'rgba(104,82,54,.95)', size: 12.5 });
+    pbtn(ctx, R.buyFood, '🍞 Buy food', { hover: ff, color: 'rgba(144,104,40,.95)', size: 12.5 });
+    pbtn(ctx, R.buyWood, '🪵 Buy repair wood', { hover: fw, color: 'rgba(104,82,54,.95)', size: 12.5 });
     // Bảng thông tin bên phải
     glass(ctx, 804, 366, 340, 226, 16, { top: 'rgba(40,54,112,.7)', fill: 'rgba(12,18,44,.72)', bottom: 'rgba(7,11,28,.82)', shadow: 8 });
     ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-    ctx.fillText('📋 Tình trạng tàu', 822, 392);
+    ctx.fillText('📋 Ship status', 822, 392);
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = '#cfe2ff';
     const info = [
-      `🪙 Vàng: ${fmt(s.gold)}   🪵 Gỗ: ${s.wood}`,
-      `🍞 Lương thực: ${s.food}   💪 Tinh thần: ${s.morale}`,
-      `👥 Thủy thủ: ${s.crew}/6 — mỗi người +2.5% tốc nạp pháo`,
-      `⭐ Truy nã: ${s.bountyStars} sao${s.bountyStars > 0 ? ' — nộp phạt để xóa' : ''}`,
-      '🛠️ Nâng cấp tối đa 5 cấp cho mỗi hạng mục.',
-      '🔧 Sửa tàu, thuê người và mua tiếp tế ngay tại xưởng.',
+      `🪙 Gold: ${fmt(s.gold)}   🪵 Wood: ${s.wood}`,
+      `🍞 Food: ${s.food}   💪 Morale: ${s.morale}`,
+      `👥 Crew: ${s.crew}/6 — each adds +2.5% cannon reload speed`,
+      `⭐ Wanted: ${s.bountyStars} stars${s.bountyStars > 0 ? ' — pay a fine to clear' : ''}`,
+      '🛠️ Each category upgrades up to 5 levels.',
+      '🔧 Repair the ship, hire crew and buy supplies right at the workshop.',
     ];
     info.forEach((ln, i) => { ctx.fillStyle = i === 3 && s.bountyStars > 0 ? '#ffb3a8' : i === 5 ? 'rgba(170,220,255,.82)' : '#cfe2ff'; ctx.fillText(ln.slice(0, 52), 822, 422 + i * 26); });
   } else if (g.tab === 'tavern') {
     glass(ctx, 140, 164, 1004, 212, 16, { top: 'rgba(62,48,96,.72)', fill: 'rgba(20,16,44,.78)', bottom: 'rgba(9,7,24,.86)', shadow: 10 });
     ctx.textAlign = 'left'; ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#ffe08a';
-    ctx.fillText('🍺 Quán Rượu Bến Cảng', 164, 194);
+    ctx.fillText('🍺 Harbor Tavern', 164, 194);
     ctx.font = `600 12.5px ${FONT}`; ctx.fillStyle = 'rgba(200,214,255,.78)';
-    ctx.fillText('Khói thuốc, tiếng cười và những câu chuyện không ai kiểm chứng. Nghe ngóng tin đồn để tìm kho báu, cổ vật, thời tiết xấu hoặc tàu buôn.', 164, 218);
+    ctx.fillText('Pipe smoke, laughter and unverified stories. Listen for rumors to find treasure, relics, bad weather or merchant ships.', 164, 218);
     if (g.rumor) {
       ctx.font = `italic 700 17px ${FONT}`; ctx.fillStyle = '#fff2c8';
       const lines = wrapLines(ctx, `“${g.rumor}”`, 920).slice(0, 4);
@@ -2013,24 +2013,24 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       ctx.fillText('❝', 148, 248);
     } else {
       ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(180,198,240,.55)';
-      ctx.fillText('Chưa có tin đồn nào. Nhấn "Nghe tin đồn" để hỏi thăm các lão thủy thủ.', 176, 274);
+      ctx.fillText('No rumors yet. Press “Hear rumors“ to ask the old sailors.', 176, 274);
       ctx.font = '40px serif'; ctx.fillText('🍻', 900, 300);
     }
-    pbtn(ctx, R.rumorBtn, '🎲 Nghe tin đồn', { hover: inRect(R.rumorBtn, px, py), color: 'rgba(132,78,188,.95)' });
-    pbtn(ctx, R.tavernHire, '🧑‍✈️ Chiêu mộ thủy thủ', { enabled: s.crew < 6, hover: inRect(R.tavernHire, px, py) && s.crew < 6, color: 'rgba(46,92,174,.95)' });
+    pbtn(ctx, R.rumorBtn, '🎲 Hear rumors', { hover: inRect(R.rumorBtn, px, py), color: 'rgba(132,78,188,.95)' });
+    pbtn(ctx, R.tavernHire, '🧑‍✈️ Recruit crew', { enabled: s.crew < 6, hover: inRect(R.tavernHire, px, py) && s.crew < 6, color: 'rgba(46,92,174,.95)' });
     ctx.font = `600 13px ${FONT}`; ctx.fillStyle = '#cfe2ff';
-    ctx.fillText(`👥 Thủy thủ đoàn: ${s.crew}/6   ·   💪 Tinh thần: ${s.morale}   ·   🪙 ${fmt(s.gold)} vàng`, 668, 434);
+    ctx.fillText(`👥 Crew: ${s.crew}/6   ·   💪 Morale: ${s.morale}   ·   🪙 ${fmt(s.gold)} gold`, 668, 434);
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(190,208,248,.72)';
-    wrapLines(ctx, 'Mỗi thủy thủ tăng tốc nạp pháo và giúp vận hành tàu. Lương trả lúc bình minh. Nghe tin đồn có thể mở khóa mục Bách Khoa mới.', 468)
+    wrapLines(ctx, 'Each crew member speeds up cannon reload and helps run the ship. Wages are paid at dawn. Hearing rumors can unlock new Encyclopedia entries.', 468)
       .slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 668, 458 + i * 20));
     // 3 thẻ thông tin lấp khoảng trống phía dưới quán
     const mrows = marketRows(s, isl.id);
-    const cheapN = mrows.filter((r) => r.tag === 'cheap').map((r) => r.name).join(', ') || 'Chưa có';
-    const needN = mrows.filter((r) => r.tag === 'demand').map((r) => r.name).join(', ') || 'Chưa có';
+    const cheapN = mrows.filter((r) => r.tag === 'cheap').map((r) => r.name).join(', ') || 'None yet';
+    const needN = mrows.filter((r) => r.tag === 'demand').map((r) => r.name).join(', ') || 'None yet';
     const tcards: { x: number; title: string; lines: string[]; col: string }[] = [
-      { x: 140, title: '🌦️ Thời tiết hôm nay', lines: [`${WEATHER_LABEL[s.weather]} · Sức gió ${Math.round(s.windPower * 100)}%`, 'Thời tiết đổi theo ngày, ảnh hưởng tầm nhìn và tốc độ tàu.'], col: '#9fe8ff' },
-      { x: 481, title: '🛒 Chợ hôm nay', lines: [`RẺ: ${cheapN}`, `CẦN: ${needN}`, 'Mua nơi rẻ, chở tới nơi cần để lời nhất.'], col: '#ffd9a0' },
-      { x: 822, title: '🧑‍✈️ Thủy thủ đoàn', lines: [`${s.crew}/6 thủy thủ · Tinh thần ${s.morale}`, 'Mỗi thủy thủ +2.5% tốc nạp pháo. Lương trả lúc bình minh.', 'Nghe tin đồn để mở khóa thêm mục Bách Khoa.'], col: '#a8f0c8' },
+      { x: 140, title: '🌦️ Today’s weather', lines: [`${WEATHER_LABEL[s.weather]} · Wind ${Math.round(s.windPower * 100)}%`, 'Weather changes daily and affects visibility and ship speed.'], col: '#9fe8ff' },
+      { x: 481, title: '🛒 Today’s market', lines: [`CHEAP: ${cheapN}`, `WANTED: ${needN}`, 'Buy where it’s cheap, carry it where it’s wanted for the best profit.'], col: '#ffd9a0' },
+      { x: 822, title: '🧑‍✈️ Crew', lines: [`${s.crew}/6 crew · Morale ${s.morale}`, 'Each crew member gives +2.5% cannon reload speed. Wages are paid at dawn.', 'Hear rumors to unlock more Encyclopedia entries.'], col: '#a8f0c8' },
     ];
     for (const c of tcards) {
       glass(ctx, c.x, 484, 322, 140, 14, { top: 'rgba(40,54,112,.66)', fill: 'rgba(12,18,44,.68)', bottom: 'rgba(7,11,28,.8)', shadow: 8 });
@@ -2042,7 +2042,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       for (const raw of c.lines) {
         for (const ln of wrapLines(ctx, raw, 286).slice(0, 2)) {
           if (yy > 610) break;
-          ctx.fillStyle = ln.startsWith('RẺ') ? '#9df5b8' : ln.startsWith('CẦN') ? '#ffd9a0' : c.col;
+          ctx.fillStyle = ln.startsWith('CHEAP') ? '#9df5b8' : ln.startsWith('WANTED') ? '#ffd9a0' : c.col;
           ctx.fillText(ln, c.x + 18, yy);
           yy += 18;
         }
@@ -2051,7 +2051,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
   } else {
     // Bounty board
     ctx.textAlign = 'left'; ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#d7e6ff';
-    ctx.fillText('📋 Hoàn thành treo thưởng để nhận vàng và kinh nghiệm. Nhấn "Nhận thưởng" khi đã đủ tiến độ.', 150, 158);
+    ctx.fillText('📋 Complete bounties to earn gold and experience. Press “Claim“ when progress is full.', 150, 158);
     for (let i = 0; i < s.bounties.length; i++) {
       const b = s.bounties[i], y = 172 + i * 92, done = b.prog >= b.need;
       glass(ctx, 136, y, 984, 80, 14, { top: done ? 'rgba(50,104,86,.8)' : 'rgba(42,56,116,.74)', fill: done ? 'rgba(16,42,36,.78)' : 'rgba(12,18,44,.78)', bottom: 'rgba(7,10,26,.86)', shadow: 8 });
@@ -2060,35 +2060,35 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       ctx.font = `800 15px ${FONT}`; ctx.fillStyle = done ? '#c8ffdc' : '#fff';
       ctx.fillText(b.label, 194, y + 26);
       ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(196,214,255,.8)';
-      ctx.fillText(`Tiến độ ${Math.min(b.prog, b.need)}/${b.need}   ·   Thưởng +${b.gold} 🪙  +${b.xp} ✨`, 194, y + 50);
+      ctx.fillText(`Progress ${Math.min(b.prog, b.need)}/${b.need}   ·   Reward +${b.gold} 🪙  +${b.xp} ✨`, 194, y + 50);
       const pct = clamp(b.prog / b.need, 0, 1), bx = 600, bw = 240;
       rr(ctx, bx, y + 38, bw, 10, 5); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
       if (pct > 0) { rr(ctx, bx + 1, y + 39, (bw - 2) * pct, 8, 4); ctx.fillStyle = done ? '#7be08a' : '#ffd166'; ctx.fill(); }
       const cr = R.bountyClaim(i), can = done;
-      pbtn(ctx, cr, done ? 'Nhận thưởng' : 'Chưa xong', { enabled: can, hover: can && inRect(cr, px, py), color: 'rgba(38,132,88,.95)', size: 12.5 });
+      pbtn(ctx, cr, done ? 'Claim reward' : 'Not done', { enabled: can, hover: can && inRect(cr, px, py), color: 'rgba(38,132,88,.95)', size: 12.5 });
     }
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(190,208,248,.72)';
-    ctx.fillText('Mẹo: Treo thưởng được làm mới sau khi nhận. Mỗi ngày bạn có thể nhận nhiều phần thưởng.', 150, 462);
+    ctx.fillText('Tip: Bounties refresh after claiming. You can claim many rewards each day.', 150, 462);
     // 2 thẻ tổng kết lấp khoảng trống phía dưới bảng treo thưởng
     const bgLeft = 136, bgRight = 634, bgW = 486, bgY = 486, bgH = 138;
     glass(ctx, bgLeft, bgY, bgW, bgH, 14, { top: 'rgba(40,54,112,.66)', fill: 'rgba(12,18,44,.68)', bottom: 'rgba(7,11,28,.8)', shadow: 8 });
     glass(ctx, bgRight, bgY, bgW, bgH, 14, { top: 'rgba(40,54,112,.66)', fill: 'rgba(12,18,44,.68)', bottom: 'rgba(7,11,28,.8)', shadow: 8 });
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `800 13.5px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-    ctx.fillText('🎯 Mẹo hoàn thành nhanh', bgLeft + 20, bgY + 26);
+    ctx.fillText('🎯 Quick completion tips', bgLeft + 20, bgY + 26);
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = '#cfe2ff';
-    wrapLines(ctx, 'Khám phá đảo mới, hạ tàu hải tặc, câu cá và mở kho báu đều được tính vào tiến độ treo thưởng. Hãy nhận thưởng ngay khi thanh tiến độ đầy để mở treo thưởng mới.', bgW - 40)
+    wrapLines(ctx, 'Discovering islands, sinking pirate ships, fishing and opening treasure all count toward bounty progress. Claim as soon as the bar is full to open a new bounty.', bgW - 40)
       .slice(0, 4).forEach((ln, i) => ctx.fillText(ln, bgLeft + 20, bgY + 54 + i * 19));
     const openB = s.bounties.filter((b) => b.prog < b.need).length;
     const sumGold = s.bounties.reduce((a, b) => a + b.gold, 0), sumXp = s.bounties.reduce((a, b) => a + b.xp, 0);
     ctx.font = `800 13.5px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-    ctx.fillText('🏆 Phần thưởng đang chờ', bgRight + 20, bgY + 26);
+    ctx.fillText('🏆 Pending rewards', bgRight + 20, bgY + 26);
     ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#fff4d0';
     ctx.fillText(`+${fmt(sumGold)} 🪙   +${sumXp} ✨`, bgRight + 20, bgY + 62);
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(200,218,255,.82)';
-    ctx.fillText(`${s.bounties.length} treo thưởng · còn ${openB} chưa xong · làm mới khi nhận`, bgRight + 20, bgY + 94);
+    ctx.fillText(`${s.bounties.length} bounties · ${openB} unfinished · refresh on claim`, bgRight + 20, bgY + 94);
     ctx.fillStyle = 'rgba(170,220,255,.8)';
-    ctx.fillText('Cộng ngay vào vàng và kinh nghiệm khi bấm Nhận thưởng.', bgRight + 20, bgY + 116);
+    ctx.fillText('Gold and experience are added immediately when you press Claim.', bgRight + 20, bgY + 116);
   }
   ctx.restore();
 }
@@ -2101,9 +2101,9 @@ function drawCodex(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-  ctx.fillText('📚 Bách Khoa Hải Trình', 88, 92);
+  ctx.fillText('📚 Voyage Encyclopedia', 88, 92);
   ctx.textAlign = 'right'; ctx.font = `700 12.5px ${FONT}`; ctx.fillStyle = '#9fe8ff';
-  ctx.fillText(`Đã mở khóa ${unlocked}/${FEATURES.length} tính năng`, 1120, 94);
+  ctx.fillText(`Unlocked ${unlocked}/${FEATURES.length} features`, 1120, 94);
   for (let i = 0; i < GROUPS.length; i++) {
     const gr = GROUPS[i], r = R.codexTab(i), on = g.codexGroup === gr.id;
     pbtn(ctx, r, `${gr.icon} ${gr.label}`, { color: on ? 'rgba(198,120,42,.96)' : 'rgba(34,50,114,.92)', hover: inRect(r, px, py), size: 12.5 });
@@ -2133,12 +2133,12 @@ function drawCodex(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText(has ? f.icon : '🔒', x + 10, y + h / 2);
     if (h >= 40) {
       ctx.font = `800 13px ${FONT}`; ctx.fillStyle = has ? '#fff4d6' : 'rgba(190,200,225,.8)';
-      ctx.fillText(has ? f.name : 'Chưa mở khóa', x + 38, y + 14);
+      ctx.fillText(has ? f.name : 'Locked', x + 38, y + 14);
       ctx.font = `600 11px ${FONT}`; ctx.fillStyle = has ? 'rgba(204,222,255,.86)' : 'rgba(150,164,200,.7)';
-      ctx.fillText((has ? f.desc : 'Tiếp tục hành trình để khám phá tính năng này.').slice(0, 72), x + 38, y + 31);
+      ctx.fillText((has ? f.desc : 'Continue your voyage to discover this feature.').slice(0, 72), x + 38, y + 31);
     } else {
       ctx.font = `700 11.5px ${FONT}`; ctx.fillStyle = has ? '#fff4d6' : 'rgba(190,200,225,.8)';
-      ctx.fillText(has ? f.name : 'Chưa mở khóa', x + 34, y + h / 2 + 1);
+      ctx.fillText(has ? f.name : 'Locked', x + 34, y + h / 2 + 1);
     }
     if (has) {
       ctx.textAlign = 'right'; ctx.font = `800 11px ${FONT}`; ctx.fillStyle = '#8ef0b0';
@@ -2156,9 +2156,9 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = `800 19px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-  ctx.fillText('🗺️ Hải Đồ Huyền Thoại', 164, 94);
+  ctx.fillText('🗺️ Legend Map', 164, 94);
   ctx.font = `600 12px ${FONT}`; ctx.fillStyle = '#a9dcff';
-  ctx.fillText(`Khám phá ${s.counters.discovered}/${ISLANDS.length} đảo · ${s.relics.length}/${RELICS.length} cổ vật`, 164, 118);
+  ctx.fillText(`Explore ${s.counters.discovered}/${ISLANDS.length} islands · ${s.relics.length}/${RELICS.length} relics`, 164, 118);
   pbtn(ctx, R.mapClose, '✕', { hover: inRect(R.mapClose, px, py), color: 'rgba(140,46,58,.95)' });
   const { x: mx, y: my, s: ms } = MAP, sc = ms / WORLD;
   // Khung bản đồ
@@ -2233,7 +2233,7 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 9.5px ${FONT}`;
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,10,24,.85)';
-    const nm = isl.name.replace('Đảo ', '').replace('Hoang Mạc ', '');
+    const nm = isl.name.replace('Island ', '').replace('Wasteland ', '');
     ctx.strokeText(nm, ix, iy + Math.max(11, isl.r * 0.9 * sc) + 9);
     ctx.fillStyle = isl.port ? '#ffe08a' : '#e8f3ff';
     ctx.fillText(nm, ix, iy + Math.max(11, isl.r * 0.9 * sc) + 9);
@@ -2297,33 +2297,33 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
 
   // Cột trái: điểm mốc
   ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-  ctx.fillText('📍 Điểm Mốc', 164, 166);
+  ctx.fillText('📍 Waypoint', 164, 166);
   ctx.font = `700 13px ${FONT}`; ctx.fillStyle = g.waypoint ? '#bff6ff' : 'rgba(190,208,245,.6)';
-  ctx.fillText(g.waypoint ? `(${fmt(g.waypoint.x)}, ${fmt(g.waypoint.y)})` : 'Chưa đặt', 164, 190);
+  ctx.fillText(g.waypoint ? `(${fmt(g.waypoint.x)}, ${fmt(g.waypoint.y)})` : 'Not set', 164, 190);
   ctx.font = `600 11.5px ${FONT}`; ctx.fillStyle = 'rgba(188,208,248,.76)';
-  wrapLines(ctx, 'Nhấn vào hải đồ để đặt điểm mốc. Tàu sẽ có mũi tên chỉ hướng tới mốc.', 228)
+  wrapLines(ctx, 'Click the map to set a waypoint. Your ship shows an arrow toward it.', 228)
     .slice(0, 3).forEach((ln, i) => ctx.fillText(ln, 164, 214 + i * 17));
   ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-  ctx.fillText('🧭 Chú Giải', 164, 276);
+  ctx.fillText('🧭 Legend', 164, 276);
   const legend: [string, string][] = [
-    ['⛵', 'Tàu của bạn'],
-    ['⚓', 'Cảng giao thương'],
-    ['✨', 'Cổ vật chưa thu thập'],
-    ['💰', 'Kho báu (cần La Bàn)'],
-    ['🎣', 'Điểm câu cá'],
-    ['☠️', 'Tàu địch / Thuyền trưởng'],
-    ['🌀', 'Xoáy nước nguy hiểm'],
+    ['⛵', 'Your ship'],
+    ['⚓', 'Trade port'],
+    ['✨', 'Uncollected relic'],
+    ['💰', 'Treasure (needs Compass)'],
+    ['🎣', 'Fishing spot'],
+    ['☠️', 'Enemy ship / Captain'],
+    ['🌀', 'Dangerous whirlpool'],
   ];
   legend.forEach(([ic, lb], i) => {
     ctx.font = '14px serif'; ctx.fillStyle = '#fff'; ctx.fillText(ic, 164, 304 + i * 26);
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(214,228,255,.86)'; ctx.fillText(lb, 190, 304 + i * 26);
   });
   ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(170,196,240,.65)';
-  ['La Bàn Hải Tặc đánh dấu kho báu.', 'Đèn Hồn Ma mở toàn bộ hải đồ.', 'Vùng tối là nơi chưa khám phá.'].forEach((ln, i) => ctx.fillText(ln, 164, 506 + i * 18));
+  ['The Pirate Compass marks treasures.', 'The Ghost Lantern reveals the whole map.', 'Dark areas are unexplored.'].forEach((ln, i) => ctx.fillText(ln, 164, 506 + i * 18));
 
   // Cột phải: hành trình
   ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-  ctx.fillText('📜 Hành Trình Chính', 922, 166);
+  ctx.fillText('📜 Main Voyage', 922, 166);
   const qt = questText(s).split(' — ');
   ctx.font = `700 12.5px ${FONT}`; ctx.fillStyle = '#fff';
   wrapLines(ctx, qt[0] ?? '', 196).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 922, 192 + i * 18));
@@ -2335,14 +2335,14 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
   ctx.font = `700 10.5px ${FONT}`; ctx.fillStyle = '#ffe08a'; ctx.fillText(`${Math.min(mp.cur, mp.need)}/${mp.need}`, 1118, 310 - 9);
 
   ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-  ctx.fillText('📊 Thống Kê', 922, 352);
+  ctx.fillText('📊 Stats', 922, 352);
   const stats: [string, string][] = [
-    ['🏝️ Đảo đã khám phá', `${s.counters.discovered}/${ISLANDS.length}`],
-    ['🏺 Cổ vật sở hữu', `${s.relics.length}/${RELICS.length}`],
-    ['🎣 Loài cá đã câu', `${Object.keys(s.fish).length}/12`],
-    ['⚔️ Tàu địch đã hạ', `${s.counters.shipsSunk}`],
-    ['🎁 Kho báu đã mở', `${s.counters.treasures}/${CHEST_COUNT}`],
-    ['🪙 Vàng đã kiếm', fmt(s.counters.goldEarned)],
+    ['🏝️ Islands explored', `${s.counters.discovered}/${ISLANDS.length}`],
+    ['🏺 Relics owned', `${s.relics.length}/${RELICS.length}`],
+    ['🎣 Fish species caught', `${Object.keys(s.fish).length}/12`],
+    ['⚔️ Enemy ships sunk', `${s.counters.shipsSunk}`],
+    ['🎁 Treasures opened', `${s.counters.treasures}/${CHEST_COUNT}`],
+    ['🪙 Gold earned', fmt(s.counters.goldEarned)],
   ];
   stats.forEach(([a, b], i) => {
     const yy = 378 + i * 25;
@@ -2350,9 +2350,9 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
     ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(b, 1118, yy); ctx.textAlign = 'left';
   });
   ctx.font = `600 12px ${FONT}`; ctx.fillStyle = '#9fe8ff';
-  ctx.fillText(g.touch ? 'Chạm nút ✕ để đóng hải đồ' : 'Nhấn B hoặc Esc để đóng hải đồ', 922, 560);
+  ctx.fillText(g.touch ? 'Tap ✕ to close the map' : 'Press B or Esc to close the map', 922, 560);
   ctx.fillStyle = 'rgba(190,210,250,.7)';
-  ctx.fillText('Thời tiết hiện tại: ' + WEATHER_LABEL[s.weather], 922, 582);
+  ctx.fillText('Current weather: ' + WEATHER_LABEL[s.weather], 922, 582);
   ctx.restore();
 }
 
@@ -2366,14 +2366,14 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = `800 19px ${FONT}`; ctx.fillStyle = '#ffe8a3';
-  ctx.fillText('🏅 HỒ SƠ THUYỀN TRƯỞNG', 136, 96);
+  ctx.fillText('🏅 CAPTAIN PROFILE', 136, 96);
   ctx.textAlign = 'right'; ctx.font = `700 12px ${FONT}`; ctx.fillStyle = '#9fe8ff';
-  ctx.fillText(`${rk.def.icon} ${rk.def.name} · ${fmt(p.xp)} XP Danh vọng`, 1058, 96);
+  ctx.fillText(`${rk.def.icon} ${rk.def.name} · ${fmt(p.xp)} Reputation XP`, 1058, 96);
   ctx.restore();
   pbtn(ctx, R.capClose, '✕', { hover: inRect(R.capClose, px, py), color: 'rgba(140,46,58,.95)' });
   // Thẻ tab
   const tabs: CapTab[] = ['overview', 'ach', 'collection'];
-  const tabLabels = ['🌟 Tổng quan', `🏆 Thành tựu ${cs.achievements}/${ACHIEVEMENT_COUNT}`, `🗺️ Bộ sưu tập`];
+  const tabLabels = ['🌟 Overview', `🏆 Achievements ${cs.achievements}/${ACHIEVEMENT_COUNT}`, `🗺️ Collection`];
   for (let i = 0; i < tabs.length; i++) {
     const r = R.capTab(i), on = g.capTab === tabs[i];
     pbtn(ctx, r, tabLabels[i], { hover: inRect(r, px, py), color: on ? 'rgba(198,120,42,.96)' : 'rgba(34,50,114,.92)', size: 12.5 });
@@ -2406,9 +2406,9 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.restore();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `800 15px ${FONT}`; ctx.fillStyle = '#fff1c9';
-    ctx.fillText(`${rk.def.name} · Cấp ${rk.idx + 1}/${PROFILE_RANKS.length}`, 214, 190);
+    ctx.fillText(`${rk.def.name} · Lv ${rk.idx + 1}/${PROFILE_RANKS.length}`, 214, 190);
     ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(196,218,252,.86)';
-    ctx.fillText(`Đặc quyền: ${rk.def.perk}`, 214, 208);
+    ctx.fillText(`Perk: ${rk.def.perk}`, 214, 208);
     const bx = 214, bw = 384;
     rr(ctx, bx, 222, bw, 8, 4); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
     if (rk.pct > 0) {
@@ -2417,9 +2417,9 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       rr(ctx, bx + 1, 223, Math.max(5, (bw - 2) * rk.pct), 6, 3); ctx.fillStyle = xg; ctx.fill();
     }
     ctx.font = `700 10.5px ${FONT}`; ctx.fillStyle = '#ffe08a';
-    ctx.fillText(rk.next ? `${fmt(p.xp)} / ${fmt(rk.next.xp)} XP → ${rk.next.icon} ${rk.next.name}` : `${fmt(p.xp)} XP · Cấp bậc tối đa`, bx, 242);
+    ctx.fillText(rk.next ? `${fmt(p.xp)} / ${fmt(rk.next.xp)} XP → ${rk.next.icon} ${rk.next.name}` : `${fmt(p.xp)} XP · Max rank`, bx, 242);
     ctx.font = `600 10px ${FONT}`; ctx.fillStyle = 'rgba(170,194,236,.7)';
-    ctx.fillText('Danh vọng cộng dồn từ chuyến đi, thành tựu, chuỗi ngày và thử thách tuần.', 152, 272, 448);
+    ctx.fillText('Reputation builds from voyages, achievements, day streaks and weekly challenges.', 152, 272, 448);
     ctx.restore();
 
     // 2) Thẻ chuỗi ngày 7 ngày (theo lộ trình roadmap7) + Khiên Chuỗi + 7 ngày qua
@@ -2429,7 +2429,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe08a';
-    ctx.fillText('🔥 Chuỗi ngày ra khơi', 152, 330);
+    ctx.fillText('🔥 Days at sea streak', 152, 330);
     // Khiên Chuỗi: 2 ô nhỏ cạnh tiêu đề (đầy = xanh, trống = chìm)
     for (let i = 0; i < rm.maxShields; i++) {
       const sx = 312 + i * 20;
@@ -2440,7 +2440,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       drawShieldGlyph(ctx, sx + 8.5, 330, 4.7, owned);
     }
     ctx.textAlign = 'right'; ctx.font = `700 11.5px ${FONT}`; ctx.fillStyle = '#ffd98a';
-    ctx.fillText(`Kỷ lục ${p.bestStreak} · Tổng ${p.daysPlayed.length} ngày`, 600, 330);
+    ctx.fillText(`Best ${p.bestStreak} · Total ${p.daysPlayed.length} days`, 600, 330);
     const nextUpIdx = rm.touchedToday ? (rm.cycleDay < 7 ? rm.cycleDay : -1) : rm.cycleDay - 1;
     for (let i = 0; i < STREAK_REWARDS.length; i++) {
       const rw = STREAK_REWARDS[i];
@@ -2467,7 +2467,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `800 10px ${FONT}`; ctx.fillStyle = reached ? '#ffe08a' : nextUp ? '#bfe6ff' : 'rgba(180,196,230,.62)';
-      ctx.fillText(rw.day === 7 ? '🛡 Ngày 7' : `Ngày ${rw.day}`, cx + cw / 2, cy + 13, cw - 4);
+      ctx.fillText(rw.day === 7 ? '🛡 Day 7' : `Day ${rw.day}`, cx + cw / 2, cy + 13, cw - 4);
       ctx.font = `800 12px ${FONT}`; ctx.fillStyle = reached ? '#fff4d0' : nextUp ? '#e8f4ff' : 'rgba(184,200,232,.72)';
       ctx.fillText(`🪙${rw.gold}`, cx + cw / 2, cy + 32);
       const extra: string[] = [];
@@ -2477,7 +2477,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.fillText(extra.length ? extra.join(' ') : `+${rw.xp}XP`, cx + cw / 2, cy + 49, cw - 6);
       ctx.font = `800 9.5px ${FONT}`;
       ctx.fillStyle = reached ? '#9df5c0' : nextUp ? '#ffe08a' : 'rgba(150,170,210,.55)';
-      ctx.fillText(reached ? (isTodayMark ? '✓ hôm nay' : '✓ đã nhận') : nextUp ? '⭐ kế tiếp' : '🔒 khoá', cx + cw / 2, cy + 82, cw - 4);
+      ctx.fillText(reached ? (isTodayMark ? '✓ today' : '✓ claimed') : nextUp ? '⭐ next' : '🔒 locked', cx + cw / 2, cy + 82, cw - 4);
       ctx.restore();
     }
     // Vòng 7 ngày gần nhất: dấu ✓ ngày đã ra khơi (giữ nhịp thói quen, không bỏ chuỗi)
@@ -2487,7 +2487,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       const baseD = new Date(tp[0] || 2000, (tp[1] || 1) - 1, tp[2] || 1);
       ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       ctx.font = `700 10.5px ${FONT}`; ctx.fillStyle = 'rgba(196,218,252,.86)';
-      ctx.fillText('7 ngày qua', 152, 462);
+      ctx.fillText('last 7 days', 152, 462);
       for (let i = 0; i < 7; i++) {
         const dt = new Date(baseD.getFullYear(), baseD.getMonth(), baseD.getDate() - (6 - i));
         const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
@@ -2506,9 +2506,9 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `600 10px ${FONT}`; ctx.fillStyle = 'rgba(190,212,248,.84)';
-    ctx.fillText(`Mỗi ngày mở game để nối chuỗi (${p.streak} ngày). Khiên Chuỗi (${rm.shields}/${rm.maxShields}) tự giữ chuỗi khi lỡ 1 ngày; mốc 7 ngày tặng +1 khiên.`, 152, 477, 448);
+    ctx.fillText(`Open the game every day to continue the streak (${p.streak} days). Streak Shield (${rm.shields}/${rm.maxShields}) protects your streak when you miss 1 day; the 7-day milestone gives +1 shield.`, 152, 477, 448);
     ctx.fillStyle = 'rgba(170,194,236,.68)';
-    ctx.fillText('Quà chuỗi tự cộng vào quỹ khởi hành chuyến tới; nghỉ lâu có Quà Trở Lại.', 152, 492, 448);
+    ctx.fillText('Streak gifts add to the next voyage fund automatically; long breaks earn a Comeback Gift.', 152, 492, 448);
     ctx.restore();
 
     // 3) Thẻ việc nên làm tiếp theo + quà khởi hành gọn + thống kê
@@ -2518,7 +2518,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.save();
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#9fe8ff';
-    ctx.fillText('✨ Việc nên làm tiếp theo', 152, 534);
+    ctx.fillText('✨ Suggested next step', 152, 534);
     rr(ctx, 152, 544, 448, 44, 10);
     const ng = ctx.createLinearGradient(152, 544, 152, 588);
     ng.addColorStop(0, 'rgba(46,66,140,.72)'); ng.addColorStop(1, 'rgba(22,32,80,.78)');
@@ -2535,11 +2535,11 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     if (sb.pending.wood) pendBits.push(`+${sb.pending.wood} 🪵`);
     if (sb.pending.food) pendBits.push(`+${sb.pending.food} 🍞`);
     ctx.font = `700 11px ${FONT}`; ctx.fillStyle = '#ffe08a';
-    ctx.fillText(`🎁 Quà khởi hành chuyến tới: +${sb.total.gold} 🪙 · +${sb.total.wood} 🪵 · +${sb.total.food} 🍞  (${rk.def.name})`, 152, 603, 448);
+    ctx.fillText(`🎁 Next voyage fund gift: +${sb.total.gold} 🪙 · +${sb.total.wood} 🪵 · +${sb.total.food} 🍞  (${rk.def.name})`, 152, 603, 448);
     ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = '#bfe6d0';
-    ctx.fillText(pendBits.length ? `Đang chờ nhận: ${pendBits.join(' ')} — cộng tự động khi bắt đầu chuyến mới.` : 'Đang chờ nhận: chưa có — hoàn thành hành trình ngày / thử thách tuần để thêm quà.', 152, 618, 448);
+    ctx.fillText(pendBits.length ? `Ready to claim: ${pendBits.join(' ')} — added automatically when a new voyage starts.` : 'Ready to claim: none yet — complete daily voyages / weekly challenges to earn gifts.', 152, 618, 448);
     ctx.font = `600 10px ${FONT}`; ctx.fillStyle = 'rgba(170,194,236,.74)';
-    ctx.fillText(`⚓ ${p.stats.runs} chuyến · 🏆 ${p.stats.wins} thắng · ⚔️ ${p.stats.shipsSunk} tàu hạ · ⏱️ ${Math.max(1, Math.round(p.stats.playSec / 60))} phút ra khơi`, 152, 633, 448);
+    ctx.fillText(`⚓ ${p.stats.runs} voyages · 🏆 ${p.stats.wins} wins · ⚔️ ${p.stats.shipsSunk} ships sunk · ⏱️ ${Math.max(1, Math.round(p.stats.playSec / 60))} minutes at sea`, 152, 633, 448);
     ctx.restore();
 
     // ----- Cột phải: hành trình hôm nay + thử thách tuần -----
@@ -2552,11 +2552,11 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.save();
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe08a';
-    ctx.fillText(`🌅 Hành trình hôm nay · ${today}`, 652, 192);
+    ctx.fillText(`🌅 Today’s voyage · ${today}`, 652, 192);
     ctx.textAlign = 'right'; ctx.font = `800 12px ${FONT}`; ctx.fillStyle = dDone ? '#9df5c0' : '#bfe6ff';
-    ctx.fillText(dDone ? '✓ Hoàn tất' : dv ? `${dv.doneCount}/3 mục tiêu` : '0/3 mục tiêu', 1130, 192);
+    ctx.fillText(dDone ? '✓ Complete' : dv ? `${dv.doneCount}/3 goals` : '0/3 goals', 1130, 192);
     ctx.textAlign = 'left'; ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = 'rgba(178,202,244,.78)';
-    ctx.fillText(dDone ? `Hẹn gặp lại ngày mai — chuỗi ${p.streak} ngày đang chờ bạn!` : 'Chơi chế độ 🌅 Hàng Ngày hôm nay để tích luỹ 3 mục tiêu (chỉ tính trong lượt chơi đó).', 652, 212, 478);
+    ctx.fillText(dDone ? `See you tomorrow — streak ${p.streak} days is waiting!` : 'Play 🌅 Daily mode today to collect 3 goals (counts only during that run).', 652, 212, 478);
     for (let i = 0; i < dGoals.length; i++) {
       const gd = dGoals[i], y = 228 + i * 46;
       const cur = dDone ? gd.need : dv ? dv.items[i].cur : 0;
@@ -2578,7 +2578,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `700 10.5px ${FONT}`; ctx.fillStyle = '#ffe08a';
-    ctx.fillText(`Thưởng hoàn tất (1 lần/ngày): +${dailyRewardXp(p.streak)} XP · +${dailyRewardGold(p.streak)} 🪙 vào quỹ khởi hành`, 652, 368, 478);
+    ctx.fillText(`Completion reward (once/day): +${dailyRewardXp(p.streak)} XP · +${dailyRewardGold(p.streak)} 🪙 to voyage fund`, 652, 368, 478);
     ctx.restore();
 
     // 5) Thử thách tuần
@@ -2586,9 +2586,9 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.save();
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe08a';
-    ctx.fillText('🎯 Thử thách tuần', 652, 414);
+    ctx.fillText('🎯 Weekly challenges', 652, 414);
     ctx.textAlign = 'right'; ctx.font = `700 11px ${FONT}`; ctx.fillStyle = '#9fe8ff';
-    ctx.fillText(`Còn ${wk.daysLeft} ngày · làm mới Thứ Hai`, 1130, 414);
+    ctx.fillText(`Left: ${wk.daysLeft} days · resets Monday`, 1130, 414);
     for (let i = 0; i < wk.items.length; i++) {
       const it = wk.items[i], y = 428 + i * 54;
       const canClaim = it.done && !it.claimed;
@@ -2612,15 +2612,15 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.fillText(`${it.def.desc} · +${it.def.xp} XP, +${it.def.gold} 🪙`, 692, y + 39, 300);
       ctx.restore();
       const br = R.capClaim(i);
-      if (it.claimed) pbtn(ctx, br, '✓ Đã nhận', { enabled: false, color: 'rgba(44,96,74,.9)', size: 11.5 });
-      else if (canClaim) pbtn(ctx, br, '🎁 Nhận thưởng', { hover: inRect(br, px, py), color: 'rgba(198,120,42,.96)', size: 11.5 });
-      else pbtn(ctx, br, 'Đang làm', { enabled: false, color: 'rgba(52,64,110,.9)', size: 11.5 });
+      if (it.claimed) pbtn(ctx, br, '✓ Claimed', { enabled: false, color: 'rgba(44,96,74,.9)', size: 11.5 });
+      else if (canClaim) pbtn(ctx, br, '🎁 Claim reward', { hover: inRect(br, px, py), color: 'rgba(198,120,42,.96)', size: 11.5 });
+      else pbtn(ctx, br, 'In progress', { enabled: false, color: 'rgba(52,64,110,.9)', size: 11.5 });
     }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = 'rgba(190,212,248,.8)';
-    ctx.fillText('Tiến độ cộng dồn qua mọi chuyến đi trong tuần. Nhận thưởng để cộng XP + quà vào quỹ khởi hành.', 652, 604, 478);
+    ctx.fillText('Progress accumulates across all voyages in the week. Claim to add XP + gifts to the voyage fund.', 652, 604, 478);
     ctx.fillStyle = 'rgba(170,194,236,.66)';
-    ctx.fillText('Mỗi tuần có 3 thử thách mới — hoàn tất để giữ nhịp guồng quay hằng ngày.', 652, 624, 478);
+    ctx.fillText('Every week has 3 new challenges — complete them to keep your daily rhythm.', 652, 624, 478);
     ctx.restore();
   } else if (g.capTab === 'ach') {
     // ----- Thành tựu: lưới 3 cột × 7 hàng -----
@@ -2658,13 +2658,13 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
         ctx.fillStyle = pr.done ? '#8ef0b0' : tierCol; ctx.fill();
       }
       ctx.textAlign = 'right'; ctx.font = `600 9.5px ${FONT}`; ctx.fillStyle = 'rgba(190,206,242,.66)';
-      ctx.fillText(a.tier === 'gold' ? '🥇 Vàng' : a.tier === 'silver' ? '🥈 Bạc' : '🥉 Đồng', x + colW - 10, y + 46);
+      ctx.fillText(a.tier === 'gold' ? '🥇 Gold' : a.tier === 'silver' ? '🥈 Silver' : '🥉 Bronze', x + colW - 10, y + 46);
       ctx.restore();
     }
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(176,200,240,.74)';
-    ctx.fillText(`Đã mở khóa ${cs.achievements}/${ACHIEVEMENT_COUNT} thành tựu — mỗi thành tựu cộng Danh vọng XP vĩnh viễn và có thể tặng vàng vào quỹ khởi hành.`, W / 2, 632, 960);
+    ctx.fillText(`Unlocked ${cs.achievements}/${ACHIEVEMENT_COUNT} achievements — each grants permanent Reputation XP and may add gold to the voyage fund.`, W / 2, 632, 960);
     ctx.restore();
   } else {
     // ----- Bộ sưu tập: 4 thẻ (đảo, cổ vật, cá, bách khoa) -----
@@ -2677,7 +2677,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     };
     // 1) Đảo
     card(136, 172, 495, 224);
-    cardTitle(`🏝️ Đảo đã khám phá  ${cs.islands}/${ISLANDS.length}`, 154, 196);
+    cardTitle(`🏝️ Islands explored  ${cs.islands}/${ISLANDS.length}`, 154, 196);
     for (let i = 0; i < ISLANDS.length; i++) {
       const isl = ISLANDS[i], col = i % 4, row = Math.floor(i / 4);
       const x = 150 + col * 117, y = 212 + row * 58;
@@ -2690,12 +2690,12 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.font = '13px serif'; ctx.fillStyle = found ? '#fff' : 'rgba(180,194,228,.5)';
       ctx.fillText(found ? '🏝️' : '🔒', x + 55, y + 15);
       ctx.font = `${found ? 800 : 600} 9.5px ${FONT}`; ctx.fillStyle = found ? '#eafbe6' : 'rgba(176,192,228,.58)';
-      ctx.fillText(found ? isl.name : 'Chưa ghé', x + 55, y + 34, 102);
+      ctx.fillText(found ? isl.name : 'Not visited', x + 55, y + 34, 102);
       ctx.restore();
     }
     // 2) Cổ vật
     card(651, 172, 495, 224);
-    cardTitle(`🏺 Cổ vật huyền thoại  ${cs.relics}/${RELICS.length}`, 669, 196);
+    cardTitle(`🏺 Legendary relics  ${cs.relics}/${RELICS.length}`, 669, 196);
     for (let i = 0; i < RELICS.length; i++) {
       const rl = RELICS[i], col = i % 2, row = Math.floor(i / 2);
       const x = 665 + col * 236, y = 212 + row * 58;
@@ -2707,14 +2707,14 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.font = '17px serif'; ctx.fillText(found ? rl.icon : '🔒', x + 10, y + 25);
       ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = found ? '#fff4d6' : 'rgba(196,208,236,.72)';
-      ctx.fillText(found ? rl.name : 'Cổ vật bí ẩn', x + 36, y + 17, 184);
+      ctx.fillText(found ? rl.name : 'Mysterious relic', x + 36, y + 17, 184);
       ctx.font = `600 9.5px ${FONT}`; ctx.fillStyle = found ? 'rgba(226,214,180,.82)' : 'rgba(160,178,216,.6)';
-      ctx.fillText(found ? rl.desc : `Ẩn giấu tại ${ISLAND_BY_ID[rl.island]?.name ?? 'một hòn đảo'}`, x + 36, y + 34, 184);
+      ctx.fillText(found ? rl.desc : `Hidden at ${ISLAND_BY_ID[rl.island]?.name ?? 'an island'}`, x + 36, y + 34, 184);
       ctx.restore();
     }
     // 3) Cá
     card(136, 408, 495, 236);
-    cardTitle(`🐟 Loài cá đã câu  ${cs.fish}/${FISH.length}`, 154, 432);
+    cardTitle(`🐟 Fish species caught  ${cs.fish}/${FISH.length}`, 154, 432);
     for (let i = 0; i < FISH.length; i++) {
       const fi = FISH[i], col = i % 4, row = Math.floor(i / 4);
       const x = 150 + col * 117, y = 448 + row * 58;
@@ -2727,12 +2727,12 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.font = '14px serif'; ctx.fillStyle = found ? '#fff' : 'rgba(180,194,228,.5)';
       ctx.fillText(found ? fi.icon : '🔒', x + 55, y + 15);
       ctx.font = `${found ? 800 : 600} 9.5px ${FONT}`; ctx.fillStyle = found ? '#e6f8ff' : 'rgba(176,192,228,.58)';
-      ctx.fillText(found ? fi.name : 'Chưa câu', x + 55, y + 34, 102);
+      ctx.fillText(found ? fi.name : 'Not caught', x + 55, y + 34, 102);
       ctx.restore();
     }
     // 4) Bách khoa
     card(651, 408, 495, 236);
-    cardTitle(`📚 Bách khoa hải trình  ${cs.features}/${FEATURES.length}`, 669, 432);
+    cardTitle(`📚 Voyage encyclopedia  ${cs.features}/${FEATURES.length}`, 669, 432);
     const fx0 = 669, fw = 460;
     rr(ctx, fx0, 446, fw, 9, 4.5); ctx.fillStyle = 'rgba(0,0,0,.48)'; ctx.fill();
     if (cs.features > 0) {
@@ -2758,7 +2758,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.save();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `600 10px ${FONT}`; ctx.fillStyle = 'rgba(176,200,240,.68)';
-    ctx.fillText('Bộ sưu tập gộp qua mọi chuyến đi trên thiết bị này — không mất khi chìm tàu.', fx0, 630, fw);
+    ctx.fillText('Collection merged across all voyages on this device — not lost when the ship sinks.', fx0, 630, fw);
     ctx.restore();
   }
 }
@@ -2766,30 +2766,30 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
 function drawPauseOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number) {
   dim(ctx, 0.66);
   glass(ctx, 380, 172, 520, 480, 22, { top: 'rgba(46,60,128,.96)', fill: 'rgba(12,18,44,.96)', bottom: 'rgba(6,10,26,.98)', border: 'rgba(156,190,255,.42)', shadow: 28, sheen: 0.1 });
-  glowText(ctx, '⏸️ TẠM DỪNG', W / 2, 238, { size: 34, color: '#ffe8a3', glow: 'rgba(255,170,70,.45)', blur: 18 });
+  glowText(ctx, '⏸️ PAUSED', W / 2, 238, { size: 34, color: '#ffe8a3', glow: 'rgba(255,170,70,.45)', blur: 18 });
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `700 14px ${FONT}`; ctx.fillStyle = '#d6e6ff';
-  ctx.fillText(`${titleOf(s)} · Cấp ${s.level} · ${fmt(s.gold)} 🪙 · ${s.relics.length}/6 cổ vật`, W / 2, 274);
+  ctx.fillText(`${titleOf(s)} · Lv ${s.level} · ${fmt(s.gold)} 🪙 · ${s.relics.length}/6 relics`, W / 2, 274);
   ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(188,208,248,.8)';
-  ctx.fillText(`Đảo ${s.counters.discovered}/${ISLANDS.length} · Tàu hạ ${s.counters.shipsSunk} · Cá ${s.counters.fishCaught} · Kho báu ${s.counters.treasures}/${CHEST_COUNT}`, W / 2, 300);
+  ctx.fillText(`Island ${s.counters.discovered}/${ISLANDS.length} · Ships sunk ${s.counters.shipsSunk} · Fish ${s.counters.fishCaught} · Treasure ${s.counters.treasures}/${CHEST_COUNT}`, W / 2, 300);
   ctx.fillStyle = 'rgba(160,190,240,.6)';
-  ctx.fillText('Tiến trình đã được lưu tự động', W / 2, 328);
+  ctx.fillText('Progress saved automatically', W / 2, 328);
   ctx.restore();
-  pbtn(ctx, R.pauseResume, g.touch ? '▶️ Tiếp Tục' : '▶️ Tiếp Tục  (P / Esc)', { hover: inRect(R.pauseResume, px, py), color: 'rgba(38,128,88,.96)', size: 17 });
-  pbtn(ctx, R.pauseCodex, g.touch ? '📚 Bách Khoa' : '📚 Bách Khoa  (C)', { hover: inRect(R.pauseCodex, px, py), color: 'rgba(44,86,170,.95)' });
-  pbtn(ctx, R.pauseMenu, '🏠 Về Menu Chính', { hover: inRect(R.pauseMenu, px, py), color: 'rgba(120,56,86,.95)' });
-  pbtn(ctx, R.pauseSettings, '⚙️ Cài Đặt', { hover: inRect(R.pauseSettings, px, py), color: 'rgba(72,66,128,.95)' });
-  pbtn(ctx, R.pauseCaptain, g.touch ? `🏅 Hồ Sơ Thuyền Trưởng  ·  🔥 ${g.profile.streak} ngày` : `🏅 Hồ Sơ Thuyền Trưởng  ·  🔥 ${g.profile.streak} ngày  (H)`, { hover: inRect(R.pauseCaptain, px, py), color: 'rgba(132,92,36,.95)', size: 12 });
+  pbtn(ctx, R.pauseResume, g.touch ? '▶️ Continue' : '▶️ Continue  (P / Esc)', { hover: inRect(R.pauseResume, px, py), color: 'rgba(38,128,88,.96)', size: 17 });
+  pbtn(ctx, R.pauseCodex, g.touch ? '📚 Encyclopedia' : '📚 Encyclopedia  (C)', { hover: inRect(R.pauseCodex, px, py), color: 'rgba(44,86,170,.95)' });
+  pbtn(ctx, R.pauseMenu, '🏠 Main Menu', { hover: inRect(R.pauseMenu, px, py), color: 'rgba(120,56,86,.95)' });
+  pbtn(ctx, R.pauseSettings, '⚙️ Settings', { hover: inRect(R.pauseSettings, px, py), color: 'rgba(72,66,128,.95)' });
+  pbtn(ctx, R.pauseCaptain, g.touch ? `🏅 Captain Profile  ·  🔥 ${g.profile.streak} days` : `🏅 Captain Profile  ·  🔥 ${g.profile.streak} days  (H)`, { hover: inRect(R.pauseCaptain, px, py), color: 'rgba(132,92,36,.95)', size: 12 });
 }
 
 function drawSettings(ctx: Ctx, g: UIState, px: number, py: number) {
   dim(ctx, 0.7);
   glass(ctx, 380, 150, 520, 424, 22, { top: 'rgba(46,60,128,.97)', fill: 'rgba(12,18,44,.97)', bottom: 'rgba(6,10,26,.98)', border: 'rgba(156,190,255,.42)', shadow: 28, sheen: 0.1 });
-  glowText(ctx, '⚙️ CÀI ĐẶT', W / 2, 192, { size: 26, color: '#ffe8a3', glow: 'rgba(255,170,70,.4)', blur: 14 });
+  glowText(ctx, '⚙️ SETTINGS', W / 2, 192, { size: 26, color: '#ffe8a3', glow: 'rgba(255,170,70,.4)', blur: 14 });
   const keys: (keyof Settings)[] = ['sound', 'shake', 'reduce', 'post'];
-  const labels = ['🔊 Âm thanh', '📳 Rung màn hình', '🌿 Giảm hiệu ứng', '✨ Hậu kỳ ánh sáng'];
-  const descs = ['Hiệu ứng âm thanh & nhạc nền', 'Rung màn hình khi nổ, va chạm mạnh', 'Ít hạt, mưa thưa và giảm hiệu ứng', 'Bloom, sắc sai và hạt phim điện ảnh'];
+  const labels = ['🔊 Sound', '📳 Screen shake', '🌿 Reduce effects', '✨ Light post-processing'];
+  const descs = ['Sound effects & music', 'Screen shake on explosions and hard hits', 'Fewer particles, lighter rain, reduced effects', 'Bloom, chromatic aberration and film grain'];
   ctx.save();
   ctx.textBaseline = 'middle';
   for (let i = 0; i < keys.length; i++) {
@@ -2811,13 +2811,13 @@ function drawSettings(ctx: Ctx, g: UIState, px: number, py: number) {
     const kx = on ? sx + sw - sh / 2 : sx + sh / 2;
     ctx.beginPath(); ctx.arc(kx, sy + sh / 2, sh / 2 - 3.5, 0, TAU); ctx.fillStyle = on ? '#fff' : '#aeb8d8'; ctx.fill();
     ctx.font = `800 10.5px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = on ? '#9df5c0' : 'rgba(180,194,228,.6)';
-    ctx.fillText(on ? 'BẬT' : 'TẮT', sx - 8, r.y + r.h / 2 + 1);
+    ctx.fillText(on ? 'ON' : 'OFF', sx - 8, r.y + r.h / 2 + 1);
   }
   ctx.restore();
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(170,196,240,.66)';
-  ctx.fillText('Cài đặt được lưu tự động trên thiết bị này', W / 2, 470);
+  ctx.fillText('Settings saved automatically on this device', W / 2, 470);
   ctx.restore();
   pbtn(ctx, R.setClose, '✓ Xong', { hover: inRect(R.setClose, px, py), color: 'rgba(38,128,88,.96)', size: 15 });
 }
@@ -2846,9 +2846,9 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.restore();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#fff1c9';
-  ctx.fillText(`${rk.def.name} · Danh vọng ${fmt(p.xp)} XP`, l.x + 52, l.y + 17);
+  ctx.fillText(`${rk.def.name} · Reputation ${fmt(p.xp)} XP`, l.x + 52, l.y + 17);
   ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = 'rgba(190,214,250,.84)';
-  ctx.fillText(rk.next ? `Còn ${rk.next.xp - p.xp} XP → ${rk.next.icon} ${rk.next.name}` : 'Cấp bậc tối đa — huyền thoại biển cả!', l.x + 52, l.y + 32);
+  ctx.fillText(rk.next ? `Left: ${rk.next.xp - p.xp} XP → ${rk.next.icon} ${rk.next.name}` : 'Max rank — legend of the sea!', l.x + 52, l.y + 32);
   const bx = l.x + 52, bw = l.w - 66;
   rr(ctx, bx, l.y + 42, bw, 7, 3.5); ctx.fillStyle = 'rgba(0,0,0,.48)'; ctx.fill();
   if (rk.pct > 0) {
@@ -2873,7 +2873,7 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.textAlign = 'left';
   // Hàng 1: chuỗi + khiên | thử thách tuần
   ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#ffd98a';
-  const streakTxt = `🔥 Chuỗi ${p.streak} ngày`;
+  const streakTxt = `🔥 Streak ${p.streak} days`;
   ctx.fillText(streakTxt, c.x + 14, c.y + 16);
   const sw = ctx.measureText(streakTxt).width;
   for (let i = 0; i < rm.maxShields; i++) {
@@ -2887,7 +2887,7 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   const wDone = wk.items.filter((i) => i.done).length;
   ctx.textAlign = 'right';
   ctx.font = `700 11px ${FONT}`; ctx.fillStyle = wk.claimable > 0 ? '#9df5c0' : 'rgba(190,214,250,.82)';
-  ctx.fillText(wk.claimable > 0 ? `🎯 Tuần ${wDone}/3 · ${wk.claimable} thưởng chờ nhận!` : `🎯 Tuần ${wDone}/3 · còn ${wk.daysLeft} ngày`, c.x + c.w - 14, c.y + 16);
+  ctx.fillText(wk.claimable > 0 ? `🎯 Week ${wDone}/3 · ${wk.claimable} rewards ready!` : `🎯 Week ${wDone}/3 · left: ${wk.daysLeft} days`, c.x + c.w - 14, c.y + 16);
   // Hàng 2: lộ trình 7 ngày | hành trình hôm nay
   const segX = c.x + 14, segW = 22, segGap = 4;
   for (let i = 0; i < rm.days.length; i++) {
@@ -2902,7 +2902,7 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.textAlign = 'right'; ctx.font = `700 10.5px ${FONT}`;
   ctx.fillStyle = dDone ? '#9df5c0' : '#dbe6ff';
   const hrsLeft = Math.max(1, 24 - new Date().getHours());
-  ctx.fillText(dDone ? '🌅 Hôm nay ✓ · hẹn ngày mai' : liveDailyToday ? `🌅 Hành trình ${dvMenu!.doneCount}/3 · ⏳ ~${hrsLeft}h` : `🌅 Hàng Ngày +${dailyRewardXp(p.streak)} XP, +${dailyRewardGold(p.streak)} 🪙 · ⏳ ~${hrsLeft}h`, c.x + c.w - 14, c.y + 32);
+  ctx.fillText(dDone ? '🌅 Today ✓ · see you tomorrow' : liveDailyToday ? `🌅 Voyage ${dvMenu!.doneCount}/3 · ⏳ ~${hrsLeft}h` : `🌅 Daily +${dailyRewardXp(p.streak)} XP, +${dailyRewardGold(p.streak)} 🪙 · ⏳ ~${hrsLeft}h`, c.x + c.w - 14, c.y + 32);
   // Hàng 3: việc nên làm tiếp theo
   ctx.textAlign = 'left';
   ctx.font = '12px serif'; ctx.fillStyle = '#ffe6a8';
@@ -2917,13 +2917,13 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#f4f0ff';
-  ctx.fillText('🏅 Hồ Sơ Thuyền Trưởng', r.x + 16, r.y + 19);
+  ctx.fillText('🏅 Captain Profile', r.x + 16, r.y + 19);
   ctx.textAlign = 'right';
   ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = '#ffe08a';
   ctx.fillText(`${cs.achievements}/${ACHIEVEMENT_COUNT} 🏆`, r.x + r.w - 16, r.y + 19);
   ctx.textAlign = 'left';
   ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = 'rgba(206,220,255,.82)';
-  ctx.fillText(`🗺️ ${cs.islands}/${ISLANDS.length} đảo · 🏺 ${cs.relics}/${RELICS.length} cổ vật · 🐟 ${cs.fish}/${FISH.length} cá`, r.x + 16, r.y + 38);
+  ctx.fillText(`🗺️ ${cs.islands}/${ISLANDS.length} islands · 🏺 ${cs.relics}/${RELICS.length} relics · 🐟 ${cs.fish}/${FISH.length} fish`, r.x + 16, r.y + 38);
   if (wk.claimable > 0 || !dDone) {
     ctx.beginPath(); ctx.arc(r.x + r.w - 11, r.y + 34, 4, 0, TAU);
     ctx.fillStyle = wk.claimable > 0 ? '#9df5c0' : '#ffd166'; ctx.fill();
@@ -2965,7 +2965,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `800 12.5px ${FONT}`;
-  const tag = '⚓ GAMEVERSE FLAGSHIP  ·  PHIÊU LƯU BIỂN CẢ · GÓC NHÌN THỨ NHẤT';
+  const tag = '⚓ GAMEVERSE FLAGSHIP  ·  OCEAN ADVENTURE · FIRST-PERSON VIEW';
   const tagW = ctx.measureText(tag).width + 34;
   rr(ctx, W / 2 - tagW / 2, 82, tagW, 28, 14);
   ctx.fillStyle = 'rgba(6,16,40,.62)'; ctx.fill();
@@ -2973,8 +2973,8 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   ctx.fillStyle = '#c8eeff';
   ctx.fillText(tag, W / 2, 97);
   ctx.restore();
-  glowText(ctx, 'HẢI TRÌNH', W / 2, 216, { size: 90, color: '#fff4d0', glow: 'rgba(255,170,60,.72)', blur: 34, stroke: 'rgba(8,18,44,.94)' });
-  glowText(ctx, 'HUYỀN THOẠI', W / 2, 280, { size: 44, color: '#ffe08a', glow: 'rgba(120,220,255,.5)', blur: 20, stroke: 'rgba(8,18,44,.94)' });
+  glowText(ctx, 'LEGEND', W / 2, 216, { size: 90, color: '#fff4d0', glow: 'rgba(255,170,60,.72)', blur: 34, stroke: 'rgba(8,18,44,.94)' });
+  glowText(ctx, 'VOYAGE', W / 2, 280, { size: 44, color: '#ffe08a', glow: 'rgba(120,220,255,.5)', blur: 20, stroke: 'rgba(8,18,44,.94)' });
   // Đường trang trí
   ctx.save();
   ctx.strokeStyle = 'rgba(255,214,130,.5)'; ctx.lineWidth = 1.4;
@@ -2984,7 +2984,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `600 13px ${FONT}`;
-  const statTxt = '12 hòn đảo  ·  6 cổ vật  ·  12 loài cá  ·  8 mặt hàng  ·  100 tính năng';
+  const statTxt = '12 islands  ·  6 relics  ·  12 fish species  ·  8 goods  ·  100 features';
   const stW = ctx.measureText(statTxt).width + 36;
   rr(ctx, W / 2 - stW / 2, 317, stW, 26, 13);
   ctx.fillStyle = 'rgba(6,14,36,.66)'; ctx.fill();
@@ -2993,7 +2993,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   ctx.fillText(statTxt, W / 2, 331);
   // Chọn độ khó: nhãn nằm gọn phía trên hàng chip
   ctx.textAlign = 'left'; ctx.font = `800 11px ${FONT}`; ctx.fillStyle = 'rgba(190,218,255,.86)';
-  ctx.fillText('ĐỘ KHÓ', R.diffChip(0).x + 4, 355);
+  ctx.fillText('DIFFICULTY', R.diffChip(0).x + 4, 355);
   ctx.restore();
   const diffs: Diff[] = ['easy', 'normal', 'hard'];
   const dcol = ['rgba(36,112,86,.95)', 'rgba(168,102,34,.95)', 'rgba(150,46,56,.95)'];
@@ -3002,47 +3002,47 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
     pbtn(ctx, r, DIFF_LABEL[diffs[i]], { hover: inRect(r, px, py), color: on ? dcol[i] : 'rgba(28,40,86,.88)', size: 12 });
     if (on) { ctx.save(); ctx.strokeStyle = 'rgba(255,240,190,.92)'; ctx.lineWidth = 2; rr(ctx, r.x, r.y, r.w, r.h, 12); ctx.stroke(); ctx.restore(); }
   }
-  pbtn(ctx, R.play, g.hasSave ? '⛵ Chơi Tiếp' : '⛵ Bắt Đầu Hành Trình', {
+  pbtn(ctx, R.play, g.hasSave ? '⛵ Continue' : '⛵ Start Voyage', {
     hover: inRect(R.play, px, py), color: g.hasSave ? 'rgba(36,128,96,.97)' : 'rgba(206,118,32,.97)', size: 21,
   });
   if (g.hasSave) {
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 11px ${FONT}`; ctx.fillStyle = '#b8f2ff';
-    const badge = '💾 Có bản lưu tự động';
+    const badge = '💾 Autosave available';
     const bw = ctx.measureText(badge).width + 22;
     rr(ctx, W / 2 - bw / 2, R.play.y - 19, bw, 20, 10); ctx.fillStyle = 'rgba(8,22,48,.86)'; ctx.fill();
     ctx.strokeStyle = 'rgba(140,220,255,.4)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillText(badge, W / 2, R.play.y - 9);
     ctx.restore();
   }
-  pbtn(ctx, R.fresh, '🌊 Chơi Mới', { hover: inRect(R.fresh, px, py), color: 'rgba(40,86,164,.94)', size: 13.5 });
-  pbtn(ctx, R.daily, '🌅 Hàng Ngày', { hover: inRect(R.daily, px, py), color: 'rgba(120,76,164,.94)', size: 13.5 });
+  pbtn(ctx, R.fresh, '🌊 New Game', { hover: inRect(R.fresh, px, py), color: 'rgba(40,86,164,.94)', size: 13.5 });
+  pbtn(ctx, R.daily, '🌅 Daily', { hover: inRect(R.daily, px, py), color: 'rgba(120,76,164,.94)', size: 13.5 });
   // Nút Bách Khoa: chữ căn trái + huy hiệu tiến độ nằm gọn bên trong nút
   const cbtn = R.codexMenu;
   pbtn(ctx, cbtn, '', { hover: inRect(cbtn, px, py), color: 'rgba(64,82,138,.94)', size: 13.5 });
   const unlocked = Object.keys(g.codexCache).length;
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#f0f5ff';
-  ctx.fillText('📚 Bách Khoa', cbtn.x + 13, cbtn.y + cbtn.h / 2 + 1);
+  ctx.fillText('📚 Encyclopedia', cbtn.x + 13, cbtn.y + cbtn.h / 2 + 1);
   rr(ctx, cbtn.x + cbtn.w - 52, cbtn.y + 11, 42, 20, 10); ctx.fillStyle = 'rgba(8,20,44,.92)'; ctx.fill();
   ctx.strokeStyle = 'rgba(255,214,120,.6)'; ctx.lineWidth = 1.1; ctx.stroke();
   ctx.textAlign = 'center'; ctx.font = `800 9.5px ${FONT}`; ctx.fillStyle = '#ffe08a';
   ctx.fillText(`${unlocked}/${FEATURES.length}`, cbtn.x + cbtn.w - 31, cbtn.y + 22);
   ctx.restore();
-  pbtn(ctx, R.settingsMenu, '⚙️ Cài Đặt', { hover: inRect(R.settingsMenu, px, py), color: 'rgba(64,82,138,.94)', size: 13.5 });
+  pbtn(ctx, R.settingsMenu, '⚙️ Settings', { hover: inRect(R.settingsMenu, px, py), color: 'rgba(64,82,138,.94)', size: 13.5 });
 
   // Kỷ lục + hướng dẫn
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `800 13.5px ${FONT}`; ctx.fillStyle = '#ffe3a8';
-  ctx.fillText(`🏆 Kỷ lục ${fmt(g.best)} điểm  ·  ${g.wins} lần chạm Huyền Thoại`, W / 2, 612);
+  ctx.fillText(`🏆 Best ${fmt(g.best)} points  ·  ${g.wins} Legend touches`, W / 2, 612);
   ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(222,236,255,.86)';
-  ctx.fillText(g.touch ? 'Chạm để chọn  ·  Nút ảo lái tàu, bắn pháo, câu cá và tương tác' : 'WASD / Mũi tên lái tàu  ·  Shift căng buồm  ·  Space bắn  ·  E tương tác  ·  B hải đồ  ·  C bách khoa  ·  P tạm dừng', W / 2, 640);
+  ctx.fillText(g.touch ? 'Tap to select  ·  Virtual buttons to steer, fire, fish and interact' : 'WASD / Arrows steer  ·  Shift full sail  ·  Space fire  ·  E interact  ·  B map  ·  C encyclopedia  ·  P pause', W / 2, 640);
   ctx.font = `600 11.5px ${FONT}`; ctx.fillStyle = 'rgba(160,200,240,.72)';
-  ctx.fillText('Chơi bằng chuột, bàn phím hoặc cảm ứng — tiến trình tự động lưu trên thiết bị', W / 2, 662);
+  ctx.fillText('Play with mouse, keyboard or touch — progress saves automatically on this device', W / 2, 662);
   ctx.textAlign = 'left'; ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(170,196,235,.62)';
-  ctx.fillText('HẢI TRÌNH HUYỀN THOẠI · v5 · góc nhìn thứ nhất', 18, 704);
+  ctx.fillText('LEGEND VOYAGE · v5 · first-person view', 18, 704);
   ctx.textAlign = 'right';
   ctx.fillText('GameVerse Studio', W - 18, 704);
   ctx.restore();
@@ -3076,15 +3076,15 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
     top: win ? 'rgba(74,64,140,.96)' : 'rgba(92,42,58,.96)', fill: 'rgba(14,18,46,.96)', bottom: 'rgba(6,9,24,.98)',
     border: win ? 'rgba(255,214,130,.55)' : 'rgba(255,150,160,.4)', shadow: 32, sheen: 0.12,
   });
-  glowText(ctx, win ? '🏆 HUYỀN THOẠI BIỂN CẢ' : '☠️ HÀNH TRÌNH KHÉP LẠI', W / 2, 122, {
+  glowText(ctx, win ? '🏆 LEGEND OF THE SEA' : '☠️ VOYAGE ENDED', W / 2, 122, {
     size: win ? 32 : 31, color: win ? '#fff3cf' : '#ffd6d6', glow: win ? 'rgba(255,170,60,.65)' : 'rgba(255,90,90,.45)', blur: 22, stroke: 'rgba(6,10,24,.85)',
   });
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `600 13px ${FONT}`; ctx.fillStyle = win ? '#ffe8b8' : '#ffd0d6';
-  ctx.fillText(win ? 'Kraken đã bị đánh bại! Tên ngươi sẽ được hát mãi trên mọi đại dương.' : 'Con tàu chìm giữa biển khơi... nhưng huyền thoại thì không bao giờ kết thúc.', W / 2, 154);
+  ctx.fillText(win ? 'The Kraken is defeated! Your name will be sung on every ocean forever.' : 'The ship sinks at sea... but a legend never ends.', W / 2, 154);
   // Huy hiệu hạng
-  const rank = legendRank(s), rankLabels: Record<string, string> = { S: 'Huyền Thoại Biển Cả', A: 'Lão Luyện', B: 'Dày Dạn', C: 'Tân Thủ' };
+  const rank = legendRank(s), rankLabels: Record<string, string> = { S: 'Legend of the Sea', A: 'Veteran', B: 'Seasoned', C: 'Rookie' };
   const rcol: Record<string, [string, string]> = { S: ['#ffe08a', '#d9822b'], A: ['#c8f0ff', '#4a8fe0'], B: ['#d8f0c8', '#4a9a66'], C: ['#e0e4f0', '#6a7799'] };
   const rc = rcol[rank] ?? rcol.B;
   ctx.save();
@@ -3097,12 +3097,12 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   ctx.fillStyle = '#10162e'; ctx.font = `900 54px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(rank, 424, 232);
   ctx.font = `800 9.5px ${FONT}`; ctx.fillStyle = 'rgba(16,22,46,.7)';
-  ctx.fillText('HẠNG', 424, 196);
+  ctx.fillText('RANK', 424, 196);
   ctx.restore();
   // Điểm số
   ctx.textAlign = 'left';
   ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = '#9fe8ff';
-  ctx.fillText('ĐIỂM HUYỀN THOẠI', 502, 198);
+  ctx.fillText('LEGEND SCORE', 502, 198);
   ctx.font = `900 44px ${FONT}`; ctx.fillStyle = '#fff4d0';
   ctx.shadowColor = 'rgba(255,190,80,.6)'; ctx.shadowBlur = 16;
   ctx.fillText(fmt(gameScore(s)), 500, 238);
@@ -3110,24 +3110,24 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#ffe08a';
   ctx.fillText(`${rank} · ${rankLabels[rank] ?? ''}`, 502, 272);
   ctx.font = `600 11.5px ${FONT}`; ctx.fillStyle = 'rgba(190,212,248,.72)';
-  ctx.fillText(`Độ khó: ${DIFF_LABEL[s.diff]}${s.daily ? ` · Hành trình ${s.dailyKey}` : ''}`, 502, 292);
+  ctx.fillText(`Difficulty: ${DIFF_LABEL[s.diff]}${s.daily ? ` · Hành trình ${s.dailyKey}` : ''}`, 502, 292);
   // Đường chia
   ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(346, 306); ctx.lineTo(934, 306); ctx.stroke();
   // Bảng thống kê 2 cột
   const leftRows: [string, string][] = [
-    ['⛵ Cấp độ', `${s.level} · ${titleOf(s)}`],
-    ['🏝️ Đảo đã khám phá', `${s.counters.discovered}/${ISLANDS.length}`],
-    ['🏺 Cổ vật sở hữu', `${s.relics.length}/${RELICS.length}`],
-    ['⚔️ Tàu địch đã hạ', `${s.counters.shipsSunk}`],
-    ['🎣 Loài cá đã câu', `${Object.keys(s.fish).length}/12`],
+    ['⛵ Level', `${s.level} · ${titleOf(s)}`],
+    ['🏝️ Islands explored', `${s.counters.discovered}/${ISLANDS.length}`],
+    ['🏺 Relics owned', `${s.relics.length}/${RELICS.length}`],
+    ['⚔️ Enemy ships sunk', `${s.counters.shipsSunk}`],
+    ['🎣 Fish species caught', `${Object.keys(s.fish).length}/12`],
   ];
   const rightRows: [string, string][] = [
-    ['🎁 Kho báu đã mở', `${s.counters.treasures}/${CHEST_COUNT}`],
-    ['🪙 Vàng kiếm được', fmt(s.counters.goldEarned)],
-    ['📦 Doanh thu buôn bán', fmt(s.counters.tradeRevenue)],
-    ['🌟 Kỷ lục cá nhân', fmt(g.best)],
-    ['📜 Nhiệm vụ hoàn thành', `${s.counters.questsDone}`],
+    ['🎁 Treasures opened', `${s.counters.treasures}/${CHEST_COUNT}`],
+    ['🪙 Gold earned', fmt(s.counters.goldEarned)],
+    ['📦 Trade revenue', fmt(s.counters.tradeRevenue)],
+    ['🌟 Personal best', fmt(g.best)],
+    ['📜 Quests completed', `${s.counters.questsDone}`],
   ];
   const col = (rows: [string, string][], x: number, w: number) => {
     rows.forEach(([a, b], i) => {
@@ -3171,23 +3171,23 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
     ctx.fillText(`+${dm.xpGain} XP`, gl + rkW + 10, gy);
   }
   ctx.textAlign = 'right'; ctx.font = `700 11.5px ${FONT}`; ctx.fillStyle = '#ffd98a';
-  ctx.fillText(`🔥 ${prof.streak} ngày`, gl + bw, gy);
+  ctx.fillText(`🔥 ${prof.streak} days`, gl + bw, gy);
   rr(ctx, gl, gy + 9, bw, 6, 3); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
   if (rk.pct > 0) {
     const xg = ctx.createLinearGradient(gl, 0, gl + bw, 0); xg.addColorStop(0, '#7fe3ff'); xg.addColorStop(1, '#ffe08a');
     rr(ctx, gl + 1, gy + 10, Math.max(4, (bw - 2) * rk.pct), 4, 2); ctx.fillStyle = xg; ctx.fill();
   }
   ctx.textAlign = 'left'; ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = 'rgba(200,220,252,.88)';
-  const nearTxt = g.doneNear ? `🎯 Gần đạt: ${g.doneNear.def.icon} ${g.doneNear.def.name} (${g.doneNear.cur}/${g.doneNear.need})` : '🏆 Đã mở hết thành tựu — đỉnh cao huyền thoại!';
+  const nearTxt = g.doneNear ? `🎯 Almost there: ${g.doneNear.def.icon} ${g.doneNear.def.name} (${g.doneNear.cur}/${g.doneNear.need})` : '🏆 All achievements unlocked — peak legend!';
   ctx.fillText(nearTxt.slice(0, 58), gl, gy + 27);
   ctx.textAlign = 'right'; ctx.fillStyle = '#9fe8ff';
-  const dailyTxt = g.lastDailyDone ? '🌅 Hành trình ngày ✓' : (dm && dm.unlocked.length ? `🏆 +${dm.unlocked.length} thành tựu mới` : `🎁 Chuyến tới +${startBonusOf(prof).total.gold} 🪙`);
+  const dailyTxt = g.lastDailyDone ? '🌅 Daily voyage ✓' : (dm && dm.unlocked.length ? `🏆 +${dm.unlocked.length} new achievements` : `🎁 Next voyage +${startBonusOf(prof).total.gold} 🪙`);
   ctx.fillText(dailyTxt, gl + bw, gy + 27);
   ctx.restore();
   ctx.restore();
-  pbtn(ctx, R.doneAgain, '🔄 Chơi Lại', { hover: inRect(R.doneAgain, px, py), color: 'rgba(38,128,88,.97)', size: 16 });
-  pbtn(ctx, R.doneProfile, '🏅 Hồ sơ', { hover: inRect(R.doneProfile, px, py), color: 'rgba(98,74,150,.95)', size: 13 });
-  pbtn(ctx, R.doneMenu, '🏠 Về Menu', { hover: inRect(R.doneMenu, px, py), color: 'rgba(60,80,150,.95)', size: 14 });
+  pbtn(ctx, R.doneAgain, '🔄 Play Again', { hover: inRect(R.doneAgain, px, py), color: 'rgba(38,128,88,.97)', size: 16 });
+  pbtn(ctx, R.doneProfile, '🏅 Profile', { hover: inRect(R.doneProfile, px, py), color: 'rgba(98,74,150,.95)', size: 13 });
+  pbtn(ctx, R.doneMenu, '🏠 Main Menu', { hover: inRect(R.doneMenu, px, py), color: 'rgba(60,80,150,.95)', size: 14 });
 }
 
 // Dải chúc mừng khi thăng cấp / thành tựu / xong hành trình ngày / nhận thưởng tuần

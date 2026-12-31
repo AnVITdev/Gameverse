@@ -127,34 +127,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Đoán từ tiếng Anh 6 chữ cái. Mỗi lần đoán sai mất 1 mạng (6 mạng).',
-      'Đoán hết từ trước khi hết mạng thì thắng.',
+      'Guess the 6-letter English word. Each wrong guess costs 1 life (6 lives).',
+      'Guess the whole word before you run out of lives to win.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: gõ chữ A-Z, H = trợ giúp, Esc = menu.',
-      '• Cảm ứng/chuột: chạm chữ cái trên bàn phím.',
+      'Controls:',
+      '• Keyboard: type letters A-Z, H = help, Esc = menu.',
+      '• Touch/mouse: tap letters on the keyboard.',
       '',
-      'Chữ đúng hiện trong từ, chữ sai ghi vào danh sách sai.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Correct letters show in the word; wrong ones go to the wrong list.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -177,15 +177,15 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (g.phase === 'menu') {
       ctx.font = '900 58px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 24;
-      ctx.fillText('ĐOÁN CHỮ', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText('HANGMAN', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '700 23px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('Đoán từ tiếng Anh 6 chữ cái. Mỗi lần đoán sai mất 1 mạng (6 mạng).', W / 2, 242);
+      ctx.fillText('Guess the 6-letter English word. Each wrong guess costs 1 life (6 lives).', W / 2, 242);
       ctx.fillStyle = '#9fb4ff'; ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText('Chạm chữ cái trên bàn phím hoặc gõ phím · đoán hết từ trước khi hết mạng', W / 2, 292);
+      ctx.fillText('Tap letters on the keyboard or type · guess the word before you run out of lives', W / 2, 292);
       ctx.fillStyle = '#ffe27a'; ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best)} điểm`, W / 2, 360);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      ctx.fillText(`🏆 Best: ${fmt(g.best)} points`, W / 2, 360);
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s as HangmanState;
       const dead = s.maxLives - s.lives;
@@ -219,7 +219,7 @@ export function mount(host: HTMLElement, standalone = false) {
       });
       ctx.font = '700 19px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillStyle = '#9fb4ff';
-      ctx.fillText(g.wrong ? `Sai: ${g.wrong.split('').join(' ')}` : 'Chọn một chữ cái', W / 2 + 120, 300);
+      ctx.fillText(g.wrong ? `Sai: ${g.wrong.split('').join(' ')}` : 'Pick a letter', W / 2 + 120, 300);
       for (const kr of keyRects) {
         const used = s.guessed.has(kr.letter);
         const good = used && s.word.includes(kr.letter);
@@ -236,8 +236,8 @@ export function mount(host: HTMLElement, standalone = false) {
       if (s.over) {
         ctx.font = '900 40px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.fillStyle = s.won ? '#7dffb2' : '#ff9fb0';
-        ctx.fillText(s.won ? '🏆 ĐOÁN ĐÚNG!' : `Từ là: ${s.word}`, W / 2, 390);
-        drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+        ctx.fillText(s.won ? '🏆 CORRECT!' : `The word is: ${s.word}`, W / 2, 390);
+        drawButton(ctx, againBtn, 'Play again', { active: true });
         drawButton(ctx, menuBtn, 'Menu', {});
       }
     } else {
@@ -245,13 +245,13 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = '900 56px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillStyle = g.s.won ? '#7dffb2' : '#ff9fb0';
       ctx.shadowColor = 'rgba(255,200,90,.5)'; ctx.shadowBlur = 20;
-      ctx.fillText(g.s.won ? '🏆 THẮNG!' : 'HẾT MẠNG', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText(g.s.won ? '🏆 YOU WIN!' : 'OUT OF LIVES', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Từ: ${s.word}`, W / 2, 260);
-      ctx.fillText(`Điểm: ${fmt(s.won ? (s.lives + 1) * 20 + 50 : 0)}`, W / 2, 312);
+      ctx.fillText(`Word: ${s.word}`, W / 2, 260);
+      ctx.fillText(`Score: ${fmt(s.won ? (s.lives + 1) * 20 + 50 : 0)}`, W / 2, 312);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${fmt(g.best)}`, W / 2, 364);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(g.newBest ? '🏆 New best!' : `Best: ${fmt(g.best)}`, W / 2, 364);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

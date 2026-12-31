@@ -30,10 +30,10 @@ export function scoreForMatch(moves: number, pairs: number): number {
 
 export type LevelId = 'easy' | 'normal' | 'hard' | 'asia';
 export const LEVELS: { id: LevelId; pairs: number; label: string }[] = [
-  { id: 'easy', pairs: 6, label: 'Dễ · 6 cặp' },
-  { id: 'normal', pairs: 8, label: 'Thường · 8 cặp' },
-  { id: 'hard', pairs: 12, label: 'Khó · 12 cặp' },
-  { id: 'asia', pairs: 14, label: 'ASIA · 14 cặp' },
+  { id: 'easy', pairs: 6, label: 'Easy · 6 pairs' },
+  { id: 'normal', pairs: 8, label: 'Normal · 8 pairs' },
+  { id: 'hard', pairs: 12, label: 'Hard · 12 pairs' },
+  { id: 'asia', pairs: 14, label: 'ASIA · 14 pairs' },
 ];
 
 export function pairsForLevel(id: LevelId): number {

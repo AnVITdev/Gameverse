@@ -65,7 +65,7 @@ export function mount(host: HTMLElement, standalone = false) {
   addCorner(sfx, st, standalone);
   const parts = new Particles();
   const cam = new Camera25D(W, H, { scaleY: 0.78, followDamping: 7, lookAheadTime: 0.12 });
-  const heroSpec: AnimeCharSpec = { id: 'warrior-hero', name: 'Chiến Binh', weapon: 'greatsword', colors: { outfit: '#1d4ed8', outfit2: '#122a6b', accent: '#ffd166', hair: '#1a1a2e', hairHi: '#4a4a6a' } };
+  const heroSpec: AnimeCharSpec = { id: 'warrior-hero', name: 'Warrior', weapon: 'greatsword', colors: { outfit: '#1d4ed8', outfit2: '#122a6b', accent: '#ffd166', hair: '#1a1a2e', hairHi: '#4a4a6a' } };
   function enemySpec(e: any): AnimeCharSpec {
     const kind = e.kind;
     if (kind === 'grunt') return { id: 'grunt', name: e.name, weapon: 'fist', colors: { outfit: '#d84040', outfit2: '#7f1d1d', accent: '#fde68a', hair: '#3a0a0a' } };
@@ -100,7 +100,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.restT = 0;
     g.overT = 0;
     g.floats.length = 0;
-    g.waveBanner = `Đợt 1 · ${WAVES[0].name}`;
+    g.waveBanner = `Wave 1 · ${WAVES[0].name}`;
     g.waveBannerT = 2.4;
     g.phase = 'play';
     sfx.unlock();
@@ -116,7 +116,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.restT = 0;
     g.overT = 0;
     g.floats.length = 0;
-    g.waveBanner = `Đợt ${g.s.wave} · ${WAVES[g.s.wave - 1].name}`;
+    g.waveBanner = `Wave ${g.s.wave} · ${WAVES[g.s.wave - 1].name}`;
     g.waveBannerT = 2.4;
     g.phase = 'play';
     sfx.unlock();
@@ -171,7 +171,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function goNextWave() {
     if (!nextWave(g.s)) return;
-    g.waveBanner = `Đợt ${g.s.wave} · ${WAVES[g.s.wave - 1].name}`;
+    g.waveBanner = `Wave ${g.s.wave} · ${WAVES[g.s.wave - 1].name}`;
     g.waveBannerT = 2.4;
     g.phase = 'play';
     sfx.tone(440, 0.12, 'triangle', 0.14, 660);
@@ -247,7 +247,7 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.tone(180, 0.5, 'sawtooth', 0.16, 60);
           sfx.tone(720, 0.35, 'triangle', 0.14, 120);
           sfx.noise(0.4, 0.24, 500, 0.7);
-          float(p.x, py - 120, 'TUYỆT KỸ!', '#ffd166', 38);
+          float(p.x, py - 120, 'ULTIMATE!', '#ffd166', 38);
           parts.burst(p.x, py - 40, 34, { colors: ['#ffd166', '#ff8c42', '#ffffff'], speed: 420, size: 5, life: 0.6 });
         }
         if (ev.killed) {
@@ -260,7 +260,7 @@ export function mount(host: HTMLElement, standalone = false) {
           float(p.x, py - 96, '−❤', '#ff6b6b', 26);
           parts.burst(p.x, py - 40, 12, { colors: ['#ff6b6b', '#ffb3b3'], speed: 220, size: 4, life: 0.4 });
         }
-        if (ev.blocked && !ev.hurt) float(p.x, py - 110, 'NÉ!', '#9fe8ff', 22);
+        if (ev.blocked && !ev.hurt) float(p.x, py - 110, 'DODGE!', '#9fe8ff', 22);
         if (ev.pickup === 'gold' || ev.gold > 0) {
           sfx.tone(980, 0.06, 'triangle', 0.1, 1320);
           float(p.x, py - 70, `+${ev.gold}`, '#ffd166', 22);
@@ -269,10 +269,10 @@ export function mount(host: HTMLElement, standalone = false) {
           float(p.x, py - 90, '+❤', '#7dffb2', 26);
         } else if (ev.pickup === 'rage') {
           sfx.tone(520, 0.1, 'sine', 0.12, 880);
-          float(p.x, py - 90, '+NỘ', '#c9a7ff', 24);
+          float(p.x, py - 90, '+RAGE', '#c9a7ff', 24);
         }
         if (ev.bossSpawn) {
-          g.waveBanner = '👑 BOSS XUẤT HIỆN!';
+          g.waveBanner = '👑 BOSS INCOMING!';
           g.waveBannerT = 2.2;
           sfx.tone(110, 0.5, 'sawtooth', 0.16, 70);
           sfx.noise(0.4, 0.2, 200, 0.6);
@@ -907,7 +907,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
     ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`⚔️ Chiến Binh · Bậc ${s.rank} — ${rankName(s.rank)}`, 38, 38);
+    ctx.fillText(`⚔️ Warrior · Tier ${s.rank} — ${rankName(s.rank)}`, 38, 38);
     const hpK = clamp(p.hp / p.maxHp, 0, 1);
     rr(ctx, 38, 54, 280, 24, 12);
     ctx.fillStyle = 'rgba(255,255,255,.12)';
@@ -933,11 +933,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Đợt ${s.wave}/${WAVES.length} · ${WAVES[s.wave - 1].name}`, W / 2, 37);
+    ctx.fillText(`Wave ${s.wave}/${WAVES.length} · ${WAVES[s.wave - 1].name}`, W / 2, 37);
     const left = s.enemies.length + s.spawnQ.filter((q) => q.t < 9000).length;
     ctx.fillStyle = '#b9cdea';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(s.waveT < 0.5 ? 'Chuẩn bị...' : `Còn ${left} địch`, W / 2, 58);
+    ctx.fillText(s.waveT < 0.5 ? 'Get ready...' : `Left: ${left} enemies`, W / 2, 58);
 
     // trên phải: vàng + hạ gục + kỷ lục
     plate(W - 310, 16, 290, 58);
@@ -947,7 +947,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`🪙 ${p.gold}   💀 ${s.kills}`, W - 38, 36);
     ctx.fillStyle = '#9fb6d6';
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Kỷ lục: đợt ${g.best}`, W - 38, 58);
+    ctx.fillText(`Best: wave ${g.best}`, W - 38, 58);
 
     // thanh máu boss
           const boss = s.enemies.find((e) => e.boss && !e.dead);
@@ -958,7 +958,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'center';
       ctx.fillStyle = boss.enraged ? '#ff8f9a' : '#e9d5ff';
       ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`👑 ${boss.name}${boss.enraged ? ' — NỔI GIẬN!' : ''}${boss.state === 'windup' && boss.action ? ` · ${boss.action === 'slam' ? 'ĐẬP ĐẤT' : boss.action === 'charge' ? 'LAO HÚC' : 'GỌI ĐỆ'}` : ''}`, W / 2, by - 6);
+      ctx.fillText(`👑 ${boss.name}${boss.enraged ? ' — ENRAGED!' : ''}${boss.state === 'windup' && boss.action ? ` · ${boss.action === 'slam' ? 'GROUND SLAM' : boss.action === 'charge' ? 'CHARGE' : 'SUMMON'}` : ''}`, W / 2, by - 6);
       rr(ctx, bx, by + 8, bw, 16, 8);
       ctx.fillStyle = 'rgba(255,255,255,.12)';
       ctx.fill();
@@ -985,7 +985,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = full ? (Math.sin(_t * 10) > 0 ? '#1a1024' : '#fff7d6') : '#ffffff';
     ctx.font = `900 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(full ? 'NỘ KHÍ ĐẦY — NHẤN Q / 🔥 ĐỂ TUYỆT KỸ' : `NỘ KHÍ ${Math.floor(p.rage)}% — đánh trúng để tích nộ`, W / 2, ry + 12);
+    ctx.fillText(full ? 'METER FULL — PRESS Q / 🔥 FOR SPECIAL' : `RAGE ${Math.floor(p.rage)}% — hit to build meter`, W / 2, ry + 12);
 
     // combo gần nhân vật
     if (p.combo > 0 && (p.swingT > 0 || p.comboNext > 0)) {
@@ -1004,7 +1004,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // gợi ý đầu trận
     if (s.wave === 1 && s.waveT < 8) {
-      const hint = 'A/D chạy · W nhảy · J đánh (3 nhịp combo) · K lướt bất tử · Q tuyệt kỹ khi đầy nộ';
+      const hint = 'A/D run · W jump · J attack (3-hit combo) · K invincible dash · Q special when meter is full';
       ctx.font = `700 17px 'Be Vietnam Pro', system-ui, sans-serif`;
       const tw = ctx.measureText(hint).width;
       plate(W / 2 - tw / 2 - 22, H - 160, tw + 44, 44, 14);
@@ -1039,18 +1039,18 @@ export function mount(host: HTMLElement, standalone = false) {
       top: 'rgba(64,36,96,.92)', fill: 'rgba(12,10,28,.94)', bottom: 'rgba(5,4,14,.97)',
       border: 'rgba(255,190,110,.6)', glow: 'rgba(255,140,70,.28)', sheen: t, shadow: 46,
     });
-    glowText(ctx, '⚔️ CHIẾN BINH TỐI THƯỢNG', W / 2, 108, { size: 42, color: '#fff4e0', glow: '#ff9d2e', blur: 26 });
+    glowText(ctx, '⚔️ SUPREME WARRIOR', W / 2, 108, { size: 42, color: '#fff4e0', glow: '#ff9d2e', blur: 26 });
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffd9b8';
     ctx.font = `600 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Action RPG tốc độ cao · 6 đợt · 2 boss · combo — lướt — tuyệt kỹ', W / 2, 148);
+    ctx.fillText('Fast action RPG · 6 waves · 2 bosses · combo — dash — special', W / 2, 148);
 
     const cards: [string, string, string, string][] = [
-      ['⚔️', 'Combo 3 đòn', 'Nhịp 3 nặng gây choáng và rung màn', '#ffd166'],
-      ['💨', 'Lướt bất tử', 'K / Shift: i-frame né đòn, hồi 0,85 giây', '#9fe8ff'],
-      ['🔥', 'Nộ khí → Tuyệt kỹ', 'Đầy 100 nộ, nhấn Q quét sạch quanh người', '#c9a7ff'],
-      ['👑', '2 Boss · 6 đợt', 'Đập đất, lao húc, gọi đệ — nổi giận ở 50% máu', '#ff9d9d'],
+      ['⚔️', '3-hit combo', 'Heavy 3rd hit stuns and shakes the screen', '#ffd166'],
+      ['💨', 'Invincible dash', 'K / Shift: i-frame dodge, 0.85s cooldown', '#9fe8ff'],
+      ['🔥', 'Meter → Special', 'At 100 meter, press Q for a sweeping area attack', '#c9a7ff'],
+      ['👑', '2 Bosses · 6 waves', 'Ground slam, charge, summons — enrages at 50% HP', '#ff9d9d'],
     ];
     cards.forEach(([icon, title, sub, col], i) => {
       const x = W / 2 - 282 + (i % 2) * 290;
@@ -1077,17 +1077,17 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffd166';
     ctx.font = `800 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`🏆 Vô địch: ${g.wins} lần   ·   Kỷ lục: đợt ${g.best}`, W / 2, 448);
+    ctx.fillText(`🏆 Champion: ${g.wins} games   ·   Best: wave ${g.best}`, W / 2, 448);
     if (g.save) {
       ctx.fillStyle = '#9fe8ff';
       ctx.font = `700 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`💾 Tiến trình đã lưu: Đợt ${g.save.wave} · 🪙 ${g.save.gold} · Bậc ${rankName(1 + Math.floor((g.save.wavesCleared + g.save.up.atk + g.save.up.hp) / 4))}`, W / 2, 472);
-      drawButton(ctx, continueBtn, '⏯  TIẾP TỤC', { hover: inRect(continueBtn, st.ptr.x, st.ptr.y), color: ['#3b3f8f', '#5a63e8'], size: 22 });
+      ctx.fillText(`💾 Progress saved: Wave ${g.save.wave} · 🪙 ${g.save.gold} · Tier ${rankName(1 + Math.floor((g.save.wavesCleared + g.save.up.atk + g.save.up.hp) / 4))}`, W / 2, 472);
+      drawButton(ctx, continueBtn, '⏯  RESUME', { hover: inRect(continueBtn, st.ptr.x, st.ptr.y), color: ['#3b3f8f', '#5a63e8'], size: 22 });
     }
-    drawButton(ctx, playBtn, '▶  BẮT ĐẦU', { hover: inRect(playBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 25 });
+    drawButton(ctx, playBtn, '▶  START', { hover: inRect(playBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 25 });
     ctx.fillStyle = '#9fb6d6';
     ctx.font = `600 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('A/D di chuyển · W nhảy · J đánh · K lướt · Q tuyệt kỹ · P tạm dừng · Esc về menu', W / 2, 644);
+    ctx.fillText('A/D move · W jump · J attack · K dash · Q special · P pause · Esc main menu', W / 2, 644);
     ctx.restore();
   }
 
@@ -1099,12 +1099,12 @@ export function mount(host: HTMLElement, standalone = false) {
       top: 'rgba(58,40,20,.92)', fill: 'rgba(14,12,24,.94)', bottom: 'rgba(6,5,14,.97)',
       border: 'rgba(255,210,110,.65)', glow: 'rgba(255,180,80,.25)', sheen: t, shadow: 44,
     });
-    glowText(ctx, `✅ ĐỢT ${s.wave} HOÀN THÀNH!`, W / 2, 130, { size: 40, color: '#fff4d6', glow: '#ffb703', blur: 22 });
+    glowText(ctx, `✅ WAVE ${s.wave} COMPLETE!`, W / 2, 130, { size: 40, color: '#fff4d6', glow: '#ffb703', blur: 22 });
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe0a8';
     ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Đợt kế tiếp: ${WAVES[Math.min(WAVES.length - 1, s.wave)].name}  ·  🪙 Vàng: ${s.player.gold}`, W / 2, 170);
+    ctx.fillText(`Next wave: ${WAVES[Math.min(WAVES.length - 1, s.wave)].name}  ·  🪙 Gold: ${s.player.gold}`, W / 2, 170);
 
     UPGRADES.forEach((u, i) => {
       const r = UP_RECTS[i];
@@ -1125,7 +1125,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#c3d6ee';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       wrapText(ctx, u.desc, r.w - 28).slice(0, 2).forEach((ln, k) => ctx.fillText(ln, r.x + r.w / 2, r.y + 112 + k * 19));
-      const lvl = u.id === 'atk' ? `Cấp ${s.player.up.atk}` : u.id === 'hp' ? `Cấp ${s.player.up.hp}` : `Đợt ${s.wave}`;
+      const lvl = u.id === 'atk' ? `Lv ${s.player.up.atk}` : u.id === 'hp' ? `Lv ${s.player.up.hp}` : `Wave ${s.wave}`;
       ctx.fillStyle = '#9fb6d6';
       ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(lvl, r.x + r.w / 2, r.y + 156);
@@ -1137,10 +1137,10 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(`🪙 ${cost}`, r.x + r.w / 2, r.y + 189);
     });
 
-    drawButton(ctx, nextBtn, '▶  ĐỢT TIẾP THEO', { hover: inRect(nextBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#27c7d8'], size: 24 });
+    drawButton(ctx, nextBtn, '▶  NEXT WAVE', { hover: inRect(nextBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#27c7d8'], size: 24 });
     ctx.fillStyle = '#9fb6d6';
     ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Nhấn 1 / 2 / 3 hoặc bấm thẻ để nâng cấp · Space / Enter sang đợt kế', W / 2, 612);
+    ctx.fillText('Press 1 / 2 / 3 or click a card to upgrade · Space / Enter for next wave', W / 2, 612);
     ctx.restore();
   }
 
@@ -1151,12 +1151,12 @@ export function mount(host: HTMLElement, standalone = false) {
       top: 'rgba(48,40,90,.92)', fill: 'rgba(8,10,22,.94)', bottom: 'rgba(4,6,14,.97)',
       border: 'rgba(255,210,130,.6)', glow: 'rgba(255,170,80,.26)', sheen: t, shadow: 40,
     });
-    glowText(ctx, '⏸ TẠM DỪNG', W / 2, H / 2 - 30, { size: 44, color: '#fff4e0', glow: '#ffb703', blur: 18 });
+    glowText(ctx, '⏸ PAUSED', W / 2, H / 2 - 30, { size: 44, color: '#fff4e0', glow: '#ffb703', blur: 18 });
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8dcf5';
     ctx.font = `600 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Nhấn P, Space hoặc Esc để chơi tiếp', W / 2, H / 2 + 34);
+    ctx.fillText('Press P, Space or Esc to continue', W / 2, H / 2 + 34);
     ctx.restore();
   }
 
@@ -1170,31 +1170,31 @@ export function mount(host: HTMLElement, standalone = false) {
       border: win ? 'rgba(255,214,110,.78)' : 'rgba(255,130,150,.6)',
       glow: win ? 'rgba(255,200,90,.42)' : 'rgba(255,90,120,.3)', sheen: t, shadow: 44,
     });
-    glowText(ctx, win ? '🏆 CHIẾN THẮNG!' : '💀 BẠN ĐÃ GỤC NGÃ', W / 2, 188, {
+    glowText(ctx, win ? '🏆 VICTORY!' : '💀 YOU HAVE FALLEN', W / 2, 188, {
       size: 48, color: win ? '#ffd166' : '#ffd0d8', glow: win ? '#ff9d2e' : '#ff5a7a', blur: 26,
     });
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = win ? '#ffe9b8' : '#e8d9f5';
     ctx.font = `800 22px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(win ? 'Ma Vương Hắc Ám đã bị đánh bại!' : `Gục ngã ở đợt ${s.wave} · ${WAVES[s.wave - 1].name}`, W / 2, 240);
+    ctx.fillText(win ? 'The Dark Demon King is defeated!' : `Fallen at wave ${s.wave} · ${WAVES[s.wave - 1].name}`, W / 2, 240);
     ctx.fillStyle = '#f2f8ff';
     ctx.font = `900 54px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Đợt ${s.wave} / ${WAVES.length}`, W / 2, 312);
+    ctx.fillText(`Wave ${s.wave} / ${WAVES.length}`, W / 2, 312);
     ctx.fillStyle = '#ffd166';
     ctx.font = `800 22px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`⚔ Bậc ${s.rank} — ${rankName(s.rank)}`, W / 2, 352);
+    ctx.fillText(`⚔ Tier ${s.rank} — ${rankName(s.rank)}`, W / 2, 352);
     ctx.fillStyle = '#c7d2f0';
     ctx.font = `600 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`💀 Hạ gục ${s.kills} · 🪙 ${s.player.gold} vàng · Tấn công ${s.player.atk} · Máu ${s.player.maxHp}`, W / 2, 394);
+    ctx.fillText(`💀 Kills ${s.kills} · 🪙 ${s.player.gold} gold · Attack ${s.player.atk} · HP ${s.player.maxHp}`, W / 2, 394);
     ctx.fillStyle = g.newBest ? '#7dffb2' : '#a9b6e8';
     ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(g.newBest ? `🏅 Kỷ lục mới: đợt ${g.best} · Vô địch ${g.wins} lần` : `🏆 Vô địch ${g.wins} lần · Kỷ lục đợt ${g.best}`, W / 2, 432);
-    drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 21 });
+    ctx.fillText(g.newBest ? `🏅 New best: wave ${g.best} · Champion ${g.wins} times` : `🏆 Champion ${g.wins} games · Best wave ${g.best}`, W / 2, 432);
+    drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 21 });
     drawButton(ctx, menuBtn, '🏠  Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#3b3f8f', '#5a63e8'], size: 21 });
     ctx.fillStyle = '#aab2d8';
     ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Space / R — chơi lại · Esc về menu', W / 2, 568);
+    ctx.fillText('Space / R — play again · Esc for menu', W / 2, 568);
     ctx.restore();
   }
 

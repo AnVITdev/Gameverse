@@ -5,9 +5,9 @@ import { newState, move, aiMove, winLine, TicTacToeState, AiLevel } from './logi
 const W = 1280, H = 720;
 const CELL = 150, OX = 490, OY = 160;
 const LEVELS: { id: AiLevel; label: string }[] = [
-  { id: 'easy', label: 'Dễ' },
-  { id: 'normal', label: 'Thường' },
-  { id: 'hard', label: 'Khó' },
+  { id: 'easy', label: 'Easy' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'hard', label: 'Hard' },
   { id: 'asia', label: 'ASIA' },
 ];
 
@@ -178,34 +178,34 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe27a'; ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Cách chơi', W / 2, 140);
+    ctx.fillText('How to play', W / 2, 140);
     ctx.fillStyle = '#fff'; ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
     const lines = [
-      'Ba quân liên tiếp để thắng. Bạn là ✕ (đi trước), máy là ◯.',
-      'Mức ASIA: máy đi trước và chơi hoàn hảo.',
+      'Three in a row wins. You are ✕ (first), the AI is ◯.',
+      'ASIA level: the AI goes first and plays perfectly.',
       '',
-      'Điều khiển:',
-      '• Bàn phím: mũi tên di chuyển, Enter/Space đánh, 1-9 đánh ô, H trợ giúp, Esc menu.',
-      '• Cảm ứng/chuột: chạm ô để đánh, chạm mức độ ở menu.',
+      'Controls:',
+      '• Keyboard: arrows move, Enter/Space play, 1-9 play a cell, H help, Esc menu.',
+      '• Touch/mouse: tap a cell to play, tap a level in the menu.',
       '',
-      'Điểm: thắng = 100 + chuỗi×20, hòa = 30.',
-      'Cài đặt góc phải trên: âm thanh, rung màn, hạt, rung tay.',
+      'Score: win = 100 + streak×20, draw = 30.',
+      'Settings at top right: sound, screen shake, particles, haptics.',
     ];
     let y = 200;
     for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += 30; }
-    drawButton(ctx, closeBtn, 'Bắt đầu (Enter)', { active: true });
+    drawButton(ctx, closeBtn, 'Start (Enter)', { active: true });
   }
 
   function drawSettingsPanel() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = '900 36px "Be Vietnam Pro", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Cài đặt', W / 2, 220);
-    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'Bật' : 'Tắt'}`, { active: on });
-    tog(sndBtn, settings.sound, '🔊 Âm thanh');
-    tog(motBtn, settings.motion, '📳 Rung màn');
-    tog(parBtn, settings.particles, '✨ Hạt');
+    ctx.fillText('Settings', W / 2, 220);
+    const tog = (r: Rect, on: boolean, label: string) => drawButton(ctx, r, `${label}: ${on ? 'On' : 'Off'}`, { active: on });
+    tog(sndBtn, settings.sound, '🔊 Sound');
+    tog(motBtn, settings.motion, '📳 Screen shake');
+    tog(parBtn, settings.particles, '✨ Particles');
     tog(hapBtn, settings.haptic, '📱 Rung tay');
-    drawButton(ctx, closeBtn, 'Đóng', { active: true });
+    drawButton(ctx, closeBtn, 'Close', { active: true });
   }
 
   const stop = runLoop((dt, t) => {
@@ -229,23 +229,23 @@ export function mount(host: HTMLElement, standalone = false) {
     } else if (g.phase === 'menu') {
       ctx.font = '900 58px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
       ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 24;
-      ctx.fillText('CỜ 3×3', W / 2, 180); ctx.shadowBlur = 0;
+      ctx.fillText('TIC-TAC-TOE', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '700 23px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('Ba quân liên tiếp để thắng — bạn là ✕ (đi trước), máy là ◯.', W / 2, 240);
+      ctx.fillText('Three in a row wins — you are ✕ (first), the AI is ◯.', W / 2, 240);
       ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
-      ctx.fillText('Chọn độ khó máy:', W / 2, 310);
+      ctx.fillText('Choose AI difficulty:', W / 2, 310);
       LEVELS.forEach((lv, i) => drawButton(ctx, lvBtns[i], lv.label, { active: g.level === lv.id, color: ['#2b3a8a', '#4a63e8'], size: 24 }));
       ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#ffe27a';
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best)} điểm`, W / 2, 440);
-      drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
-      drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
+      ctx.fillText(`🏆 Best: ${fmt(g.best)} points`, W / 2, 440);
+      drawButton(ctx, startBtn, '▶ Play now', { active: true });
+      drawButton(ctx, helpBtn, '❓ Help', {});
     } else if (g.phase === 'play') {
       const s = g.s as TicTacToeState;
       ctx.font = '900 28px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillStyle = s.turn === 'X' ? '#ffe27a' : '#ff8aa8';
-      ctx.fillText(s.turn === 'X' ? '● Lượt bạn (✕)' : '○ Máy đang nghĩ (◯)...', W / 2, 80);
+      ctx.fillText(s.turn === 'X' ? '● Your turn (✕)' : '○ AI is thinking (◯)...', W / 2, 80);
       ctx.font = '700 17px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
-      ctx.fillText(`Độ khó: ${LEVELS.find((l) => l.id === g.level)?.label}  ·  Chuỗi thắng: ${g.streak}  ·  ⌨ mũi tên + Enter hoặc 1–9`, W / 2, 112);
+      ctx.fillText(`Difficulty: ${LEVELS.find((l) => l.id === g.level)?.label}  ·  Win streak: ${g.streak}  ·  ⌨ arrows + Enter or 1–9`, W / 2, 112);
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,.45)';
       rr(ctx, OX - 24, OY - 6, CELL * 3 + 48, CELL * 3 + 44, 26); ctx.fill();
@@ -280,12 +280,12 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = '900 56px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillStyle = s.winner === 'X' ? '#7dffb2' : s.winner === 'O' ? '#ff8aa8' : '#ffd166';
       ctx.shadowColor = 'rgba(255,200,90,.5)'; ctx.shadowBlur = 20;
-      ctx.fillText(s.winner === 'X' ? '🏆 BẠN THẮNG!' : s.winner === 'O' ? 'MÁY THẮNG!' : 'HÒA!', W / 2, 220); ctx.shadowBlur = 0;
+      ctx.fillText(s.winner === 'X' ? '🏆 YOU WIN!' : s.winner === 'O' ? 'CPU WINS!' : 'DRAW!', W / 2, 220); ctx.shadowBlur = 0;
       ctx.font = '800 28px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`Điểm: ${fmt(g.score)}  ·  Chuỗi thắng: ${g.streak}`, W / 2, 300);
+      ctx.fillText(`Score: ${fmt(g.score)}  ·  Win streak: ${g.streak}`, W / 2, 300);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${fmt(g.best)}`, W / 2, 356);
-      drawButton(ctx, againBtn, 'Chơi lại', { active: true });
+      ctx.fillText(g.newBest ? '🏆 New best!' : `Best: ${fmt(g.best)}`, W / 2, 356);
+      drawButton(ctx, againBtn, 'Play again', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
 

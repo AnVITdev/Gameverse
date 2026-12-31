@@ -1,14 +1,14 @@
 export type HangmanDifficulty = 'easy' | 'normal' | 'hard';
 
 const WORDS: { w: string; c: string }[] = [
-  { w: 'BANANA', c: 'trái cây' }, { w: 'ORANGE', c: 'trái cây' }, { w: 'APPLE', c: 'trái cây' },
-  { w: 'GUITAR', c: 'nhạc cụ' }, { w: 'PIANO', c: 'nhạc cụ' }, { w: 'VIOLIN', c: 'nhạc cụ' },
-  { w: 'PLANET', c: 'vũ trụ' }, { w: 'ROCKET', c: 'vũ trụ' }, { w: 'GALAXY', c: 'vũ trụ' },
-  { w: 'CASTLE', c: 'kiến trúc' }, { w: 'BRIDGE', c: 'kiến trúc' }, { w: 'TEMPLE', c: 'kiến trúc' },
-  { w: 'FOREST', c: 'thiên nhiên' }, { w: 'RIVER', c: 'thiên nhiên' }, { w: 'MOUNTAIN', c: 'thiên nhiên' },
-  { w: 'DRAGON', c: 'huyền thoại' }, { w: 'WIZARD', c: 'huyền thoại' }, { w: 'KNIGHT', c: 'huyền thoại' },
-  { w: 'COMPUTER', c: 'công nghệ' }, { w: 'KEYBOARD', c: 'công nghệ' }, { w: 'MONITOR', c: 'công nghệ' },
-  { w: 'FOOTBALL', c: 'thể thao' }, { w: 'BASKET', c: 'thể thao' }, { w: 'TENNIS', c: 'thể thao' },
+  { w: 'BANANA', c: 'fruit' }, { w: 'ORANGE', c: 'fruit' }, { w: 'APPLE', c: 'fruit' },
+  { w: 'GUITAR', c: 'instruments' }, { w: 'PIANO', c: 'instruments' }, { w: 'VIOLIN', c: 'instruments' },
+  { w: 'PLANET', c: 'space' }, { w: 'ROCKET', c: 'space' }, { w: 'GALAXY', c: 'space' },
+  { w: 'CASTLE', c: 'architecture' }, { w: 'BRIDGE', c: 'architecture' }, { w: 'TEMPLE', c: 'architecture' },
+  { w: 'FOREST', c: 'nature' }, { w: 'RIVER', c: 'nature' }, { w: 'MOUNTAIN', c: 'nature' },
+  { w: 'DRAGON', c: 'legendary' }, { w: 'WIZARD', c: 'legendary' }, { w: 'KNIGHT', c: 'legendary' },
+  { w: 'COMPUTER', c: 'technology' }, { w: 'KEYBOARD', c: 'technology' }, { w: 'MONITOR', c: 'technology' },
+  { w: 'FOOTBALL', c: 'sports' }, { w: 'BASKET', c: 'sports' }, { w: 'TENNIS', c: 'sports' },
 ];
 
 const LIVES: Record<HangmanDifficulty, number> = { easy: 8, normal: 6, hard: 4 };

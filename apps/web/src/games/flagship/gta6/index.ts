@@ -18,9 +18,9 @@ import {
 
 // Tên khu vực (3×3 vùng trên bản đồ 3000m) — hiện banner khi đi sang vùng mới
 const DISTRICT_NAMES = [
-  'BẾN CẢNG NEON', 'PHỐ CỔ', 'KHU ĐÔNG',
-  'CÔNG VIÊN TRUNG TÂM', 'TRUNG TÂM THÀNH PHỐ', 'KHU THƯƠNG MẠI',
-  'BỜ TÂY', 'KHU GARA', 'BÃI BIỂN NEON',
+  'NEON HARBOR', 'OLD TOWN', 'EAST DISTRICT',
+  'CENTRAL PARK', 'DOWNTOWN', 'COMMERCIAL DISTRICT',
+  'WEST SIDE', 'KHU GARA', 'NEON BEACH',
 ];
 function districtAt(x: number, y: number): number {
   const d = CITY / 3;
@@ -61,11 +61,11 @@ interface CamMode {
   ky: number;
 }
 const CAM_MODES: CamMode[] = [
-  { name: 'PHỐ', icon: '🏙️', sDrive: 1.35, sFoot: 1.7, gyDrive: H * 0.70, gyFoot: H * 0.68, biasDrive: 80, biasFoot: 30, yawLag: 4.2, ky: 0.15 },
-  { name: 'THỨ BA', icon: '🎥', sDrive: 0.92, sFoot: 1.12, gyDrive: H * 0.62, gyFoot: H * 0.58, biasDrive: 130, biasFoot: 56, yawLag: 4.2, ky: 0.62 },
-  { name: 'NÓC XE', icon: '🏎️', sDrive: 1.42, sFoot: 1.46, gyDrive: H * 0.67, gyFoot: H * 0.63, biasDrive: 40, biasFoot: 26, yawLag: 6.5, ky: 0.62 },
-  { name: 'ĐIỆN ẢNH', icon: '🎬', sDrive: 0.76, sFoot: 0.84, gyDrive: H * 0.54, gyFoot: H * 0.52, biasDrive: 200, biasFoot: 86, yawLag: 1.5, ky: 0.62 },
-  { name: 'TOÀN CẢNH', icon: '🌆', sDrive: 0.60, sFoot: 0.68, gyDrive: H * 0.56, gyFoot: H * 0.54, biasDrive: 170, biasFoot: 74, yawLag: 2.8, ky: 0.62 },
+  { name: 'DOWNTOWN', icon: '🏙️', sDrive: 1.35, sFoot: 1.7, gyDrive: H * 0.70, gyFoot: H * 0.68, biasDrive: 80, biasFoot: 30, yawLag: 4.2, ky: 0.15 },
+  { name: 'THIRD PERSON', icon: '🎥', sDrive: 0.92, sFoot: 1.12, gyDrive: H * 0.62, gyFoot: H * 0.58, biasDrive: 130, biasFoot: 56, yawLag: 4.2, ky: 0.62 },
+  { name: 'TANK ROOF', icon: '🏎️', sDrive: 1.42, sFoot: 1.46, gyDrive: H * 0.67, gyFoot: H * 0.63, biasDrive: 40, biasFoot: 26, yawLag: 6.5, ky: 0.62 },
+  { name: 'CINEMATIC', icon: '🎬', sDrive: 0.76, sFoot: 0.84, gyDrive: H * 0.54, gyFoot: H * 0.52, biasDrive: 200, biasFoot: 86, yawLag: 1.5, ky: 0.62 },
+  { name: 'WIDE', icon: '🌆', sDrive: 0.60, sFoot: 0.68, gyDrive: H * 0.56, gyFoot: H * 0.54, biasDrive: 170, biasFoot: 74, yawLag: 2.8, ky: 0.62 },
 ];
 
 type Phase = 'menu' | 'play' | 'pause' | 'over';
@@ -129,7 +129,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.s = newCity();
     g.floats.length = 0;
     g.shake = 0; g.endT = 0; g.newBest = false;
-    g.banner = '🌆 NEON CITY — NHẬN NHIỆM VỤ ĐẦU TIÊN!';
+    g.banner = '🌆 NEON CITY — TAKE YOUR FIRST JOB!';
     g.bannerT = 2.4;
     g.cam.yaw = 0;
     g.dist = -1;
@@ -167,7 +167,7 @@ export function mount(host: HTMLElement, standalone = false) {
       g.hitStop = Math.max(g.hitStop, 0.05);
       sfx.tone(520, 0.1, 'triangle', 0.14);
       sfx.tone(260, 0.2, 'triangle', 0.12, undefined, 0.08);
-      float(p.x, p.y - 40, 'HẠ GỤC!', '#ffd166', 22);
+      float(p.x, p.y - 40, 'KNOCKOUT!', '#ffd166', 22);
       parts.burst(p.x + Math.cos(p.ang) * 60, p.y + Math.sin(p.ang) * 60, 14, { colors: ['#7dd3fc', '#fff'], speed: 180, size: 4, life: 0.5 });
     }
     if (ev.pedHit) {
@@ -189,8 +189,8 @@ export function mount(host: HTMLElement, standalone = false) {
       sfx.tone(80, 0.5, 'sawtooth', 0.2, 30);
       g.shake = 1.2;
       parts.burst(s.car.x, s.car.y, 34, { colors: ['#ffae42', '#ff5a1f', '#ffe6a8', '#5a5a5a'], speed: 320, size: 6, life: 0.8 });
-      float(s.car.x, s.car.y - 50, '💥 XE NỔ!', '#ff8a3d', 24);
-      g.banner = '🚗 XE NỔ — 6 GIÂY NỮA XE MỚI XUẤT HIỆN!';
+      float(s.car.x, s.car.y - 50, '💥 CAR EXPLODED!', '#ff8a3d', 24);
+      g.banner = '🚗 CAR WRECKED — NEW CAR IN 6 SECONDS!';
       g.bannerT = 2.2;
     }
     if (ev.enterCar) sfx.tone(320, 0.08, 'triangle', 0.12);
@@ -200,26 +200,26 @@ export function mount(host: HTMLElement, standalone = false) {
       const reward = MISSION_REWARD[Math.min(s.mission.idx - 1, MISSION_REWARD.length - 1)];
       float(p.x, p.y - 52, `+${money(reward)}`, '#7dffb0', 28);
       parts.burst(p.x, p.y, 24, { colors: ['#ffd166', '#7dffb0', '#fff'], speed: 220, size: 4, life: 0.7 });
-      g.banner = `📦 GIAO HÀNG THÀNH CÔNG — NHIỆM VỤ #${s.mission.idx} TIẾP THEO!`;
+      g.banner = `📦 DELIVERY COMPLETE — JOB #${s.mission.idx} NEXT!`;
       g.bannerT = 2.2;
     }
     if (ev.missionFail) {
       sfx.tone(220, 0.2, 'square', 0.1, 140);
-      g.banner = '⏰ HẾT GIỜ GIAO HÀNG — MỤC TIÊU MỚI ĐÃ ĐƯỢC ĐÁNH DẤU!';
+      g.banner = '⏰ DELIVERY TIME OUT — NEW TARGET MARKED!';
       g.bannerT = 2.2;
     }
     if (ev.wantedUp) {
       sfx.tone(660, 0.14, 'square', 0.1);
       sfx.tone(440, 0.14, 'square', 0.1, undefined, 0.16);
       if (s.wanted >= 3) {
-        g.banner = `🚨 TRUY NÃ ${'★'.repeat(s.wanted)} — CẢNH SÁT TRUY ĐUỔI!`;
+        g.banner = `🚨 WANTED ${'★'.repeat(s.wanted)} — POLICE PURSUIT!`;
         g.bannerT = 1.8;
       }
     }
     if (ev.wantedDown) {
       sfx.tone(520, 0.12, 'triangle', 0.1);
       sfx.tone(392, 0.16, 'triangle', 0.1, undefined, 0.12);
-      float(p.x, p.y - 44, '↓ MẤT DẤU', '#9fd6ff', 18);
+      float(p.x, p.y - 44, '↓ LOST', '#9fd6ff', 18);
     }
     if (ev.hurt) {
       g.hitStop = Math.max(g.hitStop, 0.06);
@@ -258,7 +258,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (camCycle) {
       g.camMode = (g.camMode + 1) % CAM_MODES.length;
       const m = CAM_MODES[g.camMode];
-      g.banner = `${m.icon} GÓC QUAY: ${m.name}`;
+      g.banner = `${m.icon} CAMERA: ${m.name}`;
       g.bannerT = 1.4;
       sfx.tone(560, 0.06, 'triangle', 0.09);
     }
@@ -437,9 +437,9 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(money(s.money), 34, 54);
     ctx.font = `800 12px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(200,220,255,.62)';
-    ctx.fillText('TIỀN MẶT', 150, 36);
+    ctx.fillText('CASH', 150, 36);
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(`KỶ LỤC ${money(g.best)}`, 150, 54);
+    ctx.fillText(`BEST ${money(g.best)}`, 150, 54);
     // sao truy nã
     for (let i = 0; i < MAX_WANTED; i++) {
       const on = i < s.wanted;
@@ -476,7 +476,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#ffd166';
     const reward = MISSION_REWARD[Math.min(m.idx, MISSION_REWARD.length - 1)];
-    ctx.fillText(`📦 NHIỆM VỤ #${m.idx + 1} · CHẶNG ${m.stage + 1}/2 · ${money(reward)}`, 34, 152);
+    ctx.fillText(`📦 MISSION #${m.idx + 1} · STAGE ${m.stage + 1}/2 · ${money(reward)}`, 34, 152);
     // thanh thời gian
     const tk = clamp(m.time / m.timeMax, 0, 1);
     ctx.fillStyle = 'rgba(255,255,255,.12)';
@@ -490,10 +490,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(220,230,255,.82)';
     const ang = Math.atan2(m.y - p.y, m.x - p.x) - g.cam.yaw;
     const dirIco = Math.abs(ang) < 0.6 ? '⬆' : Math.abs(ang) > 2.5 ? '⬇' : ang > 0 ? '➡' : '⬅';
-    ctx.fillText(`${dirIco} còn ${Math.round(dist * 0.5)}m · ⏱ ${Math.max(0, m.time).toFixed(1)}s`, 34, 194);
+    ctx.fillText(`${dirIco} left ${Math.round(dist * 0.5)}m · ⏱ ${Math.max(0, m.time).toFixed(1)}s`, 34, 194);
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(200,215,245,.6)';
-    ctx.fillText(`Đã giao ${s.missionsDone}`, 306, 194);
+    ctx.fillText(`Delivered ${s.missionsDone}`, 306, 194);
 
     // --- minimap ---
     const MX = W - 232, MY = 16, MS = 214;
@@ -589,13 +589,13 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#cfefff';
-    ctx.fillText(`${cm.icon} ${cm.name} · C đổi góc quay`, W - 170, 37);
+    ctx.fillText(`${cm.icon} ${cm.name} · C change camera`, W - 170, 37);
     ctx.textBaseline = 'alphabetic';
 
     // --- gợi ý phím ---
     const hint = c.occupied
-      ? 'W/S ga & phanh · A/D lái · SPACE phanh tay (drift) · F xuống xe · C góc quay · P tạm dừng'
-      : 'WASD đi bộ · F lên xe · Chuột/J bắn · C góc quay · P tạm dừng';
+      ? 'W/S gas & brake · A/D steer · SPACE handbrake (drift) · F exit car · C camera · P pause'
+      : 'WASD on foot · F enter car · Mouse/J shoot · C camera · P pause';
     glass(ctx, W / 2 - 330, H - 46, 660, 34, 12, { fill: 'rgba(8,10,24,.8)', shadow: 8 });
     ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
@@ -692,10 +692,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(215,225,250,.86)';
-    ctx.fillText('Thành phố mở góc nhìn 2.5D/3D — lái xe drift, gây chú ý, bỏ chạy khỏi 5 sao truy nã.', W / 2, 332);
-    ctx.fillText('Nhận nhiệm vụ giao hàng 2 chặng, kiếm tiền, nâng kỷ lục của bạn.', W / 2, 358);
+    ctx.fillText('Open city in 2.5D/3D — drift cars, cause trouble, escape the 5-star wanted level.', W / 2, 332);
+    ctx.fillText('Take 2-leg delivery jobs, earn cash, beat your best.', W / 2, 358);
     // thẻ tính năng
-    const feats = ['🚗 Lái xe drift', '🚨 Truy nã 1–5 sao', '📦 Nhiệm vụ giao hàng', '🌆 Ngày / đêm neon'];
+    const feats = ['🚗 Drift driving', '🚨 1–5 star wanted level', '📦 Delivery jobs', '🌆 Neon day / night'];
     feats.forEach((f, i) => {
       const x = W / 2 - 372 + i * 190;
       glass(ctx, x, 392, 176, 44, 12, { border: 'rgba(255,120,200,.28)', shadow: 10 });
@@ -704,13 +704,13 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'center';
       ctx.fillText(f, x + 88, 419);
     });
-    glowText(ctx, `🏆 Kỷ lục tiền mặt: ${money(g.best)}`, W / 2, 478, { size: 20, color: '#ffd166', glow: 'rgba(255,180,60,.6)', blur: 10 });
-    drawButton(ctx, startBtn, '▶  BẮT ĐẦU CHƠI', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 25, color: ['#c026d3', '#f43f8e'] });
+    glowText(ctx, `🏆 Cash best: ${money(g.best)}`, W / 2, 478, { size: 20, color: '#ffd166', glow: 'rgba(255,180,60,.6)', blur: 10 });
+    drawButton(ctx, startBtn, '▶  START PLAYING', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), size: 25, color: ['#c026d3', '#f43f8e'] });
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(190,205,235,.75)';
-    ctx.fillText('Space / Enter bắt đầu · WASD đi & lái · F lên/xuống xe · Chuột bắn · C đổi góc quay · P tạm dừng', W / 2, 678);
+    ctx.fillText('Space / Enter start · WASD move & drive · F enter/exit car · Mouse shoot · C camera · P pause', W / 2, 678);
     ctx.fillStyle = 'rgba(190,205,235,.5)';
-    ctx.fillText('Nhấn F ngay khi vào game để lên xe — xe đậu sát bên trái bạn.', W / 2, 702);
+    ctx.fillText('Press F right away to get in the car — it is parked just to your left.', W / 2, 702);
     ctx.restore();
     void s;
   }
@@ -719,11 +719,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.fillStyle = 'rgba(4,6,16,.66)';
     ctx.fillRect(0, 0, W, H);
-    glowText(ctx, '⏸  TẠM DỪNG', W / 2, 320, { size: 56, color: '#fff', glow: 'rgba(255,90,170,.8)', blur: 22 });
+    glowText(ctx, '⏸  PAUSED', W / 2, 320, { size: 56, color: '#fff', glow: 'rgba(255,90,170,.8)', blur: 22 });
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(210,225,255,.85)';
-    ctx.fillText('P / Space / Esc để chơi tiếp · Esc khi đang chạy sẽ về menu', W / 2, 370);
+    ctx.fillText('P / Space / Esc to continue · Esc while running returns to menu', W / 2, 370);
     ctx.restore();
   }
 
@@ -737,27 +737,27 @@ export function mount(host: HTMLElement, standalone = false) {
     glowText(ctx, busted ? 'BUSTED' : 'WASTED', W / 2, 262, { size: sz, color: busted ? '#bfe3ff' : '#ff5a6a', glow: busted ? 'rgba(60,140,255,.95)' : 'rgba(255,50,70,.95)', blur: 34 });
     ctx.font = `700 20px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#e8eeff';
-    ctx.fillText(busted ? 'Bạn bị cảnh sát bắt — lần sau nhớ cắt đuôi trước khi hết máu!' : 'Bạn đã gục ngã giữa phố Neon City.', W / 2, 316);
+    ctx.fillText(busted ? 'The police caught you — lose them before you run out of HP next time!' : 'You fell in the streets of Neon City.', W / 2, 316);
     ctx.font = `900 40px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#7dffb0';
     ctx.fillText(money(s.money), W / 2, 384);
     if (g.newBest) {
       ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#ffd166';
-      ctx.fillText('✨ KỶ LỤC TIỀN MẶT MỚI!', W / 2, 418);
+      ctx.fillText('✨ NEW CASH RECORD!', W / 2, 418);
     }
     const mm = Math.floor(s.t / 60), ss = Math.floor(s.t % 60);
     ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#c7d2f0';
-    ctx.fillText(`📦 Giao hàng ${s.missionsDone} nhiệm vụ   ·   ⏱ ${mm}:${String(ss).padStart(2, '0')}   ·   ⭐ Điểm ${g.score}`, W / 2, 456);
+    ctx.fillText(`📦 Deliveries ${s.missionsDone} jobs   ·   ⏱ ${mm}:${String(ss).padStart(2, '0')}   ·   ⭐ Score ${g.score}`, W / 2, 456);
     ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#9fb6d6';
-    ctx.fillText(`Kỷ lục tiền mặt ${money(g.best)} · Đã chơi ${Math.floor(s.t)} giây`, W / 2, 486);
-    drawButton(ctx, againBtn, '↻  CHƠI LẠI', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 23 });
-    drawButton(ctx, menuBtn, '☰  VỀ MENU', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#31407f', '#4a63e8'], size: 23 });
+    ctx.fillText(`Cash best ${money(g.best)} · Played ${Math.floor(s.t)} seconds`, W / 2, 486);
+    drawButton(ctx, againBtn, '↻  PLAY AGAIN', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#b45309', '#f59e0b'], size: 23 });
+    drawButton(ctx, menuBtn, '☰  MAIN MENU', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), color: ['#31407f', '#4a63e8'], size: 23 });
     ctx.font = `600 14.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#9fb6d6';
-    ctx.fillText('R / Space / Enter chơi lại · Esc về menu', W / 2, 636);
+    ctx.fillText('R / Space / Enter play again · Esc for menu', W / 2, 636);
     ctx.restore();
   }
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Công Viên Khủng Long 3D — GameVerse</title>
+<title>Dino Park 3D — GameVerse</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d18; color: #e9e9f2;
@@ -103,7 +103,7 @@
 </head>
 <body>
   <div id="stage"></div>
-  <div id="rotateHint">📱 Xoay ngang điện thoại để chơi tốt hơn</div>
+  <div id="rotateHint">📱 Turn your phone sideways for a better experience</div>
   <div id="vignette"></div>
 
 
@@ -116,27 +116,27 @@
     <span class="pill" id="pLevel">⭐ Lv.1</span>
     <span class="pill" id="pHp">❤️ 100</span>
     <span class="pill" id="pBait">🪤 3</span>
-    <span class="pill" id="pBiome">🌍 Công viên</span>
+    <span class="pill" id="pBiome">🌍 Park</span>
     <span class="pill" id="pFps">FPS 60</span>
-    <span class="pill" id="pWeather">☀️ Trời quang</span>
-    <button id="btnHelp" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">❓ Cách chơi</button>
-    <button id="btnEnc" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📖 Bách khoa</button>
-    <button id="btnSettings" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">⚙️ Cài đặt</button>
-    <button id="btnGallery" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🖼️ Ảnh</button>
-    <button id="btnShot" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📸 Lưu ảnh</button>
-        <button id="btnInv" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🎒 Túi đồ</button>
-    <button id="btnLb" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🏆 Bảng điểm</button>
-    <button id="btnSave" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">💾 Lưu/Đọc</button>
+    <span class="pill" id="pWeather">☀️ Clear sky</span>
+    <button id="btnHelp" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">❓ How to play</button>
+    <button id="btnEnc" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📖 Encyclopedia</button>
+    <button id="btnSettings" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">⚙️ Settings</button>
+    <button id="btnGallery" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🖼️ Photos</button>
+    <button id="btnShot" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📸 Save photo</button>
+        <button id="btnInv" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🎒 Inventory</button>
+    <button id="btnLb" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🏆 Leaderboard</button>
+    <button id="btnSave" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">💾 Save/Load</button>
     <button id="btnCredits" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📜 Credits</button>
-    <button id="btnMuseum" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🏛️ Bảo tàng</button>
+    <button id="btnMuseum" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🏛️ Museum</button>
 
   </div>
-  <div id="obj"><b>Chụp ảnh 6 loài khủng long</b><small id="objSub">Lại gần khủng long rồi bấm F hoặc nút 📷</small></div>
+  <div id="obj"><b>Photograph 6 dinosaur species</b><small id="objSub">Get close to a dinosaur then press F or the 📷 button</small></div>
   <div id="list"></div>
   <div id="stamina"><div id="staminaFill"></div></div>
   <div id="minimap"><canvas id="mm" width="150" height="150"></canvas></div>
-  <div id="legend" style="position:absolute;right:12px;bottom:170px;background:rgba(12,15,28,.78);border:1px solid #2c3152;border-radius:8px;padding:6px 8px;font-size:11px;color:#c8cde8">🔴 Khủng long · 🟡 Bạn · ⬜ Vật phẩm</div>
-  <div id="quest"><b>Nhiệm vụ</b><div id="questList"></div></div>
+  <div id="legend" style="position:absolute;right:12px;bottom:170px;background:rgba(12,15,28,.78);border:1px solid #2c3152;border-radius:8px;padding:6px 8px;font-size:11px;color:#c8cde8">🔴 Dinosaur · 🟡 You · ⬜ Items</div>
+  <div id="quest"><b>Missions</b><div id="questList"></div></div>
   <div id="ach"></div>
   <div id="toast"></div>
   <div id="prompt" style="position:fixed;left:50%;bottom:18%;transform:translateX(-50%);background:rgba(12,15,28,.85);border:1px solid #2c3152;border-radius:999px;padding:6px 14px;font-size:13px;color:#ffe0a8;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7"></div>
@@ -153,30 +153,30 @@
 
 <div id="overlay">
   <div class="panel">
-    <h1>Công Viên Khủng Long <span>3D</span> — Thế Giới Mở</h1>
-    <p>Khám phá công viên khủng long 3D thời tiết động, chụp ảnh 6 loài, thu thập trứng và hóa thạch, tăng cấp và mở khóa thành tựu. Camera 360°, minimap, AI khủng long và chu trình ngày/đêm.</p>
-    <h2 style="margin:10px 0 6px;font-size:14px;color:#ffce7a">Hướng dẫn chơi</h2>
+    <h1>Dino Park <span>3D</span> — Open World</h1>
+    <p>Explore a 3D dinosaur park with dynamic weather, photograph 6 species, collect eggs and fossils, level up, and unlock achievements. 360° camera, minimap, dinosaur AI, and a day/night cycle.</p>
+    <h2 style="margin:10px 0 6px;font-size:14px;color:#ffce7a">How to play</h2>
     <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
-      <b style="color:#ffce7a">Mục tiêu</b><span>Chụp ảnh 6 loài, thu 8 trứng và 6 hóa thạch. Mỗi hành động cho XP; tăng cấp mở khóa danh hiệu.</span>
-      <b style="color:#ffce7a">Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / mũi tên đi theo camera · <kbd>Shift</kbd> chạy (tốn stamina).</span>
-      <b style="color:#ffce7a">Chụp ảnh</b><span>Lại gần khủng long (dưới 11 m) rồi bấm <kbd>F</kbd> hoặc 📷. Càng gần càng nhiều điểm.</span>
-      <b style="color:#ffce7a">Thu thập</b><span>Lại gần trứng/hóa thạch rồi bấm <kbd>E</kbd> hoặc 🥚.</span>
-      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> tự xoay.</span>
-      <b style="color:#ffce7a">Điện thoại</b><span>Nút ◀▲▼▶ đi · 📷 chụp · 🥚 thu · ⟳ tự xoay · kéo màn hình xoay camera.</span>
-      <b style="color:#ffce7a">Nhảy</b><span><kbd>Space</kbd> nhảy, tránh tấn công.</span>
-      <b style="color:#ffce7a">Ẩn mình</b><span><kbd>Ctrl</kbd> đi chậm, giảm bị phát hiện.</span>
-      <b style="color:#ffce7a">Mồi nhử</b><span><kbd>B</kbd> đặt mồi nhử (3 lượt).</span>
-      <b style="color:#ffce7a">Thuần hóa</b><span><kbd>T</kbd> cho ăn 3 lần để thuần hóa.</span>
-      <b style="color:#ffce7a">Cưỡi</b><span><kbd>R</kbd> cưỡi/bước xuống khủng long thuần hóa.</span>
-      <b style="color:#ffce7a">Dịch chuyển</b><span>Lại gần cổng tím rồi <kbd>E</kbd>.</span>
-      <b style="color:#ffce7a">Túi đồ</b><span><kbd>I</kbd> hoặc nút 🎒.</span>
-      <b style="color:#ffce7a">Lưu ảnh</b><span>Nút 📸 Lưu ảnh.</span>
-      <b style="color:#ffce7a">Trợ giúp</b><span><kbd>H</kbd> hoặc ❓ Cách chơi khi đang chơi (tạm dừng).</span>
+      <b style="color:#ffce7a">Goal</b><span>Photograph 6 species, collect 8 eggs and 6 fossils. Every action gives XP; leveling up unlocks titles.</span>
+      <b style="color:#ffce7a">On foot</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows move relative to the camera · <kbd>Shift</kbd> sprint (uses stamina).</span>
+      <b style="color:#ffce7a">Take photo</b><span>Get close to a dinosaur (under 11 m) then press <kbd>F</kbd> or 📷. Closer means more points.</span>
+      <b style="color:#ffce7a">Collect</b><span>Get close to an egg/fossil then press <kbd>E</kbd> or 🥚.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Drag mouse to rotate 360° · scroll to zoom · <kbd>C</kbd> auto-rotate.</span>
+      <b style="color:#ffce7a">Phone</b><span>Buttons ◀▲▼▶ move · 📷 photo · 🥚 collect · ⟳ auto-rotate · drag the screen to rotate the camera.</span>
+      <b style="color:#ffce7a">Jump</b><span><kbd>Space</kbd> jump to avoid attacks.</span>
+      <b style="color:#ffce7a">Sneak</b><span><kbd>Ctrl</kbd> move slowly to avoid detection.</span>
+      <b style="color:#ffce7a">Decoy</b><span><kbd>B</kbd> place a decoy (3 uses).</span>
+      <b style="color:#ffce7a">Tame</b><span><kbd>T</kbd> feed 3 times to tame.</span>
+      <b style="color:#ffce7a">Ride</b><span><kbd>R</kbd> mount / dismount a tamed dinosaur.</span>
+      <b style="color:#ffce7a">Teleport</b><span>Get close to the purple gate then <kbd>E</kbd>.</span>
+      <b style="color:#ffce7a">Inventory</b><span><kbd>I</kbd> or the 🎒 button.</span>
+      <b style="color:#ffce7a">Save photo</b><span>Button 📸 Save photo.</span>
+      <b style="color:#ffce7a">Help</b><span><kbd>H</kbd> or ❓ How to play while playing (pauses).</span>
     </div>
     <div id="chars"></div>
     <div style="position:sticky;bottom:0;background:#151829;padding:8px 0;z-index:2">
-      <button id="btnStart" class="btn" disabled>Bắt đầu</button>
-      <span id="loadMsg">Đang tải công viên khủng long…</span>
+      <button id="btnStart" class="btn" disabled>Start</button>
+      <span id="loadMsg">Loading dinosaur park…</span>
     </div>
     <div style="margin-top:10px;height:8px;background:#0a0d18;border:1px solid #2c3152;border-radius:999px;overflow:hidden"><div id="loadBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ffb347,#ffce7a);transition:width .2s"></div></div>
   </div>
@@ -184,46 +184,46 @@
 
 <div id="help" style="position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(8,10,22,.76);padding:14px">
   <div class="panel" style="width:min(660px,96vw);max-height:92vh;overflow-y:auto">
-    <h1>❓ <span>Cách chơi</span> — Công Viên Khủng Long 3D</h1>
+    <h1>❓ <span>How to play</span> — Dino Park 3D</h1>
     <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
-      <b style="color:#ffce7a">Mục tiêu</b><span>Chụp 6 loài, thu 8 trứng và 6 hóa thạch trong 240 giây. Hết giờ thua.</span>
-      <b style="color:#ffce7a">Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / mũi tên · <kbd>Shift</kbd> chạy (tốn stamina)</span>
-      <b style="color:#ffce7a">Chụp ảnh</b><span>Lại gần khủng long (dưới 11 m) rồi <kbd>F</kbd> hoặc 📷.</span>
-      <b style="color:#ffce7a">Thu thập</b><span>Lại gần trứng/hóa thạch rồi <kbd>E</kbd> hoặc 🥚.</span>
-      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay · cuộn zoom · <kbd>C</kbd> tự xoay.</span>
-      <b style="color:#ffce7a">Tạm dừng</b><span><kbd>H</kbd> hoặc <kbd>Esc</kbd> đóng bảng và chơi tiếp.</span>
+      <b style="color:#ffce7a">Goal</b><span>Photograph 6 species and collect 8 eggs and 6 fossils in 240 seconds. Time up loses.</span>
+      <b style="color:#ffce7a">On foot</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows · <kbd>Shift</kbd> sprint (uses stamina)</span>
+      <b style="color:#ffce7a">Take photo</b><span>Get close to a dinosaur (under 11 m) then <kbd>F</kbd> or 📷.</span>
+      <b style="color:#ffce7a">Collect</b><span>Get close to an egg/fossil then <kbd>E</kbd> or 🥚.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Drag mouse to rotate · scroll to zoom · <kbd>C</kbd> auto-rotate.</span>
+      <b style="color:#ffce7a">Pause</b><span><kbd>H</kbd> or <kbd>Esc</kbd> close the panel and keep playing.</span>
     </div>
-    <div style="margin-top:12px"><button id="btnHelpClose" class="btn">Đã hiểu — Tiếp tục chơi</button></div>
+    <div style="margin-top:12px"><button id="btnHelpClose" class="btn">Got it — keep playing</button></div>
   </div>
 </div>
 
-<div id="encyclopedia" class="modal"><div class="panel"><h1>📖 <span>Bách Khoa Khủng Long</span></h1><p>Ảnh và thông tin các loài đã chụp. Chụp đủ 6 để mở khóa toàn bộ.</p><div id="encyList" class="grid2"></div><div style="margin-top:12px"><button id="btnEncClose" class="btn alt">Đóng</button></div></div></div>
-<div id="settings" class="modal"><div class="panel"><h1>⚙️ <span>Cài đặt</span></h1><div class="card"><b>Âm lượng</b><small>0–100%</small><input id="volRange" type="range" min="0" max="100" value="70" style="width:100%"></div><div class="card"><b>Chất lượng đồ hoạ</b><small>Giảm bóng đổ khi máy yếu</small><div><span class="chip" data-q="high">Cao</span><span class="chip" data-q="low">Thấp</span></div></div>    <div class="card"><b>Thành tựu</b><small id="achCount">0/0</small><div id="achList"></div></div>
-    <div class="card"><b>Kỹ năng</b><small>Dùng XP để nâng cấp</small><div id="skillList"></div></div>
-    <div class="card"><b>Bộ lọc ảnh</b><small>Áp dụng cho ảnh chụp tiếp theo</small><div><span class="chip" data-f="none">Gốc</span><span class="chip" data-f="warm">Ấm</span><span class="chip" data-f="cool">Lạnh</span><span class="chip" data-f="bw">Đen trắng</span></div></div>
-    <div class="card"><b>Trợ năng</b><small>Giảm chuyển động, cỡ chữ</small>
-      <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="reduceMotion"> Giảm chuyển động</label>
-      <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="highContrast"> Tương phản cao</label>
-      <div style="margin-top:6px"><span class="chip" data-cb="none">Mặc định</span><span class="chip" data-cb="protan">Mù đỏ</span><span class="chip" data-cb="deutan">Mù xanh</span><span class="chip" data-cb="tritan">Mù vàng</span></div>
-      <div style="margin-top:6px">Cỡ chữ: <input id="textSize" type="range" min="0.8" max="1.4" step="0.1" value="1" style="width:120px"></div>
+<div id="encyclopedia" class="modal"><div class="panel"><h1>📖 <span>Dinosaur Encyclopedia</span></h1><p>Photos and info on photographed species. Photograph all 6 to unlock everything.</p><div id="encyList" class="grid2"></div><div style="margin-top:12px"><button id="btnEncClose" class="btn alt">Close</button></div></div></div>
+<div id="settings" class="modal"><div class="panel"><h1>⚙️ <span>Settings</span></h1><div class="card"><b>Volume</b><small>0–100%</small><input id="volRange" type="range" min="0" max="100" value="70" style="width:100%"></div><div class="card"><b>Graphics quality</b><small>Reduce shadows on weak devices</small><div><span class="chip" data-q="high">Cao</span><span class="chip" data-q="low">Low</span></div></div>    <div class="card"><b>Achievements</b><small id="achCount">0/0</small><div id="achList"></div></div>
+    <div class="card"><b>Skills</b><small>Use XP to upgrade</small><div id="skillList"></div></div>
+    <div class="card"><b>Photo filter</b><small>Applies to the next photo</small><div><span class="chip" data-f="none">Original</span><span class="chip" data-f="warm">Warm</span><span class="chip" data-f="cool">Cool</span><span class="chip" data-f="bw">Black &amp; white</span></div></div>
+    <div class="card"><b>Accessibility</b><small>Reduce motion, font size</small>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="reduceMotion"> Reduce motion</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="highContrast"> High contrast</label>
+      <div style="margin-top:6px"><span class="chip" data-cb="none">Default</span><span class="chip" data-cb="protan">Red-blind</span><span class="chip" data-cb="deutan">Green-blind</span><span class="chip" data-cb="tritan">Yellow-blind</span></div>
+      <div style="margin-top:6px">Font size: <input id="textSize" type="range" min="0.8" max="1.4" step="0.1" value="1" style="width:120px"></div>
     </div>
-    <div class="card"><b>Nhạc nền</b><small>Bật/tắt nhạc</small><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="musicToggle"> Bật nhạc</label></div>
-    <div class="card"><b>Chế độ khó</b><small>Hardcore: 1 mạng, không hồi sinh, khủng long nhanh hơn</small><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hardcoreToggle"> Hardcore</label></div>
-<div style="margin-top:12px"><button id="btnSetClose" class="btn">Đóng</button></div></div></div>
-<div id="gallery" class="modal"><div class="panel"><h1>🖼️ <span>Thư Viện Ảnh</span></h1><div id="galleryList" class="grid2"></div><div style="margin-top:12px"><button id="btnGalClose" class="btn alt">Đóng</button></div></div></div>
-<div id="inventory" class="modal"><div class="panel"><h1>🎒 <span>Túi đồ</span></h1><div id="invList" class="grid2"></div><div style="margin-top:12px"><button id="btnInvClose" class="btn alt">Đóng</button></div></div></div>
-<div id="leaderboard" class="modal"><div class="panel"><h1>🏆 <span>Bảng Xếp Hạng</span></h1><div id="lbList"></div><div style="margin-top:12px"><button id="btnLbClose" class="btn alt">Đóng</button></div></div></div>
-<div id="saveslots" class="modal"><div class="panel"><h1>💾 <span>Lưu / Đọc</span></h1><div id="slotList" class="grid2"></div><div style="margin-top:12px"><button id="btnSlotClose" class="btn alt">Đóng</button></div></div></div>
-<div id="credits" class="modal"><div class="panel"><h1>📜 <span>Credits</span></h1><p>GameVerse • Công Viên Khủng Long 3D</p><p>Model khủng long: Quaternius (CC0). Cây/đá: Quaternius/Poly Haven (CC0). Skybox: Poly Haven (CC0). Nhân vật: Blocky (CC0).</p><p>Âm thanh: Web Audio tổng hợp.</p><div style="margin-top:12px"><button id="btnCreditsClose" class="btn alt">Đóng</button></div></div></div>
-<div id="museum" class="modal"><div class="panel"><h1>🏛️ <span>Bảo Tàng</span></h1><div id="museumList" class="grid2"></div><div style="margin-top:12px"><button id="btnMuseumClose" class="btn alt">Đóng</button></div></div></div>
-<div id="pause" class="modal"><div class="panel"><h1>⏸️ <span>Tạm dừng</span></h1><p>Trò chơi đang tạm dừng.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="btnResume" class="btn">Tiếp tục</button><button id="btnPauseSettings" class="btn alt">Cài đặt</button><button id="btnPauseQuit" class="btn alt" onclick="location.href='./index.html'">Thoát</button></div></div></div>
-<div id="tutorial" class="modal"><div class="panel"><h1>🎓 <span>Hướng dẫn nhanh</span></h1><p>1) Dùng WASD/mũi tên hoặc joystick để di chuyển. 2) Lại gần khủng long rồi bấm F hoặc 📷 để chụp. 3) Bấm E để thu trứng/hóa thạch/DNA. 4) Bấm H để tạm dừng. 5) Mở Bách khoa/Thành tựu ở thanh trên.</p><div style="margin-top:12px"><button id="btnTutClose" class="btn">Bắt đầu chơi</button></div></div></div>
+    <div class="card"><b>Music</b><small>Music on/off</small><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="musicToggle"> Music on</label></div>
+    <div class="card"><b>Hard mode</b><small>Hardcore: 1 life, no respawn, faster dinosaurs</small><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hardcoreToggle"> Hardcore</label></div>
+<div style="margin-top:12px"><button id="btnSetClose" class="btn">Close</button></div></div></div>
+<div id="gallery" class="modal"><div class="panel"><h1>🖼️ <span>Photo Gallery</span></h1><div id="galleryList" class="grid2"></div><div style="margin-top:12px"><button id="btnGalClose" class="btn alt">Close</button></div></div></div>
+<div id="inventory" class="modal"><div class="panel"><h1>🎒 <span>Inventory</span></h1><div id="invList" class="grid2"></div><div style="margin-top:12px"><button id="btnInvClose" class="btn alt">Close</button></div></div></div>
+<div id="leaderboard" class="modal"><div class="panel"><h1>🏆 <span>Leaderboard</span></h1><div id="lbList"></div><div style="margin-top:12px"><button id="btnLbClose" class="btn alt">Close</button></div></div></div>
+<div id="saveslots" class="modal"><div class="panel"><h1>💾 <span>Save / Load</span></h1><div id="slotList" class="grid2"></div><div style="margin-top:12px"><button id="btnSlotClose" class="btn alt">Close</button></div></div></div>
+<div id="credits" class="modal"><div class="panel"><h1>📜 <span>Credits</span></h1><p>GameVerse • Dino Park 3D</p><p>Dinosaur models: Quaternius (CC0). Trees/rocks: Quaternius/Poly Haven (CC0). Skybox: Poly Haven (CC0). Characters: Blocky (CC0).</p><p>Audio: Web Audio synthesized.</p><div style="margin-top:12px"><button id="btnCreditsClose" class="btn alt">Close</button></div></div></div>
+<div id="museum" class="modal"><div class="panel"><h1>🏛️ <span>Museum</span></h1><div id="museumList" class="grid2"></div><div style="margin-top:12px"><button id="btnMuseumClose" class="btn alt">Close</button></div></div></div>
+<div id="pause" class="modal"><div class="panel"><h1>⏸️ <span>Pause</span></h1><p>Game paused.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="btnResume" class="btn">Resume</button><button id="btnPauseSettings" class="btn alt">Settings</button><button id="btnPauseQuit" class="btn alt" onclick="location.href='./index.html'">Exit</button></div></div></div>
+<div id="tutorial" class="modal"><div class="panel"><h1>🎓 <span>Quick guide</span></h1><p>1) Use WASD/arrows or the joystick to move. 2) Get close to a dinosaur then press F or 📷 to take a photo. 3) Press E to collect eggs/fossils/DNA. 4) Press H to pause. 5) Open Encyclopedia/Achievements in the top bar.</p><div style="margin-top:12px"><button id="btnTutClose" class="btn">Start game</button></div></div></div>
 <div id="end" class="hidden">
 
   <div class="panel">
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
-    <button id="btnAgain" class="btn">Chơi lại</button>
+    <button id="btnAgain" class="btn">Play again</button>
     <button id="btnBack" class="btn alt" onclick="location.href='./index.html'">← Khu 3D</button>
   </div>
 </div>
@@ -886,7 +886,7 @@ $('btnInvClose').addEventListener('click', closeInventory);
 $('btnGalClose').addEventListener('click', closeGallery);
 $('btnSetClose').addEventListener('click', closeSettings);
 $('volRange').addEventListener('input', (e) => { game.settings.volume = Number(e.target.value) / 100; saveProgress(); });
-for (const c of document.querySelectorAll('#settings .chip')) c.addEventListener('click', () => { game.settings.quality = c.dataset.q; for (const x of document.querySelectorAll('#settings .chip')) x.classList.toggle('active', x === c); applyQuality(); saveProgress(); });
+for (const c of document.querySelectorAll('#settings .chip[data-q]')) c.addEventListener('click', () => { game.settings.quality = c.dataset.q; for (const x of document.querySelectorAll('#settings .chip[data-q]')) x.classList.toggle('active', x === c); applyQuality(); saveProgress(); });
 for (const c of document.querySelectorAll('#settings .chip[data-f]')) c.addEventListener('click', () => { game.filters = c.dataset.f; for (const x of document.querySelectorAll('#settings .chip[data-f]')) x.classList.toggle('active', x === c); saveProgress(); });
 $('reduceMotion').addEventListener('change', (e) => { game.settings.reduceMotion = e.target.checked; applyAccessibility(); saveProgress(); });
 $('highContrast').addEventListener('change', (e) => { game.settings.highContrast = e.target.checked; applyAccessibility(); saveProgress(); });
@@ -1137,7 +1137,7 @@ function updateQuests() {
 function renderQuests() {
   const el = $('questList');
   if (!el) return;
-  let html = '<b>Nhiệm vụ</b><br>' + game.quests.map((q) => {
+  let html = '<b>Missions</b><br>' + game.quests.map((q) => {
     const val = Math.min(game[q.key] || 0, q.target);
     const cls = q.done ? 'qdone' : '';
     return `<div class="${cls}">${q.done ? '✓' : '•'} ${q.title} (${val}/${q.target})</div>`;
@@ -1230,7 +1230,7 @@ function closeGallery() { $('gallery').classList.remove('show'); if (game.phase 
 function openInventory() { if (game.phase === 'play') game.phase = 'inv'; const el = $('invList'); el.innerHTML = `
   <div class="card"><b>Trứng</b><small>${game.eggs}</small></div>
   <div class="card"><b>Hóa thạch</b><small>${game.fossils}</small></div>
-  <div class="card"><b>Mồi nhử</b><small>${player.bait}</small></div>
+  <div class="card"><b>Decoy</b><small>${player.bait}</small></div>
   <div class="card"><b>DNA</b><small>${player.dna}</small></div>
   <div class="card"><b>Ảnh</b><small>${game.photos.length}</small></div>
   <div class="card"><b>Cấp</b><small>${game.level}</small></div>
@@ -1241,7 +1241,8 @@ function closeLeaderboard() { $('leaderboard').classList.remove('show'); if (gam
 function slotKey(i) { return 'gv:jurassic3d:slot' + i; }
 function saveSlot(i) {
   try {
-    const snap = { found: game.found, eggs: game.eggs, fossils: game.fossils, score: game.score, level: game.level, xp: game.xp, tamedCount: game.tamedCount, photos: game.photos.slice(0, 6), time: game.time };
+    const snap = { found: game.found, eggs: game.eggs, fossils: game.fossils, score: game.score, level: game.level, xp: game.xp, tamedCount: game.tamedCount, photos: game.photos.slice(0, 6), time: game.time,
+      animalFound: animals.map((a) => a.found), nestFound: nests.map((n) => n.found), collectibleFound: collectibles.map((c) => c.found), dna: player.dna };
     localStorage.setItem(slotKey(i), JSON.stringify(snap));
     toast('💾 Đã lưu slot ' + (i+1), 1.4);
     openSaveSlots();
@@ -1253,6 +1254,10 @@ function loadSlot(i) {
     if (!snap) { toast('Slot trống', 1.4); return; }
     game.found = snap.found; game.eggs = snap.eggs; game.fossils = snap.fossils; game.score = snap.score; game.level = snap.level; game.xp = snap.xp; game.tamedCount = snap.tamedCount; game.photos = snap.photos || [];
     game.time = snap.time || 240;
+    if (typeof snap.dna === 'number') player.dna = snap.dna;
+    if (Array.isArray(snap.animalFound)) animals.forEach((a, i) => markAnimalFound(a, !!snap.animalFound[i]));
+    if (Array.isArray(snap.nestFound)) nests.forEach((n, i) => { n.found = !!snap.nestFound[i]; n.mesh.visible = !n.found; });
+    if (Array.isArray(snap.collectibleFound)) collectibles.forEach((c, i) => { c.found = !!snap.collectibleFound[i]; c.mesh.visible = !c.found; });
     toast('📂 Đã đọc slot ' + (i+1), 1.4);
     closeSaveSlots(); updateHud(); renderQuests();
   } catch (e) { toast('Không đọc được', 1.4); }
@@ -1292,6 +1297,21 @@ function exportShot() {
   } catch (e) { toast('Không lưu được ảnh', 1.4); }
 }
 
+function markAnimalFound(a, val) {
+  a.found = val;
+  a.root.traverse((o) => {
+    if (!o.isMesh) return;
+    if (val) {
+      o.material = o.material.clone();
+      o.material.emissive = new THREE.Color(0x9a6a00);
+      o.material.emissiveIntensity = 0.55;
+    } else if (o.material.emissive) {
+      o.material.emissive.setHex(0x000000);
+      o.material.emissiveIntensity = 1;
+    }
+  });
+}
+
 function tryPhoto() {
   if (game.phase !== 'play') return;
   let best = null, bestD = 11;
@@ -1301,7 +1321,7 @@ function tryPhoto() {
     if (d < bestD) { bestD = d; best = a; }
   }
   if (!best) { toast('Chưa tới gần khủng long nào!', 1.4); return; }
-  best.found = true;
+  markAnimalFound(best, true);
   game.found++;
   spawnParticles(best.root.position.x, 1.6, best.root.position.z, 0xffd166, 28);
   const bonus = Math.max(12, Math.round((11 - bestD) * 10)) + 15;
@@ -1310,13 +1330,6 @@ function tryPhoto() {
   const finalBonus = Math.round(bonus * lightBonus);
   game.score += finalBonus;
   gainXP(25 + Math.round((11 - bestD) * 3));
-  best.root.traverse((o) => {
-    if (o.isMesh) {
-      o.material = o.material.clone();
-      o.material.emissive = new THREE.Color(0x9a6a00);
-      o.material.emissiveIntensity = 0.55;
-    }
-  });
   toast('📷 ' + best.label + ' +' + finalBonus + ' ' + '⭐'.repeat(rating), 1.6);
   game.photos.unshift({ label: best.label, rating, dist: bestD.toFixed(1), time: Math.ceil(game.time), filter: game.filters });
   if (game.photos.length > 12) game.photos.pop();
@@ -1452,7 +1465,10 @@ function startGame() {
   player.x = 0; player.z = 8; player.yaw = 0; player.stamina = 100;
   player.hp = game.settings.hardcore ? 50 : 100;
   if (player.root) player.root.position.set(player.x, 0.05, player.z);
-  for (const a of animals) { a.found = false; a.state = 'idle'; a.x = Math.cos(a.baseAng) * a.r; a.z = Math.sin(a.baseAng) * a.r; a.targetX = a.x; a.targetZ = a.z; }
+  player.dna = 0; player.tamed = null; player.bait = 3;
+  game.tamedCount = 0; game.photos = [];
+  for (const a of animals) { markAnimalFound(a, false); a.tamed = false; a.feedCount = 0; a.state = 'idle'; a.x = Math.cos(a.baseAng) * a.r; a.z = Math.sin(a.baseAng) * a.r; a.targetX = a.x; a.targetZ = a.z; }
+  for (const n of nests) { n.found = false; n.mesh.visible = true; }
   for (const c of collectibles) { c.found = false; c.mesh.visible = true; }
   $('overlay').classList.add('hidden');
   $('end').classList.add('hidden');

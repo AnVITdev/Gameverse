@@ -79,7 +79,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.time = 0;
     g.showRules = false;
     g.phase = 'play';
-    toast(`Bản đồ: ${ARENA_NAMES[g.arena]}. Đặt bom phá thùng, nhặt sức mạnh và hạ 3 máy!`, 3.2);
+    toast(`Map: ${ARENA_NAMES[g.arena]}. Plant bombs, break crates, grab power-ups and defeat 3 AI players!`, 3.2);
     sfx.unlock();
     sfx.tone(520, 0.09, 'triangle', 0.16);
     sfx.tone(660, 0.12, 'triangle', 0.16, undefined, 0.09);
@@ -152,7 +152,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (activeBombs(e.id) >= e.bombs) return;
     g.bombs.push({ tx: bx, ty: by, timer: BOMB_TIME, blast: e.blast, owner: e.id, dead: false });
     sfx.tone(240, 0.08, 'square', 0.1, 400);
-    if (e.id === 0) toast('Đặt bom!', 0.6);
+    if (e.id === 0) toast('Plant a bomb!', 0.6);
   }
 
   function updateEnts(dt: number) {
@@ -172,7 +172,7 @@ export function mount(host: HTMLElement, standalone = false) {
             e.invuln = 2.6;
             e.want = 0;
             parts.burst(tileX(sx), tileY(sy), 20, { colors: [COLORS[e.id], '#fff'], speed: 180, size: 4, life: 0.5 });
-            if (e.id === 0) toast('Bạn đã hồi sinh!', 1.5);
+            if (e.id === 0) toast('You respawned!', 1.5);
           }
         }
       }
@@ -249,8 +249,8 @@ export function mount(host: HTMLElement, standalone = false) {
     };
     parts.burst(cx, cy, 16, { colors: cols[type], speed: 160, size: 4, life: 0.45 });
     if (e.id === 0) {
-      const label: Record<Putype, string> = { bomb: 'Thêm bom!', fire: 'Tầm lửa +1!', speed: 'Nhanh hơn!', shield: 'Khiên chống nổ!', life: 'Thêm 1 mạng!' };
-      toast('Sức mạnh: ' + label[type], 1.5);
+      const label: Record<Putype, string> = { bomb: 'Extra bomb!', fire: 'Blast range +1!', speed: 'Speed up!', shield: 'Blast shield!', life: 'Extra life!' };
+      toast('Power-up: ' + label[type], 1.5);
       sfx.tone(660, 0.08, 'triangle', 0.16);
       sfx.tone(990, 0.14, 'triangle', 0.16, undefined, 0.07);
     }
@@ -325,7 +325,7 @@ export function mount(host: HTMLElement, standalone = false) {
       e.invuln = 2.2;
       parts.burst(px(e), py(e), 24, { colors: ['#9ad8ff', '#fff'], speed: 220, size: 4, life: 0.5 });
       sfx.tone(880, 0.14, 'triangle', 0.18, 420);
-      if (e.id === 0) toast('Khiên đã đỡ một vụ nổ!', 1.6);
+      if (e.id === 0) toast('The shield blocked a blast!', 1.6);
     } else {
       e.alive = false;
       e.lives--;
@@ -335,7 +335,7 @@ export function mount(host: HTMLElement, standalone = false) {
       parts.burst(px(e), py(e), 30, { colors: [COLORS[e.id], '#fff', '#ffd166'], speed: 260, size: 5, life: 0.7 });
       if (e.id === 0) {
         sfx.tone(300, 0.3, 'sawtooth', 0.2, 80);
-        toast(e.lives > 0 ? `Bạn trúng bom! Còn ${e.lives} mạng.` : 'Bạn đã hết mạng!', 2.2);
+        toast(e.lives > 0 ? `You got hit! Lives left: ${e.lives}.` : 'You are out of lives!', 2.2);
       }
     }
 
@@ -672,18 +672,18 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 18;
     ctx.fillStyle = tg;
     ctx.font = `900 34px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('💣 BÙM! BÙM!', PX, 56);
+    ctx.fillText('💣 BOOM! BOOM!', PX, 56);
     ctx.restore();
     ctx.fillStyle = '#a9b2e6';
     ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('BOMBER ARENA 4 NGƯỜI · 3 MẠNG MỖI NGƯỜI', PX + 2, 78);
+    ctx.fillText('4-PLAYER BOMBER ARENA · 3 LIVES EACH', PX + 2, 78);
 
     // message box
     glass(ctx, PX, 94, PW, 46, 12, { top: 'rgba(70,40,50,.9)', fill: 'rgba(24,16,30,.86)', bottom: 'rgba(10,8,18,.92)', border: 'rgba(255,170,110,.32)', sheen: t * 0.5 });
     ctx.fillStyle = g.msgT > 0 ? '#ffe9a8' : '#dfe5ff';
     ctx.font = `700 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
-    ctx.fillText(g.msgT > 0 ? g.msg : 'Sống sót tới cuối cùng để thắng!', PX + 16, 118);
+    ctx.fillText(g.msgT > 0 ? g.msg : 'Be the last one standing to win!', PX + 16, 118);
 
     // player cards
     for (let i = 0; i < 4; i++) {
@@ -729,9 +729,9 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'right';
       ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = '#aeb8e8';
-      ctx.fillText(out ? 'Đã bị loại' : `💣 ${e.bombs}   🔥 ${e.blast}   ⚡ ${Math.round((e.speed - 132) / 24) + 1}`, r.x + r.w - 16, r.y + 28);
+      ctx.fillText(out ? 'Eliminated' : `💣 ${e.bombs}   🔥 ${e.blast}   ⚡ ${Math.round((e.speed - 132) / 24) + 1}`, r.x + r.w - 16, r.y + 28);
       ctx.fillStyle = '#6f7ab5';
-      ctx.fillText(e.shield ? '🛡 Đang có khiên' : e.invuln > 0 && e.alive ? '✨ Bất tử tạm thời' : '', r.x + r.w - 16, r.y + 54);
+      ctx.fillText(e.shield ? '🛡 Shield active' : e.invuln > 0 && e.alive ? '✨ Temporarily invincible' : '', r.x + r.w - 16, r.y + 54);
       ctx.restore();
     }
 
@@ -741,13 +741,13 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#8a95c9';
     ctx.font = `700 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('SỨC MẠNH ẨN TRONG THÙNG GỖ', PX + 16, 518);
+    ctx.fillText('POWER-UPS HIDE IN WOODEN CRATES', PX + 16, 518);
     const leg: [string, string, string][] = [
-      ['💣', 'Thêm bom', '#c69bff'],
-      ['🔥', 'Tầm lửa +1', '#ff8a5c'],
-      ['⚡', 'Đi nhanh hơn', '#ffe14a'],
-      ['🛡', 'Đỡ 1 vụ nổ', '#8fd0ff'],
-      ['❤', 'Thêm 1 mạng', '#ff7d9c'],
+      ['💣', 'Extra bomb', '#c69bff'],
+      ['🔥', 'Blast range +1', '#ff8a5c'],
+      ['⚡', 'Move faster', '#ffe14a'],
+      ['🛡', 'Blocks 1 blast', '#8fd0ff'],
+      ['❤', 'Extra life', '#ff7d9c'],
     ];
     leg.forEach(([ic, name, col], i) => {
       const x = PX + 22 + i * 102;
@@ -761,10 +761,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Điều khiển: WASD / phím mũi tên để đi · Space hoặc Enter để đặt bom.', PX + 16, 618);
+    ctx.fillText('Controls: WASD / arrow keys to move · Space or Enter to place a bomb.', PX + 16, 618);
 
-    drawButton(ctx, btnNew, '🔄  Ván mới', { hover: inRect(btnNew, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
-    drawButton(ctx, btnRules, g.showRules ? '✖  Đóng luật' : '📜  Luật chơi', { hover: inRect(btnRules, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
+    drawButton(ctx, btnNew, '🔄  New game', { hover: inRect(btnNew, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 16 });
+    drawButton(ctx, btnRules, g.showRules ? '✖  Close rules' : '📜  Game rules', { hover: inRect(btnRules, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 16 });
     if (g.showRules) drawRules(t);
   }
 
@@ -778,22 +778,22 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ffd166';
     ctx.font = `900 25px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('📜 Luật Bùm! Bùm!', r.x + 24, r.y + 44);
+    ctx.fillText('📜 Boom! Boom! Rules', r.x + 24, r.y + 44);
     const lines = [
-      '• Bạn và 3 máy cùng đấu trong đấu trường. Mỗi người có 3 mạng.',
-      '• Đặt bom (Space) để phá thùng gỗ và hạ đối thủ. Bom nổ sau 2,5 giây theo hình chữ thập.',
-      '• Bom nổ dây chuyền nếu trúng bom khác. Lửa không xuyên qua tường đá và thùng gỗ.',
-      '• Đá thùng có thể rơi sức mạnh: thêm bom, tầm lửa, tốc độ, khiên, thêm mạng.',
-      '• Khiên đỡ được 1 vụ nổ. Bị trúng bom khi không có khiên: mất 1 mạng, hồi sinh sau 1,7 giây.',
-      '• Tường đá ở viền và các cột chẵn không phá được. Hãy dùng chúng làm chỗ nấp.',
-      '• Người cuối cùng còn mạng sẽ thắng. Máy biết né bom, phá thùng, nhặt đồ và săn bạn.',
+      '• You and 3 AI players fight in the arena. Each has 3 lives.',
+      '• Place a bomb (Space) to break wooden crates and defeat opponents. Bombs explode after 2.5 seconds in a cross shape.',
+      '• Bombs chain-explode when hit by another bomb. Blast does not pass through stone walls or wooden crates.',
+      '• Breaking crates can drop power-ups: extra bomb, blast range, speed, shield, extra life.',
+      '• A shield blocks 1 blast. A bomb hit without a shield costs 1 life and respawns you after 1.7 seconds.',
+      '• Border walls and even columns are indestructible. Use them as cover.',
+      '• The last player with lives wins. AI dodges bombs, breaks crates, grabs items and hunts you.',
     ];
     ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#dfe5ff';
     lines.forEach((l, i) => ctx.fillText(l, r.x + 24, r.y + 90 + i * 34));
     ctx.fillStyle = '#8a95c9';
     ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Chơi vui nhé!', r.x + 24, r.y + r.h - 26);
+    ctx.fillText('Have fun!', r.x + 24, r.y + r.h - 26);
     ctx.restore();
     void t;
   }
@@ -816,23 +816,23 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 30;
     ctx.fillStyle = tg;
     ctx.font = `900 60px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('💣 BÙM! BÙM!', W / 2, y + 100 + sh);
+    ctx.fillText('💣 BOOM! BOOM!', W / 2, y + 100 + sh);
     ctx.restore();
     ctx.fillStyle = '#ffb347';
     ctx.font = `800 22px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('BOMBER ARENA', W / 2, y + 136);
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Bạn và 3 máy: đặt bom, phá thùng gỗ, nhặt sức mạnh, hạ đối thủ.', W / 2, y + 186);
-    ctx.fillText('Mỗi người 3 mạng. Ai trụ lại cuối cùng sẽ thắng.', W / 2, y + 214);
+    ctx.fillText('You and 3 AI: plant bombs, break wooden crates, grab power-ups and defeat opponents.', W / 2, y + 186);
+    ctx.fillText('3 lives each. The last one standing wins.', W / 2, y + 214);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('WASD / phím mũi tên: di chuyển   ·   Space / Enter: đặt bom', W / 2, y + 262);
-    ctx.fillText(`Số lần bạn vô địch: ${g.wins}`, W / 2, y + 296);
-    drawButton(ctx, startBtn, '💥  Vào trận', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#c2401e', '#ff7a3d'], size: 23 });
+    ctx.fillText('WASD / arrow keys: move   ·   Space / Enter: place bomb', W / 2, y + 262);
+    ctx.fillText(`Times you won: ${g.wins}`, W / 2, y + 296);
+    drawButton(ctx, startBtn, '💥  Enter match', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#c2401e', '#ff7a3d'], size: 23 });
     ctx.fillStyle = 'rgba(255,255,255,.3)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Chúc bạn nổ tung đối thủ!', W / 2, y + ph - 28);
+    ctx.fillText('Go blow them up!', W / 2, y + ph - 28);
     ctx.restore();
   }
 
@@ -846,11 +846,11 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, x, y, pw, ph, 26, { top: win ? 'rgba(84,62,24,.92)' : 'rgba(64,34,44,.92)', fill: 'rgba(16,12,20,.9)', bottom: 'rgba(6,6,10,.95)', border: win ? 'rgba(255,210,100,.75)' : 'rgba(255,150,100,.45)', glow: win ? 'rgba(255,200,90,.4)' : 'rgba(255,120,60,.2)', shadow: 36 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, win ? '🏆 BẠN VÔ ĐỊCH!' : g.winner > 0 ? `${NAMES[g.winner]} thắng!` : 'Hòa!', W / 2, y + 84, { size: 44, color: win ? '#ffd166' : '#fff', glow: win ? '#ffb020' : '#ff7a3d', blur: 24 });
+    glowText(ctx, win ? '🏆 YOU WIN!' : g.winner > 0 ? `${NAMES[g.winner]} wins!` : 'Draw!', W / 2, y + 84, { size: 44, color: win ? '#ffd166' : '#fff', glow: win ? '#ffb020' : '#ff7a3d', blur: 24 });
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(g.winner === 0 ? `Tổng số lần vô địch của bạn: ${g.wins}` : 'Thử lại và trả thù nào!', W / 2, y + 126);
-    drawButton(ctx, againBtn, '🔄  Chơi ván mới', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 20 });
+    ctx.fillText(g.winner === 0 ? `Your total wins: ${g.wins}` : 'Try again and get revenge!', W / 2, y + 126);
+    drawButton(ctx, againBtn, '🔄  New game', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 20 });
     ctx.restore();
   }
 
@@ -862,11 +862,11 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, x, y, pw, ph, 24, { top: 'rgba(56,40,30,.92)', fill: 'rgba(16,12,14,.9)', bottom: 'rgba(6,6,8,.95)', border: 'rgba(255,190,110,.55)', glow: 'rgba(255,150,80,.22)', shadow: 30 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, '⏸ TẠM DỪNG', W / 2, y + 80, { size: 34, color: '#ffe9b8', glow: '#ff9b45', blur: 16 });
+    glowText(ctx, '⏸ PAUSED', W / 2, y + 80, { size: 34, color: '#ffe9b8', glow: '#ff9b45', blur: 16 });
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Nhấn P hoặc Esc để chơi tiếp', W / 2, y + 126);
-    ctx.fillText('WASD / mũi tên: di chuyển  ·  Space: đặt bom', W / 2, y + 160);
+    ctx.fillText('Press P or Esc to continue', W / 2, y + 126);
+    ctx.fillText('WASD / arrow keys: move  ·  Space: place bomb', W / 2, y + 160);
     ctx.restore();
   }
 

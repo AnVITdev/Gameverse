@@ -29,7 +29,7 @@ export const SELL_RATE = 0.7;
 
 export const TOWERS: Record<TowerKind, TowerDef> = {
   may: {
-    name: 'Súng Máy', emoji: '🔫', desc: 'Bắn đơn mục tiêu, tầm xa, cả mục tiêu bay.',
+    name: 'Machine Gun', emoji: '🔫', desc: 'Single-target shots, long range, hits air targets too.',
     levels: [
       { dmg: 9, range: 2.3, rate: 3.6, air: true, cost: 60 },
       { dmg: 16, range: 2.6, rate: 4.4, air: true, cost: 70 },
@@ -37,7 +37,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   phao: {
-    name: 'Pháo Binh', emoji: '💣', desc: 'Sát thương lớn, nổ văng, chỉ mục tiêu mặt đất.',
+    name: 'Artillery', emoji: '💣', desc: 'High damage, splash blast, ground targets only.',
     levels: [
       { dmg: 42, range: 2.7, rate: 0.55, splash: 1.0, air: false, cost: 90 },
       { dmg: 78, range: 3.1, rate: 0.62, splash: 1.2, air: false, cost: 100 },
@@ -45,7 +45,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   bang: {
-    name: 'Tháp Băng', emoji: '❄️', desc: 'Làm chậm địch trong tầm, cả mục tiêu bay.',
+    name: 'Ice Tower', emoji: '❄️', desc: 'Slows enemies in range, air targets too.',
     levels: [
       { dmg: 8, range: 2.0, rate: 0.9, slow: 0.6, slowDur: 1.4, air: true, cost: 75 },
       { dmg: 14, range: 2.3, rate: 1.0, slow: 0.5, slowDur: 1.5, air: true, cost: 85 },
@@ -53,7 +53,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   lua: {
-    name: 'Tháp Lửa', emoji: '🔥', desc: 'Đốt cháy liên tục, chỉ mục tiêu mặt đất.',
+    name: 'Fire Tower', emoji: '🔥', desc: 'Burns over time, ground targets only.',
     levels: [
       { dmg: 8, range: 1.8, rate: 4, burn: 5, burnDur: 2, air: false, cost: 85 },
       { dmg: 13, range: 2.0, rate: 4.5, burn: 9, burnDur: 2, air: false, cost: 95 },
@@ -61,7 +61,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   set: {
-    name: 'Tháp Sét', emoji: '⚡', desc: 'Chuỗi điện nhảy giữa các địch trong tầm.',
+    name: 'Lightning Tower', emoji: '⚡', desc: 'Chain lightning jumps between enemies in range.',
     levels: [
       { dmg: 30, range: 2.8, rate: 0.95, chain: 3, air: true, cost: 110 },
       { dmg: 52, range: 3.1, rate: 1.05, chain: 4, air: true, cost: 120 },
@@ -100,29 +100,29 @@ export interface LevelDef {
 const WPS = (pts: number[][]): number[][] => pts;
 
 export const LEVELS: LevelDef[] = [
-  { name: 'Cổng Làng', biome: 'grass', waves: 8, gold: 150, lives: 20, seed: 101,
+  { name: 'Village Gate', biome: 'grass', waves: 8, gold: 150, lives: 20, seed: 101,
     waypoints: WPS([[ -1, 5],[2,5],[2,2],[6,2],[6,8],[10,8],[10,4],[14,4],[14,9],[18,9]]) },
-  { name: 'Đường Rừng', biome: 'grass', waves: 8, gold: 160, lives: 20, seed: 202,
+  { name: 'Forest Path', biome: 'grass', waves: 8, gold: 160, lives: 20, seed: 202,
     waypoints: WPS([[ -1,3],[3,3],[3,9],[7,9],[7,1],[12,1],[12,7],[18,7]]) },
-  { name: 'Vòng Xoáy', biome: 'grass', waves: 9, gold: 175, lives: 19, seed: 303,
+  { name: 'Whirlpool', biome: 'grass', waves: 9, gold: 175, lives: 19, seed: 303,
     waypoints: WPS([[ -1,5],[4,5],[4,1],[9,1],[9,9],[13,9],[13,4],[18,4]]) },
-  { name: 'Ốc Đảo', biome: 'desert', waves: 9, gold: 190, lives: 19, seed: 404,
+  { name: 'Oasis', biome: 'desert', waves: 9, gold: 190, lives: 19, seed: 404,
     waypoints: WPS([[ -1,2],[5,2],[5,8],[9,8],[9,3],[14,3],[14,9],[18,9]]) },
-  { name: 'Hẻm Núi', biome: 'desert', waves: 10, gold: 205, lives: 18, seed: 505,
+  { name: 'Mountain Pass', biome: 'desert', waves: 10, gold: 205, lives: 18, seed: 505,
     waypoints: WPS([[ -1,9],[4,9],[4,2],[8,2],[8,7],[13,7],[13,1],[18,1]]) },
-  { name: 'Sa Mạc Đỏ', biome: 'desert', waves: 10, gold: 220, lives: 18, seed: 606,
+  { name: 'Red Desert', biome: 'desert', waves: 10, gold: 220, lives: 18, seed: 606,
     waypoints: WPS([[ -1,6],[3,6],[3,1],[7,1],[7,10],[11,10],[11,4],[15,4],[15,8],[18,8]]) },
-  { name: 'Rừng Tuyết', biome: 'snow', waves: 11, gold: 240, lives: 17, seed: 707,
+  { name: 'Snow Forest', biome: 'snow', waves: 11, gold: 240, lives: 17, seed: 707,
     waypoints: WPS([[ -1,4],[4,4],[4,10],[8,10],[8,2],[13,2],[13,8],[18,8]]) },
-  { name: 'Hồ Băng', biome: 'snow', waves: 11, gold: 255, lives: 17, seed: 808,
+  { name: 'Ice Lake', biome: 'snow', waves: 11, gold: 255, lives: 17, seed: 808,
     waypoints: WPS([[ -1,7],[3,7],[3,2],[6,2],[6,9],[10,9],[10,3],[14,3],[14,8],[18,8]]) },
-  { name: 'Đỉnh Gió', biome: 'snow', waves: 12, gold: 275, lives: 16, seed: 909,
+  { name: 'Windy Peak', biome: 'snow', waves: 12, gold: 275, lives: 16, seed: 909,
     waypoints: WPS([[ -1,1],[5,1],[5,9],[9,9],[9,2],[13,2],[13,10],[18,10]]) },
-  { name: 'Miệng Núi Lửa', biome: 'volcano', waves: 12, gold: 295, lives: 16, seed: 1010,
+  { name: 'Volcano Mouth', biome: 'volcano', waves: 12, gold: 295, lives: 16, seed: 1010,
     waypoints: WPS([[ -1,5],[4,5],[4,2],[8,2],[8,8],[12,8],[12,3],[16,3],[16,9],[18,9]]) },
-  { name: 'Dòng Dung Nham', biome: 'volcano', waves: 13, gold: 310, lives: 15, seed: 1111,
+  { name: 'Lava Flow', biome: 'volcano', waves: 13, gold: 310, lives: 15, seed: 1111,
     waypoints: WPS([[ -1,8],[4,8],[4,2],[7,2],[7,9],[11,9],[11,3],[15,3],[15,7],[18,7]]) },
-  { name: 'Thành Trì Cuối', biome: 'volcano', waves: 14, gold: 320, lives: 15, seed: 1212,
+  { name: 'Final Citadel', biome: 'volcano', waves: 14, gold: 320, lives: 15, seed: 1212,
     waypoints: WPS([[ -1,5],[3,5],[3,9],[7,9],[7,1],[11,1],[11,9],[15,9],[15,4],[18,4]]) },
 ];
 
@@ -324,7 +324,7 @@ export function levelScore(s: TdState): number {
 }
 export function nextWaveSummary(s: TdState): string {
   const remaining = s.waveCount - s.wave;
-  return `Còn ${remaining} đợt · ${s.enemies.length} địch đang trên đường`;
+  return `Left: ${remaining} waves · ${s.enemies.length} enemies on the path`;
 }
 
 // ---------- stepping ----------
@@ -523,7 +523,7 @@ export function stepTd(s: TdState, dt: number): string[] {
   if (s.phase === 'wave' && s.queue.length === 0 && s.enemies.length === 0) {
     s.gold += clearBonus(s.wave);
     s.score += clearBonus(s.wave) * 3;
-    s.fx.push({ kind: 'text', x: COLS * TILE / 2, y: ROWS * TILE / 2, t: 1.2, max: 1.2, text: `+${clearBonus(s.wave)} vàng`, color: '#ffe27a' });
+    s.fx.push({ kind: 'text', x: COLS * TILE / 2, y: ROWS * TILE / 2, t: 1.2, max: 1.2, text: `+${clearBonus(s.wave)} gold`, color: '#ffe27a' });
     if (s.wave >= s.waveCount) {
       s.phase = 'won';
       s.events.push('win');

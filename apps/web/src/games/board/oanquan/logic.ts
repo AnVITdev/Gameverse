@@ -1,5 +1,5 @@
 // Ô Ăn Quan — luật thuần: rải đá, ăn quan dây chuyền, mượn đá, tính điểm.
-export const NAMES = ['Bạn', 'Máy'];
+export const NAMES = ['You', 'CPU'];
 export const mod = (n: number) => ((n % 12) + 12) % 12;
 export const owner = (i: number) => (i >= 1 && i <= 5 ? 0 : i >= 7 && i <= 11 ? 1 : -1);
 export function chainCapture(counts: number[], quan: boolean[], last: number, dir: number) {

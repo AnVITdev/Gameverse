@@ -1359,19 +1359,19 @@ export function drawAnimePortrait(ctx: Ctx, spec: AnimeCharSpec, x: number, y: n
 
 // ---- presets ----
 export const ANIME_PRESETS: AnimeCharSpec[] = [
-  { id: 'moba-fighter', name: 'Aria', title: 'Chiến binh MOBA', archetype: 'fighter', weapon: 'greatsword', colors: { outfit: '#4a63e8', outfit2: '#2b3a8a', accent: '#ff6a3d', hair: '#2a1f3d' } },
-  { id: 'moba-mage', name: 'Luna', title: 'Pháp sư MOBA', archetype: 'mage', weapon: 'staff', colors: { outfit: '#7a3aff', outfit2: '#3a1a8a', accent: '#6affd6', hair: '#1a0f2d' } },
-  { id: 'moba-assassin', name: 'Kaito', title: 'Sát thủ MOBA', archetype: 'assassin', weapon: 'katana', colors: { outfit: '#1a1a2e', outfit2: '#0a0a1a', accent: '#ff3a6a', hair: '#0a0a0a', hairHi: '#3a3a4a' } },
-  { id: 'moba-archer', name: 'Maya', title: 'Cung thủ MOBA', archetype: 'archer', weapon: 'bow', colors: { outfit: '#2a6a3a', outfit2: '#1a3a2a', accent: '#ffd93d', hair: '#8a5a2a' } },
-  { id: 'moba-tank', name: 'Goro', title: 'Đấu sĩ MOBA', archetype: 'tank', weapon: 'shield', colors: { outfit: '#5a5a6a', outfit2: '#2a2a3a', accent: '#c9d6ff', hair: '#3a2a1a', skin: '#d4a878' } },
-  { id: 'warrior-h5', name: 'Ryu', title: 'Chiến binh H5', archetype: 'warrior', weapon: 'greatsword', colors: { outfit: '#8a3a2a', outfit2: '#4a1a1a', accent: '#ffd93d', hair: '#1a0f0a' } },
-  { id: 'pubg-soldier', name: 'Echo', title: 'Lính PUBG', archetype: 'soldier', weapon: 'rifle', colors: { outfit: '#4a5a3a', outfit2: '#2a3a1a', accent: '#6affd6', hair: '#2a2a1a' } },
-  { id: 'pubg-sniper', name: 'Viper', title: 'Xạ thủ PUBG', archetype: 'sniper', weapon: 'sniper', colors: { outfit: '#3a3a4a', outfit2: '#1a1a2a', accent: '#5ad6ff', hair: '#1a1a1a' } },
-  { id: 'gta-civilian', name: 'Nico', title: 'Dân GTA', archetype: 'civilian', weapon: 'fist', colors: { outfit: '#d6a060', outfit2: '#8a6a3a', accent: '#5ad6ff', hair: '#3a2a1a' } },
-  { id: 'gta-police', name: 'Rex', title: 'Cảnh sát GTA', archetype: 'police', weapon: 'pistol' as any, colors: { outfit: '#2a3a8a', outfit2: '#1a2a5a', accent: '#c9d6ff', hair: '#1a1a1a' } },
-  { id: 'survival-hero', name: 'Zoe', title: 'Anh hùng sinh tồn', archetype: 'hero', weapon: 'dual_pistol', colors: { outfit: '#ff6a3d', outfit2: '#8a2a1a', accent: '#ffd93d', hair: '#ff3a6a' } },
+  { id: 'moba-fighter', name: 'Aria', title: 'MOBA Warrior', archetype: 'fighter', weapon: 'greatsword', colors: { outfit: '#4a63e8', outfit2: '#2b3a8a', accent: '#ff6a3d', hair: '#2a1f3d' } },
+  { id: 'moba-mage', name: 'Luna', title: 'MOBA Mage', archetype: 'mage', weapon: 'staff', colors: { outfit: '#7a3aff', outfit2: '#3a1a8a', accent: '#6affd6', hair: '#1a0f2d' } },
+  { id: 'moba-assassin', name: 'Kaito', title: 'MOBA Assassin', archetype: 'assassin', weapon: 'katana', colors: { outfit: '#1a1a2e', outfit2: '#0a0a1a', accent: '#ff3a6a', hair: '#0a0a0a', hairHi: '#3a3a4a' } },
+  { id: 'moba-archer', name: 'Maya', title: 'MOBA Archer', archetype: 'archer', weapon: 'bow', colors: { outfit: '#2a6a3a', outfit2: '#1a3a2a', accent: '#ffd93d', hair: '#8a5a2a' } },
+  { id: 'moba-tank', name: 'Goro', title: 'MOBA Fighter', archetype: 'tank', weapon: 'shield', colors: { outfit: '#5a5a6a', outfit2: '#2a2a3a', accent: '#c9d6ff', hair: '#3a2a1a', skin: '#d4a878' } },
+  { id: 'warrior-h5', name: 'Ryu', title: 'H5 Warrior', archetype: 'warrior', weapon: 'greatsword', colors: { outfit: '#8a3a2a', outfit2: '#4a1a1a', accent: '#ffd93d', hair: '#1a0f0a' } },
+  { id: 'pubg-soldier', name: 'Echo', title: 'PUBG Soldier', archetype: 'soldier', weapon: 'rifle', colors: { outfit: '#4a5a3a', outfit2: '#2a3a1a', accent: '#6affd6', hair: '#2a2a1a' } },
+  { id: 'pubg-sniper', name: 'Viper', title: 'PUBG Marksman', archetype: 'sniper', weapon: 'sniper', colors: { outfit: '#3a3a4a', outfit2: '#1a1a2a', accent: '#5ad6ff', hair: '#1a1a1a' } },
+  { id: 'gta-civilian', name: 'Nico', title: 'GTA Citizen', archetype: 'civilian', weapon: 'fist', colors: { outfit: '#d6a060', outfit2: '#8a6a3a', accent: '#5ad6ff', hair: '#3a2a1a' } },
+  { id: 'gta-police', name: 'Rex', title: 'GTA Cop', archetype: 'police', weapon: 'pistol' as any, colors: { outfit: '#2a3a8a', outfit2: '#1a2a5a', accent: '#c9d6ff', hair: '#1a1a1a' } },
+  { id: 'survival-hero', name: 'Zoe', title: 'Survival Hero', archetype: 'hero', weapon: 'dual_pistol', colors: { outfit: '#ff6a3d', outfit2: '#8a2a1a', accent: '#ffd93d', hair: '#ff3a6a' } },
   { id: 'arcade-boss', name: 'Oni', title: 'Boss arcade', archetype: 'boss', weapon: 'spear', colors: { outfit: '#8a1a3a', outfit2: '#3a0a1a', accent: '#ff3a3a', hair: '#ff0033', skin: '#d4a878' } },
-  { id: 'arcade-monster', name: 'Slime', title: 'Quái arcade', archetype: 'monster', weapon: 'fist', colors: { outfit: '#3aff6a', outfit2: '#1a8a3a', accent: '#6affd6', hair: '#1a5a2a', skin: '#a8ff9a' } },
+  { id: 'arcade-monster', name: 'Slime', title: 'Arcade Monster', archetype: 'monster', weapon: 'fist', colors: { outfit: '#3aff6a', outfit2: '#1a8a3a', accent: '#6affd6', hair: '#1a5a2a', skin: '#a8ff9a' } },
 ];
 
 // fix weapon type for police (use rifle slot but draw pistol-like via fist fallback? use dual_pistol)

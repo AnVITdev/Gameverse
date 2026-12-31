@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Vườn Thú 3D 360° — GameVerse</title>
+<title>Safari Park 3D 360° — GameVerse</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1020; color: #e9e9f2;
@@ -68,9 +68,9 @@
     <span class="pill" id="pCount">📷 0/12</span>
     <span class="pill" id="pTime">⏱ 180s</span>
     <span class="pill" id="pScore">⭐ 0</span>
-    <button id="btnHelp" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">❓ Cách chơi</button>
+    <button id="btnHelp" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">❓ How to play</button>
   </div>
-  <div id="obj"><b>Chụp ảnh 12 loài vật</b><small id="objSub">Lại gần con vật rồi bấm F hoặc nút 📷</small></div>
+  <div id="obj"><b>Photograph 12 animal species</b><small id="objSub">Get close to an animal then press F or the 📷 button</small></div>
   <div id="list"></div>
   <div id="toast"></div>
 </div>
@@ -83,37 +83,37 @@
 
 <div id="overlay">
   <div class="panel">
-    <h1>Vườn Thú <span>3D 360°</span></h1>
-    <p>Chọn nhân vật, đi dạo công viên 3D thật rồi chụp ảnh đủ <b>12 loài vật</b> trước khi hết giờ. Mọi góc nhìn là 3D thật: kéo chuột xoay camera 360° quanh nhân vật, cuộn chuột phóng to thu nhỏ.</p>
-    <h2 style="margin:10px 0 6px;font-size:14px;color:#ffce7a">Hướng dẫn chơi</h2>
+    <h1>Safari Park <span>3D 360°</span></h1>
+    <p>Pick a character, walk around a real 3D park, then photograph all <b>12 animals</b> before time runs out. Every view is real 3D: drag the mouse to rotate the camera 360° around the character, scroll to zoom in and out.</p>
+    <h2 style="margin:10px 0 6px;font-size:14px;color:#ffce7a">How to play</h2>
     <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
-      <b style="color:#ffce7a">Mục tiêu</b><span>Chụp ảnh đủ <b>12 loài vật</b> trong 180 giây. Danh sách loài ở góc trái; loài nào có dấu ✓ là đã chụp. Hết giờ sẽ thua.</span>
-      <b style="color:#ffce7a">Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc mũi tên đi theo hướng camera · <kbd>Shift</kbd> chạy nhanh hơn.</span>
-      <b style="color:#ffce7a">Chụp ảnh</b><span>Lại gần con vật (dưới 10.5 m — dòng chữ dưới mục tiêu sẽ báo tên con vật) rồi bấm <kbd>F</kbd> hoặc nút <b>📷</b>. Càng gần càng nhiều điểm. Mỗi loài chỉ chụp 1 lần.</span>
-      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột (hoặc một ngón trên điện thoại) để xoay 360° · cuộn chuột / chụm 2 ngón để zoom · <kbd>C</kbd> bật/tắt tự xoay 360°.</span>
-      <b style="color:#ffce7a">Điện thoại</b><span>Nút ◀▲▼▶ đi · 📷 chụp · ⟳ tự xoay camera · kéo màn hình để xoay camera.</span>
-      <b style="color:#ffce7a">Trợ giúp</b><span>Bấm <kbd>H</kbd> hoặc nút <b>❓ Cách chơi</b> khi đang chơi (game tạm dừng).</span>
+      <b style="color:#ffce7a">Goal</b><span>Photograph all <b>12 animals</b> within 180 seconds. The species list is in the left corner; a ✓ means photographed. Time up loses.</span>
+      <b style="color:#ffce7a">On foot</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys move relative to the camera · <kbd>Shift</kbd> sprint faster.</span>
+      <b style="color:#ffce7a">Take photo</b><span>Get close to an animal (under 10.5 m — the line under the goal shows the animal name) then press <kbd>F</kbd> or the button <b>📷</b>. Closer means more points. Each species can only be photographed once.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Drag the mouse (or one finger on a phone) to rotate 360° · scroll / pinch to zoom · <kbd>C</kbd> toggle auto-rotate 360°.</span>
+      <b style="color:#ffce7a">Phone</b><span>Buttons ◀▲▼▶ move · 📷 photo · ⟳ auto-rotate camera · drag the screen to rotate the camera.</span>
+      <b style="color:#ffce7a">Help</b><span>Press <kbd>H</kbd> or the button <b>❓ How to play</b> while playing (the game pauses).</span>
     </div>
     <div id="chars"></div>
     <div>
-      <button id="btnStart" class="btn" disabled>Bắt đầu</button>
-      <span id="loadMsg">Đang tải công viên và các con vật…</span>
+      <button id="btnStart" class="btn" disabled>Start</button>
+      <span id="loadMsg">Loading park and animals…</span>
     </div>
   </div>
 </div>
 
 <div id="help" style="position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(8,10,22,.76);padding:14px">
   <div class="panel" style="width:min(640px,96vw);max-height:92vh;overflow-y:auto">
-    <h1>❓ <span>Cách chơi</span> — Vườn Thú 3D 360°</h1>
-    <p>Chụp đủ 12 loài vật trong 180 giây. Dòng mục tiêu ở góc trái báo loài đang ở gần và khoảng cách; danh sách bên dưới cho biết loài nào đã chụp (✓).</p>
+    <h1>❓ <span>How to play</span> — Safari Park 3D 360°</h1>
+    <p>Photograph all 12 animal species in 180 seconds. The goal line in the left corner shows the nearest species and distance; the list below shows which species are photographed (✓).</p>
     <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
-      <b style="color:#ffce7a">Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / mũi tên đi theo hướng camera · <kbd>Shift</kbd> chạy</span>
-      <b style="color:#ffce7a">Chụp ảnh</b><span>Lại gần con vật (dưới 10.5 m) rồi bấm <kbd>F</kbd> hoặc nút <b>📷</b>. Càng gần càng nhiều điểm.</span>
-      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> tự xoay 360°</span>
-      <b style="color:#ffce7a">Điện thoại</b><span>Nút ◀▲▼▶ đi · 📷 chụp · ⟳ tự xoay camera · kéo màn hình để xoay camera</span>
-      <b style="color:#ffce7a">Tạm dừng</b><span><kbd>H</kbd> hoặc <kbd>Esc</kbd> đóng bảng này và chơi tiếp</span>
+      <b style="color:#ffce7a">On foot</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys move relative to the camera · <kbd>Shift</kbd> sprint</span>
+      <b style="color:#ffce7a">Take photo</b><span>Get close to an animal (under 10.5 m) then press <kbd>F</kbd> or the button <b>📷</b>. Closer means more points.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Drag mouse to rotate 360° · scroll to zoom · <kbd>C</kbd> auto-rotate 360°</span>
+      <b style="color:#ffce7a">Phone</b><span>Buttons ◀▲▼▶ move · 📷 photo · ⟳ auto-rotate camera · drag the screen to rotate the camera</span>
+      <b style="color:#ffce7a">Pause</b><span><kbd>H</kbd> or <kbd>Esc</kbd> close this panel and keep playing</span>
     </div>
-    <div style="margin-top:12px"><button id="btnHelpClose" class="btn">Đã hiểu — Tiếp tục chơi</button></div>
+    <div style="margin-top:12px"><button id="btnHelpClose" class="btn">Got it — keep playing</button></div>
   </div>
 </div>
 
@@ -121,7 +121,7 @@
   <div class="panel">
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
-    <button id="btnAgain" class="btn">Chơi lại</button>
+    <button id="btnAgain" class="btn">Play again</button>
     <button id="btnBack" class="btn alt" onclick="location.href='./index.html'">← Khu 3D</button>
   </div>
 </div>
@@ -328,7 +328,16 @@ const keys = new Set();
 const touchKeys = new Set();
 let game = { phase: 'menu', time: 180, score: 0, found: 0, camYaw: Math.PI, camPitch: 0.10, camDist: 5.8, auto: false };
 
+let loadedCharId = '';
 async function loadPlayer() {
+  if (player.root) {
+    scene.remove(player.root);
+    player.root = null;
+    player.mixer = null;
+    player.actions = {};
+    player.cur = '';
+    player.single = false;
+  }
   const gltf = await loader.loadAsync('assets/models/blocky/' + charPick + '.glb');
   const root = gltf.scene;
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
@@ -358,6 +367,7 @@ async function loadPlayer() {
     player.single = true;
   }
   wrap.position.set(player.x, 0.05, player.z);
+  loadedCharId = charPick;
 }
 
 function setAction(name) {
@@ -487,13 +497,22 @@ function endGame(win) {
   $('end').classList.remove('hidden');
 }
 
-function startGame() {
+let starting = false;
+async function startGame() {
+  if (starting) return;
+  starting = true;
+  try {
+    if (charPick !== loadedCharId) await loadPlayer();
+  } finally { starting = false; }
   game.phase = 'play';
   $('help').style.display = 'none';
   game.time = 180; game.score = 0; game.found = 0;
   player.x = 0; player.z = 8; player.yaw = 0;
   if (player.root) player.root.position.set(player.x, 0.05, player.z);
-  for (const a of animals) a.found = false;
+  for (const a of animals) {
+    a.found = false;
+    a.root.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material.emissive.setHex(0x000000); o.material.emissiveIntensity = 1; } });
+  }
   $('overlay').classList.add('hidden');
   $('end').classList.add('hidden');
   updateHud();
@@ -595,9 +614,9 @@ function tick() {
 }
 
 $('btnStart').addEventListener('click', startGame);
-$('btnAgain').addEventListener('click', async () => {
-  if (!player.root) { await loadPlayer(); }
-  startGame();
+$('btnAgain').addEventListener('click', () => {
+  if (!player.root) loadPlayer().then(startGame);
+  else startGame();
 });
 
 (async function boot() {

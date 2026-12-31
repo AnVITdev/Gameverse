@@ -66,25 +66,25 @@ export interface WeaponDef {
 }
 
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
-  pistol: { id: 'pistol', name: 'Súng Lục P92', short: 'P92', tier: 1, dmg: 20, rpm: 320, auto: false, magSize: 12, reload: 1.2, speed: 1500, range: 520, spread: 0.035, recoil: 0.05, bloomMax: 0.12, pellets: 1, noise: 560, color: '#9fb6d6' },
-  smg: { id: 'smg', name: 'Tiểu Liên UMP45', short: 'UMP', tier: 2, dmg: 15, rpm: 660, auto: true, magSize: 30, reload: 1.6, speed: 1400, range: 500, spread: 0.055, recoil: 0.026, bloomMax: 0.15, pellets: 1, noise: 640, color: '#7dd3fc' },
-  shotgun: { id: 'shotgun', name: 'Súng Săn S686', short: 'S686', tier: 2, dmg: 12, rpm: 140, auto: false, magSize: 2, reload: 2.1, speed: 1200, range: 330, spread: 0.16, recoil: 0.08, bloomMax: 0.22, pellets: 8, noise: 820, color: '#fbbf24' },
-  ar: { id: 'ar', name: 'Súng Trường M416', short: 'M416', tier: 3, dmg: 23, rpm: 600, auto: true, magSize: 30, reload: 1.9, speed: 1800, range: 780, spread: 0.03, recoil: 0.03, bloomMax: 0.13, pellets: 1, noise: 760, color: '#86efac' },
-  sniper: { id: 'sniper', name: 'Súng Ngắm Kar98k', short: 'Kar98k', tier: 4, dmg: 78, rpm: 48, auto: false, magSize: 5, reload: 2.6, speed: 2600, range: 1400, spread: 0.006, recoil: 0.1, bloomMax: 0.2, pellets: 1, noise: 980, color: '#f472b6' },
+  pistol: { id: 'pistol', name: 'P92 Pistol', short: 'P92', tier: 1, dmg: 20, rpm: 320, auto: false, magSize: 12, reload: 1.2, speed: 1500, range: 520, spread: 0.035, recoil: 0.05, bloomMax: 0.12, pellets: 1, noise: 560, color: '#9fb6d6' },
+  smg: { id: 'smg', name: 'UMP45 SMG', short: 'UMP', tier: 2, dmg: 15, rpm: 660, auto: true, magSize: 30, reload: 1.6, speed: 1400, range: 500, spread: 0.055, recoil: 0.026, bloomMax: 0.15, pellets: 1, noise: 640, color: '#7dd3fc' },
+  shotgun: { id: 'shotgun', name: 'S686 Shotgun', short: 'S686', tier: 2, dmg: 12, rpm: 140, auto: false, magSize: 2, reload: 2.1, speed: 1200, range: 330, spread: 0.16, recoil: 0.08, bloomMax: 0.22, pellets: 8, noise: 820, color: '#fbbf24' },
+  ar: { id: 'ar', name: 'M416 Rifle', short: 'M416', tier: 3, dmg: 23, rpm: 600, auto: true, magSize: 30, reload: 1.9, speed: 1800, range: 780, spread: 0.03, recoil: 0.03, bloomMax: 0.13, pellets: 1, noise: 760, color: '#86efac' },
+  sniper: { id: 'sniper', name: 'Kar98k Sniper', short: 'Kar98k', tier: 4, dmg: 78, rpm: 48, auto: false, magSize: 5, reload: 2.6, speed: 2600, range: 1400, spread: 0.006, recoil: 0.1, bloomMax: 0.2, pellets: 1, noise: 980, color: '#f472b6' },
 };
 
 export const ATTACH_DEFS: Record<AttachId, { name: string; icon: string; desc: string; color: string }> = {
-  scope: { name: 'Ống Ngắm 4x', icon: '🔭', desc: 'Tăng tầm nhìn 520 → 720', color: '#a78bfa' },
-  silencer: { name: 'Ống Giảm Thanh', icon: '🔇', desc: 'Giảm bán kính tiếng súng còn 38%', color: '#94a3b8' },
-  extmag: { name: 'Băng Đạn Mở Rộng', icon: '📦', desc: 'Băng đạn +35%', color: '#fbbf24' },
-  grip: { name: 'Báng Súng Chống Giật', icon: '🎯', desc: 'Giảm 35% độ giật và độ toả', color: '#4ade80' },
+  scope: { name: '4x Scope', icon: '🔭', desc: 'View range 520 → 720', color: '#a78bfa' },
+  silencer: { name: 'Suppressor', icon: '🔇', desc: 'Gunfire radius reduced to 38%', color: '#94a3b8' },
+  extmag: { name: 'Extended Mag', icon: '📦', desc: 'Magazine +35%', color: '#fbbf24' },
+  grip: { name: 'Recoil Stock', icon: '🎯', desc: '-35% recoil and spread', color: '#4ade80' },
 };
 
 export const TERRAIN: { kind: TerrainKind; x: number; y: number; w: number; h: number; name: string }[] = [
-  { kind: 'town', x: 220, y: 220, w: 760, h: 760, name: 'Khu Phố Cổ' },
-  { kind: 'armory', x: 1440, y: 1400, w: 640, h: 640, name: 'Kho Vũ Khí' },
-  { kind: 'road', x: 0, y: 1080, w: MAP, h: 120, name: 'Đường Mòn' },
-  { kind: 'road', x: 1100, y: 0, w: 120, h: MAP, name: 'Đường Mòn' },
+  { kind: 'town', x: 220, y: 220, w: 760, h: 760, name: 'Old Town' },
+  { kind: 'armory', x: 1440, y: 1400, w: 640, h: 640, name: 'Armory' },
+  { kind: 'road', x: 0, y: 1080, w: MAP, h: 120, name: 'Trail' },
+  { kind: 'road', x: 1100, y: 0, w: 120, h: MAP, name: 'Trail' },
 ];
 
 export function terrainAt(x: number, y: number): TerrainKind {
@@ -248,8 +248,8 @@ const hash = (n: number) => {
 };
 
 export const BOT_NAMES = [
-  'Sói Đêm', 'Bão Lửa', 'Thần Sấm', 'Rắn Độc', 'Hắc Lang', 'Phượng Hoàng', 'Bóng Đêm', 'Sát Thủ',
-  'Mưa Đạn', 'Kiếm Khách', 'Hổ Nanh', 'Sư Tử', 'Chim Ưng', 'Tia Chớp', 'Ác Mộng',
+  'Night Wolf', 'Firestorm', 'Thunder God', 'Viper', 'Black Wolf', 'Phoenix', 'Shadow', 'Assassin',
+  'Bullet Rain', 'Swordsman', 'Sabertooth', 'Lion', 'Falcon', 'Lightning', 'Nightmare',
 ];
 
 export const SPAWNS: { x: number; y: number }[] = [
@@ -556,7 +556,7 @@ function killBot(s: PubgState, bot: Bot, killerId: number | null, weapon: Weapon
   bot.dead = true;
   bot.hp = 0;
   if (bot.targetId === bot.id) bot.targetId = -1;
-  const killer = killerId === null ? 'Vùng Bo' : killerId === 0 ? 'Bạn' : s.bots.find((o) => o.id === killerId)?.name ?? '???';
+  const killer = killerId === null ? 'Zone' : killerId === 0 ? 'You' : s.bots.find((o) => o.id === killerId)?.name ?? '???';
   s.feed.push({ t: s.t, killer, victim: bot.name, weapon, byPlayer: killerId === 0 });
   if (s.feed.length > 6) s.feed.shift();
   if (killerId === 0) {
@@ -652,15 +652,15 @@ function applyPickup(s: PubgState, l: Loot, ev: StepEvents): void {
     }
     case 'ammo':
       p.ammo = Math.min(AMMO_MAX, p.ammo + (l.n ?? 24));
-      ev.pickupLabel = `Đạn ×${l.n ?? 24}`;
+      ev.pickupLabel = `Ammo ×${l.n ?? 24}`;
       break;
     case 'med':
       p.meds = Math.min(MEDS_MAX, p.meds + 1);
-      ev.pickupLabel = 'Băng cứu thương';
+      ev.pickupLabel = 'Medkit';
       break;
     case 'vest':
       p.vest = Math.min(2, p.vest + 1);
-      ev.pickupLabel = p.vest === 1 ? 'Giáp chống đạn Cấp 1' : 'Giáp chống đạn Cấp 2';
+      ev.pickupLabel = p.vest === 1 ? 'Bulletproof Vest Lv 1' : 'Bulletproof Vest Lv 2';
       break;
     default:
       p.attach[l.kind] = true;

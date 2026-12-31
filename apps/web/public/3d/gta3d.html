@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Phố 3D 360° — GTA: Neon City</title>
+<title>Neon City 3D 360° — GTA: Neon City</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1020; color: #e9e9f2;
@@ -108,12 +108,12 @@
   <div id="stats">
     <span id="money" class="pill">$0</span>
     <span id="mTime" class="pill">⏱ 0s</span>
-    <button id="btnHelp" class="hbtn" title="Hướng dẫn (H)">❓ Hướng dẫn</button>
-    <button id="btnPause" class="hbtn" title="Tạm dừng (P)">⏸</button>
+    <button id="btnHelp" class="hbtn" title="Help (H)">❓ Help</button>
+    <button id="btnPause" class="hbtn" title="Pause (P)">⏸</button>
   </div>
   <div id="arrow"><span id="arrowIcon">⬆</span><span id="arrowTxt"></span></div>
   <div id="mapWrap"><canvas id="map" width="344" height="344"></canvas></div>
-  <div id="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> đi / lái · <kbd>Shift</kbd> chạy · <kbd>E</kbd> lên/xuống xe · <kbd>F</kbd> đấm · <kbd>R</kbd> về đường · <kbd>C</kbd> camera tự xoay 360° · kéo chuột xoay camera · cuộn chuột zoom · <kbd>H</kbd> hướng dẫn · <kbd>P</kbd> tạm dừng</div>
+  <div id="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / drive · <kbd>Shift</kbd> sprint · <kbd>E</kbd> enter/exit car · <kbd>F</kbd> punch · <kbd>R</kbd> back to the road · <kbd>C</kbd> camera auto-rotates 360° · drag the mouse to rotate the camera · scroll to zoom · <kbd>H</kbd> guide · <kbd>P</kbd> pause</div>
   <div id="toast"></div>
 </div>
 
@@ -126,36 +126,36 @@
 <div id="overlay" class="ov">
   <div class="panel wide">
     <a class="back" href="./index.html">← Khu 3D 360°</a>
-    <h1>Phố <span>3D 360°</span> — GTA: Neon City</h1>
-    <p>Thành phố 3D thật với bầu trời 360°, tòa nhà, xe cộ và động vật. Chọn nhân vật, làm 4 nhiệm vụ ngắn. Camera xoay 360° quanh nhân vật / xe.</p>
+    <h1>City <span>3D 360°</span> — GTA: Neon City</h1>
+    <p>A real 3D city with a 360° sky, buildings, vehicles, and animals. Pick a character, do 4 short missions. The camera rotates 360° around the character / car.</p>
     <div class="menuCols">
       <div>
-        <h2>1. Chọn nhân vật</h2>
+        <h2>1. Pick a character</h2>
         <div id="chars"></div>
-        <h2>2. Bốn nhiệm vụ</h2>
+        <h2>2. Four missions</h2>
         <div class="steps">
-          <div class="step"><b>1 · Giao hàng (+$300)</b>Lái xe tới điểm nhận hàng rồi giao tới điểm hẹn.</div>
-          <div class="step"><b>2 · Đón khách (+$400)</b>Đón khách ở vỉa hè rồi đưa tới điểm hẹn.</div>
-          <div class="step"><b>3 · Truy đuổi (+$500)</b>Bám theo taxi đỏ trong phạm vi 11 m, tổng 3.5 giây.</div>
-          <div class="step"><b>4 · Đua trạm (+$600)</b>Lái xe qua 4 vòng cam theo thứ tự.</div>
+          <div class="step"><b>1 · Delivery (+$300)</b>Drive to the pickup point then deliver to the drop-off.</div>
+          <div class="step"><b>2 · Passenger pickup (+$400)</b>Pick up the passenger on the sidewalk then take them to the drop-off.</div>
+          <div class="step"><b>3 · Chase (+$500)</b>Follow the red taxi within 11 m for a total of 3.5 seconds.</div>
+          <div class="step"><b>4 · Checkpoint race (+$600)</b>Drive through 4 orange rings in order.</div>
         </div>
       </div>
       <div>
-        <h2>3. Hướng dẫn điều khiển</h2>
+        <h2>3. Controls</h2>
         <div class="guide">
           <div class="grow">
-            <b>Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / mũi tên đi theo hướng camera · <kbd>Shift</kbd> chạy · <kbd>F</kbd> đấm</span>
-            <b>Lên / xuống xe</b><span>Đứng gần xe (dưới 5 m) bấm <kbd>E</kbd>. Trong xe bấm <kbd>E</kbd> để xuống.</span>
-            <b>Lái xe</b><span><kbd>W</kbd>/↑ ga · <kbd>S</kbd>/↓ phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái · <kbd>Space</kbd> phanh tay · <kbd>R</kbd> đưa xe về đường gần nhất</span>
-            <b>Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> tự xoay 360°</span>
-            <b>Cảm ứng</b><span>Nút ◀▲▼▶ đi / lái · <b>E</b> lên/xuống xe · <b>👊</b> đấm · <b>⟳</b> tự xoay camera</span>
-            <b>Mục tiêu</b><span>Vòng cam vàng trên đường là chỗ cần tới. Mũi tên vàng + bản đồ góc phải chỉ hướng và khoảng cách.</span>
-            <b>Tạm dừng</b><span><kbd>P</kbd> hoặc <kbd>Esc</kbd> · <kbd>H</kbd> mở lại hướng dẫn này</span>
+            <b>On foot</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys move relative to the camera · <kbd>Shift</kbd> sprint · <kbd>F</kbd> punch</span>
+            <b>Get in / out of the car</b><span>Stand near the car (under 5 m) and press <kbd>E</kbd>. In the car press <kbd>E</kbd> to exit.</span>
+            <b>Drive</b><span><kbd>W</kbd>/↑ ga · <kbd>S</kbd>/↓ brake &amp; reverse · <kbd>A</kbd><kbd>D</kbd>/←→ steer · <kbd>Space</kbd> phanh tay · <kbd>R</kbd> reset the car to the nearest road</span>
+            <b>Camera 360°</b><span>Drag mouse to rotate 360° · scroll to zoom · <kbd>C</kbd> auto-rotate 360°</span>
+            <b>Touch</b><span>Buttons ◀▲▼▶ move / drive · <b>E</b> enter/exit car · <b>👊</b> punch · <b>⟳</b> auto-rotate camera</span>
+            <b>Goal</b><span>Yellow rings on the road mark where to go. The yellow arrow and the corner map show direction and distance.</span>
+            <b>Pause</b><span><kbd>P</kbd> or <kbd>Esc</kbd> · <kbd>H</kbd> reopen this guide</span>
           </div>
         </div>
         <div id="ovFoot">
-          <span id="loadMsg">Đang tải thành phố…</span>
-          <button id="btnStart" class="btn" disabled>Bắt đầu</button>
+          <span id="loadMsg">Loading city…</span>
+          <button id="btnStart" class="btn" disabled>Start</button>
         </div>
       </div>
     </div>
@@ -165,20 +165,20 @@
 <!-- HELP (trong trận) -->
 <div id="helpOv" class="ov hidden">
   <div class="panel">
-    <h1>❓ <span>Hướng dẫn</span> — Phố 3D 360°</h1>
-    <p>Nhiệm vụ hiện tại ghi ở góc trên bên trái. Vòng cam vàng trên đường và mũi tên vàng trên màn hình chỉ chỗ cần tới. Bản đồ góc phải hiện bạn (màu vàng/xanh), mục tiêu (vòng cam), taxi đỏ (khi truy đuổi).</p>
+    <h1>❓ <span>Help</span> — Neon City 3D 360°</h1>
+    <p>The current mission shows in the top-left corner. Yellow rings on the road and the yellow arrow on screen show where to go. The corner map shows you (yellow/blue), the goal (orange ring), and the red taxi (during a chase).</p>
     <div class="guide">
       <div class="grow">
-        <b>Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / mũi tên đi theo hướng camera · <kbd>Shift</kbd> chạy · <kbd>F</kbd> đấm</span>
-        <b>Lên / xuống xe</b><span>Lại gần xe dưới 5 m rồi bấm <kbd>E</kbd>. Trong xe bấm <kbd>E</kbd> để xuống.</span>
-        <b>Lái xe</b><span><kbd>W</kbd>/↑ ga · <kbd>S</kbd>/↓ phanh &amp; lùi · <kbd>A</kbd><kbd>D</kbd>/←→ lái · <kbd>Space</kbd> phanh tay drift · <kbd>R</kbd> đưa xe về đường gần nhất</span>
-        <b>Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> tự xoay 360°</span>
-        <b>Điện thoại</b><span>Nút ◀▲▼▶ đi / lái · <b>E</b> lên / xuống xe · <b>👊</b> đấm · <b>⟳</b> tự xoay camera · kéo màn hình để xoay camera</span>
-        <b>Mẹo</b><span>Muốn làm nhiệm vụ giao hàng / đón khách / truy đuổi / đua trạm: phải <b>ngồi trong xe</b> (nhiệm vụ 2–4 cũng cần xe).</span>
+        <b>On foot</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys move relative to the camera · <kbd>Shift</kbd> sprint · <kbd>F</kbd> punch</span>
+        <b>Get in / out of the car</b><span>Move within 5 m of the car then press <kbd>E</kbd>. In the car press <kbd>E</kbd> to exit.</span>
+        <b>Drive</b><span><kbd>W</kbd>/↑ ga · <kbd>S</kbd>/↓ brake &amp; reverse · <kbd>A</kbd><kbd>D</kbd>/←→ steer · <kbd>Space</kbd> phanh tay drift · <kbd>R</kbd> reset the car to the nearest road</span>
+        <b>Camera 360°</b><span>Drag mouse to rotate 360° · scroll to zoom · <kbd>C</kbd> auto-rotate 360°</span>
+        <b>Phone</b><span>Buttons ◀▲▼▶ move / drive · <b>E</b> enter / exit car · <b>👊</b> punch · <b>⟳</b> auto-rotate camera · drag the screen to rotate the camera</span>
+        <b>Tip</b><span>To do the delivery / passenger / chase / checkpoint missions you must <b>sit in the car</b> (missions 2–4 also need a car).</span>
       </div>
     </div>
     <div class="row">
-      <button id="btnHelpClose" class="btn">Đã hiểu — Tiếp tục chơi</button>
+      <button id="btnHelpClose" class="btn">Got it — keep playing</button>
     </div>
   </div>
 </div>
@@ -186,13 +186,13 @@
 <!-- PAUSE -->
 <div id="pauseOv" class="ov hidden">
   <div class="panel">
-    <h1>⏸ <span>Tạm dừng</span></h1>
-    <p>Thời gian đang dừng lại.</p>
+    <h1>⏸ <span>Pause</span></h1>
+    <p>Time is paused.</p>
     <div class="row">
-      <button id="btnResume" class="btn">Tiếp tục chơi</button>
-      <button id="btnPauseHelp" class="btn alt">❓ Hướng dẫn</button>
-      <button id="btnRestart" class="btn alt">Chơi lại từ đầu</button>
-      <button id="btnPauseBack" class="btn alt">← Về Khu 3D</button>
+      <button id="btnResume" class="btn">Keep playing</button>
+      <button id="btnPauseHelp" class="btn alt">❓ Help</button>
+      <button id="btnRestart" class="btn alt">Play again from the start</button>
+      <button id="btnPauseBack" class="btn alt">← Back to the 3D Zone</button>
     </div>
   </div>
 </div>
@@ -203,9 +203,9 @@
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
     <div class="row">
-      <button id="btnRetry" class="btn">Làm lại nhiệm vụ</button>
-      <button id="btnAgain" class="btn alt">Chơi lại từ đầu</button>
-      <button class="btn alt" onclick="location.href='./index.html'">← Về Khu 3D</button>
+      <button id="btnRetry" class="btn">Retry mission</button>
+      <button id="btnAgain" class="btn alt">Play again from the start</button>
+      <button class="btn alt" onclick="location.href='./index.html'">← Back to the 3D Zone</button>
     </div>
   </div>
 </div>

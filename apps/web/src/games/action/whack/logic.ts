@@ -172,7 +172,7 @@ export function accuracy(s: WhackState): number {
 }
 
 export function rankFor(score: number): { title: string; stars: number } {
-  if (score >= 900) return { title: 'Bậc thầy đập chuột', stars: 3 };
-  if (score >= 500) return { title: 'Thợ săn chuột', stars: 2 };
-  return { title: 'Tay mới', stars: 1 };
+  if (score >= 900) return { title: 'Mole Master', stars: 3 };
+  if (score >= 500) return { title: 'Mole Hunter', stars: 2 };
+  return { title: 'Newbie', stars: 1 };
 }

@@ -17,7 +17,7 @@ const BALLER: AnimeCharSpec = (() => {
     ...base,
     id: 'baller',
     name: 'Sora',
-    title: 'Xạ thủ 3 điểm',
+    title: '3-Point Shooter',
     weapon: 'fist',
     colors: { ...base.colors, outfit: '#ff7a1a', outfit2: '#8a3a0f', accent: '#fff3c4', hair: '#2a1a4a', hairHi: '#6a4ac0' },
   };
@@ -101,7 +101,7 @@ function buildArena(): HTMLCanvasElement {
   ctx.fillStyle = 'rgba(255,255,255,.85)';
   ctx.font = `900 28px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.textBaseline = 'middle';
-  const txt = '★ GAMEVERSE ARENA ★ 3-POINT SHOOTOUT ★ 60 GIÂY ★ DRIFT · ROGUELIKE · BÓNG RỔ ★ ';
+  const txt = '★ GAMEVERSE ARENA ★ 3-POINT SHOOTOUT ★ 60 SECONDS ★ DRIFT · ROGUELIKE · BASKETBALL ★ ';
   const tw = ctx.measureText(txt).width;
   for (let x = -((performance.now() / 40) % tw); x < W + tw; x += tw) {
     ctx.fillText(txt, x, 460);
@@ -191,7 +191,7 @@ function drawCourt(ctx: Ctx, t: number, s: BBState, netT: number, rimShake: numb
   ctx.fillStyle = 'rgba(255,255,255,.85)';
   ctx.font = `900 22px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.textAlign = 'center';
-  ctx.fillText('3 ĐIỂM', 250, 668);
+  ctx.fillText('3 POINTS', 250, 668);
   ctx.restore();
 
   // backboard with 2.5D thickness
@@ -356,7 +356,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.floats = [];
     g.trail = [];
     g.dragging = false;
-    g.banner = 'NÉM ĐI!';
+    g.banner = 'SHOOT!';
     g.bannerT = 1.3;
     g.flash = 0.6;
     g.phase = 'play';
@@ -479,12 +479,12 @@ export function mount(host: HTMLElement, standalone = false) {
           addFloat(RIM.x - 10, RIM.y - 96, `COMBO x${s.combo}!`, '#ff9a6b', false);
           sfx.tone(990, 0.1, 'triangle', 0.1, 1300, 0.1);
         } else if (ev === 'fever') {
-          addFloat(W / 2, 190, '🔥 FEVER x2 ĐIỂM!', '#ffb020', true);
+          addFloat(W / 2, 190, '🔥 FEVER x2 POINTS!', '#ffb020', true);
           g.flash = 1;
           sfx.tone(660, 0.12, 'triangle', 0.16);
           sfx.tone(990, 0.22, 'triangle', 0.16, undefined, 0.09);
         } else if (ev === 'feverEnd') {
-          addFloat(W / 2, 190, 'Hết FEVER', '#b9c4e8', false);
+          addFloat(W / 2, 190, 'FEVER over', '#b9c4e8', false);
         } else if (ev === 'rim' || ev === 'board') {
           g.rimShake = Math.max(g.rimShake, 0.6);
           sfx.tone(ev === 'rim' ? 520 : 180, 0.05, 'square', 0.07);
@@ -492,7 +492,7 @@ export function mount(host: HTMLElement, standalone = false) {
         } else if (ev === 'bounce') {
           sfx.tone(120, 0.06, 'sine', 0.1, 70);
         } else if (ev === 'miss') {
-          addFloat(s.ball.x, s.ball.y - 40, 'TRƯỢT', '#ff8a94', false);
+          addFloat(s.ball.x, s.ball.y - 40, 'MISS', '#ff8a94', false);
         } else if (ev === 'timeup') {
           finishGame(s);
         }
@@ -574,7 +574,7 @@ export function mount(host: HTMLElement, standalone = false) {
             ctx.fillStyle = good ? '#8affc4' : '#ffd166';
             ctx.font = `900 14px 'Be Vietnam Pro', system-ui, sans-serif`;
             ctx.textAlign = 'center';
-            ctx.fillText(good ? 'VÀO!' : 'LỆCH', cx, RIM.y - 24);
+            ctx.fillText(good ? 'IN!' : 'MISS', cx, RIM.y - 24);
             break;
           }
         }
@@ -620,7 +620,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillStyle = three ? '#ffd166' : '#9fe8ff';
         ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.textBaseline = 'middle';
-        ctx.fillText(`${three ? '3 ĐIỂM' : '2 ĐIỂM'} · KÉO BÓNG ĐỂ NÉM`, s.spot.x, s.spot.y - 69 + Math.sin(t * 3) * 3);
+        ctx.fillText(`${three ? '3 POINTS' : '2 POINTS'} · DRAG THE BALL TO SHOOT`, s.spot.x, s.spot.y - 69 + Math.sin(t * 3) * 3);
         ctx.textBaseline = 'alphabetic';
         ctx.strokeStyle = 'rgba(255,255,255,.55)';
         ctx.lineWidth = 2;
@@ -678,18 +678,18 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   ctx.shadowBlur = 30;
   ctx.fillStyle = tg;
   ctx.font = `900 60px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('🏀 BÓNG RỔ 3 ĐIỂM', W / 2, 156);
+  ctx.fillText('🏀 3-POINT BASKETBALL', W / 2, 156);
   ctx.restore();
   ctx.fillStyle = '#ffd0a8';
   ctx.font = `700 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('3-POINT SHOOTOUT · 60 GIÂY', W / 2, 196);
+  ctx.fillText('3-POINT SHOOTOUT · 60 SECONDS', W / 2, 196);
   ctx.fillStyle = '#f0d6c9';
   ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Nhấn giữ chuột / tay lên quả bóng rồi kéo ngược hướng muốn ném, thả ra để bắn', W / 2, 236);
+  ctx.fillText('Hold mouse / finger on the ball, drag opposite the shot direction, then release to shoot', W / 2, 236);
   ctx.fillStyle = '#c9a99e';
   ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Ném từ ngoài vạch 3 điểm: 3 điểm · Ném vào liền không chạm vành: SWISH +1 · Chuỗi vào liên tiếp tăng COMBO', W / 2, 262);
-  ctx.fillText('Kéo càng xa lực càng mạnh · Vòng tròn xanh báo bóng sẽ vào rổ', W / 2, 286);
+  ctx.fillText('Shots from outside the 3-point line: 3 points · Consecutive clean swishes: SWISH +1 · Consecutive makes raise COMBO', W / 2, 262);
+  ctx.fillText('The farther you pull, the stronger the shot · A green ring means the ball will go in', W / 2, 286);
 
   // showcase
   drawAnimeChar(ctx, BALLER, W / 2 - 250, 470, 168, { pose: 'attack', facing: 'right', t, cache: false });
@@ -716,10 +716,10 @@ function drawMenu(ctx: Ctx, t: number, px: number, py: number) {
   }
   ctx.restore();
 
-  drawButton(ctx, PLAY_BTN, '▶  Vào sân', { hover: inRect(PLAY_BTN, px, py), size: 25, color: ['#c2541e', '#ff8a3d'] });
+  drawButton(ctx, PLAY_BTN, '▶  Enter arena', { hover: inRect(PLAY_BTN, px, py), size: 25, color: ['#c2541e', '#ff8a3d'] });
   ctx.fillStyle = 'rgba(255,255,255,.45)';
   ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục của bạn: ${fmt(store.get<number>('basketball:best', 0))} điểm`, W / 2, 616);
+  ctx.fillText(`Your best: ${fmt(store.get<number>('basketball:best', 0))} points`, W / 2, 616);
   ctx.restore();
 }
 
@@ -736,7 +736,7 @@ function drawHud(ctx: Ctx, t: number, s: BBState, best: number) {
   ctx.fillText(`⏱ 0:${String(sec).padStart(2, '0')}`, 92, 46);
   ctx.fillStyle = '#b9c4e8';
   ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục ${fmt(best)} điểm`, 92, 68);
+  ctx.fillText(`Best ${fmt(best)} points`, 92, 68);
   // time bar
   ctx.fillStyle = 'rgba(255,255,255,.14)';
   rr(ctx, 92, 76, 156, 6, 3); ctx.fill();
@@ -755,7 +755,7 @@ function drawHud(ctx: Ctx, t: number, s: BBState, best: number) {
   ctx.fillText(`${s.score}`, W / 2, 48);
   ctx.fillStyle = '#b9c4e8';
   ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`ĐIỂM · VÀO ${s.made}/${s.shots} · SWISH ${s.swishes}`, W / 2, 70);
+  ctx.fillText(`SCORE · MADE ${s.made}/${s.shots} · SWISH ${s.swishes}`, W / 2, 70);
 
   // combo panel (top-right, clear of corner buttons)
   glass(ctx, W - 440, 14, 290, 78, 18, { sheen: t * 0.3 });
@@ -765,7 +765,7 @@ function drawHud(ctx: Ctx, t: number, s: BBState, best: number) {
   ctx.fillText(s.combo >= 2 ? `🔥 COMBO x${s.combo}` : 'COMBO x0', W - 168, 46);
   ctx.fillStyle = s.feverT > 0 ? '#ffb020' : '#b9c4e8';
   ctx.font = `700 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(s.feverT > 0 ? `🔥 FEVER x2 ĐIỂM · ${s.feverT.toFixed(1)}s` : `Chuỗi dài nhất x${s.bestCombo} · vào 3 cú liền để FEVER`, W - 168, 68);
+  ctx.fillText(s.feverT > 0 ? `🔥 FEVER x2 POINTS · ${s.feverT.toFixed(1)}s` : `Longest streak x${s.bestCombo} · 3 makes in a row for FEVER`, W - 168, 68);
 
 }
 
@@ -786,19 +786,19 @@ function drawDone(ctx: Ctx, t: number, s: BBState, px: number, py: number) {
   });
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  glowText(ctx, '🏀 HẾT GIỜ!', W / 2, 218, { size: 52, color: '#ffd166', glow: '#ff9a3d', blur: 26 });
+  glowText(ctx, '🏀 TIME UP!', W / 2, 218, { size: 52, color: '#ffd166', glow: '#ff9a3d', blur: 26 });
   drawAnimePortrait(ctx, BALLER, W / 2 - 248, 300, 86, {});
   drawAnimeChar(ctx, BALLER, W / 2 + 248, 350, 126, { pose: 'attack', facing: 'left', t: t + 0.4, cache: false });
   ctx.fillStyle = '#fff';
   ctx.font = `900 48px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`${s.score} điểm`, W / 2, 292);
+  ctx.fillText(`${s.score} points`, W / 2, 292);
   ctx.fillStyle = '#e8dcc0';
   ctx.font = `700 17.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Vào ${s.made}/${s.shots} cú · Chính xác ${Math.round(accuracy(s) * 100)}% · Swish ${s.swishes}`, W / 2, 334);
+  ctx.fillText(`Made ${s.made}/${s.shots} shots · Accuracy ${Math.round(accuracy(s) * 100)}% · Swish ${s.swishes}`, W / 2, 334);
   ctx.fillStyle = '#c9b99a';
   ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Chuỗi vào dài nhất: x${s.bestCombo}`, W / 2, 364);
-  drawButton(ctx, AGAIN_BTN, '🔄  Chơi lại', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#c2541e', '#ff8a3d'] });
-  drawButton(ctx, MENU_BTN, '🏠  Về menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
+  ctx.fillText(`Longest make streak: x${s.bestCombo}`, W / 2, 364);
+  drawButton(ctx, AGAIN_BTN, '🔄  Play again', { hover: inRect(AGAIN_BTN, px, py), size: 21, color: ['#c2541e', '#ff8a3d'] });
+  drawButton(ctx, MENU_BTN, '🏠  Main menu', { hover: inRect(MENU_BTN, px, py), size: 17, color: ['#3a4160', '#565f86'] });
   ctx.restore();
 }

@@ -90,7 +90,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.logs = [];
     g.showRules = false;
     g.shake = 0;
-    g.msg = 'Lượt của bạn — chọn một ô có đá.';
+    g.msg = 'Your turn — pick a cell with stones.';
     g.msgColor = '#ffd166';
     g.phase = 'select';
     sfx.unlock();
@@ -111,7 +111,7 @@ export function mount(host: HTMLElement, standalone = false) {
     else if (score(1) > score(0)) g.streak = 0;
     store.set('oanquan:streak', g.streak);
     recordScore('oanquan', score(0) > score(1) ? Math.max(10, score(0) * 10) : 10);
-    addLog(`Hết quan! Thu quân còn lại: Bạn +${r.gained[0]}, Máy +${r.gained[1]}.`);
+    addLog(`No mandarins left! Remaining stones: You +${r.gained[0]}, CPU +${r.gained[1]}.`);
     sfx.tone(523, 0.18, 'triangle', 0.2);
     sfx.tone(659, 0.18, 'triangle', 0.2, undefined, 0.15);
     sfx.tone(784, 0.35, 'triangle', 0.2, undefined, 0.3);
@@ -126,17 +126,17 @@ export function mount(host: HTMLElement, standalone = false) {
       if (b.taken > 0) {
         g.counts = b.counts;
         g.capStones = b.capStones;
-        addLog(`${NAMES[p]} hết quân: mượn ${b.taken} đá đã ăn để rải lại.`);
-        g.msg = p === 0 ? `Bạn hết quân — đã mượn ${b.taken} đá rải lại!` : `Máy hết quân — đã mượn ${b.taken} đá rải lại!`;
+        addLog(`${NAMES[p]} out of stones: borrowed ${b.taken} captured stones to sow again.`);
+        g.msg = p === 0 ? `You ran out — borrowed ${b.taken} stones left to sow!` : `AI ran out — borrowed ${b.taken} stones left to sow!`;
         sfx.tone(360, 0.1, 'triangle', 0.14);
       } else if (hasMove(g.counts, 1 - p)) {
-        addLog(`${NAMES[p]} không còn quân để đi — nhường lượt.`);
+        addLog(`${NAMES[p]} has no stones to move — turn passed.`);
         g.turn = 1 - p;
         g.phase = 'wait';
         schedule(0.4, () => startTurn());
         return;
       } else {
-        addLog('Cả hai bên đều không còn quân để đi. Kết thúc ván.');
+        addLog('Neither side has stones left to move. Game over.');
         endByCollect();
         return;
       }
@@ -144,12 +144,12 @@ export function mount(host: HTMLElement, standalone = false) {
     g.selected = -1;
     if (p === 1) {
       g.phase = 'wait';
-      g.msg = 'Máy đang suy nghĩ…';
+      g.msg = 'AI is thinking…';
       g.msgColor = '#ff9a8a';
       schedule(0.75, () => aiMove());
     } else {
       g.phase = 'select';
-      g.msg = 'Lượt của bạn — chọn một ô có đá.';
+      g.msg = 'Your turn — pick a cell with stones.';
       g.msgColor = '#ffd166';
     }
   }
@@ -161,7 +161,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const hard = hardChoice(g.counts, g.quan, g.capStones, g.capQuan, 1, depth);
       if (hard) {
         g.selected = hard.cell;
-        g.msg = `Máy (${g.level >= 2 ? 'ASIA' : 'Khó'}) đang rải đá…`;
+        g.msg = `CPU (${g.level >= 2 ? 'ASIA' : 'Khó'}) is sowing…`;
         g.msgColor = '#ff9a8a';
         schedule(0.25, () => startSow(hard.cell, hard.dir));
         return;
@@ -200,7 +200,7 @@ export function mount(host: HTMLElement, standalone = false) {
       return;
     }
     g.selected = bestCell;
-    g.msg = 'Máy đang rải đá…';
+    g.msg = 'AI is sowing…';
     g.msgColor = '#ff9a8a';
     schedule(0.25, () => startSow(bestCell, bestDir));
   }
@@ -251,11 +251,11 @@ export function mount(host: HTMLElement, standalone = false) {
       } else {
         sfx.tone(520, 0.1, 'triangle', 0.16);
       }
-      g.msg = gotQuan ? `${NAMES[p]} ĂN QUAN! +${total} điểm` : `${NAMES[p]} ăn được ${total} đá!`;
+      g.msg = gotQuan ? `${NAMES[p]} MANDARIN CAPTURE! +${total} points` : `${NAMES[p]} captured ${total} stones!`;
       g.msgColor = gotQuan ? '#ffd166' : '#8fe3a4';
-      addLog(`${NAMES[p]} ăn ${caps.length} ô, được ${total} điểm${gotQuan ? ' (có quan!)' : ''}.`);
+      addLog(`${NAMES[p]} captured ${caps.length} cells, got ${total} points${gotQuan ? ' (có quan!)' : ''}.`);
     } else {
-      g.msg = `${NAMES[p]} rải ${a.seq.length} đá, không ăn được ô nào.`;
+      g.msg = `${NAMES[p]} sowed ${a.seq.length} stones, no captures.`;
       g.msgColor = '#9aa6dd';
     }
     g.anim = null;
@@ -519,10 +519,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#fff';
     ctx.font = `800 19px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText((p === 0 ? 'BẠN' : 'MÁY') + ' · ' + (p === 0 ? 'hàng dưới' : 'hàng trên'), x + 72, y + 34);
+    ctx.fillText((p === 0 ? 'YOU' : 'CPU') + ' · ' + (p === 0 ? 'bottom row' : 'top row'), x + 72, y + 34);
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Đã ăn: ${g.capStones[p]} đá · ${g.capQuan[p]} quan`, x + 72, y + 57);
+    ctx.fillText(`Captured: ${g.capStones[p]} stones · ${g.capQuan[p]} quan`, x + 72, y + 57);
     // score
     ctx.save();
     ctx.textAlign = 'right';
@@ -534,7 +534,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('ĐIỂM', x + w - 16, y + 52);
+    ctx.fillText('SCORE', x + w - 16, y + 52);
     // progress bar
     const bw = w - 100;
     rr(ctx, x + 72, y + h - 16, bw, 6, 3);
@@ -560,11 +560,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `500 14.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#8a95c9';
     ctx.fillText(g.logs[0] ?? '', W / 2, 582);
-    drawButton(ctx, btnNew, '🔄  Ván mới', { hover: inRect(btnNew, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 17 });
-    drawButton(ctx, btnRules, g.showRules ? '✖  Đóng luật' : '📜  Luật chơi', { hover: inRect(btnRules, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 17 });
+    drawButton(ctx, btnNew, '🔄  New game', { hover: inRect(btnNew, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 17 });
+    drawButton(ctx, btnRules, g.showRules ? '✖  Close rules' : '📜  Game rules', { hover: inRect(btnRules, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 17 });
     ctx.fillStyle = 'rgba(160, 170, 220, .55)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Nhấn vào ô của bạn, rồi chọn ◀ hoặc ▶ để rải đá.  Phím: ← → hoặc A D · R: ván mới', W / 2, 684);
+    ctx.fillText('Tap your cell, then pick ◀ or ▶ to sow stones.  Keys: ← → or A D · R: new game', W / 2, 684);
   }
 
   function drawRules() {
@@ -577,23 +577,23 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ffd166';
     ctx.font = `900 26px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('📜 Luật Ô Ăn Quan', r.x + 28, r.y + 44);
+    ctx.fillText('📜 Mandarin Square Rules', r.x + 28, r.y + 44);
     const lines = [
-      '• Bàn có 10 ô nhỏ (mỗi bên 5 ô, mỗi ô 5 đá) và 2 ô quan ở hai đầu (mỗi ô 1 quan, tính 10 điểm).',
-      '• Đến lượt: chọn 1 ô của mình còn đá, chọn hướng ◀ hoặc ▶, rồi rải mỗi ô 1 viên theo hướng đó.',
-      '• Rải hết đá: nếu ô kế tiếp (theo chiều rải) là ô trống và ô sau đó có đá → ăn hết đá ô đó.',
-      '• Nếu ô kế tiếp là ô quan còn quan → ăn luôn quan (đá trong ô + 10 điểm).',
-      '• Sau khi ăn, xét tiếp ô sau ô vừa ăn theo đúng quy tắc trên: có thể ăn dây chuyền nhiều ô.',
-      '• Đến lượt mà cả 5 ô của mình đều trống → lấy 5 đá đã ăn (thiếu thì vay của đối thủ) rải lại mỗi ô 1 viên.',
-      '• Khi cả 2 quan đều bị ăn: thu hết đá còn lại trên bàn về người sở hữu ô đó. Ai nhiều điểm hơn thắng.',
-      '• Tổng điểm cả bàn là 70 (50 đá + 2 quan × 10).',
+      '• The board has 10 small cells (5 per side, 5 stones each) and 2 mandarin cells at the ends (1 mandarin each, worth 10 points).',
+      '• On your turn: pick 1 of your cells with stones, pick direction ◀ or ▶, then sow 1 stone per cell in that direction.',
+      '• After sowing: if the next cell (in the sow direction) is empty and the cell after has stones → capture all stones in that cell.',
+      '• If the next cell is a mandarin cell with a mandarin → capture the mandarin (stones in the cell + 10 points).',
+      '• After a capture, check the cell after the captured cell by the same rule: chain captures are possible.',
+      '• If all 5 of your cells are empty on your turn → take 5 captured stones (borrow from the opponent if short) and sow 1 per cell again.',
+      '• When both mandarins are captured: collect all remaining stones for the owner of that cell. The higher score wins.',
+      '• Total points on the board = 70 (50 stones + 2 mandarins × 10).',
     ];
     ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#dfe5ff';
     lines.forEach((l, i) => ctx.fillText(l, r.x + 28, r.y + 92 + i * 34));
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Máy tính trước: chọn nước ăn nhiều điểm và hạn chế nước ăn của bạn.', r.x + 28, r.y + r.h - 18);
+    ctx.fillText('The AI looks ahead: it picks high-scoring captures and limits yours.', r.x + 28, r.y + r.h - 18);
     ctx.restore();
   }
 
@@ -614,31 +614,31 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 30;
     ctx.fillStyle = tg;
     ctx.font = `900 56px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Ô ĂN QUAN', W / 2, py + 96);
+    ctx.fillText('MANDARIN SQUARE', W / 2, py + 96);
     ctx.restore();
     ctx.fillStyle = '#d8c9a8';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Trò chơi dân gian Việt Nam — đấu với máy, có ăn quan dây chuyền.', W / 2, py + 136);
+    ctx.fillText('A traditional Vietnamese folk game — play vs AI, with chain captures.', W / 2, py + 136);
     // little showcase stones
     for (let k = 0; k < 5; k++) drawStone(W / 2 - 120 + k * 44 + Math.sin(k * 2) * 6, py + 200 + Math.cos(k * 3) * 10, 13);
     drawQuanStone(W / 2 + 130, py + 200, 24, performance.now());
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `500 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Chọn ô, chọn hướng, rải đá. Ô trống rồi tới ô có đá là ăn!', W / 2, py + 268);
-    ctx.fillText('Ăn quan được 10 điểm. Hết quan thì thu quân, tính điểm.', W / 2, py + 296);
+    ctx.fillText('Pick a cell, pick a direction, sow stones. An empty cell followed by a cell with stones means a capture!', W / 2, py + 268);
+    ctx.fillText('A mandarin capture is 10 points. When mandarins run out, collect the stones and count score.', W / 2, py + 296);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Bạn đi trước (hàng dưới). Nhấn "Luật chơi" trong ván để xem chi tiết.', W / 2, py + 340);
+    ctx.fillText('You go first (bottom row). Press “Rules“ in-game for details.', W / 2, py + 340);
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('MỨC ĐỘ MÁY', W / 2, py + 366);
-    drawButton(ctx, levelBtn(0), '🙂  Dễ', { active: g.level === 0, hover: inRect(levelBtn(0), st.ptr.x, st.ptr.y), size: 16 });
-    drawButton(ctx, levelBtn(1), '😈  Khó', { active: g.level === 1, hover: inRect(levelBtn(1), st.ptr.x, st.ptr.y), size: 16 });
+    ctx.fillText('AI LEVEL', W / 2, py + 366);
+    drawButton(ctx, levelBtn(0), '🙂  Easy', { active: g.level === 0, hover: inRect(levelBtn(0), st.ptr.x, st.ptr.y), size: 16 });
+    drawButton(ctx, levelBtn(1), '😈  Hard', { active: g.level === 1, hover: inRect(levelBtn(1), st.ptr.x, st.ptr.y), size: 16 });
     drawButton(ctx, levelBtn(2), '💀  ASIA', { active: g.level === 2, hover: inRect(levelBtn(2), st.ptr.x, st.ptr.y), size: 16 });
-    drawButton(ctx, menuB, '🪨  Bắt đầu chơi', { hover: inRect(menuB, st.ptr.x, st.ptr.y), size: 22 });
+    drawButton(ctx, menuB, '🪨  Start playing', { hover: inRect(menuB, st.ptr.x, st.ptr.y), size: 22 });
     ctx.fillStyle = 'rgba(255,235,200,.55)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(g.streak > 0 ? `🔥 Chuỗi thắng hiện tại: ${g.streak}` : 'Chúc bạn ăn được nhiều quan!  (Phím H: gợi ý nước đi)', W / 2, py + ph - 12);
+    ctx.fillText(g.streak > 0 ? `🔥 Current win streak: ${g.streak}` : 'Good luck capturing mandarins!  (H key: move hint)', W / 2, py + ph - 12);
     ctx.restore();
   }
 
@@ -652,15 +652,15 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, px, py, pw, ph, 26, { top: win === 0 ? 'rgba(84,62,24,.92)' : 'rgba(40,52,120,.92)', fill: 'rgba(12,16,46,.88)', bottom: 'rgba(6,8,24,.94)', border: win === 0 ? 'rgba(255,210,100,.75)' : 'rgba(130,150,255,.45)', glow: win === 0 ? 'rgba(255,200,90,.4)' : 'rgba(110,170,255,.2)', shadow: 36 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, win === 0 ? '🏆 BẠN THẮNG!' : win === 1 ? 'MÁY THẮNG!' : 'HÒA!', W / 2, py + 84, { size: 46, color: win === 0 ? '#ffd166' : '#fff', glow: win === 0 ? '#ffb020' : '#6ea8ff', blur: 24 });
+    glowText(ctx, win === 0 ? '🏆 YOU WIN!' : win === 1 ? 'CPU WINS!' : 'DRAW!', W / 2, py + 84, { size: 46, color: win === 0 ? '#ffd166' : '#fff', glow: win === 0 ? '#ffb020' : '#6ea8ff', blur: 24 });
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Bạn ${s0} điểm  ·  Máy ${s1} điểm`, W / 2, py + 124);
-    ctx.fillText(`Bạn ăn ${g.capQuan[0]} quan, ${g.capStones[0]} đá  ·  Máy ăn ${g.capQuan[1]} quan, ${g.capStones[1]} đá`, W / 2, py + 156);
+    ctx.fillText(`You ${s0} points  ·  AI ${s1} points`, W / 2, py + 124);
+    ctx.fillText(`You captured ${g.capQuan[0]} quan, ${g.capStones[0]} stones  ·  AI captured ${g.capQuan[1]} quan, ${g.capStones[1]} stones`, W / 2, py + 156);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(win === 0 ? `Chiến thuật hay lắm! Chuỗi thắng: ${g.streak} 🔥` : win === 1 ? 'Thử lại và chú ý các nước ăn dây chuyền!' : 'Kèo này cân sức.', W / 2, py + 206);
-    drawButton(ctx, overB, '🔄  Chơi ván mới', { hover: inRect(overB, st.ptr.x, st.ptr.y), size: 21 });
+    ctx.fillText(win === 0 ? `Great tactics! Win streak: ${g.streak} 🔥` : win === 1 ? 'Try again and watch for chain captures!' : 'An even match.', W / 2, py + 206);
+    drawButton(ctx, overB, '🔄  New game', { hover: inRect(overB, st.ptr.x, st.ptr.y), size: 21 });
     ctx.restore();
   }
 
@@ -765,7 +765,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.phase === 'select' && !g.showRules && st.pressed.has('h')) {
       const h = hintChoice(g.counts, g.quan, 0);
       if (h) {
-        g.msg = `Gợi ý: ô ${h.cell} — rải về bên ${h.dir === -1 ? 'trái' : 'phải'} (+${h.pts} điểm)`;
+        g.msg = `Hint: cell ${h.cell} — sow to the ${h.dir === -1 ? 'left' : 'right'} (+${h.pts} points)`;
         g.msgColor = '#8fe3a4';
         sfx.tone(660, 0.1, 'triangle', 0.12);
       }

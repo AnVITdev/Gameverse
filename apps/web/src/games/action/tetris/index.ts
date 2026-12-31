@@ -69,7 +69,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const modeBtns: { id: 'marathon' | 'sprint' | 'ultra'; r: Rect; label: string }[] = [
     { id: 'marathon', r: { x: W / 2 - 260, y: 380, w: 160, h: 46 }, label: 'Marathon' },
     { id: 'sprint', r: { x: W / 2 - 80, y: 380, w: 160, h: 46 }, label: 'Sprint 40' },
-    { id: 'ultra', r: { x: W / 2 + 100, y: 380, w: 160, h: 46 }, label: 'Ultra 2 phút' },
+    { id: 'ultra', r: { x: W / 2 + 100, y: 380, w: 160, h: 46 }, label: 'Ultra 2 minutes' },
   ];
   const againBtn: Rect = { x: W / 2 - 170, y: 478, w: 340, h: 60 };
   const pauseBtn: Rect = { x: 54, y: 648, w: 176, h: 48 };
@@ -273,7 +273,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const nl = levelForLines(g.lines);
       if (nl > g.level) {
         g.level = nl;
-        float(BX + 150, BY + 280, `Cấp ${nl}!`, '#8fd0ff');
+        float(BX + 150, BY + 280, `Lv ${nl}!`, '#8fd0ff');
         sfx.tone(700, 0.12, 'triangle', 0.16);
       }
       float(BX + 150, BY + 240, `+${base + cb}`, n === 4 ? '#ffd166' : '#fff');
@@ -568,7 +568,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 18;
     ctx.fillStyle = tg;
     ctx.font = `900 34px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('🧱 XẾP GẠCH', 54, 62);
+    ctx.fillText('🧱 BLOCK STACK', 54, 62);
     ctx.restore();
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -577,7 +577,7 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, 54, 104, 366, 218, 18, { sheen: t * 0.42 });
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('ĐIỂM', 74, 132);
+    ctx.fillText('SCORE', 74, 132);
     ctx.save();
     ctx.fillStyle = '#3df5ff';
     ctx.font = `900 46px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -586,14 +586,14 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(fmt(g.score), 74, 178);
     ctx.restore();
     const stats: [string, string, string][] = [
-      ['KỶ LỤC', fmt(g.best), '#ffd166'],
-      ['CẤP ĐỘ', String(g.level), '#ff8fa3'],
-      ['DÒNG', String(g.lines), '#b57bff'],
+      ['BEST', fmt(g.best), '#ffd166'],
+      ['LEVEL', String(g.level), '#ff8fa3'],
+      ['LINES', String(g.lines), '#b57bff'],
       ['COMBO', g.combo > 1 ? `×${g.combo}` : '—', '#7dffb2'],
     ];
     ctx.fillStyle = '#8a95c9';
     ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Chế độ: ${g.mode === 'marathon' ? 'Marathon' : g.mode === 'sprint' ? 'Sprint 40' : 'Ultra 2p'}`, 74, 300);
+    ctx.fillText(`Mode: ${g.mode === 'marathon' ? 'Marathon' : g.mode === 'sprint' ? 'Sprint 40' : 'Ultra 2p'}`, 74, 300);
     if (g.mode === 'ultra') {
       ctx.fillStyle = '#ff8fa3';
       ctx.font = `900 22px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -619,7 +619,7 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, 54, 338, 366, 138, 18, { sheen: t * 0.42 + 0.5 });
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('GIỮ GẠCH  (C / Shift)', 74, 364);
+    ctx.fillText('HOLD  (C / Shift)', 74, 364);
     if (g.hold !== null) {
       drawMini(SHAPES[g.hold], g.hold, 237, 420, 24);
       if (!g.canHold) {
@@ -631,17 +631,17 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = 'rgba(255,255,255,.16)';
       ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('Trống — bấm C để giữ', 237, 420);
+      ctx.fillText('Empty — press C to hold', 237, 420);
       ctx.textAlign = 'left';
     }
     // controls
     glass(ctx, 54, 492, 366, 142, 18);
     const keys: [string, string][] = [
-      ['← →', 'Di chuyển'],
-      ['↓', 'Rơi nhẹ (+1 điểm/ô)'],
-      ['↑ / X', 'Xoay phải'],
-      ['Z', 'Xoay trái'],
-      ['Space', 'Rơi thẳng (+2 điểm/ô)'],
+      ['← →', 'Move'],
+      ['↓', 'Soft drop (+1 point/cell)'],
+      ['↑ / X', 'Rotate right'],
+      ['Z', 'Rotate left'],
+      ['Space', 'Hard drop (+2 points/cell)'],
     ];
     keys.forEach(([k, d], i) => {
       const y = 522 + i * 22;
@@ -652,15 +652,15 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = `500 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(d, 150, y);
     });
-    drawButton(ctx, pauseBtn, '⏸ Tạm dừng', { hover: inRect(pauseBtn, st.ptr.x, st.ptr.y), disabled: g.phase !== 'play', size: 15 });
-    drawButton(ctx, newBtn, '🔄 Ván mới', { hover: inRect(newBtn, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 15 });
+    drawButton(ctx, pauseBtn, '⏸ Paused', { hover: inRect(pauseBtn, st.ptr.x, st.ptr.y), disabled: g.phase !== 'play', size: 15 });
+    drawButton(ctx, newBtn, '🔄 New game', { hover: inRect(newBtn, st.ptr.x, st.ptr.y), color: ['#7a3a9c', '#b04bd8'], size: 15 });
 
     // right: next
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('TIẾP THEO', 840, 88);
+    ctx.fillText('NEXT', 840, 88);
     glass(ctx, 830, 100, 170, 470, 18, { sheen: t * 0.42 + 0.25 });
     for (let i = 0; i < g.queue.length; i++) {
       const ty = g.queue[i];
@@ -674,13 +674,13 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, 1014, 100, 236, 250, 18, { sheen: t * 0.42 + 0.7 });
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('CÁCH TÍNH ĐIỂM', 1032, 128);
+    ctx.fillText('SCORING', 1032, 128);
     const sc: [string, string][] = [
-      ['1 dòng', '100 × cấp'],
-      ['2 dòng', '300 × cấp'],
-      ['3 dòng', '500 × cấp'],
-      ['4 dòng', '800 × cấp'],
-      ['Combo', '50 × (chuỗi−1) × cấp'],
+      ['1 line', '100 × level'],
+      ['2 lines', '300 × level'],
+      ['3 lines', '500 × level'],
+      ['4 lines', '800 × level'],
+      ['Combo', '50 × (combo−1) × level'],
     ];
     sc.forEach(([a, b], i) => {
       const y = 160 + i * 36;
@@ -695,7 +695,7 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, 1014, 364, 236, 206, 18);
     ctx.fillStyle = '#7f8bc7';
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('TỐC ĐỘ RƠI', 1032, 392);
+    ctx.fillText('DROP SPEED', 1032, 392);
     for (let i = 0; i < 12; i++) {
       const hh = 14 + i * 9;
       const on = i < g.level;
@@ -711,7 +711,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     ctx.fillStyle = '#8a95c9';
     ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Cấp ${g.level}: rơi mỗi ${GRAV[Math.min(11, g.level - 1)].toFixed(2)}s`, 1032, 560);
+    ctx.fillText(`Lv ${g.level}: drops every ${GRAV[Math.min(11, g.level - 1)].toFixed(2)}s`, 1032, 560);
   }
 
   function drawMenu(t: number) {
@@ -731,15 +731,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowBlur = 30;
     ctx.fillStyle = tg;
     ctx.font = `900 60px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('🧱 XẾP GẠCH', W / 2, y + 98);
+    ctx.fillText('🧱 BLOCK STACK', W / 2, y + 98);
     ctx.restore();
     ctx.fillStyle = '#8fe3ff';
     ctx.font = `800 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('TETRIS HIỆN ĐẠI', W / 2, y + 130);
+    ctx.fillText('MODERN TETRIS', W / 2, y + 130);
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Xoay gạch kiểu SRS có đá tường, 7-bag công bằng, giữ gạch, bóng mờ, 5 gạch kế tiếp.', W / 2, y + 180);
-    ctx.fillText('Xóa càng nhiều dòng càng nhiều điểm. Xóa liên tiếp để nhân combo.', W / 2, y + 208);
+    ctx.fillText('SRS rotation with wall kicks, fair 7-bag, hold piece, ghost piece, 5 next pieces.', W / 2, y + 180);
+    ctx.fillText('Clear more lines for more points. Clear in a row to multiply the combo.', W / 2, y + 208);
     // decorative blocks
     for (let i = 0; i < 10; i++) {
       const bx = W / 2 - 150 + i * 31;
@@ -749,15 +749,15 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('Chế độ:', W / 2, 368);
+    ctx.fillText('Mode:', W / 2, 368);
     for (const mb of modeBtns) {
       const sel = g.mode === mb.id;
       drawButton(ctx, mb.r, mb.label, { hover: inRect(mb.r, st.ptr.x, st.ptr.y), color: sel ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 14 });
     }
-    drawButton(ctx, startBtn, '▶  Bắt đầu', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 23 });
+    drawButton(ctx, startBtn, '▶  Start', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 23 });
     ctx.fillStyle = 'rgba(255,255,255,.35)';
     ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Kỷ lục của bạn: ${fmt(g.best)} điểm`, W / 2, y + ph - 24);
+    ctx.fillText(`Your best: ${fmt(g.best)} points`, W / 2, y + ph - 24);
     const mascot = ANIME_PRESETS.find((p) => p.id === 'arcade-monster')!;
     drawAnimeChar(ctx, mascot, W / 2 + 260, y + ph - 70, 90, { pose: 'idle', facing: 'left', t, cache: false });
     ctx.restore();
@@ -771,12 +771,12 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, W / 2 - 300, 176, 600, 330, 26, { top: 'rgba(34,48,110,.9)', fill: 'rgba(12,16,44,.88)', bottom: 'rgba(6,8,24,.94)', border: 'rgba(120,160,255,.45)', glow: 'rgba(61,245,255,.2)', shadow: 36 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, 'TẠM DỪNG', W / 2, 280, { size: 46, color: '#eafcff', glow: '#3df5ff', blur: 24 });
+    glowText(ctx, 'PAUSED', W / 2, 280, { size: 46, color: '#eafcff', glow: '#3df5ff', blur: 24 });
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Nghỉ tay một chút nhé!', W / 2, 318);
-    drawButton(ctx, resumeBtn, '▶  Tiếp tục', { hover: inRect(resumeBtn, st.ptr.x, st.ptr.y), size: 20 });
-    drawButton(ctx, quitBtn, '🏠  Về menu', { hover: inRect(quitBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 19 });
+    ctx.fillText('Take a short break!', W / 2, 318);
+    drawButton(ctx, resumeBtn, '▶  Continue', { hover: inRect(resumeBtn, st.ptr.x, st.ptr.y), size: 20 });
+    drawButton(ctx, quitBtn, '🏠  Main menu', { hover: inRect(quitBtn, st.ptr.x, st.ptr.y), color: ['#3a4160', '#565f86'], size: 19 });
     ctx.restore();
   }
 
@@ -790,19 +790,19 @@ export function mount(host: HTMLElement, standalone = false) {
     glass(ctx, x, y, pw, ph, 26, { top: nb ? 'rgba(80,60,24,.9)' : 'rgba(34,48,110,.9)', fill: 'rgba(12,16,44,.88)', bottom: 'rgba(6,8,24,.94)', border: nb ? 'rgba(255,210,100,.75)' : 'rgba(130,150,255,.45)', glow: nb ? 'rgba(255,200,90,.35)' : 'rgba(61,245,255,.18)', shadow: 36 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    glowText(ctx, nb ? '🏆 KỶ LỤC MỚI!' : 'HẾT CHỖ RỒI!', W / 2, y + 78, { size: 44, color: nb ? '#ffd166' : '#fff', glow: nb ? '#ffb020' : '#3df5ff', blur: 22 });
+    glowText(ctx, nb ? '🏆 NEW RECORD!' : 'NO ROOM LEFT!', W / 2, y + 78, { size: 44, color: nb ? '#ffd166' : '#fff', glow: nb ? '#ffb020' : '#3df5ff', blur: 22 });
     ctx.fillStyle = '#c9d2ff';
     ctx.font = `700 26px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`${fmt(g.score)} điểm`, W / 2, y + 124);
+    ctx.fillText(`${fmt(g.score)} points`, W / 2, y + 124);
     ctx.fillStyle = '#9aa6dd';
     ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Cấp ${g.level}  ·  ${g.lines} dòng  ·  Kỷ lục: ${fmt(g.best)}`, W / 2, y + 162);
+    ctx.fillText(`Lv ${g.level}  ·  ${g.lines} lines  ·  Best: ${fmt(g.best)}`, W / 2, y + 162);
     if (g.mode === 'sprint') {
       ctx.fillStyle = '#7dffb2';
       ctx.font = `600 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(g.win ? `Hoàn thành trong ${g.sprintTime.toFixed(1)}s  ·  Kỷ lục: ${g.sprintBest > 0 ? g.sprintBest.toFixed(1) + 's' : '—'}` : 'Chưa hoàn thành 40 dòng', W / 2, y + 192);
+      ctx.fillText(g.win ? `Completed in ${g.sprintTime.toFixed(1)}s  ·  Best: ${g.sprintBest > 0 ? g.sprintBest.toFixed(1) + 's' : '—'}` : '40 lines not completed yet', W / 2, y + 192);
     }
-    drawButton(ctx, againBtn, '🔄  Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 21 });
+    drawButton(ctx, againBtn, '🔄  Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), color: ['#0f7a8a', '#16b6c9'], size: 21 });
     ctx.restore();
   }
 

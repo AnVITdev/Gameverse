@@ -66,7 +66,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.hitFlash = 0;
     g.floats = [];
     g.banner = 1.6;
-    g.bannerText = 'ĐỢT 1';
+    g.bannerText = 'WAVE 1';
     g.firePrev = false;
     sfx.unlock();
     sfx.tone(220, 0.18, 'sawtooth', 0.12, 110);
@@ -145,7 +145,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
       if (s.wave > prevWave && s.phase === 'play') {
         g.banner = 1.5;
-        g.bannerText = `ĐỢT ${s.wave}`;
+        g.bannerText = `WAVE ${s.wave}`;
         sfx.tone(260, 0.16, 'triangle', 0.14, 360);
       }
       if (s.player.hp < g.hpPrev) {
@@ -398,7 +398,7 @@ function drawHud(ctx: Ctx, s: ZombieState, t: number, best: number) {
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ffcf6b';
   ctx.font = `900 24px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`${fmt(s.score)} điểm`, 44, 48);
+  ctx.fillText(`${fmt(s.score)} points`, 44, 48);
   ctx.fillStyle = '#ff8a8a';
   ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
   const hpFrac = clamp(s.player.hp / 100, 0, 1);
@@ -412,15 +412,15 @@ function drawHud(ctx: Ctx, s: ZombieState, t: number, best: number) {
   glass(ctx, W - 304, 16, 280, 78, 16, { sheen: t * 0.4 });
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ff8a8a'; ctx.font = `900 22px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`ĐỢT ${Math.min(s.wave, 10)} / 10`, W - 164, 48);
+  ctx.fillText(`WAVE ${Math.min(s.wave, 10)} / 10`, W - 164, 48);
   ctx.fillStyle = '#aeb8e8'; ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Zombie: ${s.zombies.length}  ·  Kỷ lục: ${fmt(best)}`, W - 164, 72);
+  ctx.fillText(`Zombie: ${s.zombies.length}  ·  Best: ${fmt(best)}`, W - 164, 72);
 
   // hướng dẫn chân màn hình
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(220,235,255,.5)';
   ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('WASD / mũi tên: di chuyển  ·  Chuột / Space: bắn  ·  Giữ chuột để bắn liên tục', W / 2, H - 14);
+  ctx.fillText('WASD / arrow keys: move  ·  Mouse / Space: shoot  ·  Hold mouse to fire continuously', W / 2, H - 14);
 }
 
 function drawBanner(ctx: Ctx, text: string, a: number) {
@@ -446,16 +446,16 @@ function drawMenu(ctx: Ctx, t: number, best: number, startBtn: Rect, st: Stage) 
   ctx.save();
   ctx.shadowColor = 'rgba(255,60,60,.9)'; ctx.shadowBlur = 30;
   ctx.fillStyle = tg; ctx.font = `900 60px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('SÓNG ZOMBIE', W / 2, y + 100);
+  ctx.fillText('ZOMBIE WAVES', W / 2, y + 100);
   ctx.restore();
   ctx.fillStyle = '#ff8a8a'; ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText('ZOMBIE WAVE SURVIVAL', W / 2, y + 136);
   ctx.fillStyle = '#c9d2ff'; ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Sống sót qua 10 đợt zombie. WASD hoặc mũi tên để di chuyển.', W / 2, y + 184);
-  ctx.fillText('Chuột ngắm, giữ chuột hoặc Space để bắn. Mỗi đợt quái đông và nhanh hơn.', W / 2, y + 212);
-  drawButton(ctx, startBtn, '▶  Vào trận', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#c21e1e', '#ff3d3d'], size: 23 });
+  ctx.fillText('Survive 10 zombie waves. WASD or arrow keys to move.', W / 2, y + 184);
+  ctx.fillText('Aim with the mouse, hold mouse or Space to shoot. Each wave is bigger and faster.', W / 2, y + 212);
+  drawButton(ctx, startBtn, '▶  Start', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#c21e1e', '#ff3d3d'], size: 23 });
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục của bạn: ${fmt(best)} điểm`, W / 2, y + ph - 28);
+  ctx.fillText(`Your best: ${fmt(best)} points`, W / 2, y + ph - 28);
   ctx.restore();
 }
 
@@ -467,15 +467,15 @@ function drawOver(ctx: Ctx, t: number, s: ZombieState, againBtn: Rect, menuBtn: 
   const win = s.phase === 'win';
   glass(ctx, x, y, pw, ph, 26, { top: win ? 'rgba(84,62,24,.94)' : 'rgba(64,34,44,.94)', fill: 'rgba(16,12,20,.92)', bottom: 'rgba(6,6,10,.96)', border: win ? 'rgba(255,210,100,.75)' : 'rgba(255,150,100,.45)', glow: win ? 'rgba(255,200,90,.4)' : 'rgba(255,120,60,.2)', shadow: 36 });
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  glowText(ctx, win ? 'SỐNG SÓT!' : 'BỊ NUỐT!', W / 2, y + 84, { size: 48, color: win ? '#ffd166' : '#ff9a9a', glow: win ? '#ffb020' : '#ff3b5c', blur: 24 });
+  glowText(ctx, win ? 'SURVIVED!' : 'SWALLOWED!', W / 2, y + 84, { size: 48, color: win ? '#ffd166' : '#ff9a9a', glow: win ? '#ffb020' : '#ff3b5c', blur: 24 });
   ctx.fillStyle = '#fff'; ctx.font = `900 42px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`${fmt(s.score)} điểm`, W / 2, y + 144);
+  ctx.fillText(`${fmt(s.score)} points`, W / 2, y + 144);
   ctx.fillStyle = '#9aa6dd'; ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Đạt tới đợt ${Math.min(s.wave, 10)}`, W / 2, y + 180);
-  drawButton(ctx, againBtn, 'Chơi lại', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#c21e1e', '#ff3d3d'] });
+  ctx.fillText(`Reached wave ${Math.min(s.wave, 10)}`, W / 2, y + 180);
+  drawButton(ctx, againBtn, 'Play again', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#c21e1e', '#ff3d3d'] });
   drawButton(ctx, menuBtn, 'Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#3a4a68', '#56688c'] });
   ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Enter / R: chơi lại  ·  Esc: menu', W / 2, y + ph - 24);
+  ctx.fillText('Enter / R: play again  ·  Esc: menu', W / 2, y + ph - 24);
   ctx.restore();
   void t;
 }

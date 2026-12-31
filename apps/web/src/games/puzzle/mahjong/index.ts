@@ -232,18 +232,18 @@ function drawMenu(ctx: Ctx, t: number, best: number, startBtn: Rect, st: Stage) 
   ctx.save();
   ctx.shadowColor = 'rgba(255,160,60,.9)'; ctx.shadowBlur = 30;
   ctx.fillStyle = tg; ctx.font = `900 60px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('MẠT CHƯỢC', W / 2, y + 100);
+  ctx.fillText('MAHJONG', W / 2, y + 100);
   ctx.restore();
   ctx.fillStyle = '#ffb347'; ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText('MAHJONG SOLITAIRE', W / 2, y + 136);
   ctx.fillStyle = '#c9d2ff'; ctx.font = `500 16.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Ghép cặp gạch tự do để giải hết 144 quân trước khi hết giờ.', W / 2, y + 186);
-  ctx.fillText('Ghép nhanh liên tiếp để tăng combo. Gạch bị lớp trên che không chọn được.', W / 2, y + 214);
+  ctx.fillText('Match free tile pairs to clear all 144 tiles before time runs out.', W / 2, y + 186);
+  ctx.fillText('Match quickly in a row to raise the combo. Tiles covered by upper layers cannot be picked.', W / 2, y + 214);
   ctx.fillStyle = '#ffb347'; ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('H: gợi ý  ·  S: xáo trộn (3 lần)  ·  chuột hoặc chạm để chọn gạch', W / 2, y + 252);
-  drawButton(ctx, startBtn, '▶  Vào bàn', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#c2401e', '#ff7a3d'], size: 23 });
+  ctx.fillText('H: hint  ·  S: shuffle (3 times)  ·  mouse or tap to pick tiles', W / 2, y + 252);
+  drawButton(ctx, startBtn, '▶  Start round', { hover: inRect(startBtn, st.ptr.x, st.ptr.y), color: ['#c2401e', '#ff7a3d'], size: 23 });
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `500 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Kỷ lục của bạn: ${fmt(best)} điểm`, W / 2, y + ph - 28);
+  ctx.fillText(`Your best: ${fmt(best)} points`, W / 2, y + ph - 28);
   ctx.restore();
 }
 
@@ -379,10 +379,10 @@ function drawHud(ctx: Ctx, t: number, s: MahjongState, best: number, st: Stage) 
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ffd166';
   ctx.font = `900 24px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`ĐIỂM: ${fmt(s.score)}`, 44, 48);
+  ctx.fillText(`SCORE: ${fmt(s.score)}`, 44, 48);
   ctx.fillStyle = '#aeb8e8';
   ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Còn ${s.tiles.filter((x) => !x.removed).length} quân  ·  Kỷ lục: ${fmt(best)}`, 44, 74);
+  ctx.fillText(`Left: ${s.tiles.filter((x) => !x.removed).length} tiles  ·  Best: ${fmt(best)}`, 44, 74);
 
   // combo
   if (s.combo > 1) {
@@ -406,17 +406,17 @@ function drawHud(ctx: Ctx, t: number, s: MahjongState, best: number, st: Stage) 
   const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
   ctx.fillText(`${mm}:${ss < 10 ? '0' : ''}${ss}`, W - 122, 54);
   ctx.fillStyle = '#aeb8e8'; ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('THỜI GIAN', W - 122, 76);
+  ctx.fillText('TIME', W - 122, 76);
 
   // nút gợi ý / xáo
   const noMove = !hasMoves(s);
-  drawButton(ctx, hintBtn, '💡 Gợi ý (H)', { hover: inRect(hintBtn, st.ptr.x, st.ptr.y), size: 17, color: ['#c2691a', '#f59e0b'] });
-  drawButton(ctx, shuffleBtn, `🔀 Xáo trộn (${g_shuffled})`, { hover: inRect(shuffleBtn, st.ptr.x, st.ptr.y), disabled: g_shuffled <= 0, size: 17, color: ['#3a4a68', '#56688c'] });
+  drawButton(ctx, hintBtn, '💡 Hint (H)', { hover: inRect(hintBtn, st.ptr.x, st.ptr.y), size: 17, color: ['#c2691a', '#f59e0b'] });
+  drawButton(ctx, shuffleBtn, `🔀 Shuffle (${g_shuffled})`, { hover: inRect(shuffleBtn, st.ptr.x, st.ptr.y), disabled: g_shuffled <= 0, size: 17, color: ['#3a4a68', '#56688c'] });
   if (noMove) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = Math.floor(t * 3) % 2 === 0 ? '#ffd166' : '#ff8a9b';
     ctx.font = `800 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Hết nước đi — bấm Xáo trộn (S) để xếp lại bàn!', W / 2, 622);
+    ctx.fillText('No moves left — press Shuffle (S) to reshuffle!', W / 2, 622);
   }
   void st;
 }
@@ -432,22 +432,22 @@ function drawOver(ctx: Ctx, t: number, s: MahjongState, againBtn: Rect, menuBtn:
   glass(ctx, x, y, pw, ph, 26, { top: win ? 'rgba(84,62,24,.94)' : 'rgba(64,34,44,.94)', fill: 'rgba(16,12,20,.92)', bottom: 'rgba(6,6,10,.96)', border: win ? 'rgba(255,210,100,.75)' : 'rgba(255,150,100,.45)', glow: win ? 'rgba(255,200,90,.4)' : 'rgba(255,120,60,.2)', shadow: 36 });
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  glowText(ctx, win ? 'GIẢI XONG!' : 'HẾT GIỜ!', W / 2, y + 78, { size: 46, color: win ? '#ffd166' : '#fff', glow: win ? '#ffb020' : '#ff7a3d', blur: 24 });
+  glowText(ctx, win ? 'SOLVED!' : 'TIME UP!', W / 2, y + 78, { size: 46, color: win ? '#ffd166' : '#fff', glow: win ? '#ffb020' : '#ff7a3d', blur: 24 });
   ctx.fillStyle = '#fff';
   ctx.font = `900 42px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`${fmt(s.score)} điểm`, W / 2, y + 140);
+  ctx.fillText(`${fmt(s.score)} points`, W / 2, y + 140);
   ctx.fillStyle = '#9aa6dd';
   ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Còn ${s.tiles.filter((x2) => !x2.removed).length} quân`, W / 2, y + 176);
+  ctx.fillText(`Left: ${s.tiles.filter((x2) => !x2.removed).length} tiles`, W / 2, y + 176);
   if (win) {
     ctx.fillStyle = '#ffd166';
     ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Thưởng thời gian: +${Math.ceil(s.time) * 5} điểm`, W / 2, y + 208);
+    ctx.fillText(`Time bonus: +${Math.ceil(s.time) * 5} points`, W / 2, y + 208);
   }
-  drawButton(ctx, againBtn, 'Ván mới', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#c2401e', '#ff7a3d'] });
+  drawButton(ctx, againBtn, 'New game', { hover: inRect(againBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#c2401e', '#ff7a3d'] });
   drawButton(ctx, menuBtn, 'Menu', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 18, color: ['#3a4a68', '#56688c'] });
   ctx.fillStyle = 'rgba(255,255,255,.28)';
   ctx.font = `500 13px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('Enter / R: ván mới  ·  Esc: menu', W / 2, y + ph - 24);
+  ctx.fillText('Enter / R: new game  ·  Esc: menu', W / 2, y + ph - 24);
   ctx.restore();
 }

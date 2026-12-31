@@ -1,17 +1,17 @@
 // Phá Gạch — logic thuần: gạch, màn chơi, vật lý bóng, vật phẩm.
 export type PowerType = 'multi' | 'wide' | 'slow' | 'life';
 export const POWER_INFO: Record<PowerType, { name: string; icon: string; color: string; desc: string }> = {
-  multi: { name: 'Bóng tách', icon: '⚡', color: '#4dd6ff', desc: 'Tách thành 3 bóng' },
-  wide: { name: 'Thanh dài', icon: '↔', color: '#7dffb2', desc: 'Thanh đỡ dài hơn 12 giây' },
-  slow: { name: 'Chậm', icon: '⏳', color: '#ffd166', desc: 'Bóng bay chậm 10 giây' },
-  life: { name: 'Thêm mạng', icon: '❤', color: '#ff6b8a', desc: 'Cộng thêm 1 mạng' },
+  multi: { name: 'Split Ball', icon: '⚡', color: '#4dd6ff', desc: 'Splits into 3 balls' },
+  wide: { name: 'Long Paddle', icon: '↔', color: '#7dffb2', desc: 'Longer paddle for 12 seconds' },
+  slow: { name: 'Slow', icon: '⏳', color: '#ffd166', desc: 'Ball moves slowly for 10 seconds' },
+  life: { name: 'Extra life', icon: '❤', color: '#ff6b8a', desc: 'Adds 1 life' },
 };
 
 export interface Layout { name: string; layout: string[]; }
 // Ký tự: '.' trống, '1'..'3' số máu gạch, 'S' gạch thép không phá được.
 export const LEVELS: Layout[] = [
   {
-    name: 'Khởi động',
+    name: 'Warm-up',
     layout: [
       '1111111111',
       '1111111111',
@@ -19,7 +19,7 @@ export const LEVELS: Layout[] = [
     ],
   },
   {
-    name: 'Kim tự tháp',
+    name: 'Pyramid',
     layout: [
       '....11....',
       '...1111...',
@@ -29,7 +29,7 @@ export const LEVELS: Layout[] = [
     ],
   },
   {
-    name: 'Gạch cứng',
+    name: 'Hard Bricks',
     layout: [
       '2222222222',
       '2111111112',
@@ -39,7 +39,7 @@ export const LEVELS: Layout[] = [
     ],
   },
   {
-    name: 'Pháo đài thép',
+    name: 'Steel Fortress',
     layout: [
       'SS333333SS',
       'S22222222S',
@@ -49,7 +49,7 @@ export const LEVELS: Layout[] = [
     ],
   },
   {
-    name: 'Vòng xoáy',
+    name: 'Whirlpool',
     layout: [
       '3333333333',
       '2SS2222SS2',

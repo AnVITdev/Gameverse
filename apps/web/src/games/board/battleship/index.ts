@@ -86,14 +86,14 @@ export function mount(host: HTMLElement, standalone = false) {
   const menuPlay: Rect = { x: W / 2 - 160, y: 428, w: 320, h: 58 };
   const menuHelp: Rect = { x: W / 2 - 130, y: 494, w: 260, h: 42 };
   const aiBtns: { r: Rect; id: AiLevel; label: string }[] = [
-    { r: { x: W / 2 - 300, y: 326, w: 190, h: 50 }, id: 'easy', label: '🙂 Dễ' },
-    { r: { x: W / 2 - 95, y: 326, w: 190, h: 50 }, id: 'normal', label: '⚔️ Thường' },
-    { r: { x: W / 2 + 110, y: 326, w: 190, h: 50 }, id: 'hard', label: '🔥 Khó' },
+    { r: { x: W / 2 - 300, y: 326, w: 190, h: 50 }, id: 'easy', label: '🙂 Easy' },
+    { r: { x: W / 2 - 95, y: 326, w: 190, h: 50 }, id: 'normal', label: '⚔️ Normal' },
+    { r: { x: W / 2 + 110, y: 326, w: 190, h: 50 }, id: 'hard', label: '🔥 Hard' },
   ];
   const toggleBtns: { r: Rect; key: keyof Settings; label: string }[] = [
-    { r: { x: W / 2 - 330, y: 562, w: 300, h: 42 }, key: 'sound', label: '🔊 Âm thanh' },
-    { r: { x: W / 2 + 30, y: 562, w: 300, h: 42 }, key: 'particles', label: '✨ Hạt hiệu ứng' },
-    { r: { x: W / 2 - 330, y: 612, w: 300, h: 42 }, key: 'shake', label: '🎬 Rung màn hình' },
+    { r: { x: W / 2 - 330, y: 562, w: 300, h: 42 }, key: 'sound', label: '🔊 Sound' },
+    { r: { x: W / 2 + 30, y: 562, w: 300, h: 42 }, key: 'particles', label: '✨ Visual particles' },
+    { r: { x: W / 2 - 330, y: 612, w: 300, h: 42 }, key: 'shake', label: '🎬 Screen shake' },
     { r: { x: W / 2 + 30, y: 612, w: 300, h: 42 }, key: 'haptic', label: '📳 Rung tay' },
   ];
   const helpBack: Rect = { x: W / 2 - 130, y: 604, w: 260, h: 50 };
@@ -141,7 +141,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.shake = 0;
     g.flash = 0;
     parts.ps = [];
-    toast(`Đặt tàu dài ${SHIPS[0]} ô vào bảng trái`, 2.2);
+    toast(`Place ship of length ${SHIPS[0]} cells on the left board`, 2.2);
     g.phase = 'place';
     sfx.unlock();
     play(() => sfx.tone(460, 0.09, 'triangle', 0.13));
@@ -151,7 +151,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.phase = 'play';
     g.s.turn = 0;
     g.aiTimer = 0;
-    toast('Lượt bạn — bắn vào bảng phải!', 2);
+    toast('Your turn — fire at the right board!', 2);
     play(() => sfx.tone(620, 0.1, 'triangle', 0.14));
   }
 
@@ -177,7 +177,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function shootPlayer(cell: { x: number; y: number }) {
     const s = g.s;
-    if (s.enemy.shots[cell.y][cell.x]) { toast('Ô này bắn rồi!', 1.1); play(() => sfx.tone(200, 0.05, 'square', 0.07)); return; }
+    if (s.enemy.shots[cell.y][cell.x]) { toast('That cell was already fired at!', 1.1); play(() => sfx.tone(200, 0.05, 'square', 0.07)); return; }
     const res = fire(s, 1, cell.x, cell.y);
     g.lastShot = { x: cell.x, y: cell.y, own: false, hit: res.hit };
     const c = centerOf(OX2, cell.x, cell.y);
@@ -187,12 +187,12 @@ export function mount(host: HTMLElement, standalone = false) {
       g.flash = res.sunk ? 0.35 : 0.12;
       buzz(res.sunk ? 26 : 12);
       play(() => { sfx.noise(0.16, 0.16, 500, 1); sfx.tone(res.sunk ? 990 : 760, 0.11, 'triangle', 0.14); });
-      if (res.sunk) { addFloat(c.x, c.y - 18, 'CHÌM! +' , '#ffe27a'); toast('Đánh chìm tàu địch!', 1.6); }
-      else toast('Trúng!', 1.1);
+      if (res.sunk) { addFloat(c.x, c.y - 18, 'SUNK! +' , '#ffe27a'); toast('Enemy ship sunk!', 1.6); }
+      else toast('Hit!', 1.1);
     } else {
       parts.burst(c.x, c.y, 7, { colors: ['#7de3ff', '#cfefff'], speed: 110, size: 3, life: 0.4, grav: 180 });
       play(() => sfx.tone(260, 0.08, 'sine', 0.09));
-      toast('Trượt!', 1.1);
+      toast('Miss!', 1.1);
     }
     if (res.win) finish(true);
   }
@@ -208,12 +208,12 @@ export function mount(host: HTMLElement, standalone = false) {
       g.shake = Math.max(g.shake, res.sunk ? 0.36 : 0.16);
       buzz(res.sunk ? 22 : 10);
       play(() => { sfx.noise(0.14, 0.14, 420, 1); sfx.tone(res.sunk ? 880 : 660, 0.1, 'square', 0.12); });
-      toast(res.sunk ? 'Máy đánh chìm tàu bạn!' : 'Máy bắn trúng!', 1.4);
+      toast(res.sunk ? 'The AI sank your ship!' : 'The AI hit!', 1.4);
       if (res.win) finish(false);
     } else {
       parts.burst(p.x, p.y, 6, { colors: ['#7de3ff', '#cfefff'], speed: 100, size: 3, life: 0.35, grav: 180 });
       play(() => sfx.tone(220, 0.07, 'square', 0.07));
-      toast('Máy bắn trượt', 1.2);
+      toast('The AI missed', 1.2);
     }
   }
 
@@ -306,10 +306,10 @@ export function mount(host: HTMLElement, standalone = false) {
               buzz(10);
               play(() => sfx.tone(520 + g.shipIdx * 40, 0.08, 'triangle', 0.12));
               if (g.shipIdx >= SHIPS.length) beginPlay();
-              else toast(`Đặt tàu dài ${SHIPS[g.shipIdx]} ô · R để xoay`, 1.6);
+              else toast(`Place ship of length ${SHIPS[g.shipIdx]} cells · R to rotate`, 1.6);
             } else {
               play(() => sfx.tone(160, 0.1, 'square', 0.1));
-              toast('Không vừa chỗ này!', 1.2);
+              toast('Doesn’t fit here!', 1.2);
             }
           }
         }
@@ -384,8 +384,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#cfe4ff';
       ctx.font = '800 19px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(g.phase === 'place' ? 'Bảng của bạn — chạm để đặt tàu' : 'Bảng của bạn', OX1 + BOARD_PX / 2, OY - 26);
-      ctx.fillText(g.phase === 'place' ? 'Bảng địch (ẩn)' : 'Bảng địch — chạm để bắn', OX2 + BOARD_PX / 2, OY - 26);
+      ctx.fillText(g.phase === 'place' ? 'Your board — tap to place ships' : 'Your board', OX1 + BOARD_PX / 2, OY - 26);
+      ctx.fillText(g.phase === 'place' ? 'Enemy board (hidden)' : 'Enemy board — tap to fire', OX2 + BOARD_PX / 2, OY - 26);
       ctx.font = '700 12px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillStyle = 'rgba(190,210,255,.65)';
       for (let i = 0; i < SIZE; i++) {
@@ -409,20 +409,20 @@ export function mount(host: HTMLElement, standalone = false) {
 
       // top HUD
       if (g.phase === 'play' || g.phase === 'over') {
-        const turnTxt = g.s.turn === 0 ? '🎯 Lượt bạn — bắn bảng phải' : '🤖 Máy đang bắn...';
+        const turnTxt = g.s.turn === 0 ? '🎯 Your turn — fire at the right board' : '🤖 The AI is firing...';
         glass(ctx, W / 2 - 230, 22, 460, 50, 16);
         ctx.textAlign = 'center';
         ctx.font = '900 21px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.fillStyle = g.s.turn === 0 ? '#7dffb2' : '#ff9a9a';
-        ctx.fillText(g.phase === 'over' ? (g.s.winner === 1 ? '🏆 BẠN THẮNG!' : '💥 BẠN THUA!') : turnTxt, W / 2, 55);
+        ctx.fillText(g.phase === 'over' ? (g.s.winner === 1 ? '🏆 YOU WIN!' : '💥 YOU LOSE!') : turnTxt, W / 2, 55);
         ctx.fillStyle = '#cfe4ff';
         ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(`🏆 ${g.best}`, W - 150, 40);
-        ctx.fillText(`🚢 Địch còn ${shipsLeft(g.s.enemy)} · Bạn còn ${shipsLeft(g.s.player)}`, W - 150, 62);
+        ctx.fillText(`🚢 Enemy left ${shipsLeft(g.s.enemy)} · You have ${shipsLeft(g.s.player)}`, W - 150, 62);
         ctx.textAlign = 'left';
-        ctx.fillText(`AI: ${g.aiLevel === 'easy' ? 'Dễ' : g.aiLevel === 'hard' ? 'Khó' : 'Thường'}`, 24, 40);
-        ctx.fillText(`Bắn: ${g.s.playerShots} · Bị bắn: ${g.s.enemyShots}`, 24, 62);
+        ctx.fillText(`AI: ${g.aiLevel === 'easy' ? 'Easy' : g.aiLevel === 'hard' ? 'Hard' : 'Normal'}`, 24, 40);
+        ctx.fillText(`Shots: ${g.s.playerShots} · Taken: ${g.s.enemyShots}`, 24, 62);
       }
 
       if (g.phase === 'place') drawPlaceHud();
@@ -591,39 +591,39 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, 150 + i * 240, y, 90 + i * 12, 20, 9);
       ctx.fill();
     }
-    glowText(ctx, 'HẢI CHIẾN', W / 2, 150, { size: 72, color: '#ffe27a' });
+    glowText(ctx, 'BATTLESHIP', W / 2, 150, { size: 72, color: '#ffe27a' });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#cfe4ff';
     ctx.font = '600 20px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Đặt 5 tàu của bạn, rồi bắn vào bảng phải để đánh chìm hạm đội máy trước.', W / 2, 212);
+    ctx.fillText('Place your 5 ships, then fire at the right board to sink the AI fleet first.', W / 2, 212);
     ctx.fillStyle = '#ffe9a8';
     ctx.font = '800 19px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`🏆 Kỷ lục: ${g.best}`, W / 2, 252);
+    ctx.fillText(`🏆 Best: ${g.best}`, W / 2, 252);
     ctx.fillStyle = '#b9c8ff';
     ctx.font = '700 16px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Chọn độ máy:', W / 2, 304);
+    ctx.fillText('AI level:', W / 2, 304);
     for (const b of aiBtns) drawButton(ctx, b.r, b.label + (g.aiLevel === b.id ? ' ✓' : ''), { active: g.aiLevel === b.id, size: 19 });
-    drawButton(ctx, menuPlay, '▶ Chơi ngay', { active: true });
-    drawButton(ctx, menuHelp, '❓ Hướng dẫn & Cài đặt', {});
+    drawButton(ctx, menuPlay, '▶ Play now', { active: true });
+    drawButton(ctx, menuHelp, '❓ Help & Settings', {});
     for (const b of toggleBtns) {
-      drawButton(ctx, b.r, `${b.label}: ${settings[b.key] ? 'Bật' : 'Tắt'}`, { color: settings[b.key] ? ['#1f6e58', '#155244'] : ['#3a2430', '#5a2a3a'], size: 17 });
+      drawButton(ctx, b.r, `${b.label}: ${settings[b.key] ? 'On' : 'Off'}`, { color: settings[b.key] ? ['#1f6e58', '#155244'] : ['#3a2430', '#5a2a3a'], size: 17 });
     }
     ctx.fillStyle = 'rgba(200,215,255,.7)';
     ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('Bắn trúng thì được bắn tiếp · R xoay tàu khi đặt · Esc về menu · M tắt tiếng', W / 2, 700);
+    ctx.fillText('A hit gives another shot · R rotates ships while placing · Esc for menu · M mute', W / 2, 700);
   }
 
   function drawHelp() {
     ctx.fillStyle = 'rgba(4,8,20,.76)';
     ctx.fillRect(0, 0, W, H);
-    glowText(ctx, 'HƯỚNG DẪN', W / 2, 92, { size: 46, color: '#ffe27a' });
+    glowText(ctx, 'HELP', W / 2, 92, { size: 46, color: '#ffe27a' });
     const lines = [
-      '1. Pha đặt tàu: chạm vào bảng trái để đặt 5 tàu (dài 5, 4, 3, 3, 2 ô). Phím R hoặc nút Xoay để đổi dọc/ngang.',
-      '2. Bấm “Ngẫu nhiên” để máy đặt giúp các tàu còn lại; bấm “Bắt đầu” khi đã đủ 5 tàu.',
-      '3. Pha bắn: chạm vào ô trên bảng phải. Ô chấm xanh = trượt, ô đỏ = trúng, dấu X = tàu chìm.',
-      '4. Bắn trúng thì bạn được bắn tiếp; bắn trượt thì máy bắn lại. Máy cũng được bắn tiếp khi trúng.',
-      '5. Thắng khi đánh chìm cả 5 tàu địch. Chọn Dễ / Thường / Khó ở menu để đổi độ thông minh của máy.',
-      '6. Phím: R xoay tàu · Enter bắt đầu / chơi lại · Esc về menu · M tắt tiếng.',
+      '1. Placement: tap the left board to place 5 ships (lengths 5, 4, 3, 3, 2). Press R or Rotate to switch vertical/horizontal.',
+      '2. Tap “Random” to auto-place the remaining ships; tap “Start” when all 5 ships are placed.',
+      '3. Firing: tap a cell on the right board. Blue dot = miss, red cell = hit, X = sunk ship.',
+      '4. A hit gives another shot; a miss passes the turn. The AI also shoots again after a hit.',
+      '5. Win by sinking all 5 enemy ships. Pick Easy / Normal / Hard in the menu to change AI smartness.',
+      '6. Keys: R rotate ship · Enter start / play again · Esc main menu · M mute.',
     ];
     ctx.textAlign = 'left';
     ctx.font = '600 17px "Be Vietnam Pro", system-ui, sans-serif';
@@ -631,7 +631,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#dbe6ff';
       ctx.fillText(ln, 96, 170 + i * 46);
     });
-    drawButton(ctx, helpBack, g.helpReturn === 'place' ? '▶ Bắt đầu đặt tàu' : '← Về menu', { active: true });
+    drawButton(ctx, helpBack, g.helpReturn === 'place' ? '▶ Start placing ships' : '← Back to menu', { active: true });
   }
 
   function drawPlaceHud() {
@@ -640,10 +640,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffe27a';
     ctx.font = '900 20px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Đặt tàu ${Math.min(g.shipIdx + 1, SHIPS.length)}/${SHIPS.length}: dài ${SHIPS[idx]} ô`, 40, 52);
+    ctx.fillText(`Place ship ${Math.min(g.shipIdx + 1, SHIPS.length)}/${SHIPS.length}: length ${SHIPS[idx]} cells`, 40, 52);
     ctx.fillStyle = '#cfe4ff';
     ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Hình: ${g.horiz ? 'Ngang ➡' : 'Dọc ⬇'} · còn ${SHIPS.length - g.shipIdx} tàu`, 40, 78);
+    ctx.fillText(`Shape: ${g.horiz ? 'Horizontal ➡' : 'Vertical ⬇'} · left ${SHIPS.length - g.shipIdx} ships`, 40, 78);
     // ship status row top-right
     ctx.textAlign = 'right';
     ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
@@ -657,32 +657,32 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     ctx.fillStyle = 'rgba(200,215,255,.65)';
     ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('R: xoay · chạm ô để đặt', W - 120, 72);
+    ctx.fillText('R: rotate · tap a cell to place', W - 120, 72);
 
     drawButton(ctx, placeRotate, '⟳ Xoay (R)', { size: 17 });
-    drawButton(ctx, placeRandom, '🎲 Ngẫu nhiên', { size: 17 });
-    drawButton(ctx, placeStart, g.shipIdx >= SHIPS.length ? '⚔ Bắt đầu' : `Còn ${SHIPS.length - g.shipIdx} tàu`, { active: g.shipIdx >= SHIPS.length, size: 17, disabled: g.shipIdx < SHIPS.length });
+    drawButton(ctx, placeRandom, '🎲 Random', { size: 17 });
+    drawButton(ctx, placeStart, g.shipIdx >= SHIPS.length ? '⚔ Start' : `Left: ${SHIPS.length - g.shipIdx} ships`, { active: g.shipIdx >= SHIPS.length, size: 17, disabled: g.shipIdx < SHIPS.length });
   }
 
   function drawOver(t: number) {
     const win = g.s.winner === 1;
     ctx.fillStyle = 'rgba(4,8,20,.7)';
     ctx.fillRect(0, 0, W, H);
-    glowText(ctx, win ? 'CHIẾN THẮNG!' : 'THẤT BẠI!', W / 2, 190, { size: 62, color: win ? '#7dffb2' : '#ff9a9a' });
+    glowText(ctx, win ? 'VICTORY!' : 'DEFEAT!', W / 2, 190, { size: 62, color: win ? '#7dffb2' : '#ff9a9a' });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8ecff';
     ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Điểm: ${g.score}${g.newBest ? '  🏆 KỶ LỤC MỚI!' : ''}`, W / 2, 264);
+    ctx.fillText(`Score: ${g.score}${g.newBest ? '  🏆 KỶ LỤC MỚI!' : ''}`, W / 2, 264);
     ctx.fillStyle = '#cfe4ff';
     ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Bạn bắn ${g.s.playerShots} phát · Máy bắn ${g.s.enemyShots} phát · AI ${g.aiLevel === 'easy' ? 'Dễ' : g.aiLevel === 'hard' ? 'Khó' : 'Thường'}`, W / 2, 312);
-    ctx.fillText(win ? `Còn ${shipsLeft(g.s.player)} tàu nguyên vẹn — thử mức Khó hoặc chơi nhanh hơn!` : 'Thử đổi cách đặt tàu hoặc hạ độ khó để thắng nhé!', W / 2, 346);
-    const finalTxt = win ? '🏆 Hạm đội địch đã bị xóa sổ!' : '💥 Hạm đội của bạn đã chìm...';
+    ctx.fillText(`You fired ${g.s.playerShots} shots · AI fired ${g.s.enemyShots} shots · AI ${g.aiLevel === 'easy' ? 'Easy' : g.aiLevel === 'hard' ? 'Hard' : 'Normal'}`, W / 2, 312);
+    ctx.fillText(win ? `Left: ${shipsLeft(g.s.player)} ships still afloat — try Hard or play faster!` : 'Try a different ship layout or lower the difficulty to win!', W / 2, 346);
+    const finalTxt = win ? '🏆 Enemy fleet destroyed!' : '💥 Your fleet has sunk...';
     ctx.fillStyle = win ? '#ffe27a' : '#ffb3b3';
     ctx.font = '800 21px "Be Vietnam Pro", system-ui, sans-serif';
     ctx.fillText(finalTxt, W / 2, 404);
-    drawButton(ctx, overAgain, '↻ Chơi lại', {});
-    drawButton(ctx, overPlace, '⛵ Đặt tàu lại', { active: true });
+    drawButton(ctx, overAgain, '↻ Play again', {});
+    drawButton(ctx, overPlace, '⛵ Place ships again', { active: true });
     drawButton(ctx, overMenu, '← Menu', {});
     if (win && Math.random() < 0.06) parts.burst(200 + Math.random() * 880, 120 + Math.random() * 180, 8, { colors: ['#ffd166', '#7dffb2', '#7de3ff', '#fff'], speed: 200, size: 3, life: 0.7, grav: 150 });
   }

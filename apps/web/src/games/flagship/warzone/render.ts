@@ -498,7 +498,7 @@ function drawObstacle(c: Ctx, cam: Cam, b: Obstacle, nf: number, t: number) {
     c.textBaseline = 'middle';
     c.lineWidth = 5;
     c.strokeStyle = 'rgba(6,8,6,.8)';
-    const label = b.kind === 'hqblue' ? 'HQ XANH' : 'HQ ĐỎ';
+    const label = b.kind === 'hqblue' ? 'HQ XANH' : 'RED HQ';
     c.strokeText(label, tp[0], tp[1]);
     c.fillStyle = b.kind === 'hqblue' ? '#bfe0ff' : '#ffd2c2';
     c.shadowColor = b.kind === 'hqblue' ? '#3d8bff' : '#ff5a3d';
