@@ -48,6 +48,8 @@ export interface DriftState {
   phase: 'play' | 'done';
   events: string[];
   hits: number;
+  boost: number; // giây còn lại của turbo (nạp bằng cách drift)
+  turboCount: number;
 }
 
 export interface DriftInput {
@@ -103,6 +105,8 @@ export function createRace(): DriftState {
     phase: 'play',
     events: [],
     hits: 0,
+    boost: 0,
+    turboCount: 0,
   };
 }
 
@@ -125,8 +129,10 @@ export function step(s: DriftState, dt: number, input: DriftInput) {
 
   const throttle = Math.max(-1, Math.min(1, input.throttle));
   const steer = Math.max(-1, Math.min(1, input.steer));
-  const maxSpeed = c.onTrack ? 470 : 220;
-  const accel = c.onTrack ? 640 : 280;
+  if (s.boost > 0) s.boost = Math.max(0, s.boost - dt);
+  const boosting = s.boost > 0 && c.onTrack;
+  const maxSpeed = c.onTrack ? (boosting ? 620 : 470) : 220;
+  const accel = c.onTrack ? (boosting ? 940 : 640) : 280;
 
   // engine / brake
   if (throttle > 0) fwd += accel * throttle * dt;
@@ -177,7 +183,7 @@ export function step(s: DriftState, dt: number, input: DriftInput) {
   const sliding = (Math.abs(lat) > 55 || (input.handbrake && Math.abs(steer) > 0.2)) && fwd > 110;
   if (sliding) {
     c.driftT += dt;
-    s.driftCombo = Math.min(5, 1 + Math.floor(c.driftT / 1.2));
+    s.driftCombo = Math.min(8, 1 + Math.floor(c.driftT / 1.0));
     const slide = Math.abs(lat) + (input.handbrake ? 45 : 0);
     s.drift += slide * dt * 0.42 * (input.handbrake ? 1.35 : 1) * s.driftCombo;
     if (s.events[s.events.length - 1] !== 'drift') s.events.push('drift');
@@ -185,6 +191,15 @@ export function step(s: DriftState, dt: number, input: DriftInput) {
     if (c.driftT > 0.35 && s.drift >= 10) {
       s.driftBanked += s.drift;
       s.events.push('banked');
+      // drift xong nạp turbo để phóng nhanh
+      if (c.onTrack) {
+        s.boost = Math.min(2.2, s.boost + Math.min(1.2, s.drift / 220));
+        s.turboCount++;
+        s.events.push('turbo');
+      }
+    } else if (s.drift > 0 && !c.onTrack) {
+      // ra cỏ mất chuỗi drift đang giữ
+      s.events.push('driftLost');
     }
     c.driftT = 0;
     s.drift = 0;

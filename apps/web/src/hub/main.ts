@@ -11,9 +11,8 @@ async function revealStudioLink(selector: string, type: string) {
     link.style.removeProperty('display');
   } catch { /* Offline or no Studio build. */ }
 }
-void revealStudioLink('[data-studio]', 'wasm');
-if (import.meta.env.DEV) void revealStudioLink('[data-pc]', 'zip');
-import { BADGES, store, seedForDate } from '../engine/core';
+
+import { BADGES, store, seedForDate, stats, levelInfo, questsFrom, claimQuest } from '../engine/core';
 import { GAMES, GENRES, GAME_BY_ID, coverOf, downloadOf, genreLabel, type GameMeta } from '../registry';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
@@ -98,7 +97,7 @@ function cardHtml(g: GameMeta, fav: boolean) {
   const meta = g.meta.map((m) => `<span>${esc(m)}</span>`).join('');
   const search = [g.title, g.id, ...g.tags, ...g.genres.map(genreLabel)].join(' ').toLowerCase();
   return `<article class="card reveal in" data-id="${g.id}" data-dir="${g.dir}" data-short="${esc(g.tags.join(' '))}" data-genres="${g.genres.join(' ')}" data-search="${esc(search)}" data-pop="${g.popularity}">
-    <a class="cover" href="${g.href}"><img src="${coverOf(g)}" alt="${esc(g.title)}" loading="lazy" onerror="this.style.display='none'"><span class="chip-genre">${esc(genreChip)}</span>${badge}<button type="button" class="fav-btn" data-fav="${g.id}" aria-label="Yêu thích" title="Thêm vào yêu thích">${fav ? '★' : '☆'}</button></a>
+    <a class="cover" href="${g.href}"><img src="${coverOf(g)}" alt="${esc(g.title)}" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="chip-genre">${esc(genreChip)}</span>${badge}<button type="button" class="fav-btn" data-fav="${g.id}" aria-label="Yêu thích" title="Thêm vào yêu thích">${fav ? '★' : '☆'}</button></a>
     <div class="body">
       <h3>${esc(g.title)}</h3>
       <p class="desc">${esc(g.desc)}</p>
@@ -153,7 +152,7 @@ function initRecent() {
     .join('');
 }
 
-interface StatsData { totalPlays?: number; high?: Record<string, number>; stars?: number; badges?: string[]; plays?: Record<string, number>; streak?: number; dailyDone?: string; }
+interface StatsData { totalPlays?: number; high?: Record<string, number>; stars?: number; badges?: string[]; plays?: Record<string, number>; streak?: number; dailyDone?: string; xp?: number; }
 function readStats(): StatsData | null {
   try {
     const raw = localStorage.getItem('gv:stats');
@@ -176,6 +175,7 @@ function initStats() {
     const badges = BADGES.map((b) => `<span class="badge${unlocked.has(b.id) ? '' : ' locked'}" title="${unlocked.has(b.id) ? 'Đã mở khóa' : 'Chưa mở khóa'}">${b.icon} ${b.name}</span>`).join('');
     box.innerHTML =
       `<span>🎮 Đã chơi <b>${total}</b> ván</span>` +
+      `<span>⬆️ <b>Lv.${levelInfo(s.xp ?? 0).level}</b> ${esc(levelInfo(s.xp ?? 0).title)}</span>` +
       `<span>⭐ <b>${s.stars ?? 0}</b> sao</span>` +
       `<span>🏅 <b>${unlocked.size}/${BADGES.length}</b> huy hiệu</span>` +
       ((s.streak ?? 0) > 0 ? `<span>🔥 Chuỗi <b>${s.streak}</b> ngày</span>` : '') +
@@ -185,6 +185,58 @@ function initStats() {
   } catch {
     /* ignore bad data */
   }
+}
+
+function initLevel() {
+  const box = document.getElementById('level');
+  if (!box) return;
+  const s = readStats() ?? {};
+  if (!(s.totalPlays ?? 0)) { box.hidden = true; return; }
+  const xp = s.xp ?? 0;
+  const info = levelInfo(xp);
+  box.innerHTML =
+    `<div class="lv-head"><span class="lv-badge">Lv.${info.level}</span><span class="lv-title">${esc(info.title)}</span><span class="lv-xp">${info.into}/${info.need} XP</span></div>` +
+    `<div class="lv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct}"><i style="width:${info.pct}%"></i></div>` +
+    `<div class="lv-sub">Còn ${info.next - xp} XP tới cấp ${info.level + 1} · Mỗi ván +10 XP · Kỷ lục mới +15 XP · Nhiệm vụ thêm XP</div>`;
+  box.hidden = false;
+}
+
+function initQuests() {
+  const box = document.getElementById('quests');
+  if (!box) return;
+  const render = () => {
+    const s = stats.get();
+    const qs = questsFrom(s);
+    const doneCount = qs.filter((q) => q.done).length;
+    const claimable = qs.filter((q) => q.done && !q.claimed).length;
+    box.innerHTML =
+      `<div class="daily-head"><span class="daily-title">🎯 Nhiệm vụ hôm nay <small>${doneCount}/${qs.length} xong</small></span>` +
+      (claimable ? `<span class="daily-done">🎁 ${claimable} phần thưởng chờ nhận</span>` : '<span class="daily-tip">Chơi mỗi ngày để nhận sao và XP</span>') +
+      '</div><div class="quest-list">' +
+      qs
+        .map((q) => {
+          const pct = Math.round((q.progress / q.target) * 100);
+          const btn = q.claimed
+            ? '<span class="q-btn claimed">✓ Đã nhận</span>'
+            : q.done
+              ? `<button type="button" class="q-btn" data-claim="${q.id}">Nhận 🎁</button>`
+              : `<span class="q-btn pending">${q.progress}/${q.target}</span>`;
+          return `<div class="quest${q.done ? ' done' : ''}${q.claimed ? ' claimed' : ''}"><span class="q-ico">${q.icon}</span><span class="q-txt"><strong>${esc(q.title)}</strong><small>+${q.xp} XP · +${q.stars} ⭐</small><span class="q-bar"><i style="width:${pct}%"></i></span></span>${btn}</div>`;
+        })
+        .join('') +
+      '</div>';
+    box.hidden = false;
+  };
+  render();
+  box.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-claim]');
+    if (!btn) return;
+    if (claimQuest(btn.dataset.claim ?? '')) {
+      render();
+      initStats();
+      initLevel();
+    }
+  });
 }
 
 function initDaily() {
@@ -221,6 +273,31 @@ function initDaily() {
       : '<span class="daily-tip">Mở game, bấm “📅 Thử thách hôm nay” để vào bàn chung</span>') +
     `</div><div class="daily-cards">${cards}</div>`;
   box.hidden = false;
+}
+
+function initDownloads() {
+  document.addEventListener('click', async (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.btn.download');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (!href) return;
+    e.preventDefault();
+    try {
+      const res = await fetch(href);
+      if (!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = a.getAttribute('download') || 'game.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch {
+      window.open(href, '_blank');
+    }
+  });
 }
 
 function initCardBests() {
@@ -398,6 +475,9 @@ initCounts();
 initRandom();
 initRecent();
 initStats();
+initLevel();
+initQuests();
 initDaily();
 initCardBests();
 initFilters();
+initDownloads();

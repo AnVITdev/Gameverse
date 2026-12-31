@@ -77,6 +77,7 @@ export function step(s: ZombieState, dt: number, moveX: number, moveY: number, a
 
   // bullet-zombie collisions
   for (const b of s.bullets) {
+    if (b.life <= 0) continue;
     for (const z of s.zombies) {
       if (z.hp <= 0) continue;
       if (Math.hypot(b.x - z.x, b.y - z.y) < 14) {

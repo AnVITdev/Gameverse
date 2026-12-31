@@ -48,6 +48,11 @@ export interface SpaceState {
   bossActive: boolean;
   over: boolean;
   flash: number;
+  dashT: number; // đang lướt
+  dashCd: number; // hồi lướt
+  dashDir: number;
+  dashInvuln: number; // bất tử ngắn khi lướt
+  events: string[];
 }
 
 export function newState(): SpaceState {
@@ -56,7 +61,14 @@ export function newState(): SpaceState {
     bullets: [], enemies: [], eBullets: [], powerUps: [],
     lives: LIVES, score: 0, combo: 0, comboT: 0,
     wave: 1, spawnT: 0.7, toSpawn: 8, waveT: 0, bossActive: false, over: false, flash: 0,
+    dashT: 0, dashCd: 0, dashDir: 1, dashInvuln: 0, events: [],
   };
+}
+
+export function drainEvents(s: SpaceState): string[] {
+  const out = s.events.slice();
+  s.events.length = 0;
+  return out;
 }
 
 export function clamp(v: number, a: number, b: number) { return Math.max(a, Math.min(b, v)); }
@@ -80,19 +92,37 @@ export function spawnEnemy(s: SpaceState, rng: () => number = Math.random) {
   s.enemies.push({ x, y: -ENEMY_R * 2, vx: (rng() - 0.5) * (kind === 'scout' ? 80 : 40), vy, hp: def.hp, maxHp: def.hp, kind, shootT: 1 + rng() * 2, wobble: rng() * TAU });
 }
 
-export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; right: boolean; fire: boolean; bomb: boolean }, rng: () => number = Math.random) {
+export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; right: boolean; fire: boolean; bomb: boolean; dash?: boolean }, rng: () => number = Math.random) {
   if (s.over) return;
   // timers
   if (s.weaponT > 0) { s.weaponT -= dt; if (s.weaponT <= 0) s.weapon = 'normal'; }
   if (s.shieldT > 0) s.shieldT = Math.max(0, s.shieldT - dt);
   if (s.comboT > 0) { s.comboT -= dt; if (s.comboT <= 0) s.combo = 0; }
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
+  if (s.dashCd > 0) s.dashCd = Math.max(0, s.dashCd - dt);
+  if (s.dashInvuln > 0) s.dashInvuln = Math.max(0, s.dashInvuln - dt);
+
+  // lướt tránh đạn (dash)
+  if (input.dash && s.dashCd <= 0 && s.dashT <= 0) {
+    s.dashDir = input.left ? -1 : input.right ? 1 : s.dashDir;
+    s.dashT = 0.18;
+    s.dashCd = 2.2;
+    s.dashInvuln = 0.4;
+    s.events.push('dash');
+  }
 
   // player move
   let vx = 0;
-  if (input.left) vx -= PLAYER_SPEED;
-  if (input.right) vx += PLAYER_SPEED;
-  s.playerX = clamp(s.playerX + vx * dt, PLAYER_R + 20, W - PLAYER_R - 20);
+  let spd = PLAYER_SPEED;
+  if (s.dashT > 0) {
+    s.dashT -= dt;
+    vx = s.dashDir * PLAYER_SPEED * 3.4;
+  } else {
+    if (input.left) vx -= PLAYER_SPEED;
+    if (input.right) vx += PLAYER_SPEED;
+  }
+  spd = 1;
+  s.playerX = clamp(s.playerX + vx * spd * dt, PLAYER_R + 20, W - PLAYER_R - 20);
 
   // fire
   if (s.cooldown > 0) s.cooldown = Math.max(0, s.cooldown - dt);
@@ -112,10 +142,12 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
   // bomb
   if (input.bomb && s.bombs > 0) {
     s.bombs--;
+    s.events.push('bomb');
     // destroy all enemy bullets and damage enemies
     s.eBullets = [];
     for (const e of s.enemies) { e.hp -= 3; }
     s.enemies = s.enemies.filter((e) => e.hp > 0);
+    if (s.bossActive && !s.enemies.some((e) => e.kind === 'boss')) s.bossActive = false;
     s.flash = 0.4;
   }
 
@@ -152,6 +184,7 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
       const dx = s.playerX - e.x;
       const dy = PLAYER_Y - e.y;
       const len = Math.hypot(dx, dy) || 1;
+      if (e.kind === 'boss' || e.kind === 'bomber') s.events.push('enemyfire');
       s.eBullets.push({ x: e.x, y: e.y, vx: (dx / len) * speed, vy: (dy / len) * speed });
       if (e.kind === 'bomber') {
         s.eBullets.push({ x: e.x, y: e.y, vx: (dx / len) * speed + 60, vy: (dy / len) * speed });
@@ -179,6 +212,7 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
             const types: PowerType[] = ['rapid', 'spread', 'shield', 'bomb'];
             s.powerUps.push({ x: e.x, y: e.y, vy: 60, type: types[Math.floor(rng() * types.length)], t: 0 });
           }
+          s.events.push(e.kind === 'boss' ? 'bossdown' : 'kill');
           if (e.kind === 'boss') s.bossActive = false;
         }
         break;
@@ -188,7 +222,7 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
   s.enemies = s.enemies.filter((e) => e.hp > 0);
 
   // enemy bullets vs player
-  if (s.shieldT <= 0) {
+  if (s.shieldT <= 0 && s.dashInvuln <= 0) {
     for (const b of [...s.eBullets]) {
       const dx = b.x - s.playerX, dy = b.y - PLAYER_Y;
       if (dx * dx + dy * dy < (PLAYER_R + 4) * (PLAYER_R + 4)) {
@@ -196,10 +230,11 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
         s.lives -= 1;
         s.combo = 0;
         s.flash = 0.4;
+        s.events.push('hurt');
         if (s.lives <= 0) { s.lives = 0; s.over = true; }
       }
     }
-  } else {
+  } else if (s.shieldT > 0) {
     // shield destroys enemy bullets on contact
     s.eBullets = s.eBullets.filter((b) => {
       const dx = b.x - s.playerX, dy = b.y - PLAYER_Y;
@@ -208,13 +243,14 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
   }
 
   // enemy collision with player
-  if (s.shieldT <= 0) {
+  if (s.shieldT <= 0 && s.dashInvuln <= 0) {
     for (const e of [...s.enemies]) {
       const dx = e.x - s.playerX, dy = e.y - PLAYER_Y;
       if (dx * dx + dy * dy < (ENEMY_R + PLAYER_R) * (ENEMY_R + PLAYER_R)) {
         s.enemies = s.enemies.filter((x) => x !== e);
         s.lives -= 1;
         s.combo = 0;
+        s.events.push('hurt');
         if (s.lives <= 0) { s.lives = 0; s.over = true; }
       }
     }
@@ -226,6 +262,7 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
       s.enemies = s.enemies.filter((x) => x !== e);
       s.lives -= 1;
       s.combo = 0;
+      s.events.push('hurt');
       if (e.kind === 'boss') s.bossActive = false;
       if (s.lives <= 0) { s.lives = 0; s.over = true; }
     }
@@ -243,6 +280,7 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
       else if (p.type === 'shield') { s.shieldT = 6; }
       else if (p.type === 'bomb') { s.bombs += 1; }
       s.score += 25;
+      s.events.push('power:' + p.type);
     }
   }
 
@@ -250,6 +288,7 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
   if (s.toSpawn <= 0 && s.enemies.length === 0 && !s.over) {
     s.waveT += dt;
     if (s.waveT > 1.6) {
+      s.events.push('wave');
       s.wave += 1;
       s.toSpawn = 8 + (s.wave - 1) * 2;
       s.spawnT = 0.7;

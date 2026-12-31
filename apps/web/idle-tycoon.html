@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Anh Hùng Nhàn Rỗi 2 — Idle Tycoon</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d1020;color:#e9e9f2;font-family:"Segoe UI",system-ui,sans-serif}
+#wrap{display:flex;flex-direction:column;height:100%}
+#bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#12152a;border-bottom:1px solid #2c3152;font-size:13px;flex-wrap:wrap}
+#bar a{color:#ffb347;text-decoration:none;background:#1b1f38;border:1px solid #2c3152;border-radius:999px;padding:4px 10px}
+#bar .pill{background:#1b1f38;border:1px solid #2c3152;border-radius:999px;padding:4px 10px;color:#ffe0a8;font-weight:700}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;overflow:auto}
+.card{background:#151829;border:1px solid #2c3152;border-radius:14px;padding:14px}
+.card h2{margin:0 0 8px;font-size:16px;color:#ffce7a}
+.big{font-size:28px;font-weight:800;color:#ffb347}
+button.btn{padding:10px 16px;border:0;border-radius:10px;background:#ffb347;color:#1a1204;font-weight:700;cursor:pointer;font-size:14px;width:100%}
+button.btn.alt{background:#23284a;color:#dfe3f7;border:1px solid #3a3f66}
+.upg{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #23284a;font-size:13px}
+.upg:last-child{border:0}
+.upg button{padding:6px 12px;border:0;border-radius:8px;background:#23284a;color:#dfe3f7;cursor:pointer;font-size:12px}
+.upg button:disabled{opacity:.4;cursor:default}
+#clicker{height:120px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2a2f55,#151829);border-radius:12px;cursor:pointer;font-size:40px;user-select:none}
+@media (max-width:600px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="bar">
+    <a href="./index.html">← GameVerse</a>
+    <span class="pill" id="gold">💰 0</span>
+    <span class="pill" id="gps">⚡ 0/s</span>
+    <span class="pill" id="lvl">Lv 1</span>
+  </div>
+  <main>
+    <div class="card">
+      <h2>Nhấp để kiếm vàng</h2>
+      <div id="clicker">⚔️</div>
+      <p style="color:#a6accb;font-size:12px;margin-top:8px">Nhấp hoặc Space. Vàng tích luỹ cả khi bạn rời đi (tối đa 8 giờ).</p>
+    </div>
+    <div class="card">
+      <h2>Nâng cấp</h2>
+      <div class="upg"><div><b>Kiếm Sắt</b><br><small>+1 vàng/nhấp</small></div><button id="u1">Mua (10)</button></div>
+      <div class="upg"><div><b>Đệ Tử</b><br><small>+1 vàng/giây</small></div><button id="u2">Mua (25)</button></div>
+      <div class="upg"><div><b>Lò Rèn</b><br><small>+5 vàng/giây</small></div><button id="u3">Mua (100)</button></div>
+      <div class="upg"><div><b>Vương Miện</b><br><small>x2 tất cả</small></div><button id="u4">Mua (500)</button></div>
+      <div class="upg"><div><b>Tầng tiếp</b><br><small>Mở khu mới</small></div><button id="u5">Mua (1000)</button></div>
+    </div>
+  </main>
+</div>
+<script>
+let gold=+localStorage.getItem('idle_gold')||0;
+let last=+localStorage.getItem('idle_last')||Date.now();
+let mult=+localStorage.getItem('idle_mult')||1;
+let click=+localStorage.getItem('idle_click')||1;
+let gps=+localStorage.getItem('idle_gps')||0;
+let lvl=+localStorage.getItem('idle_lvl')||1;
+// offline progress
+const now=Date.now();
+const away=Math.min(now-last,8*3600*1000);
+gold+=gps*mult*(away/1000);
+last=now;
+const costs=[10,25,100,500,1000];
+let counts=[0,0,0,0,0];
+try{counts=JSON.parse(localStorage.getItem('idle_counts')||'[0,0,0,0,0]');}catch(e){}
+function save(){
+ localStorage.setItem('idle_gold',gold);
+ localStorage.setItem('idle_last',Date.now());
+ localStorage.setItem('idle_mult',mult);
+ localStorage.setItem('idle_click',click);
+ localStorage.setItem('idle_gps',gps);
+ localStorage.setItem('idle_lvl',lvl);
+ localStorage.setItem('idle_counts',JSON.stringify(counts));
+}
+function cost(i){return Math.floor(costs[i]*Math.pow(1.15,counts[i]));}
+function render(){
+ document.getElementById('gold').textContent='💰 '+Math.floor(gold);
+ document.getElementById('gps').textContent='⚡ '+(gps*mult).toFixed(1)+'/s';
+ document.getElementById('lvl').textContent='Lv '+lvl;
+ const btns=['u1','u2','u3','u4','u5'];
+ for(let i=0;i<5;i++){
+   const b=document.getElementById(btns[i]);
+   b.textContent='Mua ('+cost(i)+')';
+   b.disabled=gold<cost(i);
+ }
+}
+function buy(i){
+ const c=cost(i);
+ if(gold<c) return;
+ gold-=c; counts[i]++;
+ if(i===0) click+=1;
+ if(i===1) gps+=1;
+ if(i===2) gps+=5;
+ if(i===3) mult*=2;
+ if(i===4){lvl++; gold+=1000;}
+ save(); render();
+}
+document.getElementById('clicker').addEventListener('click',()=>{gold+=click*mult;save();render();});
+window.addEventListener('keydown',e=>{if(e.code==='Space'){gold+=click*mult;save();render();}});
+for(let i=0;i<5;i++){document.getElementById('u'+(i+1)).addEventListener('click',()=>buy(i));}
+setInterval(()=>{gold+=gps*mult/10;save();render();},100);
+render();
+</script>
+</body>
+</html>
+PY

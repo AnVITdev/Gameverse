@@ -478,6 +478,13 @@ export function mount(host: HTMLElement, standalone = false) {
         } else if (ev === 'combo') {
           addFloat(RIM.x - 10, RIM.y - 96, `COMBO x${s.combo}!`, '#ff9a6b', false);
           sfx.tone(990, 0.1, 'triangle', 0.1, 1300, 0.1);
+        } else if (ev === 'fever') {
+          addFloat(W / 2, 190, '🔥 FEVER x2 ĐIỂM!', '#ffb020', true);
+          g.flash = 1;
+          sfx.tone(660, 0.12, 'triangle', 0.16);
+          sfx.tone(990, 0.22, 'triangle', 0.16, undefined, 0.09);
+        } else if (ev === 'feverEnd') {
+          addFloat(W / 2, 190, 'Hết FEVER', '#b9c4e8', false);
         } else if (ev === 'rim' || ev === 'board') {
           g.rimShake = Math.max(g.rimShake, 0.6);
           sfx.tone(ev === 'rim' ? 520 : 180, 0.05, 'square', 0.07);
@@ -756,9 +763,9 @@ function drawHud(ctx: Ctx, t: number, s: BBState, best: number) {
   ctx.fillStyle = s.combo >= 2 ? '#ff9a6b' : '#cfd8f5';
   ctx.font = `900 24px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText(s.combo >= 2 ? `🔥 COMBO x${s.combo}` : 'COMBO x0', W - 168, 46);
-  ctx.fillStyle = '#b9c4e8';
-  ctx.font = `600 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Chuỗi dài nhất x${s.bestCombo} · ${s.made > 0 ? '+' + Math.max(0, s.combo - 1) + ' thưởng' : 'vào liền để cộng điểm'}`, W - 168, 68);
+  ctx.fillStyle = s.feverT > 0 ? '#ffb020' : '#b9c4e8';
+  ctx.font = `700 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
+  ctx.fillText(s.feverT > 0 ? `🔥 FEVER x2 ĐIỂM · ${s.feverT.toFixed(1)}s` : `Chuỗi dài nhất x${s.bestCombo} · vào 3 cú liền để FEVER`, W - 168, 68);
 
 }
 

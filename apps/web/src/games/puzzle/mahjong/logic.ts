@@ -25,7 +25,7 @@ function buildLayout(seed: number): Tile[] {
     { w: 12, h: 8, count: 72 },
     { w: 10, h: 6, count: 36, offX: 1, offY: 1 },
     { w: 8, h: 4, count: 24, offX: 2, offY: 2 },
-    { w: 4, h: 2, count: 12, offX: 4, offY: 3 },
+    { w: 4, h: 3, count: 12, offX: 4, offY: 3 },
   ];
   for (const L of layers) {
     const offX = (L as any).offX || 0;
@@ -63,6 +63,10 @@ export function isFree(s: MahjongState, tile: Tile): boolean {
   // no tile above at same x,y with higher z
   const above = s.tiles.some((t) => !t.removed && t.z > tile.z && t.x === tile.x && t.y === tile.y);
   if (above) return false;
+  // bị chặn cả hai bên cùng lớp thì không lấy được
+  const leftBlocked = s.tiles.some((t) => !t.removed && t.z === tile.z && t.y === tile.y && t.x === tile.x - 1);
+  const rightBlocked = s.tiles.some((t) => !t.removed && t.z === tile.z && t.y === tile.y && t.x === tile.x + 1);
+  if (leftBlocked && rightBlocked) return false;
   return true;
 }
 

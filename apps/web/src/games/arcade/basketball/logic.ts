@@ -47,6 +47,7 @@ export interface BBState {
   events: string[];
   lastPts: number;
   flash: number;
+  feverT: number; // còn bao lâu chế độ bùng nổ (x2 điểm)
 }
 
 export type Rng = () => number;
@@ -75,6 +76,7 @@ export function createGame(_rng: Rng = Math.random): BBState {
     events: [],
     lastPts: 0,
     flash: 0,
+    feverT: 0,
   };
 }
 
@@ -123,6 +125,10 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
   s.flash = Math.max(0, s.flash - dt * 2.2);
   if (s.phase === 'done') return;
   s.time = Math.max(0, s.time - dt);
+  if (s.feverT > 0) {
+    s.feverT = Math.max(0, s.feverT - dt);
+    if (s.feverT === 0) s.events.push('feverEnd');
+  }
 
   const b = s.ball;
   if (s.resetT > 0) {
@@ -178,7 +184,8 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
         s.combo = s.combo + 1;
         if (s.combo > s.bestCombo) s.bestCombo = s.combo;
         const comboBonus = Math.max(0, s.combo - 1) * 1;
-        s.lastPts = base + comboBonus + (swish ? 1 : 0);
+        const fever = s.feverT > 0;
+        s.lastPts = (base + comboBonus + (swish ? 1 : 0)) * (fever ? 2 : 1);
         s.score += s.lastPts;
         s.made++;
         if (swish) s.swishes++;
@@ -186,6 +193,8 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
         s.events.push(swish ? 'swish' : 'score');
         s.events.push(base === 3 ? 'three' : 'two');
         if (s.combo >= 2) s.events.push('combo');
+        // chuỗi 3 cú vào liên tiếp => bùng nổ (FEVER) 10 giây, x2 điểm
+        if (s.combo === 3 && s.feverT <= 0) { s.feverT = 10; s.events.push('fever'); }
       }
     }
 
@@ -216,6 +225,8 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
 function endShot(s: BBState) {
   if (!s.scored) {
     s.combo = 0;
+    if (s.feverT > 0) s.events.push('feverEnd');
+    s.feverT = 0;
     s.events.push('miss');
   }
   s.resetT = s.scored ? 0.45 : 0.25;

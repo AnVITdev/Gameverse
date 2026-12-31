@@ -34,6 +34,9 @@ export default defineConfig({
         ['characters', resolve(root, 'characters.html')],
         ['npcs', resolve(root, 'npcs.html')],
         ...GAMES.map((g) => [g, resolve(root, `${g}.html`)]),
+        ['suika-merge', resolve(root, 'suika-merge.html')],
+        ['survivors', resolve(root, 'survivors.html')],
+        ['idle-tycoon', resolve(root, 'idle-tycoon.html')],
       ]),
       output: {
         manualChunks(id) {

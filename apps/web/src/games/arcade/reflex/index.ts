@@ -1,6 +1,6 @@
 // Phản Xạ — bấm khi đèn xanh bật; 5 lượt, tính tốc độ trung bình và nhanh nhất (ms).
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
-import { newState, startTrial, tick, react, ReflexState } from './logic';
+import { newState, startTrial, tick, react, ReflexState, delayRange, type ReflexDifficulty } from './logic';
 
 const W = 1280, H = 720;
 const PAD: Rect = { x: W / 2 - 220, y: 230, w: 440, h: 230 };
@@ -26,7 +26,8 @@ export function mount(host: HTMLElement, standalone = false) {
   type Phase = 'menu' | 'play' | 'over' | 'help';
   const g = {
     phase: 'menu' as Phase,
-    s: newState(5),
+    s: newState(5, (store.get<string>('reflex:difficulty', 'normal') as ReflexDifficulty)),
+    difficulty: (store.get<string>('reflex:difficulty', 'normal') as ReflexDifficulty),
     bestMs: store.get<number>('reflex:bestms', 0),
     best: store.get<number>('reflex:best', 0),
     newBest: false,
@@ -42,6 +43,11 @@ export function mount(host: HTMLElement, standalone = false) {
   };
   const startBtn: Rect = { x: W / 2 - 170, y: 520, w: 340, h: 64 };
   const helpBtn: Rect = { x: W / 2 - 90, y: 590, w: 180, h: 44 };
+  const diffBtns: Record<ReflexDifficulty, Rect> = {
+    easy: { x: W / 2 - 260, y: 420, w: 160, h: 44 },
+    normal: { x: W / 2 - 80, y: 420, w: 160, h: 44 },
+    hard: { x: W / 2 + 100, y: 420, w: 160, h: 44 },
+  };
   const reactBtn: Rect = { x: W / 2 - 200, y: 500, w: 400, h: 78 };
   const againBtn: Rect = { x: W / 2 - 240, y: 512, w: 220, h: 58 };
   const menuBtn: Rect = { x: W / 2 + 20, y: 512, w: 220, h: 58 };
@@ -55,7 +61,7 @@ export function mount(host: HTMLElement, standalone = false) {
   let settingsOpen = false;
 
   function start() {
-    g.s = newState(5);
+    g.s = newState(5, g.difficulty);
     g.newBest = false;
     g.nextTrial = true;
     g.resultTimer = 0;
@@ -161,7 +167,8 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.phase === 'play') {
       const s = g.s as ReflexState;
       if (g.nextTrial && !s.over && s.phase !== 'result') {
-        startTrial(s, performance.now(), 1100 + Math.random() * 1900);
+        const [lo, hi] = delayRange(g.s.difficulty);
+        startTrial(s, performance.now(), lo + Math.random() * (hi - lo));
         g.nextTrial = false;
       }
       const was = s.phase;
@@ -194,12 +201,20 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText('5 lượt · bấm sớm (đèn đỏ) là mất lượt · chạm hoặc Space/Enter', W / 2, 292);
       ctx.fillStyle = '#ffe27a'; ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillText(g.bestMs > 0 ? `🏆 Nhanh nhất: ${g.bestMs} ms  ·  Kỷ lục: ${fmt(g.best)} điểm` : 'Chưa có kỷ lục', W / 2, 360);
+      ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
+      ctx.fillText('Độ khó:', W / 2, 406);
+      for (const d of ['easy', 'normal', 'hard'] as ReflexDifficulty[]) {
+        const label = d === 'easy' ? 'Dễ' : d === 'normal' ? 'Thường' : 'Khó';
+        drawButton(ctx, diffBtns[d], label, { active: g.difficulty === d });
+      }
       drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
       drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
     } else if (g.phase === 'play') {
       const s = g.s as ReflexState;
       ctx.font = '900 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
       ctx.fillText(`Lượt ${Math.min(s.attempts + 1, s.maxAttempts)}/${s.maxAttempts}`, W / 2, 92);
+      ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#7dffb2';
+      ctx.fillText(`Chuỗi: ${s.streak} (tốt nhất ${s.maxStreak})`, W / 2, 160);
       ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#9fb4ff';
       ctx.fillText(s.phase === 'go' ? '⚡ BẤM NGAY!' : s.phase === 'ready' ? '⏳ Chờ đèn xanh...' : s.phase === 'result' ? (s.falseStart ? '❌ Bấm sớm quá!' : `✅ ${Math.round(s.reactionMs ?? 0)} ms`) : 'Chuẩn bị...', W / 2, 130);
       const on = s.phase === 'go';
@@ -226,7 +241,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText('KẾT QUẢ', W / 2, 180); ctx.shadowBlur = 0;
       ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = '#fff';
       ctx.fillText(`Nhanh nhất: ${g.s.best === Infinity ? '--' : Math.round(g.s.best)} ms  ·  Trung bình: ${g.avgMs} ms`, W / 2, 260);
-      ctx.fillText(`Điểm: ${fmt(g.score)}`, W / 2, 310);
+      ctx.fillText(`Chuỗi tốt nhất: ${g.s.maxStreak}  ·  Bấm sớm: ${g.s.falseStarts}`, W / 2, 300);
+      ctx.fillText(`Điểm: ${fmt(g.score)}`, W / 2, 340);
       ctx.fillStyle = g.newBest ? '#7dffb2' : '#ffd166';
       ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${fmt(g.best)}`, W / 2, 360);
       drawButton(ctx, againBtn, 'Chơi lại', { active: true });
@@ -254,6 +270,9 @@ export function mount(host: HTMLElement, standalone = false) {
     if (inRect(settingsBtn, x, y)) { settingsOpen = true; return; }
     if (g.phase === 'help') { if (inRect(closeBtn, x, y)) closeHelp(); return; }
     if (g.phase === 'menu') {
+      for (const d of ['easy', 'normal', 'hard'] as ReflexDifficulty[]) {
+        if (inRect(diffBtns[d], x, y)) { g.difficulty = d; store.set('reflex:difficulty', d); }
+      }
       if (inRect(startBtn, x, y)) start();
       else if (inRect(helpBtn, x, y)) { g.phase = 'help'; }
       return;

@@ -5,7 +5,7 @@ export function guess(s:HighLowState, choice:'higher'|'lower', rngFn:()=>number=
   if(s.over) return {current:s.current,next:s.current,win:false};
   const next=1+Math.floor(rngFn()*13);
   const win = (choice==='higher' && next>s.current) || (choice==='lower' && next<s.current) || next===s.current;
-  if(win){ s.score++; s.streak++; } else { s.streak=0; }
+  if(win){ s.score += 1 + Math.floor(s.streak/2); s.streak++; } else { s.streak=0; }
   s.next=next; s.current=next; s.round++; if(s.round>=s.maxRounds) s.over=true;
   return {current:s.current,next,win};
 }

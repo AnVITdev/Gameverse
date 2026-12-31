@@ -7,6 +7,9 @@ import {
 import { rr, clamp, TAU, type Particles, type Ctx } from '../../../engine/core';
 import { glow } from '../../../engine/fx';
 import { drawAnimeChar, ANIME_PRESETS } from '../../../engine/animeChar';
+import { NATURE_URL, NATURE_FRAMES } from '../../../engine/nature3d';
+import { SKY_DAY } from './sky-day';
+import { SKY_NIGHT } from './sky-night';
 
 export const W = 1280, H = 720;
 /** Hệ số nén trục dọc của mặt đất (góc nhìn nghiêng ~ 52°). */
@@ -14,7 +17,9 @@ export const KY = 0.62;
 /** Tỉ lệ cao độ z so với mặt đất. */
 export const KZ = 0.9;
 
-export interface Cam { x: number; y: number; yaw: number; s: number; gy: number }
+export interface Cam { x: number; y: number; yaw: number; s: number; gy: number; ky?: number }
+/** Hệ số nén trục dọc: mặc định KY; camera thấp dùng giá trị nhỏ hơn để nhìn ngang tầm người. */
+const kyOf = (cam: Cam): number => cam.ky ?? KY;
 export interface FloatTxt { x: number; y: number; text: string; color: string; size: number; t: number; life: number }
 
 const FONT = `'Be Vietnam Pro', system-ui, sans-serif`;
@@ -46,13 +51,13 @@ export function proj(cam: Cam, x: number, y: number, z = 0): [number, number] {
   const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
   const r = -dx * sy + dy * cy;
   const f = dx * cy + dy * sy;
-  return [W / 2 + r * cam.s, cam.gy - f * cam.s * KY - z * cam.s * KZ];
+  return [W / 2 + r * cam.s, cam.gy - f * cam.s * kyOf(cam) - z * cam.s * KZ];
 }
 
 /** Đổi toạ độ màn hình → toạ độ thế giới trên mặt đất (z = 0). */
 export function screenToWorld(cam: Cam, sx: number, sy: number): { x: number; y: number } {
   const r = (sx - W / 2) / cam.s;
-  const f = (cam.gy - sy) / (cam.s * KY);
+  const f = (cam.gy - sy) / (cam.s * kyOf(cam));
   const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
   return { x: cam.x + f * c - r * s, y: cam.y + f * s + r * c };
 }
@@ -343,8 +348,71 @@ export function buildGround(): HTMLCanvasElement {
   return cv;
 }
 
+// ---------- nền trời ảnh 360° tầm mắt người (Poly Haven CC0) ----------
+const SKY_IMGS: { day?: HTMLImageElement; night?: HTMLImageElement } = {};
+function skyImg(which: 'day' | 'night'): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  let img = SKY_IMGS[which];
+  if (!img) {
+    img = new Image();
+    img.src = which === 'day' ? SKY_DAY : SKY_NIGHT;
+    SKY_IMGS[which] = img;
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+/** Đường chân trời trên màn hình: phần trên là trời ảnh, phần dưới là mặt đất 2.5D. */
+export function horizonY(cam: Cam): number {
+  return Math.max(140, Math.min(cam.gy - 70, cam.gy * 0.58));
+}
+/** Vẽ ảnh pano 360° vòng quanh theo hướng camera (xoay ngang khi camera quay). */
+function drawPano(c: Ctx, img: HTMLImageElement, cam: Cam, horizon: number, alpha: number) {
+  if (alpha <= 0.01) return;
+  const sw = img.naturalWidth, sh = img.naturalHeight;
+  const dw = W * 2.6;               // 360° trải rộng 2,6 màn hình → khung nhìn ~138°
+  const sy = horizon / 270;          // chiều cao toà nhà trong ảnh vừa tầm mắt
+  const dh = sh * sy;
+  const dy = horizon - (sh / 2) * sy;
+  let off = ((cam.yaw / TAU) * dw) % dw;
+  if (off < 0) off += dw;
+  c.globalAlpha = alpha;
+  const dx0 = W / 2 - off;
+  for (let k = -1; k <= 1; k++) c.drawImage(img, dx0 + k * dw, dy, dw, dh);
+  c.globalAlpha = 1;
+}
+function drawSky(c: Ctx, cam: Cam, nf: number, hz: RGB, horizon: number) {
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, W, horizon);
+  c.clip();
+  // nền trời dự phòng (hiện ngay khi ảnh chưa tải xong)
+  const top: RGB = nf < 0.5 ? mixRgb([70, 130, 208], [64, 44, 96], nf * 2) : mixRgb([64, 44, 96], [8, 10, 32], (nf - 0.5) * 2);
+  const g = c.createLinearGradient(0, 0, 0, horizon);
+  g.addColorStop(0, `rgb(${top[0]},${top[1]},${top[2]})`);
+  g.addColorStop(1, `rgb(${hz[0]},${hz[1]},${hz[2]})`);
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, horizon);
+  // ảnh thật: ngày (phố) ↔ đêm (toà nhà neon), chuyển mượt lúc hoàng hôn
+  const nk = clamp((nf - 0.28) / 0.44, 0, 1);
+  const day = skyImg('day'), night = skyImg('night');
+  if (day) drawPano(c, day, cam, horizon, 1 - nk);
+  if (night) drawPano(c, night, cam, horizon, nk);
+  // phủ màu hoàng hôn / đêm cho ảnh khớp ánh sáng trong game
+  if (nf > 0.05) {
+    const tint = nf < 0.5
+      ? `rgba(255,140,90,${(nf * 2) * 0.22})`
+      : `rgba(18,10,46,${0.3 + (nf - 0.5) * 0.3})`;
+    c.fillStyle = tint;
+    c.fillRect(0, 0, W, horizon);
+  }
+  c.restore();
+}
+
 // ---------- vẽ mặt phẳng đất ----------
-function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf: number) {
+function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf: number, horizon: number) {
+  c.save();
+  c.beginPath();
+  c.rect(0, horizon, W, H - horizon);
+  c.clip();
   c.fillStyle = '#0a2140';
   c.fillRect(-120, -120, W + 240, H + 240);
   const pts = [screenToWorld(cam, -20, -20), screenToWorld(cam, W + 20, -20), screenToWorld(cam, W + 20, H + 20), screenToWorld(cam, -20, H + 20)];
@@ -355,7 +423,7 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf:
   }
   x0 = clamp(Math.floor(x0), 0, CITY - 1); y0 = clamp(Math.floor(y0), 0, CITY - 1);
   x1 = clamp(Math.ceil(x1), 1, CITY); y1 = clamp(Math.ceil(y1), 1, CITY);
-  if (x1 <= x0 || y1 <= y0) return;
+  if (x1 <= x0 || y1 <= y0) { c.restore(); return; }
   withGround(c, cam, () => {
     // nước bao quanh đảo + vệt sóng
     const wg = c.createLinearGradient(-900, -900, 2900, 2900);
@@ -392,20 +460,23 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf:
     }
     c.drawImage(ground, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
   });
+  c.restore();
   // sương chân trời theo giờ (ngày xanh nhạt → hoàng hôn cam → đêm tím) + vầng mặt trời / mặt trăng
   const hz = hazeRgb(nf);
   const farH = Math.max(cam.gy * 0.95, 150);
-  const far = c.createLinearGradient(0, 0, 0, farH);
-  far.addColorStop(0, `rgba(${hz[0]},${hz[1]},${hz[2]},${0.86 - nf * 0.2})`);
-  far.addColorStop(0.42, `rgba(${hz[0]},${hz[1]},${hz[2]},${0.34 - nf * 0.12})`);
+  const band = 80;
+  const far = c.createLinearGradient(0, horizon - band, 0, horizon + farH);
+  far.addColorStop(0, `rgba(${hz[0]},${hz[1]},${hz[2]},0)`);
+  far.addColorStop(band / (band + farH), `rgba(${hz[0]},${hz[1]},${hz[2]},${0.72 - nf * 0.24})`);
+  far.addColorStop(0.45, `rgba(${hz[0]},${hz[1]},${hz[2]},${0.28 - nf * 0.12})`);
   far.addColorStop(1, `rgba(${hz[0]},${hz[1]},${hz[2]},0)`);
   c.fillStyle = far;
-  c.fillRect(0, 0, W, farH);
+  c.fillRect(0, Math.max(0, horizon - band), W, Math.min(H, horizon + farH) - Math.max(0, horizon - band));
   let da = 2.2 - cam.yaw;
   da = Math.atan2(Math.sin(da), Math.cos(da));
   if (Math.abs(da) < 1.35) {
     const cx = W / 2 + Math.sin(da) * 860;
-    const cy = farH * 0.26;
+    const cy = horizon * 0.34;
     const disc: RGB = nf < 0.5 ? mixRgb([255, 244, 196], [255, 148, 92], nf * 2) : mixRgb([255, 148, 92], [222, 232, 255], (nf - 0.5) * 2);
     const rad = nf < 0.5 ? 40 - nf * 8 : 26;
     const halo = 250 + 70 * (1 - nf);
@@ -436,7 +507,7 @@ function withGround(c: Ctx, cam: Cam, fn: () => void) {
   c.save();
   c.translate(W / 2, cam.gy);
   c.rotate(-(cam.yaw + Math.PI / 2));
-  c.scale(cam.s, cam.s * KY);
+  c.scale(cam.s, cam.s * kyOf(cam));
   c.translate(-cam.x, -cam.y);
   fn();
   c.restore();
@@ -1033,6 +1104,16 @@ function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
 }
 
 // ---------- cây & đèn ----------
+// Model 3D cây có sẵn (Kenney/Quaternius CC0) render thành sprite — dùng cho tán cây trong công viên.
+let treeImg: HTMLImageElement | null = null;
+let treeOk = false;
+if (typeof Image !== 'undefined') {
+  const im = new Image();
+  im.onload = () => { treeOk = true; };
+  im.src = NATURE_URL;
+  treeImg = im;
+  if (im.complete && im.naturalWidth > 0) treeOk = true;
+}
 function drawTree(c: Ctx, cam: Cam, tr: Tree, nf: number) {
   const base = proj(cam, tr.x, tr.y, 0);
   const top = proj(cam, tr.x, tr.y, 30);
@@ -1042,6 +1123,15 @@ function drawTree(c: Ctx, cam: Cam, tr: Tree, nf: number) {
   c.beginPath();
   c.ellipse(base[0], base[1], r * 0.8, r * 0.32, 0, 0, TAU);
   c.fill();
+  if (treeOk && treeImg) {
+    const f = NATURE_FRAMES[(Math.round(tr.x * 7 + tr.y * 13) & 1) ? 'tree_large' : 'tree_small'];
+    if (f) {
+      const hgt = Math.max(18, (top[1] - base[1]) * -1 * 2.15);
+      const wid = hgt * (f[2] / f[3]);
+      c.drawImage(treeImg, f[0], f[1], f[2], f[3], base[0] - wid / 2, base[1] - hgt, wid, hgt);
+      return;
+    }
+  }
   c.strokeStyle = '#3a2a1e';
   c.lineWidth = Math.max(2, 5 * s);
   c.lineCap = 'round';
@@ -1130,7 +1220,9 @@ export function drawScene(
   floats: FloatTxt[], parts: Particles, lite = false, rain = 0,
 ) {
   LITE = lite;
-  groundPlane(c, cam, ground, t, nf);
+  const horizon = horizonY(cam);
+  drawSky(c, cam, nf, hazeRgb(nf), horizon);
+  groundPlane(c, cam, ground, t, nf, horizon);
   const k = cam.s * KZ;
 
   // vệt bánh drift + vòng mục tiêu (vẽ trên mặt đất)
@@ -1291,8 +1383,8 @@ export function drawScene(
   // gom actor và sắp xếp xa → gần
   const items: { k: number; f: () => void }[] = [];
   // giới hạn vùng nhìn thấy thật trên màn hình (kể cả chiều cao nhà) để bớt việc vẽ
-  const fwdMax = cam.gy / (cam.s * KY) + 280 / cam.s;
-  const fwdMin = -(H - cam.gy) / (cam.s * KY) - 140;
+  const fwdMax = cam.gy / (cam.s * kyOf(cam)) + 280 / cam.s;
+  const fwdMin = -(H - cam.gy) / (cam.s * kyOf(cam)) - 140;
   const add = (x: number, y: number, bias: number, f: () => void) => {
     const fw = depthOf(cam, x, y);
     const r = -(x - cam.x) * Math.sin(cam.yaw) + (y - cam.y) * Math.cos(cam.yaw);
@@ -1532,5 +1624,6 @@ export function rainFactor(clock: number): number {
 export function orbitCam(t: number): Cam {
   const a = t * 0.07;
   const c = CITY / 2;
-  return { x: c + Math.cos(a) * 300, y: c + Math.sin(a) * 300, yaw: a + Math.PI, s: 1.18, gy: H * 0.56 };
+  // Camera thấp ngang tầm người: thấy đường phố, cây và chân trời thay vì nhìn từ trên xuống.
+  return { x: c + Math.cos(a) * 300, y: c + Math.sin(a) * 300, yaw: a + Math.PI, s: 1.25, gy: H * 0.58, ky: 0.16 };
 }

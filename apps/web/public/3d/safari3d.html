@@ -51,6 +51,12 @@
   #tLeft { left: 24px; bottom: 95px; } #tRight { left: 160px; bottom: 95px; }
   #tShot { right: 26px; bottom: 96px; width: 86px !important; height: 86px !important; background: rgba(255, 179, 71, .85) !important; color: #1a1204 !important; font-size: 30px !important; }
   #tCam { right: 34px; bottom: 200px; font-size: 16px !important; }
+  @media (pointer: coarse) {
+    /* danh sách loài cuộn gọn + nút chụp/xoay dồn xuống góc phải dưới để không bị che */
+    #list { max-width: 156px; max-height: calc(100vh - 140px); overflow-y: auto; font-size: 11px; line-height: 1.5; padding: 6px 8px; }
+    #tShot { right: 20px; bottom: 24px; width: 76px !important; height: 76px !important; font-size: 26px !important; }
+    #tCam { right: 110px; bottom: 26px; width: 56px !important; height: 56px !important; font-size: 15px !important; }
+  }
 </style>
 </head>
 <body>
@@ -165,7 +171,7 @@ scene.add(sun);
 scene.add(new THREE.AmbientLight(0xffffff, 0.2));
 
 let skyReady = false;
-new RGBELoader().load('assets/extra/sky/spruit_sunrise_1k.hdr', (tex) => {
+new RGBELoader().load('assets/extra/sky/plains_sunset_1k.hdr', (tex) => {
   tex.mapping = THREE.EquirectangularReflectionMapping;
   scene.background = tex;
   scene.environment = tex;
@@ -291,13 +297,36 @@ async function loadTrees() {
     scene.add(t);
     trees.push(t);
   }
+  // Cây/bụi/đá 3D CC0 (Quaternius stylized nature) tô thêm cảnh vật
+  const natFiles = ['CommonTree_Dead_1', 'BirchTree_Dead_1', 'Willow_Dead_1', 'Bush_1', 'BushBerries_1', 'Rock_Moss_3', 'Rock_Moss_5', 'Rock_2'];
+  const natProtos = [];
+  for (const f of natFiles) {
+    try { const gltf = await loader.loadAsync('assets/extra/nature/' + f + '.glb'); natProtos.push({ scene: gltf.scene, f }); }
+    catch (e) { /* bỏ qua model thiếu */ }
+  }
+  for (let i = 0; i < 34 && natProtos.length; i++) {
+    const ang = (i / 34) * Math.PI * 2 + 0.4;
+    const r = 16 + ((i * 23) % 44);
+    const px = Math.cos(ang) * r, pz = Math.sin(ang) * r;
+    if (Math.hypot(px + 26, pz - 22) < 13) continue; // chừa bể nước
+    if (Math.hypot(px, pz) < 8) continue; // chừa chỗ người chơi đứng
+    const pick = natProtos[i % natProtos.length];
+    const t = pick.scene.clone(true);
+    const isSmall = /Bush|Rock/.test(pick.f);
+    t.scale.setScalar(isSmall ? 1.6 + (i % 3) * 0.5 : 2.2 + (i % 3) * 0.6);
+    t.position.set(px, 0.05, pz);
+    t.rotation.y = i * 1.1;
+    t.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(t);
+    trees.push(t);
+  }
 }
 
 // ---------- người chơi ----------
 const player = { root: null, mixer: null, actions: {}, cur: '', x: 0, z: 8, yaw: 0, speed: 0, h: 1.6 };
 const keys = new Set();
 const touchKeys = new Set();
-let game = { phase: 'menu', time: 180, score: 0, found: 0, camYaw: Math.PI, camPitch: 0.34, camDist: 7.5, auto: false };
+let game = { phase: 'menu', time: 180, score: 0, found: 0, camYaw: Math.PI, camPitch: 0.10, camDist: 5.8, auto: false };
 
 async function loadPlayer() {
   const gltf = await loader.loadAsync('assets/models/blocky/' + charPick + '.glb');
@@ -394,7 +423,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
   lastX = e.clientX; lastY = e.clientY;
   game.camYaw -= dx * 0.007;
-  game.camPitch = clamp(game.camPitch + dy * 0.005, 0.06, 1.25);
+  game.camPitch = clamp(game.camPitch + dy * 0.005, 0.02, 1.0);
 });
 const endDrag = () => { dragging = false; };
 renderer.domElement.addEventListener('pointerup', endDrag);
@@ -503,7 +532,7 @@ function update(dt) {
   if (game.auto) game.camYaw += dt * 0.6;
   // camera
   const cp = Math.cos(game.camPitch);
-  const tx = player.x, ty = 1.25, tz = player.z;
+  const tx = player.x, ty = 1.55, tz = player.z;
   camera.position.set(tx + Math.sin(game.camYaw) * cp * game.camDist, ty + Math.sin(game.camPitch) * game.camDist, tz + Math.cos(game.camYaw) * cp * game.camDist);
   camera.lookAt(tx, ty, tz);
   // động vật đi lại nhẹ + mixer
@@ -559,8 +588,8 @@ function tick() {
   if (!player.root && game.phase === 'menu') {
     // góc nhìn menu: xoay nhẹ quanh công viên
     const t = performance.now() * 0.00012;
-    camera.position.set(Math.sin(t) * 36, 22, Math.cos(t) * 36);
-    camera.lookAt(0, 1, 0);
+    camera.position.set(Math.sin(t) * 19, 3.0, Math.cos(t) * 19);
+    camera.lookAt(0, 1.9, 0);
   }
   renderer.render(scene, camera);
 }

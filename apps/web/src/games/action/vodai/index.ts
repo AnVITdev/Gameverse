@@ -1074,7 +1074,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#c9d2ff';
     ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`SÂN ĐẤU · ${meta.temp}`, W / 2, 458);
+    ctx.fillText('CHỌN SÂN ĐẤU', W / 2, 458);
     ARENAS.forEach((a, i) => {
       const r = arenaBtn(i);
       const active = g.arena === a.id;
@@ -1089,7 +1089,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#c9d2ff';
     ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText('MỨC KHÓ CỦA MÁY', 56, 622);
+    ctx.fillText('MỨC KHÓ CỦA MÁY', 56, 612);
     DIFFICULTIES.forEach((d, i) => {
       const active = g.difficulty === d.id;
       const cols: [string, string] = d.id === 'easy' ? ['#1f7a52', '#2fae74'] : d.id === 'normal' ? ['#2b3a8a', '#4a63e8'] : d.id === 'hard' ? ['#8a2b4a', '#e04a6a'] : ['#3a1a6a', '#8a3ae0'];

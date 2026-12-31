@@ -1,4 +1,4 @@
-// Mục "Nhân vật 2D vẽ bằng ảnh AI": đọc manifest sprite và cho chạy thử khung hình.
+// Mục "Nhân vật 2D": đọc manifest sprite và cho chạy thử khung hình.
 import { animateFrames } from '../engine/spriteSheet';
 
 interface AiChar {
@@ -26,7 +26,7 @@ export async function mountAiSprites(host: HTMLElement) {
   const section = document.createElement('section');
   section.className = 'ch-items ai-sprites';
   section.innerHTML = `
-    <h2>Nhân vật 2D vẽ bằng ảnh AI</h2>
+    <h2>Nhân vật 2D</h2>
     <p>Ảnh gốc vẽ theo phong cách cel-shaded, đã tách nền thành PNG trong suốt và cắt khung 512×512. Khung hình chạy vòng để xem trước.</p>
     <div class="ai-grid"></div>`;
   host.appendChild(section);

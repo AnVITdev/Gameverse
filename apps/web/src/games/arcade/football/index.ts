@@ -59,6 +59,7 @@ export function mount(host: HTMLElement, standalone = false) {
     banner: { text: '', sub: '', t: 0, color: '#ffd166' },
     lastShotT: 0,
     kickoffFlash: 0,
+    charge: 0,
   };
 
   function startMatch() {
@@ -100,14 +101,28 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.keys.has('d') || st.keys.has('ArrowRight')) dx += 1;
       if (st.keys.has('w') || st.keys.has('ArrowUp')) dy -= 1;
       if (st.keys.has('s') || st.keys.has('ArrowDown')) dy += 1;
-      const shoot = st.keys.has(' ') || st.keys.has('j') || st.pressed.has(' ') || st.pressed.has('j');
-      step(s, dt, { dx, dy, shoot });
+      const holdShoot = st.keys.has(' ') || st.keys.has('j');
+      const shoot = holdShoot || st.pressed.has(' ') || st.pressed.has('j');
+      // giữ Space để tích lực sút mạnh (tối đa +60%)
+      g.charge = holdShoot ? clamp(g.charge + dt * 1.5, 0, 1) : 0;
+      step(s, dt, { dx, dy, shoot, power: 1 + g.charge * 0.6 });
 
       for (const ev of drainEvents(s)) {
         if (ev === 'shot') {
           sfx.tone(220, 0.08, 'sawtooth', 0.16, 70);
           sfx.noise(0.08, 0.14, 2200, 0.8);
           parts.burst(s.ball.x, s.ball.y, 8, { colors: ['#ffffff', '#bfe6ff'], speed: 150, size: 3, life: 0.3 });
+          g.charge = 0;
+        } else if (ev === 'powerShot') {
+          cam.shake(0.28);
+          g.banner = { text: 'SÚT MẠNH!', sub: 'Cú sút xoáy hiểm hóc', t: 0.8, color: '#ffd166' };
+          sfx.tone(160, 0.14, 'sawtooth', 0.2, 60);
+          sfx.noise(0.18, 0.2, 1600, 0.8);
+          parts.burst(s.ball.x, s.ball.y, 20, { colors: ['#ffd166', '#fff', '#ff9f6b'], speed: 260, size: 4.5, life: 0.5 });
+        } else if (ev === 'save') {
+          g.banner = { text: 'CỨU THUA!', sub: 'Thủ môn cản phá', t: 0.9, color: '#9fe6ff' };
+          sfx.tone(300, 0.1, 'triangle', 0.14, 220);
+          parts.burst(s.ball.x, s.ball.y, 14, { colors: ['#9fe6ff', '#fff'], speed: 200, size: 3.5, life: 0.4 });
         } else if (ev.startsWith('goal:')) {
           const home = ev.endsWith('home');
           cam.shake(0.6);
@@ -161,6 +176,18 @@ export function mount(host: HTMLElement, standalone = false) {
       parts.draw(ctx);
       ctx.restore();
       drawHud(ctx, t, s);
+      if (g.charge > 0.05 && g.phase === 'play') {
+        ctx.save();
+        const bw = 220, bx = W / 2 - bw / 2, by = H - 46;
+        rr(ctx, bx, by, bw, 14, 7); ctx.fillStyle = 'rgba(8,14,26,.82)'; ctx.fill();
+        const gr = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        gr.addColorStop(0, '#7fb8ff'); gr.addColorStop(0.6, '#ffd166'); gr.addColorStop(1, '#ff5a5a');
+        rr(ctx, bx, by, Math.max(14, bw * g.charge), 14, 7); ctx.fillStyle = gr; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+        ctx.fillText(g.charge > 0.75 ? 'SÚT MẠNH!' : 'TÍCH LỰC — thả Space để sút', W / 2, by - 12);
+        ctx.restore();
+      }
       if (g.banner.t > 0 && g.phase === 'play') drawBanner(ctx, g.banner);
       if (g.phase === 'over') drawOver(ctx, t, s, st.ptr.x, st.ptr.y);
       if (g.kickoffFlash > 0) {
@@ -568,7 +595,7 @@ function drawHud(ctx: Ctx, t: number, s: MatchState) {
   ctx.fillText('BẠN · Đội Đỏ', 84, 38);
   ctx.fillStyle = '#a9b8d8';
   ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText('WASD di chuyển · SPACE sút', 84, 58);
+  ctx.fillText('WASD di chuyển · giữ SPACE sút mạnh', 84, 58);
 
   // right HUD: rival portrait
   glass(ctx, W - 254, 16, 232, 62, 16, { sheen: t * 0.3 });

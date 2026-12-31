@@ -1,4 +1,5 @@
 // Shared mini engine: canvas stage, input, loop, audio synth, storage, particles, buttons.
+import { installPlaykit } from './playkit';
 
 export type Ctx = CanvasRenderingContext2D;
 
@@ -52,6 +53,7 @@ export function markPlayed(id: string) {
   cur.unshift(id);
   store.set('recent', cur.slice(0, 6));
   recordPlay(id);
+  installPlaykit(id);
 }
 
 // ---------- Shared stats & achievements (gv:stats) ----------
@@ -84,6 +86,7 @@ export function showToast(text: string, icon = '🏅') {
   setTimeout(() => el.classList.add('out'), 2400);
   setTimeout(() => el.remove(), 2900);
 }
+export interface TodayLog { day: string; plays: number; ids: string[]; records: number; }
 export interface Stats {
   plays: Record<string, number>;
   totalPlays: number;
@@ -93,13 +96,23 @@ export interface Stats {
   streak: number;
   lastDay: string;
   dailyDone: string;
+  xp: number;
+  questDay: string;
+  questClaimed: string[];
+  today: TodayLog;
 }
-function dayKey(d: Date = new Date()): string {
+export function dayKey(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function todayOf(s: Stats): TodayLog {
+  const k = dayKey();
+  if (!s.today || s.today.day !== k) return { day: k, plays: 0, ids: [], records: 0 };
+  return s.today;
 }
 export const stats = {
   get(): Stats {
     const s = store.get<Partial<Stats>>('stats', {});
+    const t = s.today;
     return {
       plays: s.plays ?? {},
       totalPlays: s.totalPlays ?? 0,
@@ -109,12 +122,77 @@ export const stats = {
       streak: s.streak ?? 0,
       lastDay: s.lastDay ?? '',
       dailyDone: s.dailyDone ?? '',
+      xp: s.xp ?? 0,
+      questDay: s.questDay ?? '',
+      questClaimed: Array.isArray(s.questClaimed) ? s.questClaimed : [],
+      today: t && typeof t.day === 'string' && Array.isArray(t.ids) ? t : { day: '', plays: 0, ids: [], records: 0 },
     };
   },
   save(s: Stats) {
     store.set('stats', s);
   },
 };
+
+// ---------- Levels & XP (động lực quay lại) ----------
+export const LEVEL_TITLES = ['Tân binh', 'Người chơi', 'Thợ săn điểm', 'Cao thủ', 'Bậc thầy', 'Huyền thoại', 'Vua đấu trường', 'Bất tử'];
+const LEVEL_XP = [0, 100, 260, 480, 760, 1100, 1500, 2000, 2600, 3300];
+export interface LevelInfo { level: number; title: string; base: number; next: number; into: number; need: number; pct: number; }
+export function levelInfo(xp: number): LevelInfo {
+  const x = Math.max(0, Math.floor(xp || 0));
+  let level = 1;
+  while (level < 10 && x >= LEVEL_XP[level]) level++;
+  if (x >= LEVEL_XP[9]) level = 10 + Math.floor((x - LEVEL_XP[9]) / 800);
+  const base = level <= 10 ? LEVEL_XP[level - 1] : LEVEL_XP[9] + (level - 10) * 800;
+  const next = level < 10 ? LEVEL_XP[level] : LEVEL_XP[9] + (level - 9) * 800;
+  const need = next - base;
+  const into = x - base;
+  return { level, title: LEVEL_TITLES[Math.min(LEVEL_TITLES.length - 1, level - 1)], base, next, into, need, pct: Math.max(0, Math.min(100, Math.round((into / need) * 100))) };
+}
+export interface Quest { id: string; icon: string; title: string; target: number; progress: number; done: boolean; claimed: boolean; stars: number; xp: number; }
+/** Nhiệm vụ mỗi ngày (tính từ log hôm nay) — dùng chung cho hub và test. */
+export function questsFrom(s: Stats): Quest[] {
+  const k = dayKey();
+  const t = s.today && s.today.day === k ? s.today : { day: k, plays: 0, ids: [], records: 0 };
+  const claimed = s.questDay === k ? s.questClaimed : [];
+  const defs = [
+    { id: 'play3', icon: '🎮', title: 'Chơi 3 ván hôm nay', target: 3, value: t.plays, stars: 1, xp: 30 },
+    { id: 'try2', icon: '🧭', title: 'Thử 2 trò khác nhau', target: 2, value: t.ids.length, stars: 1, xp: 40 },
+    { id: 'record1', icon: '🏆', title: 'Lập 1 kỷ lục mới', target: 1, value: t.records, stars: 2, xp: 50 },
+    { id: 'daily', icon: '📅', title: 'Hoàn thành thử thách hôm nay', target: 1, value: s.dailyDone === k ? 1 : 0, stars: 2, xp: 80 },
+  ];
+  return defs.map((d) => ({
+    id: d.id, icon: d.icon, title: d.title, target: d.target,
+    progress: Math.min(d.target, Math.max(0, d.value)), done: d.value >= d.target, claimed: claimed.includes(d.id),
+    stars: d.stars, xp: d.xp,
+  }));
+}
+function grantXp(s: Stats, amount: number): number {
+  const before = levelInfo(s.xp).level;
+  s.xp = Math.max(0, Math.floor((s.xp || 0) + amount));
+  return levelInfo(s.xp).level - before;
+}
+/** Nhận thưởng nhiệm vụ hôm nay (đã xong và chưa nhận). */
+export function claimQuest(id: string): Quest | null {
+  const s = stats.get();
+  const k = dayKey();
+  const q = questsFrom(s).find((x) => x.id === id);
+  if (!q || !q.done || q.claimed) return null;
+  if (s.questDay !== k) { s.questDay = k; s.questClaimed = []; }
+  s.questClaimed.push(id);
+  s.stars += q.stars;
+  const ups = grantXp(s, q.xp);
+  const added = refreshBadges(s);
+  stats.save(s);
+  showToast(`Nhận thưởng: +${q.xp} XP, +${q.stars} ⭐`, '🎁');
+  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
+  for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
+  return q;
+}
+/** Rung nhẹ trên thiết bị cảm ứng (an toàn khi không hỗ trợ). */
+export function haptic(ms = 12) {
+  if (store.get<boolean>('haptic', true) === false) return;
+  try { (navigator as unknown as { vibrate?: (p: number | number[]) => boolean })?.vibrate?.(ms); } catch { /* noop */ }
+}
 function refreshBadges(s: Stats): Badge[] {
   const added: Badge[] = [];
   const add = (id: string) => {
@@ -141,11 +219,15 @@ function refreshBadges(s: Stats): Badge[] {
 /** Mark today's daily challenge as finished (unlocks the daily badge once). */
 export function recordDaily() {
   const s = stats.get();
-  const first = !s.dailyDone;
+  const first = s.dailyDone !== dayKey();
   s.dailyDone = dayKey();
+  const t = todayOf(s);
+  s.today = t;
+  const ups = first ? grantXp(s, 20) : 0;
   const added = refreshBadges(s);
   stats.save(s);
-  if (first) showToast('Hoàn thành thử thách hôm nay!', '📅');
+  if (first) showToast('Hoàn thành thử thách hôm nay! +20 XP', '📅');
+  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
   for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
 }
 export function recordPlay(id: string) {
@@ -153,13 +235,24 @@ export function recordPlay(id: string) {
   s.plays[id] = (s.plays[id] ?? 0) + 1;
   s.totalPlays += 1;
   const today = dayKey();
+  let newDay = false;
+  let streakUp = false;
   if (s.lastDay !== today) {
     const yesterday = dayKey(new Date(Date.now() - 86400000));
     s.streak = s.lastDay === yesterday ? s.streak + 1 : 1;
     s.lastDay = today;
+    newDay = true;
   }
+  const t = todayOf(s);
+  t.plays += 1;
+  if (!t.ids.includes(id)) t.ids.push(id);
+  s.today = t;
+  streakUp = newDay && s.streak >= 2;
+  const ups = grantXp(s, 10 + Math.min(10, Math.max(0, (s.streak - 1) * 2)));
   const added = refreshBadges(s);
   stats.save(s);
+  if (streakUp) showToast(`Chuỗi ${s.streak} ngày! Chơi mỗi ngày để giữ lửa`, '🔥');
+  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
   for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
 }
 export function recordScore(id: string, score: number) {
@@ -168,9 +261,17 @@ export function recordScore(id: string, score: number) {
   const prev = s.high[id] ?? 0;
   const isRecord = score > prev;
   if (isRecord) s.high[id] = Math.floor(score);
+  let ups = 0;
+  if (isRecord) {
+    const t = todayOf(s);
+    t.records += 1;
+    s.today = t;
+    ups = grantXp(s, 15);
+  }
   const added = refreshBadges(s);
   stats.save(s);
-  if (isRecord) showToast(`Kỷ lục mới: ${fmt(score)} điểm`, '🏆');
+  if (isRecord) showToast(`Kỷ lục mới: ${fmt(score)} điểm (+15 XP)`, '🏆');
+  for (let i = 0; i < ups; i++) showToast(`Lên cấp ${levelInfo(s.xp).level}: ${levelInfo(s.xp).title}!`, '⬆️');
   for (const b of added) showToast(`Mở khóa huy hiệu: ${b.name}`, b.icon);
 }
 
@@ -195,6 +296,17 @@ export class Sfx {
   private master: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
   muted = store.get<boolean>('muted', false);
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('gv-sound', (e) => this.applyMuted(Boolean((e as CustomEvent).detail)));
+    }
+  }
+  private applyMuted(m: boolean) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : 0.8;
+    if (!m) this.unlock();
+  }
 
   private ensure(): AudioContext | null {
     if (!this.ac) {
@@ -378,6 +490,10 @@ export function makeStage(host: HTMLElement, w: number, h: number): Stage {
   const ro = new ResizeObserver(fit);
   ro.observe(wrap);
   fit();
+  const refit = () => { setTimeout(fit, 60); setTimeout(fit, 300); };
+  document.addEventListener('fullscreenchange', refit);
+  window.addEventListener('orientationchange', refit);
+  window.addEventListener('resize', refit);
 
   const pos = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
@@ -544,16 +660,18 @@ export function addCorner(sfx: Sfx, st: Stage, standalone: boolean) {
   };
   window.addEventListener('keydown', onKey);
   bar.appendChild(mute);
-  if (standalone) {
-    const fs = document.createElement('button');
-    fs.title = 'Toàn màn hình';
-    fs.textContent = '⛶';
-    fs.onclick = () => {
-      if (document.fullscreenElement) void document.exitFullscreen();
-      else void document.documentElement.requestFullscreen().catch(() => {});
-    };
-    bar.appendChild(fs);
-  }
+  const fs = document.createElement('button');
+  fs.title = 'Toàn màn hình';
+  fs.textContent = '⛶';
+  fs.onclick = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else {
+      const r = st.wrap.requestFullscreen?.();
+      if (r && typeof r.catch === 'function') r.catch(() => { try { void document.documentElement.requestFullscreen(); } catch {} });
+      try { (screen as any).orientation?.lock?.('landscape').catch?.(() => {}); } catch {}
+    }
+  };
+  bar.appendChild(fs);
   st.wrap.appendChild(bar);
   addTouchPad(st);
 }

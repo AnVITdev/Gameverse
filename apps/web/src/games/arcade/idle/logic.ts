@@ -35,7 +35,12 @@ export interface IdleState {
   lastHitDmg: number;
   lastKillGold: number;
   hitFlash: number;
+  rage: number; // số cú chém tay để nạp cuồng nộ (0..RAGE_NEED)
+  rageT: number; // còn bao lâu cuồng nộ
 }
+
+export const RAGE_NEED = 8;
+export const RAGE_TIME = 6;
 
 export type Rng = () => number;
 
@@ -78,6 +83,8 @@ export function createGame(): IdleState {
     lastHitDmg: 0,
     lastKillGold: 0,
     hitFlash: 0,
+    rage: 0,
+    rageT: 0,
   };
   s.monster = spawnMonster(s.stage);
   return s;
@@ -156,7 +163,16 @@ function roll(s: IdleState, dmg: number, rng: Rng, manual: boolean): number {
 export function clickHit(s: IdleState, rng: Rng = Math.random): number {
   if (s.monster.hp <= 0) return 0;
   s.clicks++;
-  const dmg = roll(s, clickDamage(s), rng, true);
+  // nạp thanh cuồng nộ: đủ RAGE_NEED cú chém tay thì bùng nộ
+  if (s.rageT <= 0) {
+    s.rage++;
+    if (s.rage >= RAGE_NEED) {
+      s.rage = 0;
+      s.rageT = RAGE_TIME;
+      s.events.push('rage');
+    }
+  }
+  const dmg = roll(s, clickDamage(s) * (s.rageT > 0 ? 2 : 1), rng, true);
   checkKill(s);
   return dmg;
 }
@@ -164,13 +180,17 @@ export function clickHit(s: IdleState, rng: Rng = Math.random): number {
 /** Tiến trình tự động: máu quái giảm theo DPS, có thể chí mạng theo từng nhịp 0.25s. */
 export function step(s: IdleState, dt: number, rng: Rng = Math.random): void {
   s.hitFlash = Math.max(0, s.hitFlash - dt * 4);
+  if (s.rageT > 0) {
+    s.rageT = Math.max(0, s.rageT - dt);
+    if (s.rageT === 0) s.events.push('rageEnd');
+  }
   if (dt <= 0) return;
   let remain = dt;
   let guard = 0;
   while (remain > 0 && guard++ < 20) {
     const slice = Math.min(remain, 0.25);
     remain -= slice;
-    if (s.monster.hp > 0) roll(s, dps(s) * slice, rng, false);
+    if (s.monster.hp > 0) roll(s, dps(s) * slice * (s.rageT > 0 ? 2 : 1), rng, false);
     checkKill(s);
   }
 }
@@ -178,7 +198,7 @@ export function step(s: IdleState, dt: number, rng: Rng = Math.random): void {
 function checkKill(s: IdleState) {
   if (s.monster.hp > 0) return;
   const m = s.monster;
-  const gold = Math.round(m.gold * goldMult(s));
+  const gold = Math.round(m.gold * goldMult(s) * (s.rageT > 0 ? 1.5 : 1));
   s.gold += gold;
   s.totalGold += gold;
   s.lastKillGold = gold;

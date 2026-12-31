@@ -296,6 +296,13 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.noise(0.05, 0.05, 1400, 1.5);
         } else if (ev === 'banked') {
           sfx.tone(700 + s.driftCombo * 60, 0.12, 'triangle', 0.14, 980);
+        } else if (ev === 'turbo') {
+          g.flash = Math.max(g.flash, 0.55);
+          cam.shake(0.2);
+          sfx.tone(880, 0.12, 'triangle', 0.14, 1320);
+          sfx.noise(0.16, 0.08, 2400, 1.4);
+        } else if (ev === 'driftLost') {
+          sfx.tone(180, 0.14, 'sawtooth', 0.12, 90);
         } else if (ev === 'lap') {
           cam.shake(0.35);
           g.flash = 0.8;
@@ -604,13 +611,13 @@ function drawHud(ctx: Ctx, t: number, s: DriftState, best: number) {
   ctx.fillStyle = '#b9c4e8';
   ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText(s.drift > 0 ? `DRIFT x${s.driftCombo} · đang cộng điểm` : 'ĐIỂM DRIFT', W - 158, 68);
-  ctx.fillStyle = `rgba(255,209,102,${s.drift > 0 ? 0.9 : 0.35})`;
+  ctx.fillStyle = s.boost > 0 ? '#ffb020' : `rgba(255,209,102,${s.drift > 0 ? 0.9 : 0.35})`;
   ctx.font = `800 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-  ctx.fillText(`Tốc độ ${Math.round(Math.max(0, s.car.speed))} km/h`, W - 158, 82);
+  ctx.fillText(s.boost > 0 ? `🔥 TURBO ${s.boost.toFixed(1)}s · ${Math.round(Math.max(0, s.car.speed))} km/h` : `Tốc độ ${Math.round(Math.max(0, s.car.speed))} km/h · drift nạp turbo`, W - 158, 82);
 
   // speed arc bottom-left
   glass(ctx, 20, H - 96, 200, 80, 18, { sheen: t * 0.3 });
-  const ratio = clamp(s.car.speed / 470, 0, 1);
+  const ratio = clamp(s.car.speed / 620, 0, 1);
   ctx.save();
   ctx.translate(120, H - 16);
   ctx.strokeStyle = 'rgba(255,255,255,.15)';

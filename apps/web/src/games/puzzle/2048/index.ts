@@ -268,7 +268,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText('🔢 GHÉP SỐ 2048', 40, 44);
       ctx.fillStyle = '#aeb8e8';
       ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`Bàn ${g.size}×${g.size}${g.daily ? '  ·  📅 Thử thách hôm nay' : ''}  ·  Ô lớn nhất: ${maxTile(g.board)}  ·  Mục tiêu: ${g.target}`, 40, 70);
+      ctx.fillText(`Bàn ${g.size}×${g.size}${g.daily ? '  ·  📅 Thử thách hôm nay' : ''}  ·  Ô lớn nhất: ${maxTile(g.board)}`, 40, 70);
+      ctx.fillText(`Mục tiêu: ${g.target}`, 40, 92);
       // score chips
       glass(ctx, W / 2 - 150, 18, 140, 52, 12, { top: 'rgba(60,44,22,.9)', fill: 'rgba(20,14,10,.88)', bottom: 'rgba(10,7,6,.94)', border: 'rgba(255,200,100,.35)', shadow: 0 });
       glass(ctx, W / 2 + 10, 18, 140, 52, 12, { top: 'rgba(60,44,22,.9)', fill: 'rgba(20,14,10,.88)', bottom: 'rgba(10,7,6,.94)', border: 'rgba(255,200,100,.35)', shadow: 0 });

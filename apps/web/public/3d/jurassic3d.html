@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Công Viên Khủng Long 3D — GameVerse</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d18; color: #e9e9f2;
+    font-family: "Segoe UI", system-ui, "Noto Sans", sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 6; box-shadow: inset 0 0 0 0 rgba(255,60,60,0); transition: box-shadow .2s; }
+  #vignette.danger { animation: pulseDanger 1s infinite; }
+  @keyframes pulseDanger { 0%,100% { box-shadow: inset 0 0 120px 10px rgba(255,60,60,.35); } 50% { box-shadow: inset 0 0 160px 20px rgba(255,60,60,.55); } }
+  #vignette.hit { box-shadow: inset 0 0 160px 30px rgba(255,80,80,.7); }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  .pill { background: rgba(12, 15, 28, .78); border: 1px solid #2c3152; border-radius: 999px;
+    padding: 6px 13px; font-size: 13px; font-weight: 700; color: #ffe0a8; display: inline-block; }
+  #top { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #top a { pointer-events: auto; color: #ffb347; text-decoration: none; font-size: 12.5px;
+    background: rgba(12,15,28,.78); border: 1px solid #2c3152; border-radius: 999px; padding: 6px 11px; }
+  #obj { position: absolute; left: 12px; top: 54px; max-width: 340px; background: rgba(12, 15, 28, .78);
+    border: 1px solid #2c3152; border-radius: 11px; padding: 9px 12px; font-size: 13px; line-height: 1.5; }
+  #obj b { color: #ffce7a; } #obj small { display: block; color: #9aa0bd; font-size: 11.5px; margin-top: 3px; }
+  #list { position: absolute; right: 12px; top: 12px; background: rgba(12, 15, 28, .78); border: 1px solid #2c3152;
+    border-radius: 11px; padding: 8px 11px; font-size: 12px; line-height: 1.7; max-width: 190px; }
+  #list b { color: #ffce7a; } .done { color: #7dffb2; } .todo { color: #c3c8e2; }
+  #toast { position: absolute; left: 50%; top: 16%; transform: translateX(-50%); font-size: 20px; font-weight: 800;
+    color: #ffe08a; text-shadow: 0 2px 10px #000; opacity: 0; transition: opacity .25s; white-space: nowrap; z-index: 12; }
+  #minimap { position: absolute; right: 12px; bottom: 12px; width: 150px; height: 150px; border-radius: 50%;
+    border: 2px solid #2c3152; background: rgba(8, 12, 24, .8); overflow: hidden; }
+  #minimap canvas { width: 100%; height: 100%; }
+  #stamina { position: absolute; left: 12px; bottom: 12px; width: 180px; height: 10px; border-radius: 999px;
+    background: rgba(0,0,0,.5); border: 1px solid #2c3152; overflow: hidden; }
+  #staminaFill { height: 100%; width: 100%; background: linear-gradient(90deg, #4ade80, #facc15); transition: width .1s; }
+  #overlay, #end { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 10, 22, .72); padding: 16px; }
+  .hidden { display: none !important; }
+  .panel { width: min(680px, 96vw); max-height: 92vh; overflow-y: auto; background: #151829; border: 1px solid #2c3152;
+    border-radius: 16px; padding: 20px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+  .panel h1 { margin: 0 0 6px; font-size: 22px; } .panel h1 span { color: #ffb347; }
+  .panel p { color: #a6accb; font-size: 13px; line-height: 1.65; margin: 0 0 10px; }
+  kbd { background: #23284a; border: 1px solid #3a3f66; border-radius: 5px; padding: 1px 6px; font-size: 11px; color: #ffd591; }
+  #chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; margin: 8px 0 12px; }
+  .chi { padding: 7px 9px; border-radius: 8px; border: 1px solid #2c3152; background: #1b1f38; color: #d9dcef;
+    font-size: 12.5px; cursor: pointer; text-align: left; }
+  .chi.active { border-color: #ffb347; background: #2a2f55; color: #fff; }
+  button.btn { padding: 10px 20px; border-radius: 10px; border: 0; cursor: pointer; font-size: 14px; font-weight: 700;
+    background: #ffb347; color: #1a1204; }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  button.btn.alt { background: #23284a; color: #dfe3f7; border: 1px solid #3a3f66; }
+  #loadMsg { color: #ffce7a; font-size: 13px; margin-left: 10px; }
+  #touch { position: fixed; inset: 0; pointer-events: none; z-index: 3; display: none; }
+  #touch button { position: absolute; pointer-events: auto; width: 62px; height: 62px; border-radius: 50%;
+    border: 1px solid #4a5080; background: rgba(20, 24, 48, .68); color: #fff; font-size: 22px; touch-action: none; }
+  @media (pointer: coarse) { #touch { display: block; } }
+  body.high-contrast #hud .pill, body.high-contrast .panel { border-color: #fff; background: #000; color: #fff; }
+  body.high-contrast #stage canvas { filter: contrast(1.2); }
+  #rotateHint { display: none; position: fixed; inset: 0; z-index: 30; background: #0a0d18; color: #ffe0a8; align-items: center; justify-content: center; text-align: center; font-size: 18px; padding: 20px; }
+  @media (pointer: coarse) and (orientation: portrait) { #rotateHint { display: flex; } }
+  #tUp { left: 92px; bottom: 160px; } #tDown { left: 92px; bottom: 30px; }
+  #tLeft { left: 24px; bottom: 95px; } #tRight { left: 160px; bottom: 95px; }
+  #tShot { right: 26px; bottom: 96px; width: 86px !important; height: 86px !important; background: rgba(255, 179, 71, .85) !important; color: #1a1204 !important; font-size: 30px !important; }
+  #tCam { right: 34px; bottom: 200px; font-size: 16px !important; }
+  #tCollect { right: 130px; bottom: 110px; font-size: 18px !important; }
+  #joystick { position: fixed; left: 24px; bottom: 24px; width: 120px; height: 120px; border-radius: 50%; border: 2px solid #2c3152; background: rgba(20,24,48,.35); z-index: 4; display: none; touch-action: none; }
+  @media (pointer: coarse) { #joystick { display: block; } }
+  #joyKnob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin-left: -23px; margin-top: -23px; border-radius: 50%; background: rgba(255,179,71,.75); border: 1px solid #ffb347; pointer-events: none; }
+  #quest { position: absolute; left: 12px; top: 92px; max-width: 340px; background: rgba(12, 15, 28, .78); border: 1px solid #2c3152; border-radius: 11px; padding: 9px 12px; font-size: 12.5px; line-height: 1.55; }
+  #quest b { color: #ffce7a; } #quest .qdone { color: #7dffb2; text-decoration: line-through; }
+  #ach { position: fixed; right: 12px; bottom: 170px; width: 260px; z-index: 11; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .achToast { background: rgba(20, 24, 48, .92); border: 1px solid #ffb347; border-radius: 10px; padding: 8px 11px; font-size: 12.5px; color: #ffe0a8; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: achIn .25s ease-out; }
+  @keyframes achIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .modal { position: fixed; inset: 0; z-index: 25; display: none; align-items: center; justify-content: center; background: rgba(8, 10, 22, .78); padding: 16px; }
+  .modal.show { display: flex; }
+  .modal .panel { width: min(760px, 96vw); max-height: 90vh; overflow-y: auto; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { background: #101327; border: 1px solid #2c3152; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; }
+  .card b { color: #ffce7a; } .card small { color: #9aa0bd; display: block; margin-top: 3px; }
+  .chip { display: inline-block; padding: 4px 9px; border-radius: 999px; border: 1px solid #2c3152; background: #1b1f38; color: #d9dcef; font-size: 11.5px; cursor: pointer; margin: 3px; }
+  .chip.active { border-color: #ffb347; background: #2a2f55; color: #fff; }
+  #settingsBtn { position: absolute; right: 12px; top: 54px; pointer-events: auto; }
+  /* Cảm ứng: joystick thay cụm nút mũi tên; dồn bản đồ, nút, bảng lại để không đè nhau trên màn hình ngang */
+  @media (pointer: coarse) {
+    #touch #tUp, #touch #tDown, #touch #tLeft, #touch #tRight { display: none; }
+    #top { right: 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    #top > * { flex: 0 0 auto; white-space: nowrap; }
+    #top::-webkit-scrollbar { display: none; }
+    #prompt { bottom: 42% !important; }
+    #obj { top: 50px; max-width: 40vw; font-size: 12px; padding: 7px 10px; }
+    #quest { top: 112px; max-width: 40vw; max-height: 30vh; overflow-y: auto; font-size: 11.5px; }
+    #list { top: 50px; max-width: 150px; max-height: 158px; overflow-y: auto; font-size: 11px; line-height: 1.5; padding: 6px 8px; }
+    #ach { left: 50%; right: auto; top: 56px; transform: translateX(-50%); width: 230px; }
+    #legend { display: none; }
+    #minimap { left: 50%; right: auto; transform: translateX(-50%); bottom: 12px; width: 128px; height: 128px; }
+    #stamina { left: 156px; bottom: 14px; width: 150px; }
+    #tShot { right: 20px; bottom: 24px; }
+    #tCollect { right: 116px; bottom: 26px; }
+    #tCam { right: 20px; bottom: 118px; }
+  }
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="rotateHint">📱 Xoay ngang điện thoại để chơi tốt hơn</div>
+  <div id="vignette"></div>
+
+
+<div id="hud">
+  <div id="top">
+    <a href="./index.html">← Khu 3D</a>
+    <span class="pill" id="pCount">📷 0/6</span>
+    <span class="pill" id="pTime">⏱ 180s</span>
+    <span class="pill" id="pScore">⭐ 0</span>
+    <span class="pill" id="pLevel">⭐ Lv.1</span>
+    <span class="pill" id="pHp">❤️ 100</span>
+    <span class="pill" id="pBait">🪤 3</span>
+    <span class="pill" id="pBiome">🌍 Công viên</span>
+    <span class="pill" id="pFps">FPS 60</span>
+    <span class="pill" id="pWeather">☀️ Trời quang</span>
+    <button id="btnHelp" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">❓ Cách chơi</button>
+    <button id="btnEnc" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📖 Bách khoa</button>
+    <button id="btnSettings" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">⚙️ Cài đặt</button>
+    <button id="btnGallery" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🖼️ Ảnh</button>
+    <button id="btnShot" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📸 Lưu ảnh</button>
+        <button id="btnInv" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🎒 Túi đồ</button>
+    <button id="btnLb" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🏆 Bảng điểm</button>
+    <button id="btnSave" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">💾 Lưu/Đọc</button>
+    <button id="btnCredits" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">📜 Credits</button>
+    <button id="btnMuseum" class="pill" style="pointer-events:auto;cursor:pointer;color:#dfe3f7;font-weight:700">🏛️ Bảo tàng</button>
+
+  </div>
+  <div id="obj"><b>Chụp ảnh 6 loài khủng long</b><small id="objSub">Lại gần khủng long rồi bấm F hoặc nút 📷</small></div>
+  <div id="list"></div>
+  <div id="stamina"><div id="staminaFill"></div></div>
+  <div id="minimap"><canvas id="mm" width="150" height="150"></canvas></div>
+  <div id="legend" style="position:absolute;right:12px;bottom:170px;background:rgba(12,15,28,.78);border:1px solid #2c3152;border-radius:8px;padding:6px 8px;font-size:11px;color:#c8cde8">🔴 Khủng long · 🟡 Bạn · ⬜ Vật phẩm</div>
+  <div id="quest"><b>Nhiệm vụ</b><div id="questList"></div></div>
+  <div id="ach"></div>
+  <div id="toast"></div>
+  <div id="prompt" style="position:fixed;left:50%;bottom:18%;transform:translateX(-50%);background:rgba(12,15,28,.85);border:1px solid #2c3152;border-radius:999px;padding:6px 14px;font-size:13px;color:#ffe0a8;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7"></div>
+</div>
+
+  <div id="joystick"><div id="joyKnob"></div></div>
+  <div id="touch">
+
+  <button id="tUp">▲</button><button id="tDown">▼</button>
+  <button id="tLeft">◀</button><button id="tRight">▶</button>
+  <button id="tShot">📷</button><button id="tCam">⟳</button>
+  <button id="tCollect">🥚</button>
+</div>
+
+<div id="overlay">
+  <div class="panel">
+    <h1>Công Viên Khủng Long <span>3D</span> — Thế Giới Mở</h1>
+    <p>Khám phá công viên khủng long 3D thời tiết động, chụp ảnh 6 loài, thu thập trứng và hóa thạch, tăng cấp và mở khóa thành tựu. Camera 360°, minimap, AI khủng long và chu trình ngày/đêm.</p>
+    <h2 style="margin:10px 0 6px;font-size:14px;color:#ffce7a">Hướng dẫn chơi</h2>
+    <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
+      <b style="color:#ffce7a">Mục tiêu</b><span>Chụp ảnh 6 loài, thu 8 trứng và 6 hóa thạch. Mỗi hành động cho XP; tăng cấp mở khóa danh hiệu.</span>
+      <b style="color:#ffce7a">Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / mũi tên đi theo camera · <kbd>Shift</kbd> chạy (tốn stamina).</span>
+      <b style="color:#ffce7a">Chụp ảnh</b><span>Lại gần khủng long (dưới 11 m) rồi bấm <kbd>F</kbd> hoặc 📷. Càng gần càng nhiều điểm.</span>
+      <b style="color:#ffce7a">Thu thập</b><span>Lại gần trứng/hóa thạch rồi bấm <kbd>E</kbd> hoặc 🥚.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay 360° · cuộn chuột zoom · <kbd>C</kbd> tự xoay.</span>
+      <b style="color:#ffce7a">Điện thoại</b><span>Nút ◀▲▼▶ đi · 📷 chụp · 🥚 thu · ⟳ tự xoay · kéo màn hình xoay camera.</span>
+      <b style="color:#ffce7a">Nhảy</b><span><kbd>Space</kbd> nhảy, tránh tấn công.</span>
+      <b style="color:#ffce7a">Ẩn mình</b><span><kbd>Ctrl</kbd> đi chậm, giảm bị phát hiện.</span>
+      <b style="color:#ffce7a">Mồi nhử</b><span><kbd>B</kbd> đặt mồi nhử (3 lượt).</span>
+      <b style="color:#ffce7a">Thuần hóa</b><span><kbd>T</kbd> cho ăn 3 lần để thuần hóa.</span>
+      <b style="color:#ffce7a">Cưỡi</b><span><kbd>R</kbd> cưỡi/bước xuống khủng long thuần hóa.</span>
+      <b style="color:#ffce7a">Dịch chuyển</b><span>Lại gần cổng tím rồi <kbd>E</kbd>.</span>
+      <b style="color:#ffce7a">Túi đồ</b><span><kbd>I</kbd> hoặc nút 🎒.</span>
+      <b style="color:#ffce7a">Lưu ảnh</b><span>Nút 📸 Lưu ảnh.</span>
+      <b style="color:#ffce7a">Trợ giúp</b><span><kbd>H</kbd> hoặc ❓ Cách chơi khi đang chơi (tạm dừng).</span>
+    </div>
+    <div id="chars"></div>
+    <div style="position:sticky;bottom:0;background:#151829;padding:8px 0;z-index:2">
+      <button id="btnStart" class="btn" disabled>Bắt đầu</button>
+      <span id="loadMsg">Đang tải công viên khủng long…</span>
+    </div>
+    <div style="margin-top:10px;height:8px;background:#0a0d18;border:1px solid #2c3152;border-radius:999px;overflow:hidden"><div id="loadBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ffb347,#ffce7a);transition:width .2s"></div></div>
+  </div>
+</div>
+
+<div id="help" style="position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(8,10,22,.76);padding:14px">
+  <div class="panel" style="width:min(660px,96vw);max-height:92vh;overflow-y:auto">
+    <h1>❓ <span>Cách chơi</span> — Công Viên Khủng Long 3D</h1>
+    <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.6;color:#c8cde8;background:#101327;border:1px solid #2c3152;border-radius:12px;padding:10px 12px">
+      <b style="color:#ffce7a">Mục tiêu</b><span>Chụp 6 loài, thu 8 trứng và 6 hóa thạch trong 240 giây. Hết giờ thua.</span>
+      <b style="color:#ffce7a">Đi bộ</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / mũi tên · <kbd>Shift</kbd> chạy (tốn stamina)</span>
+      <b style="color:#ffce7a">Chụp ảnh</b><span>Lại gần khủng long (dưới 11 m) rồi <kbd>F</kbd> hoặc 📷.</span>
+      <b style="color:#ffce7a">Thu thập</b><span>Lại gần trứng/hóa thạch rồi <kbd>E</kbd> hoặc 🥚.</span>
+      <b style="color:#ffce7a">Camera 360°</b><span>Kéo chuột xoay · cuộn zoom · <kbd>C</kbd> tự xoay.</span>
+      <b style="color:#ffce7a">Tạm dừng</b><span><kbd>H</kbd> hoặc <kbd>Esc</kbd> đóng bảng và chơi tiếp.</span>
+    </div>
+    <div style="margin-top:12px"><button id="btnHelpClose" class="btn">Đã hiểu — Tiếp tục chơi</button></div>
+  </div>
+</div>
+
+<div id="encyclopedia" class="modal"><div class="panel"><h1>📖 <span>Bách Khoa Khủng Long</span></h1><p>Ảnh và thông tin các loài đã chụp. Chụp đủ 6 để mở khóa toàn bộ.</p><div id="encyList" class="grid2"></div><div style="margin-top:12px"><button id="btnEncClose" class="btn alt">Đóng</button></div></div></div>
+<div id="settings" class="modal"><div class="panel"><h1>⚙️ <span>Cài đặt</span></h1><div class="card"><b>Âm lượng</b><small>0–100%</small><input id="volRange" type="range" min="0" max="100" value="70" style="width:100%"></div><div class="card"><b>Chất lượng đồ hoạ</b><small>Giảm bóng đổ khi máy yếu</small><div><span class="chip" data-q="high">Cao</span><span class="chip" data-q="low">Thấp</span></div></div>    <div class="card"><b>Thành tựu</b><small id="achCount">0/0</small><div id="achList"></div></div>
+    <div class="card"><b>Kỹ năng</b><small>Dùng XP để nâng cấp</small><div id="skillList"></div></div>
+    <div class="card"><b>Bộ lọc ảnh</b><small>Áp dụng cho ảnh chụp tiếp theo</small><div><span class="chip" data-f="none">Gốc</span><span class="chip" data-f="warm">Ấm</span><span class="chip" data-f="cool">Lạnh</span><span class="chip" data-f="bw">Đen trắng</span></div></div>
+    <div class="card"><b>Trợ năng</b><small>Giảm chuyển động, cỡ chữ</small>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="reduceMotion"> Giảm chuyển động</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="highContrast"> Tương phản cao</label>
+      <div style="margin-top:6px"><span class="chip" data-cb="none">Mặc định</span><span class="chip" data-cb="protan">Mù đỏ</span><span class="chip" data-cb="deutan">Mù xanh</span><span class="chip" data-cb="tritan">Mù vàng</span></div>
+      <div style="margin-top:6px">Cỡ chữ: <input id="textSize" type="range" min="0.8" max="1.4" step="0.1" value="1" style="width:120px"></div>
+    </div>
+    <div class="card"><b>Nhạc nền</b><small>Bật/tắt nhạc</small><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="musicToggle"> Bật nhạc</label></div>
+    <div class="card"><b>Chế độ khó</b><small>Hardcore: 1 mạng, không hồi sinh, khủng long nhanh hơn</small><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hardcoreToggle"> Hardcore</label></div>
+<div style="margin-top:12px"><button id="btnSetClose" class="btn">Đóng</button></div></div></div>
+<div id="gallery" class="modal"><div class="panel"><h1>🖼️ <span>Thư Viện Ảnh</span></h1><div id="galleryList" class="grid2"></div><div style="margin-top:12px"><button id="btnGalClose" class="btn alt">Đóng</button></div></div></div>
+<div id="inventory" class="modal"><div class="panel"><h1>🎒 <span>Túi đồ</span></h1><div id="invList" class="grid2"></div><div style="margin-top:12px"><button id="btnInvClose" class="btn alt">Đóng</button></div></div></div>
+<div id="leaderboard" class="modal"><div class="panel"><h1>🏆 <span>Bảng Xếp Hạng</span></h1><div id="lbList"></div><div style="margin-top:12px"><button id="btnLbClose" class="btn alt">Đóng</button></div></div></div>
+<div id="saveslots" class="modal"><div class="panel"><h1>💾 <span>Lưu / Đọc</span></h1><div id="slotList" class="grid2"></div><div style="margin-top:12px"><button id="btnSlotClose" class="btn alt">Đóng</button></div></div></div>
+<div id="credits" class="modal"><div class="panel"><h1>📜 <span>Credits</span></h1><p>GameVerse • Công Viên Khủng Long 3D</p><p>Model khủng long: Quaternius (CC0). Cây/đá: Quaternius/Poly Haven (CC0). Skybox: Poly Haven (CC0). Nhân vật: Blocky (CC0).</p><p>Âm thanh: Web Audio tổng hợp.</p><div style="margin-top:12px"><button id="btnCreditsClose" class="btn alt">Đóng</button></div></div></div>
+<div id="museum" class="modal"><div class="panel"><h1>🏛️ <span>Bảo Tàng</span></h1><div id="museumList" class="grid2"></div><div style="margin-top:12px"><button id="btnMuseumClose" class="btn alt">Đóng</button></div></div></div>
+<div id="pause" class="modal"><div class="panel"><h1>⏸️ <span>Tạm dừng</span></h1><p>Trò chơi đang tạm dừng.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="btnResume" class="btn">Tiếp tục</button><button id="btnPauseSettings" class="btn alt">Cài đặt</button><button id="btnPauseQuit" class="btn alt" onclick="location.href='./index.html'">Thoát</button></div></div></div>
+<div id="tutorial" class="modal"><div class="panel"><h1>🎓 <span>Hướng dẫn nhanh</span></h1><p>1) Dùng WASD/mũi tên hoặc joystick để di chuyển. 2) Lại gần khủng long rồi bấm F hoặc 📷 để chụp. 3) Bấm E để thu trứng/hóa thạch/DNA. 4) Bấm H để tạm dừng. 5) Mở Bách khoa/Thành tựu ở thanh trên.</p><div style="margin-top:12px"><button id="btnTutClose" class="btn">Bắt đầu chơi</button></div></div></div>
+<div id="end" class="hidden">
+
+  <div class="panel">
+    <h1 id="endTitle"></h1>
+    <p id="endText"></p>
+    <button id="btnAgain" class="btn">Chơi lại</button>
+    <button id="btnBack" class="btn alt" onclick="location.href='./index.html'">← Khu 3D</button>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { SAOPass } from 'three/addons/postprocessing/SAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const stage = $('stage');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fb7d8);
+scene.fog = new THREE.Fog(0x8fb7d8, 70, 170);
+
+const camera = new THREE.PerspectiveCamera(58, 1, 0.08, 360);
+const hemi = new THREE.HemisphereLight(0xdcecff, 0x3a4a2a, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+sun.position.set(50, 80, 30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -80; sun.shadow.camera.right = 80;
+sun.shadow.camera.top = 80; sun.shadow.camera.bottom = -80;
+sun.shadow.camera.near = 10; sun.shadow.camera.far = 220;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.22);
+scene.add(ambientLight);
+// rim light
+const rim = new THREE.DirectionalLight(0x9ecbff, 0.6);
+rim.position.set(-40, 60, -60);
+scene.add(rim);
+// ánh sáng trại đêm
+const camp = new THREE.PointLight(0xffa040, 1.2, 25);
+camp.position.set(0, 1.5, 8);
+scene.add(camp);
+
+// post-processing bloom
+const composer = new EffectComposer(renderer);
+const renderPass = new RenderPass(scene, camera);
+composer.addPass(renderPass);
+const saoPass = new SAOPass(scene, camera, new THREE.Vector2(512, 512));
+saoPass.params.saoBias = 0.5;
+saoPass.params.saoIntensity = 0.012;
+saoPass.params.saoScale = 50;
+saoPass.params.saoKernelRadius = 100;
+saoPass.params.saoMinResolution = 0;
+saoPass.params.saoBlur = true;
+composer.addPass(saoPass);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.4, 0.85);
+composer.addPass(bloomPass);
+const outputPass = new OutputPass();
+composer.addPass(outputPass);
+window.__composer = composer;
+
+// sao & mặt trăng
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(600 * 3);
+for (let i = 0; i < 600; i++) { starPos[i*3] = (Math.random()-0.5)*300; starPos[i*3+1] = 60 + Math.random()*80; starPos[i*3+2] = (Math.random()-0.5)*300; }
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.6, transparent: true, opacity: 0.9 }));
+scene.add(stars);
+const moon = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfff4d6 }));
+moon.position.set(-60, 70, -40); scene.add(moon);
+
+let skyReady = false;
+new RGBELoader().load('assets/extra/sky/sunset_forest_1k.hdr', (tex) => {
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = tex;
+  scene.environment = tex;
+  scene.environmentIntensity = 0.5;
+  scene.backgroundIntensity = 0.85;
+  scene.fog = new THREE.Fog(0x9cc6e8, 85, 200);
+  skyReady = true;
+  window.__skyReady = true;
+}, undefined, (e) => console.warn('sky', e));
+
+// ---------- mặt đất + công viên ----------
+function makeGroundTexture() {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 2048;
+  const ctx = c.getContext('2d');
+  // nền cỏ tổng quát
+  ctx.fillStyle = '#5a6a3a'; ctx.fillRect(0, 0, 2048, 2048);
+  // noise nhiều lớp
+  for (let i = 0; i < 12000; i++) {
+    const g = 80 + Math.random() * 70;
+    ctx.fillStyle = `rgba(${g-20}, ${g+10}, ${g-30}, ${0.12 + Math.random()*0.35})`;
+    ctx.fillRect(Math.random()*2048, Math.random()*2048, 1 + Math.random()*5, 1 + Math.random()*5);
+  }
+  // biome patches
+  const patches = [
+    { x: 1600, y: 200, r: 380, col: 'rgba(210,190,140,0.55)' }, // sa mạc
+    { x: 300, y: 1600, r: 360, col: 'rgba(70,95,55,0.55)' }, // đầm lầy
+    { x: 400, y: 400, r: 320, col: 'rgba(120,120,135,0.5)' }, // núi
+    { x: 1650, y: 1450, r: 300, col: 'rgba(110,170,195,0.45)' }, // biển
+  ];
+  for (const p of patches) {
+    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+    grad.addColorStop(0, p.col); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad; ctx.fillRect(p.x - p.r, p.y - p.r, p.r*2, p.r*2);
+  }
+  // đường mòn đồng tâm
+  ctx.strokeStyle = 'rgba(190,170,130,0.6)'; ctx.lineWidth = 96;
+  ctx.beginPath(); ctx.arc(1024, 1024, 640, 0, Math.PI*2); ctx.stroke();
+  ctx.lineWidth = 56; ctx.beginPath(); ctx.arc(1024, 1024, 360, 0, Math.PI*2); ctx.stroke();
+  // sỏi/đá nhỏ
+  for (let i = 0; i < 2500; i++) {
+    ctx.fillStyle = `rgba(${150 + Math.random()*60}, ${145 + Math.random()*50}, ${130 + Math.random()*40}, ${0.25 + Math.random()*0.45})`;
+    const r = 1 + Math.random() * 3;
+    ctx.beginPath(); ctx.arc(Math.random()*2048, Math.random()*2048, r, 0, Math.PI*2); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  tex.anisotropy = 8;
+  return tex;
+}
+function makeBumpTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080'; ctx.fillRect(0,0,512,512);
+  for (let i = 0; i < 6000; i++) {
+    const v = 100 + Math.random()*55;
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(Math.random()*512, Math.random()*512, 1+Math.random()*3, 1+Math.random()*3);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(12,12);
+  return tex;
+}
+function makeHeightTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080'; ctx.fillRect(0,0,256,256);
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random()*256, y = Math.random()*256, r = 20 + Math.random()*40;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(200,200,200,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x-r, y-r, r*2, r*2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4,4);
+  return tex;
+}
+const ground = new THREE.Mesh(new THREE.CircleGeometry(95, 128),
+  new THREE.MeshStandardMaterial({ map: makeGroundTexture(), bumpMap: makeBumpTexture(), bumpScale: 0.6, displacementMap: makeHeightTexture(), displacementScale: 1.2, roughness: 0.95, metalness: 0.02 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const waterTex = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d'); ctx.fillStyle = '#2a7fb8'; ctx.fillRect(0,0,256,256); for (let i=0;i<60;i++){ctx.strokeStyle='rgba(255,255,255,'+(0.05+Math.random()*0.15)+')';ctx.beginPath();ctx.arc(Math.random()*256,Math.random()*256,5+Math.random()*20,0,Math.PI*2);ctx.stroke();} return c; })());
+waterTex.wrapS = waterTex.wrapT = THREE.RepeatWrapping;
+const pond = new THREE.Mesh(new THREE.CircleGeometry(12, 64),
+  new THREE.MeshStandardMaterial({ map: waterTex, color: 0x2a7fb8, roughness: 0.08, metalness: 0.45, transparent: true, opacity: 0.78 }));
+pond.rotation.x = -Math.PI / 2; pond.position.set(-30, 0.05, 24);
+pond.receiveShadow = true;
+scene.add(pond);
+window.__pond = pond; window.__waterTex = waterTex;
+
+const pathRing = new THREE.Mesh(new THREE.RingGeometry(24, 28, 72),
+  new THREE.MeshStandardMaterial({ color: 0xb8a98a, roughness: 0.95 }));
+pathRing.rotation.x = -Math.PI / 2; pathRing.position.y = 0.03;
+scene.add(pathRing);
+
+const biomes = [
+  { name: 'Sa mạc', color: 0xd9c08a, x: 55, z: 10, r: 26 },
+  { name: 'Đầm lầy', color: 0x4a6a3a, x: -50, z: 40, r: 24 },
+  { name: 'Núi đá', color: 0x7a7a8a, x: -40, z: -45, r: 22 },
+  { name: 'Bờ biển', color: 0x6aa8c8, x: 45, z: -35, r: 20 },
+];
+for (const b of biomes) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(b.r, 48), new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.95 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(b.x, 0.02, b.z); m.receiveShadow = true;
+  scene.add(m);
+}
+
+const loader = new GLTFLoader();
+const mixers = [];
+const animals = [];
+const trees = [];
+const colliders = [];
+function resolveColliders(x, z, r = 0.9) {
+  let nx = x, nz = z;
+  for (const c of colliders) {
+    const dx = nx - c.x, dz = nz - c.z;
+    const d = Math.hypot(dx, dz);
+    const min = c.r + r;
+    if (d < min && d > 0.001) {
+      const push = (min - d) / d;
+      nx += dx * push;
+      nz += dz * push;
+    }
+  }
+  // bound world
+  const bound = 88;
+  nx = Math.max(-bound, Math.min(bound, nx));
+  nz = Math.max(-bound, Math.min(bound, nz));
+  return { x: nx, z: nz };
+}
+const collectibles = [];
+const particles = [];
+const footprints = [];
+function spawnFootprint(x, z, rot) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.18, 8), new THREE.MeshBasicMaterial({ color: 0x3a2a1a, transparent: true, opacity: 0.45 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.02, z); m.rotation.z = rot;
+  scene.add(m); footprints.push({ mesh: m, life: 12 });
+  if (footprints.length > 120) { const o = footprints.shift(); scene.remove(o.mesh); }
+}
+
+function spawnParticles(x, y, z, color, count = 18) {
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }));
+    m.position.set(x, y, z);
+    scene.add(m);
+    particles.push({ mesh: m, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 4 + 1, vz: (Math.random() - 0.5) * 4, life: 0.8 + Math.random() * 0.6 });
+  }
+}
+function updateFootprints(dt) {
+  for (let i = footprints.length - 1; i >= 0; i--) {
+    footprints[i].life -= dt;
+    footprints[i].mesh.material.opacity = Math.max(0, footprints[i].life / 12 * 0.45);
+    if (footprints[i].life <= 0) { scene.remove(footprints[i].mesh); footprints.splice(i, 1); }
+  }
+}
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.y += p.vy * dt;
+    p.mesh.position.z += p.vz * dt;
+    p.vy -= 9.8 * dt;
+    p.mesh.material.opacity = Math.max(0, p.life);
+    if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
+  }
+}
+
+const ANIMALS = [
+  { key: 'Trex', label: 'T-Rex', file: 'assets/extra/dinosaurs/Trex.glb', scale: 0.9, r: 50, speed: 1.6, temperament: 'aggressive' },
+  { key: 'Triceratops', label: 'Triceratops', file: 'assets/extra/dinosaurs/Triceratops.glb', scale: 0.85, r: 44, speed: 1.2, temperament: 'neutral' },
+  { key: 'Stegosaurus', label: 'Stegosaurus', file: 'assets/extra/dinosaurs/Stegosaurus.glb', scale: 0.9, r: 46, speed: 1.0, temperament: 'neutral' },
+  { key: 'Velociraptor', label: 'Velociraptor', file: 'assets/extra/dinosaurs/Velociraptor.glb', scale: 1.4, r: 34, speed: 2.6, temperament: 'skittish' },
+  { key: 'Apatosaurus', label: 'Apatosaurus', file: 'assets/extra/dinosaurs/Apatosaurus.glb', scale: 0.6, r: 56, speed: 0.8, temperament: 'gentle' },
+  { key: 'Parasaurolophus', label: 'Parasaurolophus', file: 'assets/extra/dinosaurs/Parasaurolophus.glb', scale: 0.9, r: 42, speed: 1.4, temperament: 'skittish' },
+];
+
+const CHARS = [
+  ['blocky_01_hero', 'Dũng Sĩ'], ['blocky_03_knight', 'Hiệp Sĩ'], ['blocky_05_wizard', 'Pháp Sư'],
+  ['blocky_06_pirate', 'Hải Tặc'], ['blocky_07_astronaut', 'Phi Hành Gia'], ['blocky_08_robot', 'Người Máy'],
+  ['blocky_09_zombie', 'Zombie'], ['blocky_19_princess', 'Công Chúa'],
+];
+let charPick = CHARS[0][0];
+
+for (const [id, label] of CHARS) {
+  const b = document.createElement('button');
+  b.className = 'chi' + (id === charPick ? ' active' : '');
+  b.textContent = label;
+  b.addEventListener('click', () => {
+    charPick = id;
+    for (const el of document.querySelectorAll('.chi')) el.classList.toggle('active', el === b);
+  });
+  $('chars').appendChild(b);
+}
+
+function pickClip(clips, patterns, fallbackIdx = 0) {
+  for (const re of patterns) {
+    const c = clips.find((x) => re.test(x.name));
+    if (c) return c;
+  }
+  return clips[fallbackIdx];
+}
+
+async function loadAnimals() {
+  const jobs = ANIMALS.map(async (a, i) => {
+    try {
+      const gltf = await loader.loadAsync(a.file);
+      const root = gltf.scene;
+      root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const h = Math.max(0.2, box.max.y - box.min.y);
+      const sc = h > 2.2 || h < 0.25 ? a.scale : clamp(1.5 / h, 0.4, 2.6);
+      root.scale.setScalar(sc);
+      const ang = (i / ANIMALS.length) * Math.PI * 2 + 0.3;
+      const x = Math.cos(ang) * a.r, z = Math.sin(ang) * a.r;
+      root.position.set(x, 0.05 - box.min.y * sc, z);
+      root.rotation.y = -ang + Math.PI;
+      scene.add(root);
+      let mixer = null, actions = {};
+      if (gltf.animations && gltf.animations.length) {
+        mixer = new THREE.AnimationMixer(root);
+        const idleClip = pickClip(gltf.animations, [/idle/i, /stand/i]);
+        const walkClip = pickClip(gltf.animations, [/walk/i]);
+        const runClip = pickClip(gltf.animations, [/run/i]);
+        const grazeClip = pickClip(gltf.animations, [/graze/i, /eat/i]);
+        for (const [nm, cl] of [['idle', idleClip], ['walk', walkClip], ['run', runClip], ['graze', grazeClip]]) {
+          if (cl) actions[nm] = mixer.clipAction(cl);
+        }
+        if (actions.idle) { actions.idle.play(); }
+        mixers.push(mixer);
+      }
+      animals.push({ ...a, root, mixer, actions, curAnim: 'idle', x, z, baseAng: ang, found: false, t: Math.random() * 10, fpTimer: Math.random() * 2, feedCount: 0, tamed: false, hunger: 80 + Math.random()*20, thirst: 80 + Math.random()*20,
+        height: clamp(h * sc, 0.6, 2.6), state: 'idle', targetX: x, targetZ: z, wanderTimer: Math.random() * 4,
+        alert: 0, flee: 0 });
+      window.__animalsLoaded = (window.__animalsLoaded || 0) + 1;
+      window.__loadProgress = (window.__loadProgress || 0) + 1;
+      updateLoadBar();
+    } catch (e) { console.warn('animal', a.key, e); }
+  });
+  await Promise.all(jobs);
+}
+
+async function loadTrees() {
+  const protoFiles = [
+    'assets/extra/nature/CommonTree_Dead_1.glb',
+    'assets/extra/nature/BirchTree_Dead_1.glb',
+    'assets/extra/nature/Willow_Dead_1.glb',
+    'assets/extra/nature/Bush_1.glb',
+    'assets/extra/nature/BushBerries_1.glb',
+    'assets/extra/nature/Rock_Moss_3.glb',
+    'assets/extra/nature/Rock_2.glb',
+    'assets/extra/nature/CommonTree_Dead_2.glb',
+    'assets/extra/nature/BirchTree_Dead_2.glb',
+    'assets/extra/nature/Willow_Dead_2.glb',
+    'assets/extra/nature/Bush_2.glb',
+    'assets/extra/nature/BushBerries_2.glb',
+    'assets/extra/nature/Rock_1.glb',
+    'assets/extra/nature/Rock_Moss_1.glb',
+    'assets/extra/nature/Rock_Moss_2.glb',
+    'assets/extra/nature/Rock_Moss_4.glb',
+    'assets/extra/nature/Rock_Moss_5.glb',
+    'assets/extra/nature/Rock_Moss_6.glb',
+    'assets/extra/nature/Rock_Moss_7.glb',
+  ];
+  const protos = [];
+  for (const f of protoFiles) {
+    try { const gltf = await loader.loadAsync(f); protos.push(gltf.scene); }
+    catch (e) { /* bỏ qua */ }
+  }
+  if (!protos.length) return;
+  window.__loadProgress = (window.__loadProgress || 0) + protoFiles.length;
+  updateLoadBar();
+  for (let i = 0; i < 80; i++) {
+    const ang = (i / 80) * Math.PI * 2 + (i % 5) * 0.11;
+    const r = 28 + ((i * 41) % 56);
+    const proto = protos[i % protos.length];
+    const t = proto.clone(true);
+    const sc = (proto === protos[3] || proto === protos[4]) ? (1.5 + (i%3)*0.4) : (2.1 + (i%4)*0.6);
+    t.scale.setScalar(sc);
+    t.position.set(Math.cos(ang)*r, 0.05, Math.sin(ang)*r);
+    t.rotation.y = i * 0.9;
+    t.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+    scene.add(t);
+    trees.push(t);
+    colliders.push({ x: t.position.x, z: t.position.z, r: (t.scale.x || 1) * 0.9 });
+  }
+  for (let i = 0; i < 28; i++) {
+    const ang = (i / 28) * Math.PI * 2 + 0.4;
+    const r = 20 + ((i * 17) % 44);
+    const proto = protos[5 + (i % 2)];
+    const t = proto.clone(true);
+    t.scale.setScalar(1.9 + (i % 3) * 0.6);
+    t.position.set(Math.cos(ang)*r, 0.05, Math.sin(ang)*r);
+    t.rotation.y = i * 1.7;
+    t.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(t);
+    trees.push(t);
+    colliders.push({ x: t.position.x, z: t.position.z, r: (t.scale.x || 1) * 0.7 });
+  }
+  // Đa dạng thêm cây/bụi/đá 3D (các model CC0 còn lại)
+  for (let i = 0; i < 48; i++) {
+    const proto = protos[7 + (i % Math.max(1, protos.length - 7))];
+    if (!proto) break;
+    const ang = (i / 48) * Math.PI * 2 + 0.23;
+    const r = 26 + ((i * 29) % 52);
+    const t = proto.clone(true);
+    t.scale.setScalar(1.6 + (i % 4) * 0.5);
+    t.position.set(Math.cos(ang) * r, 0.05, Math.sin(ang) * r);
+    t.rotation.y = i * 1.37;
+    t.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(t);
+    trees.push(t);
+    colliders.push({ x: t.position.x, z: t.position.z, r: (t.scale.x || 1) * 0.8 });
+  }
+  // Mỏm núi đá (model đá phóng lớn) ở vành xa
+  for (let i = 0; i < 10; i++) {
+    const proto = protos[12 + (i % 7)] || protos[5];
+    if (!proto) break;
+    const ang = (i / 10) * Math.PI * 2 + 0.5;
+    const r = 74 + ((i * 9) % 14);
+    const t = proto.clone(true);
+    t.scale.setScalar(8 + (i % 4) * 2.5);
+    t.position.set(Math.cos(ang) * r, 0.05, Math.sin(ang) * r);
+    t.rotation.y = i * 0.9;
+    t.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(t);
+    trees.push(t);
+    colliders.push({ x: t.position.x, z: t.position.z, r: (t.scale.x || 1) * 0.9 });
+  }
+}
+
+// ---------- collectibles ----------
+const nests = [];
+const foodPiles = [];
+function spawnFood() {
+  for (let i = 0; i < 5; i++) {
+    const ang = Math.random() * Math.PI * 2; const r = 20 + Math.random() * 50;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 8), new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.9 }));
+    m.position.set(Math.cos(ang)*r, 0.3, Math.sin(ang)*r);
+    scene.add(m); foodPiles.push(m);
+  }
+}
+
+const portals = [];
+function spawnPortals() {
+  const pts = [{x:0,z:8},{x:55,z:10},{x:-50,z:40},{x:-40,z:-45}];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const m = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.18, 12, 24), new THREE.MeshBasicMaterial({ color: 0x7c6cff, transparent: true, opacity: 0.75 }));
+    m.position.set(p.x, 1.2, p.z); m.rotation.x = Math.PI / 2;
+    scene.add(m); portals.push({ mesh: m, idx: i, target: pts[(i+1)%pts.length] });
+  }
+}
+
+function spawnNests() {
+  for (let i = 0; i < 6; i++) {
+    const ang = Math.random() * Math.PI * 2; const r = 22 + Math.random() * 50;
+    const m = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.12, 8, 16), new THREE.MeshStandardMaterial({ color: 0x8b6a3a, roughness: 0.9 }));
+    m.position.set(Math.cos(ang)*r, 0.12, Math.sin(ang)*r); m.rotation.x = Math.PI/2;
+    scene.add(m); nests.push({ mesh: m, found: false });
+  }
+}
+function spawnCollectibles() {
+  // trứng
+  for (let i = 0; i < 8; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = 18 + Math.random() * 60;
+    const egg = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf5e6c8, roughness: 0.4, emissive: 0x3a2a10, emissiveIntensity: 0.25 }));
+    egg.position.set(Math.cos(ang)*r, 0.35, Math.sin(ang)*r);
+    egg.castShadow = true;
+    scene.add(egg);
+    collectibles.push({ type: 'egg', mesh: egg, found: false, label: 'Trứng khủng long' });
+  }
+  // hóa thạch
+  for (let i = 0; i < 6; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = 20 + Math.random() * 62;
+    const fos = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0xc9b89a, roughness: 0.85, emissive: 0x2a1f10, emissiveIntensity: 0.2 }));
+    fos.position.set(Math.cos(ang)*r, 0.12, Math.sin(ang)*r);
+    fos.rotation.y = Math.random() * Math.PI;
+    fos.castShadow = true;
+    scene.add(fos);
+    collectibles.push({ type: 'fossil', mesh: fos, found: false, label: 'Hóa thạch' });
+  }
+}
+
+// ---------- người chơi ----------
+const player = { root: null, mixer: null, actions: {}, cur: '', x: 0, z: 8, yaw: 0, speed: 0, h: 1.7, stamina: 100, hp: 100, vy: 0, onGround: true, jumpCd: 0, crouch: false, tamed: null, bait: 3, dna: 0, skill: { speed: 0, stamina: 0, stealth: 0 } };
+
+const QUESTS = [
+  { id: 'q1', title: 'Chụp 3 loài đầu', desc: 'Chụp ảnh 3 loài khủng long.', target: 3, key: 'found', rewardXP: 60, rewardScore: 40 },
+  { id: 'q2', title: 'Chụp đủ 6 loài', desc: 'Hoàn thành bộ sưu tập ảnh.', target: 6, key: 'found', rewardXP: 120, rewardScore: 80 },
+  { id: 'q3', title: 'Thu 5 trứng', desc: 'Thu thập 5 trứng khủng long.', target: 5, key: 'eggs', rewardXP: 50, rewardScore: 35 },
+  { id: 'q4', title: 'Thu 6 hóa thạch', desc: 'Thu thập đủ 6 hóa thạch.', target: 6, key: 'fossils', rewardXP: 70, rewardScore: 50 },
+  { id: 'q5', title: 'Đạt cấp 3', desc: 'Tăng kinh nghiệm lên cấp 3.', target: 3, key: 'level', rewardXP: 40, rewardScore: 30 },
+  { id: 'q6', title: 'Đạt 300 điểm', desc: 'Đạt tổng điểm 300.', target: 300, key: 'score', rewardXP: 80, rewardScore: 60 },
+];
+
+const ANIMAL_INFO = {
+  Trex: { name: 'Tyrannosaurus rex', era: 'Cuối kỷ Phấn trắng', diet: 'Ăn thịt', size: '12 m', fact: 'Răng dài tới 30 cm; khứu giác rất tốt.' },
+  Triceratops: { name: 'Triceratops', era: 'Cuối kỷ Phấn trắng', diet: 'Ăn cỏ', size: '9 m', fact: 'Ba sừng và vành xương lớn để tự vệ.' },
+  Stegosaurus: { name: 'Stegosaurus', era: 'Kỷ Jura', diet: 'Ăn cỏ', size: '9 m', fact: 'Tấm lưng lớn giúp điều nhiệt và đe doạ.' },
+  Velociraptor: { name: 'Velociraptor', era: 'Kỷ Phấn trắng', diet: 'Ăn thịt', size: '2 m', fact: 'Nhanh nhẹn, săn theo bầy.' },
+  Apatosaurus: { name: 'Apatosaurus', era: 'Kỷ Jura', diet: 'Ăn cỏ', size: '23 m', fact: 'Cổ dài, ăn lá cây cao.' },
+  Parasaurolophus: { name: 'Parasaurolophus', era: 'Kỷ Phấn trắng', diet: 'Ăn cỏ', size: '10 m', fact: 'Mào đầu dùng để giao tiếp.' },
+};
+
+const ACHIEVEMENTS = [
+  { id: 'a_first', title: 'Bước đầu tiên', desc: 'Chụp ảnh loài đầu tiên.', cond: (g) => g.found >= 1 },
+  { id: 'a_all', title: 'Nhà thám hiểm', desc: 'Chụp đủ 6 loài.', cond: (g) => g.found >= 6 },
+  { id: 'a_eggs', title: 'Thu trứng', desc: 'Thu 8 trứng.', cond: (g) => g.eggs >= 8 },
+  { id: 'a_fossils', title: 'Nhà khảo cổ', desc: 'Thu 6 hóa thạch.', cond: (g) => g.fossils >= 6 },
+  { id: 'a_level3', title: 'Tăng cấp', desc: 'Đạt cấp 3.', cond: (g) => g.level >= 3 },
+  { id: 'a_score500', title: 'Điểm cao', desc: 'Đạt 500 điểm.', cond: (g) => g.score >= 500 },
+  { id: 'a_rain', title: 'Mưa rừng', desc: 'Chơi trong mưa.', cond: (g) => g.weather === 'rain' },
+  { id: 'a_night', title: 'Đêm khuya', desc: 'Chơi vào ban đêm.', cond: (g) => Math.max(0, -Math.sin(g.dayT * Math.PI * 2)) > 0.7 },
+  { id: 'a_tame', title: 'Người thuần thú', desc: 'Thuần hóa 1 khủng long.', cond: (g) => g.tamedCount >= 1 },
+  { id: 'a_tame3', title: 'Bầy thú', desc: 'Thuần hóa 3 khủng long.', cond: (g) => g.tamedCount >= 3 },
+  { id: 'a_ride', title: 'Kỵ sĩ', desc: 'Cưỡi khủng long.', cond: (g) => !!player.tamed },
+  { id: 'a_portal', title: 'Du hành', desc: 'Dùng cổng dịch chuyển.', cond: (g) => g.score >= 0 },
+  { id: 'a_level5', title: 'Chuyên gia', desc: 'Đạt cấp 5.', cond: (g) => g.level >= 5 },
+  { id: 'a_score1000', title: 'Huyền thoại', desc: 'Đạt 1000 điểm.', cond: (g) => g.score >= 1000 },
+  { id: 'a_photos5', title: 'Nhiếp ảnh gia', desc: 'Chụp 5 ảnh chất lượng 3 sao.', cond: (g) => g.photos.filter((p) => p.rating === 3).length >= 5 },
+  { id: 'a_allweather', title: 'Mọi thời tiết', desc: 'Gặp 5 loại thời tiết.', cond: (g) => true },
+  { id: 'a_dna', title: 'Nhà di truyền', desc: 'Thu 5 DNA.', cond: (g) => player.dna >= 5 },
+  { id: 'a_eggs8', title: 'Kho trứng', desc: 'Thu 8 trứng.', cond: (g) => g.eggs >= 8 },
+  { id: 'a_fossils6', title: 'Bảo tàng', desc: 'Thu 6 hóa thạch.', cond: (g) => g.fossils >= 6 },
+];
+
+const keys = new Set();
+const touchKeys = new Set();
+let game = { phase: 'menu', time: 240, score: 0, found: 0, eggs: 0, fossils: 0, xp: 0, level: 1,
+  camYaw: Math.PI, camPitch: 0.10, camDist: 5.8, auto: false, weather: 'clear', dayT: 0.35,
+  quests: QUESTS.map((q) => ({ ...q, done: false, claimed: false })), achievements: new Set(), settings: { volume: 0.7, quality: 'high', reduceMotion: false, colorblind: 'none', textSize: 1, music: true, hardcore: false, highContrast: false }, photos: [], filters: 'none', baitPos: null, baitTimer: 0, biome: 'Công viên', daily: [], tamedCount: 0, leaderboard: [], migrationTimer: 60 };
+let unlockedEnc = new Set();
+let shake = 0;
+let lightningT = 0;
+
+async function loadPlayer() {
+  const gltf = await loader.loadAsync('assets/models/blocky/' + charPick + '.glb');
+  const root = gltf.scene;
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const h = Math.max(0.2, box.max.y - box.min.y);
+  const sc = 1.7 / h;
+  root.scale.setScalar(sc);
+  const wrap = new THREE.Group();
+  root.position.y = -box.min.y * sc;
+  wrap.add(root);
+  scene.add(wrap);
+  player.root = wrap; player.h = 1.7;
+  const mixer = new THREE.AnimationMixer(root);
+  player.mixer = mixer;
+  const clips = gltf.animations || [];
+  const idle = pickClip(clips, [/idle/i], 0);
+  const walk = pickClip(clips, [/walk/i, /run/i], 0);
+  const run = pickClip(clips, [/run/i, /walk/i], 0);
+  for (const [nm, clip] of [['idle', idle], ['walk', walk], ['run', run]]) {
+    if (!clip) continue;
+    player.actions[nm] = mixer.clipAction(clip);
+  }
+  if (player.actions.idle) { player.actions.idle.play(); player.cur = 'idle'; }
+  if (player.actions.walk && player.actions.idle && player.actions.walk === player.actions.idle) {
+    player.single = true;
+  }
+  wrap.position.set(player.x, 0.05, player.z);
+}
+
+function setAction(name) {
+  if (!player.mixer) return;
+  if (player.single) {
+    const a = player.actions.idle;
+    if (a) { a.timeScale = name === 'run' ? 2.4 : name === 'walk' ? 1.3 : 0.7; }
+    return;
+  }
+  if (player.cur === name) return;
+  const prev = player.actions[player.cur];
+  const next = player.actions[name];
+  if (!next) return;
+  next.reset().play();
+  if (prev && prev !== next) next.crossFadeFrom(prev, 0.18, false);
+  player.cur = name;
+}
+
+// ---------- điều khiển ----------
+const touchBtn = (id, key) => {
+  const el = $(id);
+  const on = (e) => { e.preventDefault(); touchKeys.add(key); };
+  const off = (e) => { e.preventDefault(); touchKeys.delete(key); };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointercancel', off);
+  el.addEventListener('pointerleave', off);
+};
+touchBtn('tUp', 'w'); touchBtn('tDown', 's'); touchBtn('tLeft', 'a'); touchBtn('tRight', 'd');
+$('tShot').addEventListener('click', () => tryPhoto());
+$('tCollect').addEventListener('click', () => tryCollect());
+$('tCam').addEventListener('click', () => { game.auto = !game.auto; });
+// joystick ảo
+(function setupJoy() {
+  const base = $('joystick'); const knob = $('joyKnob'); if (!base) return;
+  let active = false, cx = 0, cy = 0;
+  function setKeys(dx, dy) {
+    touchKeys.delete('w'); touchKeys.delete('a'); touchKeys.delete('s'); touchKeys.delete('d');
+    const dead = 12;
+    if (dy < -dead) touchKeys.add('w');
+    if (dy > dead) touchKeys.add('s');
+    if (dx < -dead) touchKeys.add('a');
+    if (dx > dead) touchKeys.add('d');
+  }
+  base.addEventListener('pointerdown', (e) => { active = true; const r = base.getBoundingClientRect(); cx = r.left + r.width/2; cy = r.top + r.height/2; base.setPointerCapture(e.pointerId); move(e); });
+  function move(e) { if (!active) return; let dx = e.clientX - cx, dy = e.clientY - cy; const mag = Math.hypot(dx, dy); const max = 46; if (mag > max) { dx = dx / mag * max; dy = dy / mag * max; } knob.style.transform = `translate(${dx}px, ${dy}px)`; setKeys(dx, dy); }
+  base.addEventListener('pointermove', move);
+  function end() { active = false; knob.style.transform = 'translate(0px,0px)'; touchKeys.delete('w'); touchKeys.delete('a'); touchKeys.delete('s'); touchKeys.delete('d'); }
+  base.addEventListener('pointerup', end); base.addEventListener('pointercancel', end);
+})();
+
+let helpPrev = 'play';
+function openPause() {
+  if (game.phase !== 'play') return;
+  helpPrev = game.phase; game.phase = 'pause'; keys.clear(); touchKeys.clear();
+  $('pause').classList.add('show');
+}
+function closePause() {
+  if (game.phase !== 'pause') return;
+  game.phase = helpPrev; $('pause').classList.remove('show');
+}
+function openHelp() {
+  if (game.phase !== 'play' && game.phase !== 'pause') return;
+  const prev = game.phase;
+  if (game.phase === 'play') { game.phase = 'help'; }
+  $('help').style.display = 'flex';
+  $('help').dataset.prev = prev;
+}
+function closeHelp() {
+  if ($('help').style.display === 'none') return;
+  const prev = $('help').dataset.prev || 'play';
+  $('help').style.display = 'none';
+  if (prev === 'pause') game.phase = 'pause'; else game.phase = 'play';
+}
+$('btnHelp').addEventListener('click', openHelp);
+$('btnHelpClose').addEventListener('click', closeHelp);
+$('btnResume').addEventListener('click', closePause);
+$('btnPauseSettings').addEventListener('click', () => { closePause(); openSettings(); });
+$('btnEnc').addEventListener('click', openEncyclopedia);
+$('btnEncClose').addEventListener('click', closeEncyclopedia);
+$('btnSettings').addEventListener('click', openSettings);
+$('btnGallery').addEventListener('click', openGallery);
+$('btnShot').addEventListener('click', exportShot);
+$('btnInv').addEventListener('click', openInventory);
+$('btnLb').addEventListener('click', openLeaderboard);
+$('btnSave').addEventListener('click', openSaveSlots);
+$('btnCredits').addEventListener('click', () => { if (game.phase === 'play') game.phase = 'cred'; $('credits').classList.add('show'); });
+$('btnMuseum').addEventListener('click', openMuseum);
+$('btnMuseumClose').addEventListener('click', closeMuseum);
+$('btnCreditsClose').addEventListener('click', () => { $('credits').classList.remove('show'); if (game.phase === 'cred') game.phase = 'play'; });
+$('btnSlotClose').addEventListener('click', closeSaveSlots);
+$('btnLbClose').addEventListener('click', closeLeaderboard);
+$('btnInvClose').addEventListener('click', closeInventory);
+$('btnGalClose').addEventListener('click', closeGallery);
+$('btnSetClose').addEventListener('click', closeSettings);
+$('volRange').addEventListener('input', (e) => { game.settings.volume = Number(e.target.value) / 100; saveProgress(); });
+for (const c of document.querySelectorAll('#settings .chip')) c.addEventListener('click', () => { game.settings.quality = c.dataset.q; for (const x of document.querySelectorAll('#settings .chip')) x.classList.toggle('active', x === c); applyQuality(); saveProgress(); });
+for (const c of document.querySelectorAll('#settings .chip[data-f]')) c.addEventListener('click', () => { game.filters = c.dataset.f; for (const x of document.querySelectorAll('#settings .chip[data-f]')) x.classList.toggle('active', x === c); saveProgress(); });
+$('reduceMotion').addEventListener('change', (e) => { game.settings.reduceMotion = e.target.checked; applyAccessibility(); saveProgress(); });
+$('highContrast').addEventListener('change', (e) => { game.settings.highContrast = e.target.checked; applyAccessibility(); saveProgress(); });
+for (const c of document.querySelectorAll('#settings .chip[data-cb]')) c.addEventListener('click', () => { game.settings.colorblind = c.dataset.cb; for (const x of document.querySelectorAll('#settings .chip[data-cb]')) x.classList.toggle('active', x === c); applyAccessibility(); saveProgress(); });
+$('textSize').addEventListener('input', (e) => { game.settings.textSize = Number(e.target.value); applyAccessibility(); saveProgress(); });
+$('musicToggle').addEventListener('change', (e) => { game.settings.music = e.target.checked; saveProgress(); });
+$('hardcoreToggle').addEventListener('change', (e) => { game.settings.hardcore = e.target.checked; saveProgress(); });
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  if (k === 'h' && !e.repeat) { if (game.phase === 'play') openPause(); else if (game.phase === 'pause') closePause(); else if (game.phase === 'help') closeHelp(); return; }
+  if (k === 'escape' && game.phase === 'help') { closeHelp(); return; }
+  if (k === 'escape' && game.phase === 'pause') { closePause(); return; }
+  if (k === 'escape' && game.phase === 'play') { openPause(); return; }
+  if (k === 'escape' && game.phase === 'enc') { closeEncyclopedia(); return; }
+  if (k === 'escape' && game.phase === 'set') { closeSettings(); return; }
+  if (k === 'escape' && game.phase === 'gal') { closeGallery(); return; }
+  if (k === 'escape' && game.phase === 'inv') { closeInventory(); return; }
+  if (k === 'escape' && game.phase === 'lb') { closeLeaderboard(); return; }
+  if (k === 'escape' && game.phase === 'save') { closeSaveSlots(); return; }
+  if (k === 'escape' && game.phase === 'cred') { $('credits').classList.remove('show'); if (game.phase === 'cred') game.phase = 'play'; return; }
+  if (k === 'escape' && game.phase === 'mus') { closeMuseum(); return; }
+  keys.add(k);
+  if (k === 'f' && !e.repeat) tryPhoto();
+  if (k === 'e' && !e.repeat) { if (!tryPortal()) tryCollect(); }
+  if (k === 'b' && !e.repeat) dropBait();
+  if (k === 't' && !e.repeat) tryTame();
+  if (k === 'r' && !e.repeat) mountDino();
+  if (k === 'c' && !e.repeat) game.auto = !game.auto;
+  if (k === 'i' && !e.repeat) { if (game.phase === 'play') openInventory(); else if (game.phase === 'inv') closeInventory(); }
+});
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());
+
+let dragging = false, lastX = 0, lastY = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  game.camYaw -= dx * 0.007;
+  game.camPitch = clamp(game.camPitch + dy * 0.005, 0.02, 1.0);
+});
+const endDrag = () => { dragging = false; };
+renderer.domElement.addEventListener('pointerup', endDrag);
+renderer.domElement.addEventListener('pointercancel', endDrag);
+renderer.domElement.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  game.camDist = clamp(game.camDist * (1 + Math.sign(e.deltaY) * 0.09), 3.5, 24);
+}, { passive: false });
+
+// ---------- âm thanh đơn giản (Web Audio) ----------
+let audioCtx = null;
+function ensureAudio() {
+  if (audioCtx) return audioCtx;
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+  return audioCtx;
+}
+function sfx(freq, dur = 0.12, type = 'sine', gain = 0.08) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.value = gain * (game.settings?.volume ?? 1); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+}
+function sfxNoise(dur = 0.3, gain = 0.05) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const g = ctx.createGain(); g.gain.value = gain;
+  src.connect(g); g.connect(ctx.destination); src.start();
+}
+
+// ---------- âm thanh môi trường ----------
+const ambient = { wind: null, rain: null, windGain: null, rainGain: null, roarTimer: 0 };
+function startAmbient() {
+  const ctx = ensureAudio(); if (!ctx || ambient.wind) return;
+  // wind: filtered noise loop
+  const len = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 400;
+  const g = ctx.createGain(); g.gain.value = 0.035;
+  src.connect(filt); filt.connect(g); g.connect(ctx.destination); src.start();
+  ambient.wind = src; ambient.windGain = g;
+  // rain: highpass noise
+  const rbuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const rd = rbuf.getChannelData(0);
+  for (let i = 0; i < len; i++) rd[i] = (Math.random() * 2 - 1) * 0.8;
+  const rsrc = ctx.createBufferSource(); rsrc.buffer = rbuf; rsrc.loop = true;
+  const rfilt = ctx.createBiquadFilter(); rfilt.type = 'highpass'; rfilt.frequency.value = 1200;
+  const rg = ctx.createGain(); rg.gain.value = 0;
+  rsrc.connect(rfilt); rfilt.connect(rg); rg.connect(ctx.destination); rsrc.start();
+  ambient.rain = rsrc; ambient.rainGain = rg;
+}
+const musicSeq = [262, 294, 330, 349, 392, 349, 330, 294];
+let musicIdx = 0, musicTimer = 0, musicGain = null, musicOsc = null;
+function startMusic() {
+  const ctx = ensureAudio(); if (!ctx || musicGain) return;
+  musicGain = ctx.createGain(); musicGain.gain.value = 0;
+  musicGain.connect(ctx.destination);
+  musicOsc = ctx.createOscillator(); musicOsc.type = 'triangle'; musicOsc.connect(musicGain); musicOsc.start();
+}
+function updateMusic(dt) {
+  if (!musicGain) startMusic();
+  const ctx = ensureAudio(); if (!ctx) return;
+  const vol = game.settings.volume * (game.settings.music ? 0.05 : 0);
+  musicGain.gain.value = vol;
+  musicTimer -= dt;
+  if (musicTimer <= 0) {
+    musicTimer = 0.45;
+    musicOsc.frequency.value = musicSeq[musicIdx % musicSeq.length];
+    musicIdx++;
+  }
+}
+function updateAmbient(dt) {
+  if (!ambient.windGain) return;
+  const vol = game.settings.volume;
+  ambient.windGain.gain.value = 0.035 * vol;
+  ambient.rainGain.gain.value = (game.weather === 'rain' ? 0.06 : 0) * vol;
+  // roar timer
+  ambient.roarTimer -= dt;
+  if (ambient.roarTimer <= 0 && game.phase === 'play') {
+    ambient.roarTimer = 12 + Math.random() * 18;
+    if (Math.random() < 0.6) sfx(120 + Math.random() * 80, 0.4, 'sawtooth', 0.05 * vol);
+  }
+}
+
+function applyAccessibility() {
+  const root = document.documentElement;
+  root.style.fontSize = (game.settings.textSize * 100) + '%';
+  document.body.classList.toggle('reduce-motion', !!game.settings.reduceMotion);
+  document.body.classList.toggle('high-contrast', !!game.settings.highContrast);
+  document.body.dataset.cb = game.settings.colorblind;
+}
+function applyQuality() {
+  if (game.settings.quality === 'low') {
+    sun.shadow.mapSize.set(1024, 1024);
+    renderer.shadowMap.enabled = true;
+  } else {
+    sun.shadow.mapSize.set(2048, 2048);
+  }
+}
+function updateLoadBar() {
+  const bar = $('loadBar'); if (!bar) return;
+  const p = Math.min(100, Math.round((window.__loadProgress || 0) / (ANIMALS.length + 7) * 100));
+  bar.style.width = p + '%';
+}
+function toast(msg, dur = 1.8) {
+  const t = $('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.style.opacity = '0'; }, dur * 1000);
+}
+
+function gainXP(n) {
+  game.xp += n;
+  const need = game.level * 120;
+  if (game.xp >= need) {
+    game.xp -= need;
+    game.level++;
+    toast('⬆️ Tăng cấp ' + game.level + '!', 2);
+  }
+  updateQuests(); checkAchievements();
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem('gv:jurassic3d:best', String(Math.max(Number(localStorage.getItem('gv:jurassic3d:best') || 0), game.score)));
+    localStorage.setItem('gv:jurassic3d:enc', JSON.stringify([...unlockedEnc]));
+    localStorage.setItem('gv:jurassic3d:ach', JSON.stringify([...game.achievements]));
+    localStorage.setItem('gv:jurassic3d:settings', JSON.stringify(game.settings));
+  } catch (e) { /* ignore */ }
+}
+
+function loadLeaderboard() {
+  try { game.leaderboard = JSON.parse(localStorage.getItem('gv:jurassic3d:lb') || '[]'); }
+  catch (e) { game.leaderboard = []; }
+}
+function saveLeaderboardEntry(total) {
+  try {
+    game.leaderboard = game.leaderboard || [];
+    game.leaderboard.push({ score: total, level: game.level, date: new Date().toLocaleDateString('vi-VN') });
+    game.leaderboard.sort((a, b) => b.score - a.score);
+    game.leaderboard = game.leaderboard.slice(0, 10);
+    localStorage.setItem('gv:jurassic3d:lb', JSON.stringify(game.leaderboard));
+  } catch (e) { /* ignore */ }
+}
+function loadProgress() {
+  try {
+    const enc = JSON.parse(localStorage.getItem('gv:jurassic3d:enc') || '[]');
+    unlockedEnc = new Set(enc);
+    const ach = JSON.parse(localStorage.getItem('gv:jurassic3d:ach') || '[]');
+    game.achievements = new Set(ach);
+    const st = JSON.parse(localStorage.getItem('gv:jurassic3d:settings') || 'null');
+    if (st) game.settings = { ...game.settings, ...st };
+  } catch (e) { /* ignore */ }
+}
+
+const DAILY_TPL = [
+  { title: 'Chụp 2 loài mới', key: 'found', target: 2, reward: 40 },
+  { title: 'Thu 3 trứng', key: 'eggs', target: 3, reward: 30 },
+  { title: 'Thu 2 hóa thạch', key: 'fossils', target: 2, reward: 35 },
+  { title: 'Đạt 100 điểm', key: 'score', target: 100, reward: 45 },
+  { title: 'Thuần hóa 1 khủng long', key: 'tamedCount', target: 1, reward: 50 },
+];
+function genDaily() {
+  const seed = new Date().getDate();
+  const picks = [];
+  for (let i = 0; i < 3; i++) {
+    const t = DAILY_TPL[(seed + i * 2) % DAILY_TPL.length];
+    picks.push({ ...t, id: 'd' + i, done: false, startVal: game[t.key] || 0 });
+  }
+  game.daily = picks;
+}
+function updateDaily() {
+  for (const d of game.daily) {
+    if (d.done) continue;
+    const cur = (game[d.key] || 0) - (d.startVal || 0);
+    if (d.key === 'tamedCount') {
+      // count tamed animals
+    }
+    if (cur >= d.target) { d.done = true; game.score += d.reward; gainXP(d.reward); toast('📅 Nhiệm vụ ngày: ' + d.title, 2); }
+  }
+  renderQuests();
+}
+function updateQuests() {
+  for (const q of game.quests) {
+    if (q.done) continue;
+    const val = game[q.key];
+    if (typeof val === 'number' && val >= q.target) {
+      q.done = true;
+      game.xp += q.rewardXP;
+      game.score += q.rewardScore;
+      toast('📜 Nhiệm vụ hoàn thành: ' + q.title + ' +' + q.rewardScore, 2.2);
+      sfx(740, 0.12, 'triangle', 0.09);
+    }
+  }
+  renderQuests();
+}
+
+function renderQuests() {
+  const el = $('questList');
+  if (!el) return;
+  let html = '<b>Nhiệm vụ</b><br>' + game.quests.map((q) => {
+    const val = Math.min(game[q.key] || 0, q.target);
+    const cls = q.done ? 'qdone' : '';
+    return `<div class="${cls}">${q.done ? '✓' : '•'} ${q.title} (${val}/${q.target})</div>`;
+  }).join('');
+  html += '<br><b>Nhiệm vụ ngày</b><br>' + (game.daily || []).map((d) => {
+    const cur = Math.min((game[d.key] || 0) - (d.startVal || 0), d.target);
+    const cls = d.done ? 'qdone' : '';
+    return `<div class="${cls}">${d.done ? '✓' : '•'} ${d.title} (${Math.max(0,cur)}/${d.target}) +${d.reward}</div>`;
+  }).join('');
+  el.innerHTML = html;
+}
+
+function checkAchievements() {
+  for (const a of ACHIEVEMENTS) {
+    if (game.achievements.has(a.id)) continue;
+    if (a.cond(game)) {
+      game.achievements.add(a.id);
+      const div = document.createElement('div');
+      div.className = 'achToast';
+      div.textContent = '🏆 Thành tựu: ' + a.title;
+      $('ach').appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+      sfx(980, 0.14, 'triangle', 0.08);
+      saveProgress();
+    }
+  }
+  const c = $('achCount');
+  if (c) c.textContent = game.achievements.size + '/' + ACHIEVEMENTS.length;
+}
+
+function openEncyclopedia() {
+  if (game.phase === 'play') { game.phase = 'enc'; }
+  const el = $('encyList');
+  el.innerHTML = animals.map((a) => {
+    const info = ANIMAL_INFO[a.key] || {};
+    const unlocked = unlockedEnc.has(a.key) || a.found;
+    if (a.found) unlockedEnc.add(a.key);
+    return `<div class="card"><b>${a.label}</b><small>${unlocked ? (info.name || a.key) : 'Chưa chụp'}</small>
+      ${unlocked ? `<div style="margin-top:4px;font-size:11.5px;color:#c8cde8">${info.era || ''} · ${info.diet || ''} · ${info.size || ''}<br>${info.fact || ''}</div>` : '<div style="margin-top:4px;color:#6b7090;font-size:11.5px">Chụp ảnh để mở khóa.</div>'}</div>`;
+  }).join('');
+  $('encyclopedia').classList.add('show');
+  saveProgress();
+}
+function closeEncyclopedia() { $('encyclopedia').classList.remove('show'); if (game.phase === 'enc') game.phase = 'play'; }
+
+function openSettings() {
+  if (game.phase === 'play') game.phase = 'set';
+  $('volRange').value = Math.round(game.settings.volume * 100);
+  for (const c of document.querySelectorAll('#settings .chip')) c.classList.toggle('active', c.dataset.q === game.settings.quality);
+  for (const c of document.querySelectorAll('#settings .chip[data-f]')) c.classList.toggle('active', c.dataset.f === game.filters);
+  $('reduceMotion').checked = !!game.settings.reduceMotion;
+  $('highContrast').checked = !!game.settings.highContrast;
+  for (const c of document.querySelectorAll('#settings .chip[data-cb]')) c.classList.toggle('active', c.dataset.cb === game.settings.colorblind);
+  $('textSize').value = game.settings.textSize;
+  $('musicToggle').checked = !!game.settings.music;
+  $('hardcoreToggle').checked = !!game.settings.hardcore;
+  applyAccessibility();
+  const c = $('achCount'); if (c) c.textContent = game.achievements.size + '/' + ACHIEVEMENTS.length;
+  const list = $('achList');
+  list.innerHTML = ACHIEVEMENTS.map((a) => `<div class="card"><b>${game.achievements.has(a.id) ? '✓' : '•'} ${a.title}</b><small>${a.desc}</small></div>`).join('');
+  renderSkills();
+  $('settings').classList.add('show');
+}
+function closeSettings() { $('settings').classList.remove('show'); if (game.phase === 'set') game.phase = 'play'; }
+const SKILLS = [
+  { key: 'speed', name: 'Tốc độ', desc: '+12% tốc độ đi/chạy mỗi cấp (tối đa 3)', max: 3, cost: 80 },
+  { key: 'stamina', name: 'Thể lực', desc: 'Stamina hồi nhanh hơn và chạy lâu hơn', max: 3, cost: 70 },
+  { key: 'stealth', name: 'Ẩn mình', desc: 'Giảm bán kính phát hiện của khủng long', max: 3, cost: 90 },
+];
+function renderSkills() {
+  const el = $('skillList'); if (!el) return;
+  el.innerHTML = SKILLS.map((sk) => {
+    const lv = player.skill[sk.key];
+    const can = lv < sk.max && game.xp >= sk.cost;
+    return `<div class="card"><b>${sk.name} Lv.${lv}/${sk.max}</b><small>${sk.desc}</small>
+      <button class="btn alt" style="margin-top:6px;padding:4px 10px;font-size:11.5px" ${can?'':'disabled'} onclick="buySkill('${sk.key}')">Nâng cấp (${sk.cost} XP)</button></div>`;
+  }).join('');
+}
+function buySkill(key) {
+  const sk = SKILLS.find((s) => s.key === key);
+  if (!sk || player.skill[key] >= sk.max || game.xp < sk.cost) return;
+  player.skill[key]++;
+  game.xp -= sk.cost;
+  toast('⬆️ ' + sk.name + ' Lv.' + player.skill[key], 1.6);
+  renderSkills(); updateHud();
+}
+window.buySkill = buySkill;
+function openGallery() { if (game.phase === 'play') game.phase = 'gal'; const el = $('galleryList'); el.innerHTML = game.photos.length ? game.photos.map((p) => `<div class="card"><b>${p.label}</b><small>${'⭐'.repeat(p.rating)} · ${p.dist}m · còn ${p.time}s · filter ${p.filter}</small></div>`).join('') : '<div class="card"><small>Chưa có ảnh nào.</small></div>'; $('gallery').classList.add('show'); }
+function closeGallery() { $('gallery').classList.remove('show'); if (game.phase === 'gal') game.phase = 'play'; }
+function openInventory() { if (game.phase === 'play') game.phase = 'inv'; const el = $('invList'); el.innerHTML = `
+  <div class="card"><b>Trứng</b><small>${game.eggs}</small></div>
+  <div class="card"><b>Hóa thạch</b><small>${game.fossils}</small></div>
+  <div class="card"><b>Mồi nhử</b><small>${player.bait}</small></div>
+  <div class="card"><b>DNA</b><small>${player.dna}</small></div>
+  <div class="card"><b>Ảnh</b><small>${game.photos.length}</small></div>
+  <div class="card"><b>Cấp</b><small>${game.level}</small></div>
+`; $('inventory').classList.add('show'); }
+function closeInventory() { $('inventory').classList.remove('show'); if (game.phase === 'inv') game.phase = 'play'; }
+function openLeaderboard() { if (game.phase === 'play') game.phase = 'lb'; const el = $('lbList'); const rows = (game.leaderboard || []).map((r, i) => `<div class="card"><b>#${i+1} ${r.score} điểm</b><small>Cấp ${r.level} · ${r.date}</small></div>`).join(''); el.innerHTML = rows || '<div class="card"><small>Chưa có kỷ lục.</small></div>'; $('leaderboard').classList.add('show'); }
+function closeLeaderboard() { $('leaderboard').classList.remove('show'); if (game.phase === 'lb') game.phase = 'play'; }
+function slotKey(i) { return 'gv:jurassic3d:slot' + i; }
+function saveSlot(i) {
+  try {
+    const snap = { found: game.found, eggs: game.eggs, fossils: game.fossils, score: game.score, level: game.level, xp: game.xp, tamedCount: game.tamedCount, photos: game.photos.slice(0, 6), time: game.time };
+    localStorage.setItem(slotKey(i), JSON.stringify(snap));
+    toast('💾 Đã lưu slot ' + (i+1), 1.4);
+    openSaveSlots();
+  } catch (e) { toast('Không lưu được', 1.4); }
+}
+function loadSlot(i) {
+  try {
+    const snap = JSON.parse(localStorage.getItem(slotKey(i)) || 'null');
+    if (!snap) { toast('Slot trống', 1.4); return; }
+    game.found = snap.found; game.eggs = snap.eggs; game.fossils = snap.fossils; game.score = snap.score; game.level = snap.level; game.xp = snap.xp; game.tamedCount = snap.tamedCount; game.photos = snap.photos || [];
+    game.time = snap.time || 240;
+    toast('📂 Đã đọc slot ' + (i+1), 1.4);
+    closeSaveSlots(); updateHud(); renderQuests();
+  } catch (e) { toast('Không đọc được', 1.4); }
+}
+function openSaveSlots() {
+  if (game.phase === 'play') game.phase = 'save';
+  const el = $('slotList');
+  let html = '';
+  for (let i = 0; i < 3; i++) {
+    let info = 'Trống';
+    try { const s = JSON.parse(localStorage.getItem(slotKey(i)) || 'null'); if (s) info = `Điểm ${s.score} · Cấp ${s.level} · ${s.found}/6 loài`; } catch (e) {}
+    html += `<div class="card"><b>Slot ${i+1}</b><small>${info}</small>
+      <div style="margin-top:6px"><button class="btn alt" style="padding:4px 10px;font-size:11.5px" onclick="saveSlot(${i})">Lưu</button> <button class="btn" style="padding:4px 10px;font-size:11.5px" onclick="loadSlot(${i})">Đọc</button></div></div>`;
+  }
+  el.innerHTML = html;
+  $('saveslots').classList.add('show');
+}
+function closeSaveSlots() { $('saveslots').classList.remove('show'); if (game.phase === 'save') game.phase = 'play'; }
+function openMuseum() { if (game.phase === 'play') game.phase = 'mus'; const el = $('museumList'); el.innerHTML = `
+  <div class="card"><b>Ảnh khủng long</b><small>${game.found}/6 loài</small></div>
+  <div class="card"><b>Trứng</b><small>${game.eggs}/8</small></div>
+  <div class="card"><b>Hóa thạch</b><small>${game.fossils}/6</small></div>
+  <div class="card"><b>DNA</b><small>${player.dna}</small></div>
+  <div class="card"><b>Ảnh chụp</b><small>${game.photos.length}</small></div>
+  <div class="card"><b>Khủng long thuần hóa</b><small>${game.tamedCount}</small></div>
+`; $('museum').classList.add('show'); }
+function closeMuseum() { $('museum').classList.remove('show'); if (game.phase === 'mus') game.phase = 'play'; }
+window.saveSlot = saveSlot; window.loadSlot = loadSlot;
+
+function exportShot() {
+  try {
+    const a = document.createElement('a');
+    a.href = renderer.domElement.toDataURL('image/png');
+    a.download = 'jurassic3d_' + Date.now() + '.png';
+    a.click();
+    toast('📸 Đã lưu ảnh!', 1.4);
+  } catch (e) { toast('Không lưu được ảnh', 1.4); }
+}
+
+function tryPhoto() {
+  if (game.phase !== 'play') return;
+  let best = null, bestD = 11;
+  for (const a of animals) {
+    if (a.found) continue;
+    const d = Math.hypot(a.x - player.x, a.z - player.z);
+    if (d < bestD) { bestD = d; best = a; }
+  }
+  if (!best) { toast('Chưa tới gần khủng long nào!', 1.4); return; }
+  best.found = true;
+  game.found++;
+  spawnParticles(best.root.position.x, 1.6, best.root.position.z, 0xffd166, 28);
+  const bonus = Math.max(12, Math.round((11 - bestD) * 10)) + 15;
+  const rating = bestD < 4 ? 3 : bestD < 7 ? 2 : 1;
+  const lightBonus = game.weather === 'clear' ? 1.1 : 0.9;
+  const finalBonus = Math.round(bonus * lightBonus);
+  game.score += finalBonus;
+  gainXP(25 + Math.round((11 - bestD) * 3));
+  best.root.traverse((o) => {
+    if (o.isMesh) {
+      o.material = o.material.clone();
+      o.material.emissive = new THREE.Color(0x9a6a00);
+      o.material.emissiveIntensity = 0.55;
+    }
+  });
+  toast('📷 ' + best.label + ' +' + finalBonus + ' ' + '⭐'.repeat(rating), 1.6);
+  game.photos.unshift({ label: best.label, rating, dist: bestD.toFixed(1), time: Math.ceil(game.time), filter: game.filters });
+  if (game.photos.length > 12) game.photos.pop();
+  sfx(880, 0.1, 'triangle', 0.09); sfx(1320, 0.12, 'sine', 0.06);
+  if (navigator.vibrate) navigator.vibrate(40);
+  shake = 0.6;
+  if (game.found >= ANIMALS.length) { toast('Hoàn thành bộ sưu tập khủng long! 🎉', 2.4); endGame(true); }
+  unlockedEnc.add(best.key);
+  updateHud(); updateQuests(); checkAchievements(); saveProgress();
+}
+
+function tryTame() {
+  if (game.phase !== 'play') return;
+  let best = null, bestD = 4.5;
+  for (const a of animals) {
+    if (a.found || a.tamed) continue;
+    const d = Math.hypot(a.x - player.x, a.z - player.z);
+    if (d < bestD) { bestD = d; best = a; }
+  }
+  if (!best) { toast('Không có khủng long gần để thuần hóa!', 1.4); return; }
+  best.feedCount++;
+  spawnParticles(best.root.position.x, 1.2, best.root.position.z, 0x7dffb2, 14);
+  sfx(520, 0.1, 'sine', 0.08);
+  if (best.feedCount >= 3) {
+    best.tamed = true;
+    game.tamedCount++;
+    toast('🐾 ' + best.label + ' đã thuần hóa! Bấm R để cưỡi.', 2.2);
+    gainXP(60);
+  } else {
+    toast('🍖 Cho ăn ' + best.label + ' (' + best.feedCount + '/3)', 1.4);
+  }
+}
+function mountDino() {
+  if (game.phase !== 'play') return;
+  if (player.tamed) { player.tamed = null; toast('Xuống khỏi khủng long.', 1.2); return; }
+  let best = null, bestD = 5;
+  for (const a of animals) {
+    if (!a.tamed) continue;
+    const d = Math.hypot(a.x - player.x, a.z - player.z);
+    if (d < bestD) { bestD = d; best = a; }
+  }
+  if (!best) { toast('Chưa có khủng long thuần hóa gần đây!', 1.4); return; }
+  player.tamed = best;
+  toast('Cưỡi ' + best.label + '!', 1.4);
+}
+function dropBait() {
+  if (game.phase !== 'play' || player.bait <= 0) { toast('Hết mồi nhử!', 1.2); return; }
+  player.bait--;
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  game.baitPos = { x: player.x + fx * 6, z: player.z + fz * 6 };
+  game.baitTimer = 12;
+  spawnParticles(game.baitPos.x, 0.3, game.baitPos.z, 0xffd166, 12);
+  toast('🪤 Đã đặt mồi nhử', 1.2);
+}
+function tryPortal() {
+  if (game.phase !== 'play') return false;
+  for (const p of portals) {
+    const d = Math.hypot(p.mesh.position.x - player.x, p.mesh.position.z - player.z);
+    if (d < 2.2) {
+      player.x = p.target.x; player.z = p.target.z;
+      if (player.root) player.root.position.set(player.x, 0.05, player.z);
+      spawnParticles(player.x, 1, player.z, 0x7c6cff, 20);
+      toast('🌀 Dịch chuyển!', 1.2);
+      return true;
+    }
+  }
+  return false;
+}
+function tryCollect() {
+  if (game.phase !== 'play') return;
+  // tổ khủng long
+  for (const n of nests) {
+    if (n.found) continue;
+    const d = Math.hypot(n.mesh.position.x - player.x, n.mesh.position.z - player.z);
+    if (d < 3.2) { n.found = true; n.mesh.visible = false; player.dna++; game.score += 30; gainXP(22); toast('🧬 DNA +' + 30, 1.4); sfx(700, 0.12, 'sine', 0.08); updateHud(); return; }
+  }
+  let best = null, bestD = 3.2;
+  for (const c of collectibles) {
+    if (c.found) continue;
+    const d = Math.hypot(c.mesh.position.x - player.x, c.mesh.position.z - player.z);
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  if (!best) { toast('Chưa tới gần vật phẩm nào!', 1.4); return; }
+  best.found = true;
+  best.mesh.visible = false;
+  spawnParticles(best.mesh.position.x, best.mesh.position.y + 0.2, best.mesh.position.z, best.type === 'egg' ? 0xf5e6c8 : 0xc9b89a, 16);
+  if (best.type === 'egg') { game.eggs++; game.score += 18; gainXP(12); toast('🥚 Trứng +' + 18, 1.4); sfx(660, 0.1, 'sine', 0.08); if (navigator.vibrate) navigator.vibrate(30); }
+  else { game.fossils++; game.score += 25; gainXP(18); toast('🦴 Hóa thạch +' + 25, 1.4); sfx(520, 0.12, 'square', 0.07); }
+  updateHud(); updateQuests(); checkAchievements(); saveProgress();
+}
+
+function updateHud() {
+  $('pCount').textContent = '📷 ' + game.found + '/' + ANIMALS.length;
+  $('pTime').textContent = '⏱ ' + Math.max(0, Math.ceil(game.time)) + 's';
+  $('pScore').textContent = '⭐ ' + game.score;
+  $('pLevel').textContent = '⭐ Lv.' + game.level;
+  $('pBiome').textContent = '🌍 ' + game.biome;
+  $('pHp').textContent = '❤️ ' + Math.ceil(player.hp);
+  $('pBait').textContent = '🪤 ' + player.bait;
+  const weatherName = game.weather === 'clear' ? '☀️ Trời quang' : game.weather === 'rain' ? '🌧️ Mưa' : game.weather === 'storm' ? '⛈️ Bão' : game.weather === 'snow' ? '🌨️ Tuyết' : game.weather === 'heat' ? '🔥 Nóng' : '🌫️ Sương mù';
+  $('pWeather').textContent = weatherName;
+  $('list').innerHTML = '<b>Danh sách loài</b><br>' + animals.map((a) =>
+    `<span class="${a.found ? 'done' : 'todo'}">${a.found ? '✓' : '•'} ${a.label}</span>`).join('<br>')
+    + `<br><br><b>Vật phẩm</b><br>🥚 ${game.eggs}/8 · 🦴 ${game.fossils}/6`;
+  $('staminaFill').style.width = player.stamina + '%';
+}
+
+function endGame(win) {
+  game.phase = 'end';
+  if (game._autoSave) { clearInterval(game._autoSave); game._autoSave = null; }
+  const timeBonus = win ? Math.round(game.time) * 4 : 0;
+  const total = game.score + timeBonus;
+  let best = 0;
+  try { best = Number(localStorage.getItem('gv:jurassic3d:best') || 0); } catch (e) { /* ignore */ }
+  if (total > best) { try { localStorage.setItem('gv:jurassic3d:best', String(total)); } catch (e) { /* ignore */ } best = total; }
+  $('endTitle').textContent = win ? 'Hoàn thành chuyến thám hiểm! 🎉' : 'Hết giờ!';
+  $('endText').innerHTML = win
+    ? `Bạn đạt <b>${total}</b> điểm (thưởng thời gian +${timeBonus}). Kỷ lục: <b>${best}</b>. Cấp ${game.level}, ${game.eggs} trứng, ${game.fossils} hóa thạch.`
+    : `Bạn chụp ${game.found}/${ANIMALS.length} loài, thu ${game.eggs} trứng, ${game.fossils} hóa thạch, ${game.score} điểm. Thử lại nhé!`;
+    $('end').classList.remove('hidden');
+  saveLeaderboardEntry(total);
+  checkAchievements(); saveProgress();
+}
+
+function startGame() {
+  ensureAudio(); startAmbient();
+  game.phase = 'play';
+  $('help').style.display = 'none';
+  game.time = 240; game.score = 0; game.found = 0; game.eggs = 0; game.fossils = 0; game.xp = 0; game.level = 1;
+  game.weather = 'clear'; game.dayT = 0.35;
+  game.quests = QUESTS.map((q) => ({ ...q, done: false, claimed: false }));
+  genDaily();
+  player.x = 0; player.z = 8; player.yaw = 0; player.stamina = 100;
+  player.hp = game.settings.hardcore ? 50 : 100;
+  if (player.root) player.root.position.set(player.x, 0.05, player.z);
+  for (const a of animals) { a.found = false; a.state = 'idle'; a.x = Math.cos(a.baseAng) * a.r; a.z = Math.sin(a.baseAng) * a.r; a.targetX = a.x; a.targetZ = a.z; }
+  for (const c of collectibles) { c.found = false; c.mesh.visible = true; }
+  $('overlay').classList.add('hidden');
+  $('end').classList.add('hidden');
+  if (game._autoSave) clearInterval(game._autoSave);
+  game._autoSave = setInterval(() => { saveProgress(); }, 30000);
+  renderQuests(); updateHud(); checkAchievements();
+  applyQuality();
+  toast('Đi tìm khủng long, trứng và hóa thạch!', 2.4);
+}
+
+// ---------- vòng cập nhật ----------
+let fpsFrames = 0, fpsLast = performance.now();
+function update(dt) {
+  if (game.phase !== 'play') return;
+  fpsFrames++;
+  const _now = performance.now();
+  if (_now - fpsLast >= 500) { const fpsv = Math.round(fpsFrames * 1000 / (_now - fpsLast)); $('pFps').textContent = 'FPS ' + fpsv; if (fpsv < 30 && game.settings.quality === 'high') { game.settings.quality = 'low'; applyQuality(); toast('⚙️ Tự hạ chất lượng để mượt hơn', 1.6); } fpsFrames = 0; fpsLast = _now; }
+  game.time -= dt;
+  if (game.time <= 0) { game.time = 0; endGame(false); return; }
+  if (game.baitTimer > 0) { game.baitTimer -= dt; if (game.baitTimer <= 0) { game.baitPos = null; } }
+
+  // ngày/đêm + thời tiết
+  game.dayT = (game.dayT + dt * 0.006) % 1;
+  const dayAngle = game.dayT * Math.PI * 2;
+  sun.position.set(Math.cos(dayAngle) * 80, 30 + Math.sin(dayAngle) * 50, Math.sin(dayAngle) * 80);
+  const sunElev = Math.sin(dayAngle);
+  sun.intensity = 1.2 + Math.max(0, sunElev) * 1.6 + (lightningT > 0 ? 5 : 0);
+  // màu nắng: ấm lúc bình minh/hoàng hôn, trắng lúc trưa
+  const warm = new THREE.Color(0xffb36a);
+  const cool = new THREE.Color(0xfff4e0);
+  const tSun = Math.max(0, Math.min(1, (sunElev + 0.2) / 0.9));
+  sun.color.copy(warm).lerp(cool, tSun);
+  ambientLight.intensity = 0.35 + Math.max(0, sunElev) * 0.45;
+  const night = Math.max(0, -Math.sin(dayAngle));
+  camp.intensity = 0.3 + night * 1.4 + Math.sin(performance.now()*0.01)*0.15;
+  hemi.intensity = 0.5 + Math.max(0, sunElev) * 0.5;
+  const skyDay = new THREE.Color(0x8fb7d8);
+  const skyNight = new THREE.Color(0x0a1228);
+  const sky = skyDay.clone().lerp(skyNight, night);
+  // giữ skybox HDR, chỉ đổi cường độ + sương mù
+  if (scene.background && scene.background.isColor) scene.background.copy(sky);
+  scene.fog.color.copy(sky);
+  scene.backgroundIntensity = 0.85 - night * 0.55;
+  scene.environmentIntensity = 0.5 - night * 0.3;
+  stars.visible = night > 0.2;
+  moon.visible = night > 0.15;
+  stars.material.opacity = Math.min(0.9, night * 1.2);
+  scene.fog.near = 60 + Math.max(0, -Math.sin(dayAngle)) * 20;
+  if (Math.random() < dt * 0.015) {
+    const r = Math.random();
+    game.weather = r < 0.55 ? 'clear' : r < 0.7 ? 'rain' : r < 0.78 ? 'fog' : r < 0.86 ? 'snow' : r < 0.93 ? 'storm' : 'heat';
+  }
+  // mưa
+  const isRain = game.weather === 'rain' || game.weather === 'storm';
+  if (game.weather === 'storm' && Math.random() < dt * 0.25) lightningT = 0.3;
+  if (lightningT > 0) { lightningT -= dt; }
+  for (const d of rainDrops) {
+    d.visible = isRain;
+    if (isRain) {
+      d.position.y -= dt * (22 + Math.random() * 8);
+      if (d.position.y < 0) {
+        d.position.y = 40 + Math.random() * 10;
+        d.position.x = player.x + (Math.random() - 0.5) * 160;
+        d.position.z = player.z + (Math.random() - 0.5) * 160;
+      }
+    }
+  }
+  const isSnow = game.weather === 'snow';
+  for (const s of snowFlakes) {
+    s.visible = isSnow;
+    if (isSnow) {
+      s.position.y -= dt * (3 + Math.random() * 2);
+      s.position.x += dt * (Math.random() - 0.5) * 2;
+      if (s.position.y < 0) {
+        s.position.y = 40 + Math.random() * 10;
+        s.position.x = player.x + (Math.random() - 0.5) * 160;
+        s.position.z = player.z + (Math.random() - 0.5) * 160;
+      }
+    }
+  }
+  scene.fog.near = isRain ? 30 : (60 + Math.max(0, -Math.sin(dayAngle)) * 20);
+  if (window.__waterTex) { window.__waterTex.offset.x = (window.__waterTex.offset.x + dt*0.04) % 1; window.__waterTex.offset.y = (window.__waterTex.offset.y + dt*0.02) % 1; }
+  // bụi lơ lửng
+  const dtw = performance.now() * 0.001;
+  for (let i = 0; i < dustMotes.length; i++) {
+    const m = dustMotes[i];
+    m.position.y += Math.sin(dtw * 0.8 + i) * 0.002;
+    m.position.x += Math.cos(dtw * 0.6 + i * 1.3) * 0.003;
+    m.material.opacity = 0.25 + Math.sin(dtw + i) * 0.1;
+  }
+  // đom đóm
+  const nightNow2 = Math.max(0, -Math.sin(game.dayT * Math.PI * 2));
+  for (let i = 0; i < fireflies.length; i++) {
+    const f = fireflies[i];
+    f.position.x += Math.sin(dtw * 0.7 + i) * 0.01;
+    f.position.z += Math.cos(dtw * 0.9 + i) * 0.01;
+    f.position.y = 0.8 + Math.sin(dtw * 1.2 + i) * 0.6;
+    f.material.opacity = nightNow2 > 0.3 ? (0.6 + Math.sin(dtw * 2 + i) * 0.4) * (nightNow2) : 0;
+  }
+  // mây trôi
+  for (let i = 0; i < clouds.length; i++) {
+    const cl = clouds[i];
+    cl.position.x += dt * 1.5;
+    if (cl.position.x > 120) cl.position.x = -120;
+    cl.material.opacity = 0.35 + Math.max(0, -Math.sin(game.dayT*Math.PI*2)) * 0.15;
+  }
+  // gió lay cây
+  const windT = performance.now() * 0.001;
+  for (let i = 0; i < trees.length; i++) {
+    const t = trees[i];
+    t.rotation.z = Math.sin(windT * 1.3 + i * 0.7) * 0.025;
+    t.rotation.x = Math.cos(windT * 1.1 + i * 0.5) * 0.018;
+  }
+
+  const K = new Set([...keys, ...touchKeys]);
+  const fwd = (K.has('w') || K.has('arrowup') ? 1 : 0) - (K.has('s') || K.has('arrowdown') ? 1 : 0);
+  const side = (K.has('d') || K.has('arrowright') ? 1 : 0) - (K.has('a') || K.has('arrowleft') ? 1 : 0);
+  const run = K.has('shift') && player.stamina > 5 && !player.crouch;
+  player.crouch = K.has('control');
+  const inWater = Math.hypot(player.x + 30, player.z - 24) < 12;
+  player.inWater = inWater;
+  const maxSp = (run ? 13 : 7.2) * (1 + player.skill.speed * 0.12) * (player.crouch ? 0.55 : 1) * (inWater ? 0.55 : 1);
+  // nhảy
+  if ((K.has(' ') ) && player.onGround && player.jumpCd <= 0) {
+    player.vy = 7.5; player.onGround = false; player.jumpCd = 0.35; sfx(440, 0.08, 'square', 0.06);
+  }
+  player.jumpCd = Math.max(0, player.jumpCd - dt);
+  let moving = false;
+  if (fwd || side) {
+    const len = Math.hypot(fwd, side);
+    const cf = -Math.sin(game.camYaw), cfz = -Math.cos(game.camYaw);
+    const cr = Math.cos(game.camYaw), crz = -Math.sin(game.camYaw);
+    const mx = (cf * fwd + cr * side) / len, mz = (cfz * fwd + crz * side) / len;
+    if (player.tamed) {
+      const a = player.tamed;
+      a.x = clamp(a.x + mx * (maxSp * 1.6) * dt, -80, 80);
+      a.z = clamp(a.z + mz * (maxSp * 1.6) * dt, -80, 80);
+      a.root.position.x = a.x; a.root.position.z = a.z;
+      a.root.rotation.y = Math.atan2(mx, mz);
+      player.x = a.x; player.z = a.z;
+    } else {
+      player.x = clamp(player.x + mx * maxSp * dt, -80, 80);
+      player.z = clamp(player.z + mz * maxSp * dt, -80, 80);
+    }
+    const ty = Math.atan2(mx, mz);
+    let d = ty - player.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    player.yaw += d * Math.min(1, dt * 12);
+    player.speed = maxSp;
+    moving = true;
+    const stamMul = 1 + player.skill.stamina * 0.25;
+    if (run) player.stamina = Math.max(0, player.stamina - dt * 18 / stamMul); else player.stamina = Math.min(100, player.stamina + dt * 8 * stamMul);
+  } else {
+    player.speed = 0;
+    player.stamina = Math.min(100, player.stamina + dt * 12 * (1 + player.skill.stamina * 0.25));
+  }
+  setAction(!moving ? 'idle' : run ? 'run' : 'walk');
+  // trọng lực
+  if (!player.onGround) {
+    player.vy -= 18 * dt;
+    player.root.position.y += player.vy * dt;
+    if (player.root.position.y <= 0.05) { player.root.position.y = 0.05; if (player.vy < -6) { const dmg = Math.round((Math.abs(player.vy) - 6) * 4); player.hp = Math.max(0, player.hp - dmg); toast('💔 Rơi -' + dmg, 1.2); } player.vy = 0; player.onGround = true; }
+  } else {
+    player.root.position.y = 0.05 + (moving && !game.settings.reduceMotion ? Math.abs(Math.sin(performance.now() * 0.012)) * 0.05 : 0);
+  }
+  const res = resolveColliders(player.x, player.z, 0.9);
+  player.x = res.x; player.z = res.z;
+  if (player.root) {
+    player.root.position.x = player.x;
+    player.root.position.z = player.z;
+    player.root.rotation.y = player.yaw;
+  }
+
+  if (game.auto) game.camYaw += dt * 0.5;
+  const cp = Math.cos(game.camPitch);
+  const tx = player.x, ty = 1.55, tz = player.z;
+  const targetCam = new THREE.Vector3(tx + Math.sin(game.camYaw) * cp * game.camDist, ty + Math.sin(game.camPitch) * game.camDist, tz + Math.cos(game.camYaw) * cp * game.camDist);
+  camera.position.lerp(targetCam, game.settings.reduceMotion ? 1 : 0.18);
+  camera.lookAt(tx, ty, tz);
+  if (shake > 0 && !game.settings.reduceMotion) {
+    camera.position.x += (Math.random() - 0.5) * shake;
+    camera.position.y += (Math.random() - 0.5) * shake;
+    shake *= 0.88;
+    if (shake < 0.01) shake = 0;
+  } else { shake = 0; }
+
+  // AI khủng long
+  const t = performance.now() * 0.001;
+  for (const a of animals) {
+    if (!a.found) {
+      a.hunger = Math.max(0, (a.hunger ?? 100) - dt * 2);
+      a.thirst = Math.max(0, (a.thirst ?? 100) - dt * 3);
+      for (const f of foodPiles) {
+        if (Math.hypot(f.position.x - a.x, f.position.z - a.z) < 2.2) {
+          a.hunger = Math.min(100, a.hunger + dt * 12);
+        }
+      }
+      if (Math.hypot(-30 - a.x, 24 - a.z) < 3) {
+        a.thirst = Math.min(100, a.thirst + dt * 15);
+      }
+    }
+    if (a.found) { if (a.mixer) a.mixer.update(dt); continue; }
+    a.t += dt;
+    const dToPlayer = Math.hypot(a.x - player.x, a.z - player.z);
+    if (a.temperament === 'aggressive' && dToPlayer < 3.6 && !a.found) {
+      player.hp = Math.max(0, player.hp - dt * 14);
+      if (Math.random() < dt * 2) { toast('🦖 T-Rex tấn công!', 1.2); const v = $('vignette'); if (v) { v.classList.add('hit'); setTimeout(() => v.classList.remove('hit'), 220); } }
+    }
+    const detectR = 9 - player.skill.stealth * 1.4;
+    if (dToPlayer < detectR && a.temperament !== 'gentle') {
+      a.state = 'alert';
+      a.alert = 1.2;
+    }
+    if (a.alert > 0) {
+      a.alert -= dt;
+      if (a.alert <= 0 && dToPlayer < 12 && (a.temperament === 'skittish' || a.temperament === 'aggressive')) {
+        a.state = 'flee';
+        a.flee = 3.5;
+      }
+    }
+    const nightNow = Math.max(0, -Math.sin(game.dayT * Math.PI * 2));
+    if (nightNow > 0.5 && a.temperament !== 'aggressive' && !a.tamed && !a.found) {
+      a.state = 'sleep';
+      a.targetX = a.x;
+      a.targetZ = a.z;
+    }
+    if (a.flee > 0) {
+      a.flee -= dt;
+      const dx = a.x - player.x, dz = a.z - player.z;
+      const len = Math.hypot(dx, dz) || 1;
+      a.targetX = a.x + (dx / len) * 14;
+      a.targetZ = a.z + (dz / len) * 14;
+      a.state = 'flee';
+    } else if (a.tamed && player.tamed !== a && a.flee <= 0) {
+      a.targetX = player.x;
+      a.targetZ = player.z;
+      a.state = 'wander';
+      a.wanderTimer = 0.5;
+    } else {
+      // needs
+      if (a.thirst < 40) {
+        a.targetX = -30; a.targetZ = 24; a.state = 'wander'; a.wanderTimer = 1;
+      } else if (a.hunger < 40 && game.baitPos) {
+        a.targetX = game.baitPos.x; a.targetZ = game.baitPos.z; a.state = 'wander'; a.wanderTimer = 1;
+      } else {
+        // herd
+        let mate = null, md = 26;
+        for (const o of animals) {
+          if (o === a || o.found || o.key !== a.key) continue;
+          const dd = Math.hypot(o.x - a.x, o.z - a.z);
+          if (dd < md && dd > 8) { md = dd; mate = o; }
+        }
+        if (mate) {
+          a.targetX = mate.x; a.targetZ = mate.z; a.state = 'wander'; a.wanderTimer = 1.5;
+        } else if (game.baitPos && a.flee <= 0) {
+          a.targetX = game.baitPos.x; a.targetZ = game.baitPos.z; a.state = 'wander'; a.wanderTimer = 0.5;
+        } else if (a.wanderTimer <= 0) {
+          a.wanderTimer = 3 + Math.random() * 5;
+          const ang = Math.random() * Math.PI * 2;
+          const r = 6 + Math.random() * 10;
+          a.targetX = clamp(a.x + Math.cos(ang) * r, -78, 78);
+          a.targetZ = clamp(a.z + Math.sin(ang) * r, -78, 78);
+          a.state = Math.random() < 0.4 ? 'graze' : 'wander';
+        } else {
+          a.wanderTimer -= dt;
+        }
+      }
+    }
+    const dx = a.targetX - a.x, dz = a.targetZ - a.z;
+    const dist = Math.hypot(dx, dz);
+    if (a.state !== 'sleep' && dist > 0.6) {
+      a.fpTimer -= dt;
+      if (a.fpTimer <= 0) { a.fpTimer = 0.7; spawnFootprint(a.x, a.z, a.root.rotation.y); }
+      const hc = game.settings.hardcore && a.temperament === 'aggressive' ? 1.5 : 1;
+      const sp = (a.state === 'flee' ? a.speed * 2.2 : a.speed) * hc * dt;
+      const step = Math.min(sp, dist);
+      a.x += (dx / dist) * step;
+      a.z += (dz / dist) * step;
+      a.root.rotation.y = Math.atan2(dx, dz);
+    } else if (a.state === 'flee') {
+      a.state = 'idle'; a.flee = 0;
+    }
+    let desired = 'idle';
+    if (dist > 0.6) desired = a.state === 'flee' ? 'run' : 'walk';
+    else if (a.state === 'graze') desired = 'graze';
+    if (a.mixer && a.actions && a.curAnim !== desired && a.actions[desired]) {
+      const prev = a.actions[a.curAnim];
+      const next = a.actions[desired];
+      next.reset().play();
+      if (prev && prev !== next) next.crossFadeFrom(prev, 0.2, true);
+      a.curAnim = desired;
+    }
+    a.root.position.x = a.x;
+    a.root.position.z = a.z;
+    if (a.mixer) a.mixer.update(dt);
+  }
+
+  if (player.mixer) player.mixer.update(dt);
+  if (player.hp <= 0) {
+    if (game.settings.hardcore) { endGame(false); return; }
+    player.hp = 100; player.x = 0; player.z = 8; player.stamina = 100; if (player.root) player.root.position.set(0,0.05,8); toast('💀 Bạn bị hạ! Hồi sinh tại trung tâm.', 2.2);
+  }
+  const vig = $('vignette');
+  if (vig) {
+    vig.classList.toggle('danger', player.hp < 30 && game.phase === 'play');
+  }
+  // prompt
+  const prm = $('prompt');
+  if (prm && game.phase === 'play') {
+    let txt = '';
+    for (const a of animals) {
+      if (a.found) continue;
+      const d = Math.hypot(a.x - player.x, a.z - player.z);
+      if (d < 4.5) { txt = 'F: Chụp ảnh  ·  T: Cho ăn'; break; }
+    }
+    if (!txt) {
+      for (const c of collectibles) {
+        if (c.found) continue;
+        const d = Math.hypot(c.mesh.position.x - player.x, c.mesh.position.z - player.z);
+        if (d < 3.2) { txt = 'E: Thu thập'; break; }
+      }
+    }
+    if (!txt) {
+      for (const n of nests) {
+        if (n.found) continue;
+        const d = Math.hypot(n.mesh.position.x - player.x, n.mesh.position.z - player.z);
+        if (d < 3.2) { txt = 'E: Thu DNA'; break; }
+      }
+    }
+    if (!txt) {
+      for (const p of portals) {
+        const d = Math.hypot(p.mesh.position.x - player.x, p.mesh.position.z - player.z);
+        if (d < 2.2) { txt = 'E: Dịch chuyển'; break; }
+      }
+    }
+    if (!txt) {
+      for (const a of animals) {
+        if (!a.tamed) continue;
+        const d = Math.hypot(a.x - player.x, a.z - player.z);
+        if (d < 5) { txt = 'R: Cưỡi'; break; }
+      }
+    }
+    prm.textContent = txt;
+    prm.style.opacity = txt ? '1' : '0';
+  } else if (prm) { prm.style.opacity = '0'; }
+  updateDaily();
+  game.migrationTimer -= dt;
+  if (game.migrationTimer <= 0) {
+    game.migrationTimer = 90 + Math.random() * 60;
+    const species = ANIMALS[Math.floor(Math.random() * ANIMALS.length)].key;
+    const tx = (Math.random() - 0.5) * 120;
+    const tz = (Math.random() - 0.5) * 120;
+    for (const a of animals) {
+      if (a.key === species && !a.found && !a.tamed) {
+        a.targetX = clamp(tx + (Math.random()-0.5)*10, -78, 78);
+        a.targetZ = clamp(tz + (Math.random()-0.5)*10, -78, 78);
+        a.state = 'wander'; a.wanderTimer = 8;
+      }
+    }
+    toast('🦕 Di cư: ' + species, 2.2);
+  }
+  let nb = 'Công viên';
+  for (const b of biomes) { if (Math.hypot(player.x - b.x, player.z - b.z) < b.r + 4) { nb = b.name; break; } }
+  game.biome = nb;
+  updateHud();
+  updateMinimap();
+  updateCollectibleBob(t);
+  for (const p of portals) p.mesh.rotation.z += dt * 1.5;
+  updateParticles(dt);
+  updateFootprints(dt);
+  updateAmbient(dt);
+  updateMusic(dt);
+  checkAchievements();
+
+  let near = null, nd = 11, closest = null, cd = 1e9;
+  for (const a of animals) {
+    if (a.found) continue;
+    const d = Math.hypot(a.x - player.x, a.z - player.z);
+    if (d < cd) { cd = d; closest = a; }
+    if (d < nd) { nd = d; near = a; }
+  }
+  if (near) {
+    $('objSub').textContent = `Đang gần ${near.label} (${nd.toFixed(1)}m) — bấm F / 📷 để chụp!`;
+  } else if (closest) {
+    const dx = closest.x - player.x, dz = closest.z - player.z;
+    const fx = -Math.sin(game.camYaw), fz = -Math.cos(game.camYaw);
+    const rx = Math.cos(game.camYaw), rz = -Math.sin(game.camYaw);
+    const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
+    const arrows = ['⬆', '↗', '➡', '↘', '⬇', '↙', '⬅', '↖'];
+    const ar = arrows[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8];
+    $('objSub').textContent = `Con gần nhất: ${closest.label} — ${Math.round(cd)} m ${ar}`;
+  } else {
+    $('objSub').textContent = 'Đã chụp đủ 6 loài! 🎉';
+  }
+}
+
+function updateCollectibleBob(t) {
+  for (const c of collectibles) {
+    if (c.found) continue;
+    c.mesh.position.y = (c.type === 'egg' ? 0.35 : 0.12) + Math.sin(t * 2 + c.mesh.position.x) * 0.08;
+    c.mesh.rotation.y += 0.02;
+  }
+}
+
+function updateMinimap() {
+  const canvas = $('mm');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(10,14,30,0.85)';
+  ctx.fillRect(0, 0, W, H);
+  const scale = W / 180;
+  const cx = W / 2, cy = H / 2;
+  // player
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+  // animals
+  for (const a of animals) {
+    if (a.found) continue;
+    const dx = (a.x - player.x) * scale;
+    const dy = (a.z - player.z) * scale;
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // collectibles
+  for (const c of collectibles) {
+    if (c.found) continue;
+    const dx = (c.mesh.position.x - player.x) * scale;
+    const dy = (c.mesh.position.z - player.z) * scale;
+    ctx.fillStyle = c.type === 'egg' ? '#f5e6c8' : '#c9b89a';
+    ctx.fillRect(cx + dx - 2, cy + dy - 2, 4, 4);
+  }
+  // north
+  ctx.fillStyle = '#9aa0bd';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('N', cx, 10);
+}
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+  if (window.__composer) window.__composer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const rainDrops = [];
+const clouds = [];
+const snowFlakes = [];
+const dustMotes = [];
+const fireflies = [];
+function initRain() {
+  for (let i = 0; i < 260; i++) {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.4, 4),
+      new THREE.MeshBasicMaterial({ color: 0x9ecbff, transparent: true, opacity: 0.55 }));
+    d.position.set((Math.random() - 0.5) * 160, Math.random() * 40 + 5, (Math.random() - 0.5) * 160);
+    d.visible = false;
+    scene.add(d);
+    rainDrops.push(d);
+  }
+  for (let i = 0; i < 320; i++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+    s.position.set((Math.random() - 0.5) * 160, Math.random() * 40 + 5, (Math.random() - 0.5) * 160);
+    s.visible = false;
+    scene.add(s);
+    snowFlakes.push(s);
+  }
+  // bụi lơ lửng
+  for (let i = 0; i < 150; i++) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xfff2cc, transparent: true, opacity: 0.35 }));
+    m.position.set((Math.random()-0.5)*120, 0.5 + Math.random()*8, (Math.random()-0.5)*120);
+    scene.add(m);
+    dustMotes.push(m);
+  }
+  // đom đóm
+  for (let i = 0; i < 40; i++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xc6ff7a, transparent: true, opacity: 0 }));
+    f.position.set((Math.random()-0.5)*120, 0.5 + Math.random()*6, (Math.random()-0.5)*120);
+    scene.add(f);
+    fireflies.push(f);
+  }
+}
+
+function initClouds() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,256,128);
+  for (let i = 0; i < 6; i++) {
+    const x = 30 + Math.random()*196, y = 20 + Math.random()*60;
+    const r = 20 + Math.random()*30;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(x-r, y-r, r*2, r*2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  for (let i = 0; i < 18; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(40 + Math.random()*30, 20 + Math.random()*12),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.55, depthWrite: false }));
+    m.position.set((Math.random()-0.5)*200, 35 + Math.random()*15, (Math.random()-0.5)*200);
+    m.rotation.x = -Math.PI/2 + (Math.random()-0.5)*0.3;
+    m.rotation.z = Math.random()*Math.PI*2;
+    scene.add(m);
+    clouds.push(m);
+  }
+}
+const clock = new THREE.Clock();
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.05, clock.getDelta());
+  update(dt);
+  if (!player.root && game.phase === 'menu') {
+    const t = performance.now() * 0.00012;
+    camera.position.set(Math.sin(t) * 20, 3.0, Math.cos(t) * 20);
+    camera.lookAt(0, 2.0, 0);
+  }
+  if (window.__composer) window.__composer.render(); else renderer.render(scene, camera);
+}
+
+$('btnStart').addEventListener('click', startGame);
+$('btnTutClose').addEventListener('click', () => { $('tutorial').classList.remove('show'); if (game.phase === 'tut') game.phase = 'menu'; try { localStorage.setItem('gv:jurassic3d:tut', '1'); } catch (e) {} });
+window.addEventListener('beforeunload', saveProgress);
+$('btnAgain').addEventListener('click', async () => {
+  if (!player.root) { await loadPlayer(); }
+  startGame();
+});
+
+(async function boot() {
+  try {
+        loadProgress();
+    loadLeaderboard();
+    initRain();
+    initClouds();
+    tick();
+    await Promise.all([loadAnimals(), loadTrees()]);
+    spawnCollectibles();
+    spawnNests();
+    spawnPortals();
+    spawnFood();
+    await loadPlayer();
+    window.__loadProgress = 100;
+    updateLoadBar();
+    player.root.position.set(player.x, 0.05, player.z);
+    $('loadMsg').textContent = 'Sẵn sàng! Bấm Bắt đầu.';
+    $('btnStart').disabled = false;
+    renderQuests(); updateHud(); checkAchievements();
+    try { if (!localStorage.getItem('gv:jurassic3d:tut')) { game.phase = 'tut'; $('tutorial').classList.add('show'); } } catch (e) {}
+    window.__safari = {
+      get state() { return { phase: game.phase, found: game.found, score: game.score, x: +player.x.toFixed(1), z: +player.z.toFixed(1), animals: animals.length, sky: skyReady, camYaw: +game.camYaw.toFixed(2), eggs: game.eggs, fossils: game.fossils, level: game.level }; },
+      start: startGame, photo: tryPhoto, collect: tryCollect,
+      teleport(x, z) { player.x = x; player.z = z; if (player.root) player.root.position.set(x, 0.05, z); },
+      animals: () => animals.map((a) => ({ label: a.label, x: a.x, z: a.z, state: a.state })),
+      camera, scene, renderer,
+    };
+  } catch (err) {
+    console.error(err);
+    $('loadMsg').textContent = 'Lỗi tải: ' + (err && err.message || err);
+    window.__safariError = String(err && err.message || err);
+  }
+})();
+</script>
+</body>
+</html>

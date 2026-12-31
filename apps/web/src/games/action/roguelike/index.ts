@@ -123,6 +123,12 @@ export function mount(host: HTMLElement, standalone = false) {
             parts.burst(s.enemies[0]?.x ?? s.player.x, s.player.y, 40, { colors: ['#ffd166', '#ff6b6b', '#fff'], speed: 320, size: 5, life: 0.8 });
           } else if (ev === 'gem') {
             sfx.tone(880, 0.05, 'sine', 0.08, 1180);
+          } else if (ev === 'orb') {
+            sfx.tone(640, 0.04, 'sine', 0.05, 820);
+          } else if (ev === 'nova') {
+            cam.shake(0.3);
+            sfx.tone(300, 0.18, 'sawtooth', 0.14, 900);
+            parts.burst(s.player.x, s.player.y, 30, { colors: ['#ffd166', '#fff', '#ff9f6b'], speed: 320, size: 4.5, life: 0.6 });
           } else if (ev === 'hurt') {
             g.hurtT = 1;
             cam.shake(0.28);
@@ -183,6 +189,7 @@ export function mount(host: HTMLElement, standalone = false) {
       drawGems(ctx, t, s);
       drawEnemies(ctx, t, s);
       drawPlayer(ctx, t, s, g.shootT);
+      drawOrbsNova(ctx, t, s);
       drawBullets(ctx, s);
       parts.draw(ctx);
       ctx.restore();
@@ -571,6 +578,49 @@ function drawPlayer(ctx: Ctx, t: number, s: RoguelikeState, shootT: number) {
   ctx.textBaseline = 'middle';
   ctx.fillText(String(p.level), p.x, p.y - 53);
   ctx.restore();
+}
+
+function drawOrbsNova(ctx: Ctx, t: number, s: RoguelikeState) {
+  const p = s.player;
+  if (p.orbs > 0) {
+    ctx.save();
+    for (let i = 0; i < p.orbs; i++) {
+      const a = s.time * 2.6 + (i * Math.PI * 2) / p.orbs;
+      const ox = p.x + Math.cos(a) * 72;
+      const oy = p.y + Math.sin(a) * 72;
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.shadowColor = '#6affd6';
+      ctx.shadowBlur = 16;
+      const gr = ctx.createRadialGradient(-3, -3, 1, 0, 0, 12);
+      gr.addColorStop(0, '#ffffff');
+      gr.addColorStop(0.5, '#6affd6');
+      gr.addColorStop(1, '#1a6fa8');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12 + Math.sin(t * 8 + i) * 1.5, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  if (s.novaFx > 0) {
+    const radius = (150 + p.novaLevel * 14) * (1 - s.novaFx * 0.85);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = s.novaFx;
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawBullets(ctx: Ctx, s: RoguelikeState) {

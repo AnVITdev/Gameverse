@@ -27,7 +27,7 @@ export interface BattleshipState {
   lastHit: { x: number; y: number; by: 0 | 1 } | null;
 }
 
-function emptyBoard(): Board {
+export function emptyBoard(): Board {
   return {
     grid: Array.from({ length: SIZE }, () => Array(SIZE).fill(0)),
     hits: Array.from({ length: SIZE }, () => Array(SIZE).fill(false)),
@@ -71,6 +71,19 @@ export function placeShips(b: Board, rng: () => number = Math.random): boolean {
   for (const len of SHIPS) {
     if (!placeOne(b, len, rng)) return false;
   }
+  return true;
+}
+
+/** Đặt 1 tàu theo chiều dài/ngang; trả về true nếu hợp lệ. */
+export function tryPlaceShip(b: Board, x: number, y: number, len: number, horizontal: boolean): boolean {
+  const ship: Ship = { x, y, len, horizontal };
+  if (!canPlace(b, ship)) return false;
+  for (let i = 0; i < len; i++) {
+    const cx = horizontal ? x + i : x;
+    const cy = horizontal ? y : y + i;
+    b.grid[cy][cx] = b.ships.length + 1;
+  }
+  b.ships.push(ship);
   return true;
 }
 
@@ -143,30 +156,53 @@ function isCellSunk(b: Board, x: number, y: number): boolean {
   return !!ship && allCellsHit(b, ship);
 }
 
-export function aiChoose(state: BattleshipState): { x: number; y: number } {
+export type AiLevel = 'easy' | 'normal' | 'hard';
+
+export function aiChoose(state: BattleshipState, level: AiLevel = 'normal'): { x: number; y: number } {
   const b = state.player; // AI shoots player board
+  const hits = unsunkHitCells(b);
   const targets: { x: number; y: number }[] = [];
-  for (const h of unsunkHitCells(b)) {
+  for (const h of hits) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = h.x + dx, ny = h.y + dy;
       if (nx >= 0 && ny >= 0 && nx < SIZE && ny < SIZE && !b.shots[ny][nx]) targets.push({ x: nx, y: ny });
     }
   }
-  if (targets.length > 0) {
-    // dedupe
+  const dedupe = (arr: { x: number; y: number }[]) => {
     const seen = new Set<string>();
-    const uniq = targets.filter((t) => {
+    return arr.filter((t) => {
       const k = t.x + ',' + t.y;
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
     });
+  };
+  const uniq = dedupe(targets);
+  // Dễ: đôi khi bắn mò thay vì truy đuổi
+  if (uniq.length > 0 && !(level === 'easy' && Math.random() < 0.45)) {
+    if (level === 'hard') {
+      // Khó: nếu có 2 ô trúng liền nhau thì bắn tiếp cùng hướng
+      for (const h of hits) {
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const ax = h.x + dx, ay = h.y + dy;
+          const bx = h.x + 2 * dx, by = h.y + 2 * dy;
+          if (ax >= 0 && ay >= 0 && ax < SIZE && ay < SIZE && b.shots[ay][ax] && b.grid[ay][ax] > 0 && !isCellSunk(b, ax, ay)) {
+            if (bx >= 0 && by >= 0 && bx < SIZE && by < SIZE && !b.shots[by][bx]) return { x: bx, y: by };
+          }
+        }
+      }
+    }
     return uniq[Math.floor(Math.random() * uniq.length)];
   }
-  // hunt: checkerboard-ish random
+  // hunt
   const candidates: { x: number; y: number }[] = [];
   for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
-    if (!b.shots[y][x]) candidates.push({ x, y });
+    if (b.shots[y][x]) continue;
+    if ((level === 'normal' || level === 'hard') && (x + y) % 2 === 1) continue;
+    candidates.push({ x, y });
+  }
+  if (candidates.length === 0) {
+    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (!b.shots[y][x]) candidates.push({ x, y });
   }
   if (candidates.length === 0) return { x: 0, y: 0 };
   return candidates[Math.floor(Math.random() * candidates.length)];

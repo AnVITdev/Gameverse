@@ -60,7 +60,34 @@ export interface Enemy {
 }
 
 export interface Tower {
-  id: number; type: TowerType; spot: number; x: number; y: number; cd: number; angle: number; recoil: number; kills: number;
+  id: number; type: TowerType; spot: number; x: number; y: number; cd: number; angle: number; recoil: number; kills: number; level: number;
+}
+
+export const MAX_TOWER_LEVEL = 3;
+
+/** Chỉ số tháp theo cấp: mỗi cấp +50% sát thương, +12% tầm, +15% tốc bắn. */
+export function towerStats(t: Tower): TowerDef {
+  const d = TOWER_DEFS[t.type];
+  const k = Math.max(0, t.level - 1);
+  return { ...d, dmg: d.dmg * (1 + 0.5 * k), range: d.range * (1 + 0.12 * k), rate: d.rate * (1 + 0.15 * k), splash: d.splash * (1 + 0.08 * k) };
+}
+
+export function upgradeTowerCost(t: Tower): number {
+  if (t.level >= MAX_TOWER_LEVEL) return 0;
+  return Math.round(TOWER_DEFS[t.type].cost * 0.8 * t.level);
+}
+
+export function upgradeTower(s: TDState, towerId: number): boolean {
+  if (s.phase !== 'play') return false;
+  const t = s.towers.find((x) => x.id === towerId);
+  if (!t || t.level >= MAX_TOWER_LEVEL) return false;
+  const cost = upgradeTowerCost(t);
+  if (s.gold < cost) { s.events.push('noGold'); return false; }
+  s.gold -= cost;
+  t.level++;
+  s.events.push('upgrade');
+  s.buildFlash = 1;
+  return true;
 }
 
 export interface Shot {
@@ -91,6 +118,8 @@ export interface TDState {
   buildFlash: number;
   /** vị trí quái vừa chết để vẽ hiệu ứng tiền vàng (UI tự xóa sau khi đọc) */
   killFx: { x: number; y: number; gold: number; boss: boolean }[];
+  streak: number; // chuỗi hạ liên tiếp
+  streakT: number; // đồng hồ chuỗi
 }
 
 export function waveComposition(wave: number): { kind: EnemyKind; count: number; gap: number }[] {
@@ -116,7 +145,7 @@ export function createGame(): TDState {
   return {
     phase: 'play', gold: START_GOLD, lives: LIVES, wave: 0, waveActive: false,
     spawnQueue: [], spawnT: 0, enemies: [], towers: [], occupied: SPOTS.map(() => null), shots: [],
-    kills: 0, leaked: 0, nextId: 1, time: 0, events: [], leakFlash: 0, buildFlash: 0, killFx: [],
+    kills: 0, leaked: 0, nextId: 1, time: 0, events: [], leakFlash: 0, buildFlash: 0, killFx: [], streak: 0, streakT: 0,
   };
 }
 
@@ -133,7 +162,7 @@ export function buildTower(s: TDState, spot: number, type: TowerType): boolean {
   s.gold -= def.cost;
   const id = s.nextId++;
   const p = SPOTS[spot];
-  s.towers.push({ id, type, spot, x: p.x, y: p.y, cd: 0, angle: 0, recoil: 0, kills: 0 });
+  s.towers.push({ id, type, spot, x: p.x, y: p.y, cd: 0, angle: 0, recoil: 0, kills: 0, level: 1 });
   s.occupied[spot] = id;
   s.events.push('build');
   s.buildFlash = 1;
@@ -176,6 +205,10 @@ export function damageEnemy(s: TDState, e: Enemy, dmg: number, slow = 0, slowT =
   if (slow > 0) { e.slowT = Math.max(e.slowT, slowT); e.slow = Math.max(e.slow, slow); }
   if (e.hp <= 0) {
     e.hp = 0;
+    // chuỗi hạ liên tiếp trong 1.6 giây: từ 4 con trở lên thưởng thêm 20% vàng
+    s.streak = s.streakT > 0 ? s.streak + 1 : 1;
+    s.streakT = 1.6;
+    if (s.streak >= 4) { s.gold += Math.round(e.reward * 0.2); s.events.push('streak'); }
     s.gold += e.reward;
     s.kills++;
     const p = posAt(e.s);
@@ -190,7 +223,7 @@ export function damageEnemy(s: TDState, e: Enemy, dmg: number, slow = 0, slowT =
 }
 
 function fire(s: TDState, t: Tower, target: Enemy) {
-  const def = TOWER_DEFS[t.type];
+  const def = towerStats(t);
   const tp = posAt(target.s);
   t.angle = Math.atan2(tp.y - t.y, tp.x - t.x);
   t.cd = 1 / def.rate;
@@ -206,6 +239,7 @@ function fire(s: TDState, t: Tower, target: Enemy) {
 export function step(s: TDState, dt: number) {
   s.leakFlash = Math.max(0, s.leakFlash - dt * 3);
   s.buildFlash = Math.max(0, s.buildFlash - dt * 3);
+  if (s.streakT > 0) { s.streakT = Math.max(0, s.streakT - dt); if (s.streakT === 0) s.streak = 0; }
   if (s.phase !== 'play') return;
   s.time += dt;
 
@@ -247,7 +281,7 @@ export function step(s: TDState, dt: number) {
     t.cd = Math.max(0, t.cd - dt);
     t.recoil = Math.max(0, t.recoil - dt * 4);
     if (t.cd > 0) continue;
-    const def = TOWER_DEFS[t.type];
+    const def = towerStats(t);
     let best: Enemy | null = null;
     for (const e of s.enemies) {
       if (e.hp <= 0) continue;

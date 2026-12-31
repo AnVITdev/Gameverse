@@ -9,7 +9,7 @@ import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '
 import { Camera25D } from '../../../engine/cam25d';
 import {
   W, H, LIVES, WAVES, PATH, SPOTS, TOWER_DEFS, TOWER_LIST, TowerType, TDState, Enemy,
-  createGame, step, buildTower, startWave, canStartWave, posAt, towerCost, waveLabel, gameScore, drainEvents,
+  createGame, step, buildTower, upgradeTower, upgradeTowerCost, towerStats, MAX_TOWER_LEVEL, startWave, canStartWave, posAt, towerCost, waveLabel, gameScore, drainEvents,
 } from './logic';
 
 const TOP = 86;
@@ -604,6 +604,30 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.floats.length > 20) g.floats.shift();
   }
 
+  // nâng cấp tháp đang chọn: +50% sát thương, +12% tầm, +15% tốc bắn mỗi cấp
+  function upgradeAt(spot: number) {
+    const s = g.s;
+    if (!s) return;
+    const tw = s.towers.find((x) => x.spot === spot);
+    if (!tw) return;
+    if (tw.level >= MAX_TOWER_LEVEL) {
+      addFloat(tw.x, tw.y - 50, 'Tháp đã tối đa cấp!', '#ffd166', 18);
+      sfx.tone(180, 0.07, 'square', 0.06);
+      return;
+    }
+    const cost = upgradeTowerCost(tw);
+    if (upgradeTower(s, tw.id)) {
+      addFloat(tw.x, tw.y - 52, `⬆ CẤP ${tw.level}!`, '#8affc4', 24);
+      parts.burst(tw.x, tw.y, 22, { colors: ['#ffd166', '#8affc4', '#fff'], speed: 240, size: 4.5, life: 0.55 });
+      g.flash = Math.max(g.flash, 0.35);
+      sfx.tone(660, 0.08, 'triangle', 0.14, 880);
+      sfx.tone(990, 0.14, 'triangle', 0.12, 1320, 0.07);
+    } else {
+      addFloat(tw.x, tw.y - 50, `Thiếu ${fmt(cost - s.gold)} vàng`, '#ff9aa8', 18);
+      sfx.tone(180, 0.07, 'square', 0.06);
+    }
+  }
+
   function finish(s: TDState, win: boolean) {
     g.phase = 'done';
     g.win = win;
@@ -656,6 +680,7 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.tone(300, 0.2, 'sawtooth', 0.14, 480);
         }
       }
+      if (st.pressed.has('u') && g.selSpot >= 0) upgradeAt(g.selSpot);
       if (st.pressed.has('Escape')) g.phase = 'menu';
 
       // clicks
@@ -695,6 +720,9 @@ export function mount(host: HTMLElement, standalone = false) {
               addFloat(SPOTS[hit].x, SPOTS[hit].y - 40, `Thiếu ${fmt(def.cost - s.gold)} vàng`, '#ff9aa8', 18);
               sfx.tone(180, 0.07, 'square', 0.06);
             }
+          } else if (g.selSpot === hit) {
+            // bấm lại tháp đang chọn để nâng cấp
+            upgradeAt(hit);
           } else {
             g.selSpot = hit;
             sfx.tone(420, 0.04, 'triangle', 0.06);
@@ -725,6 +753,9 @@ export function mount(host: HTMLElement, standalone = false) {
           addFloat(W / 2, 160, `+${bonus} 🪙`, '#ffd166', 26);
           sfx.tone(660, 0.1, 'triangle', 0.12);
           sfx.tone(880, 0.16, 'triangle', 0.12, undefined, 0.08);
+        } else if (ev === 'streak') {
+          addFloat(W / 2, 190, `🔥 CHUỖI x${s.streak}! +20% vàng`, '#ffb020', 22);
+          sfx.tone(880, 0.07, 'triangle', 0.1, 1100);
         } else if (ev === 'win') {
           finish(s, true);
         } else if (ev === 'lose') {
@@ -820,7 +851,7 @@ export function mount(host: HTMLElement, standalone = false) {
       // towers
       for (const tw of s.towers) {
         if (g.selSpot === tw.spot) {
-          const def = TOWER_DEFS[tw.type];
+          const def = towerStats(tw);
           ctx.save();
           ctx.fillStyle = 'rgba(255,255,255,.08)';
           ctx.strokeStyle = 'rgba(255,220,120,.7)';
@@ -831,6 +862,17 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.restore();
         }
         drawTower(ctx, tw.type, tw.x, tw.y, tw.angle, tw.recoil, t);
+        // cấp tháp: chấm vàng trên đầu
+        for (let lv = 0; lv < tw.level; lv++) {
+          const px = tw.x - (tw.level - 1) * 8 + lv * 16;
+          ctx.fillStyle = '#ffd166';
+          ctx.strokeStyle = 'rgba(60,30,0,.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(px, tw.y - 64, 5, 0, TAU);
+          ctx.fill();
+          ctx.stroke();
+        }
       }
 
       // enemies (sorted by y for 2.5D)

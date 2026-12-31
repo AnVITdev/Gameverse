@@ -68,9 +68,9 @@ export function mount(host: HTMLElement, standalone = false) {
   const btnRoll: Rect = { x: PX + 8, y: 150, w: PW - 16, h: 66 };
   const btnNew: Rect = { x: PX, y: 648, w: 262, h: 50 };
   const btnRules: Rect = { x: PX + 278, y: 648, w: 262, h: 50 };
-  const menuB1: Rect = { x: W / 2 - 170, y: 430, w: 340, h: 64 };
-  const playerBtns = [2, 3, 4].map((n, i) => ({ n, r: { x: W / 2 - 150 + i * 100, y: 330, w: 90, h: 40 } as Rect }));
-  const speedBtns = [1, 2].map((n, i) => ({ n, r: { x: W / 2 - 100 + i * 110, y: 380, w: 90, h: 40 } as Rect }));
+  const menuB1: Rect = { x: W / 2 - 170, y: 470, w: 340, h: 64 };
+  const playerBtns = [2, 3, 4].map((n, i) => ({ n, r: { x: W / 2 - 150 + i * 100, y: 360, w: 90, h: 40 } as Rect }));
+  const speedBtns = [1, 2].map((n, i) => ({ n, r: { x: W / 2 - 100 + i * 110, y: 410, w: 90, h: 40 } as Rect }));
 
   function addLog(text: string, color = '#aeb8e8') {
     game.log.push({ text, color });
@@ -701,19 +701,19 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#c3cbf2';
     ctx.font = `500 17px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('Trò chơi tuổi thơ, bản 4 người: bạn (Đỏ) đấu với 3 máy.', W / 2, py + 136);
-    for (let c = 0; c < 4; c++) drawPawn(c, W / 2 - 120 + c * 80, py + 206, 22, false, now);
+    for (let c = 0; c < 4; c++) drawPawn(c, W / 2 - 120 + c * 80, py + 186, 22, false, now);
     ctx.fillStyle = '#8a95c9';
     ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('Tung xúc xắc, ra quân khi được 6, bắt quân đối thủ, về đích đủ 4 quân.', W / 2, py + 278);
-    ctx.fillText('Máy biết tính toán: ưu tiên bắt quân, về đích và tránh ô nguy hiểm.', W / 2, py + 304);
+    ctx.fillText('Tung xúc xắc, ra quân khi được 6, bắt quân đối thủ, về đích đủ 4 quân.', W / 2, py + 258);
+    ctx.fillText('Máy biết tính toán: ưu tiên bắt quân, về đích và tránh ô nguy hiểm.', W / 2, py + 284);
     ctx.fillStyle = '#c3cbf2';
     ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(`Số người chơi (người thật): ${game.humans}`, W / 2, 318);
+    ctx.fillText(`Số người chơi (người thật): ${game.humans}`, W / 2, 348);
     for (const pb of playerBtns) {
       drawButton(ctx, pb.r, String(pb.n), { hover: inRect(pb.r, st.ptr.x, st.ptr.y), color: game.humans === pb.n ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 16 });
     }
-    ctx.fillText(`Tốc độ hoạt ảnh: ${game.diceSpeed === 1 ? 'Bình thường' : 'Nhanh'}`, W / 2, 368);
+    ctx.fillText(`Tốc độ hoạt ảnh: ${game.diceSpeed === 1 ? 'Bình thường' : 'Nhanh'}`, W / 2, 398);
     for (const sb of speedBtns) {
       drawButton(ctx, sb.r, sb.n === 1 ? 'Bình thường' : 'Nhanh', { hover: inRect(sb.r, st.ptr.x, st.ptr.y), color: game.diceSpeed === sb.n ? ['#7a3a9c', '#b04bd8'] : ['#2a3158', '#3a4270'], size: 13 });
     }

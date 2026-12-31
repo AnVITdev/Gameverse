@@ -57,12 +57,15 @@ interface CamMode {
   gyDrive: number; gyFoot: number;
   biasDrive: number; biasFoot: number;
   yawLag: number;
+  /** Hệ số nén trục dọc: nhỏ = góc nhìn thấp ngang tầm mắt; 0.62 = góc cũ. */
+  ky: number;
 }
 const CAM_MODES: CamMode[] = [
-  { name: 'THỨ BA', icon: '🎥', sDrive: 0.92, sFoot: 1.12, gyDrive: H * 0.62, gyFoot: H * 0.58, biasDrive: 130, biasFoot: 56, yawLag: 4.2 },
-  { name: 'NÓC XE', icon: '🏎️', sDrive: 1.42, sFoot: 1.46, gyDrive: H * 0.67, gyFoot: H * 0.63, biasDrive: 40, biasFoot: 26, yawLag: 6.5 },
-  { name: 'ĐIỆN ẢNH', icon: '🎬', sDrive: 0.76, sFoot: 0.84, gyDrive: H * 0.54, gyFoot: H * 0.52, biasDrive: 200, biasFoot: 86, yawLag: 1.5 },
-  { name: 'TOÀN CẢNH', icon: '🌆', sDrive: 0.60, sFoot: 0.68, gyDrive: H * 0.56, gyFoot: H * 0.54, biasDrive: 170, biasFoot: 74, yawLag: 2.8 },
+  { name: 'PHỐ', icon: '🏙️', sDrive: 1.35, sFoot: 1.7, gyDrive: H * 0.70, gyFoot: H * 0.68, biasDrive: 80, biasFoot: 30, yawLag: 4.2, ky: 0.15 },
+  { name: 'THỨ BA', icon: '🎥', sDrive: 0.92, sFoot: 1.12, gyDrive: H * 0.62, gyFoot: H * 0.58, biasDrive: 130, biasFoot: 56, yawLag: 4.2, ky: 0.62 },
+  { name: 'NÓC XE', icon: '🏎️', sDrive: 1.42, sFoot: 1.46, gyDrive: H * 0.67, gyFoot: H * 0.63, biasDrive: 40, biasFoot: 26, yawLag: 6.5, ky: 0.62 },
+  { name: 'ĐIỆN ẢNH', icon: '🎬', sDrive: 0.76, sFoot: 0.84, gyDrive: H * 0.54, gyFoot: H * 0.52, biasDrive: 200, biasFoot: 86, yawLag: 1.5, ky: 0.62 },
+  { name: 'TOÀN CẢNH', icon: '🌆', sDrive: 0.60, sFoot: 0.68, gyDrive: H * 0.56, gyFoot: H * 0.54, biasDrive: 170, biasFoot: 74, yawLag: 2.8, ky: 0.62 },
 ];
 
 type Phase = 'menu' | 'play' | 'pause' | 'over';
@@ -88,7 +91,7 @@ export function mount(host: HTMLElement, standalone = false) {
     phase: 'menu' as Phase,
     s: newCity() as CityState,
     best: store.get<number>(BEST_KEY, 0),
-    cam: { x: 340, y: 250, yaw: 0, s: 0.92, gy: H * 0.62 } as Cam,
+    cam: { x: 340, y: 250, yaw: 0, s: 1.2, gy: H * 0.56, ky: 0.30 } as Cam,
     camMode: 0,
     dist: -1,
     floats: [] as FloatTxt[],
@@ -101,7 +104,7 @@ export function mount(host: HTMLElement, standalone = false) {
   }
 
   /** Camera đặt trước nhân vật theo hướng nhìn, có độ trễ nhìn trước khi chạy nhanh. */
-  function camTarget(): { x: number; y: number; s: number; gy: number } {
+  function camTarget(): { x: number; y: number; s: number; gy: number; ky: number } {
     const s = g.s;
     const m = CAM_MODES[g.camMode];
     const driving = s.car.occupied && !s.car.dead;
@@ -113,12 +116,13 @@ export function mount(host: HTMLElement, standalone = false) {
       y: clamp(py + Math.sin(g.cam.yaw) * bias, 40, CITY - 40),
       s: driving ? m.sDrive : m.sFoot,
       gy: driving ? m.gyDrive : m.gyFoot,
+      ky: m.ky,
     };
   }
 
   function snapCam() {
     const t = camTarget();
-    g.cam.x = t.x; g.cam.y = t.y; g.cam.s = t.s; g.cam.gy = t.gy;
+    g.cam.x = t.x; g.cam.y = t.y; g.cam.s = t.s; g.cam.gy = t.gy; g.cam.ky = t.ky;
   }
 
   function startNew() {
@@ -312,6 +316,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.cam.y += (ct.y - g.cam.y) * kk;
     g.cam.s += (ct.s - g.cam.s) * kk;
     g.cam.gy += (ct.gy - g.cam.gy) * kk;
+    g.cam.ky = (g.cam.ky ?? 0.62) + (ct.ky - (g.cam.ky ?? 0.62)) * kk;
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 2);
     const _hp = s.player.hp;
     if (_hp > 0 && _hp < 35) {
@@ -579,12 +584,12 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // --- góc quay hiện tại ---
     const cm = CAM_MODES[g.camMode];
-    glass(ctx, W / 2 - 150, 16, 300, 40, 12, { border: 'rgba(127,227,255,.34)', fill: 'rgba(10,14,30,.82)', shadow: 8 });
+    glass(ctx, W - 320, 16, 300, 40, 12, { border: 'rgba(127,227,255,.34)', fill: 'rgba(10,14,30,.82)', shadow: 8 });
     ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#cfefff';
-    ctx.fillText(`${cm.icon} ${cm.name} · C đổi góc quay`, W / 2, 37);
+    ctx.fillText(`${cm.icon} ${cm.name} · C đổi góc quay`, W - 170, 37);
     ctx.textBaseline = 'alphabetic';
 
     // --- gợi ý phím ---
@@ -602,7 +607,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const a = clamp(g.bannerT / 0.4, 0, 1);
       ctx.save();
       ctx.globalAlpha = a;
-      glowText(ctx, g.banner, W / 2, 62, { size: 30, color: '#fff3d6', glow: 'rgba(255,120,60,.85)', blur: 18 });
+      glowText(ctx, g.banner, W / 2, 90, { size: 30, color: '#fff3d6', glow: 'rgba(255,120,60,.85)', blur: 18 });
       ctx.restore();
     }
 

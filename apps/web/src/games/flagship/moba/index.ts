@@ -65,6 +65,9 @@ export function mount(host: HTMLElement, standalone = false) {
   const startBtn: Rect = { x: W / 2 - 150, y: 592, w: 300, h: 64 };
   const againBtn: Rect = { x: W / 2 - 250, y: 540, w: 230, h: 60 };
   const menuBtn: Rect = { x: W / 2 + 20, y: 540, w: 230, h: 60 };
+  const pauseResumeBtn: Rect = { x: W / 2 - 260, y: H / 2 + 80, w: 160, h: 52 };
+  const pauseReplayBtn: Rect = { x: W / 2 - 80, y: H / 2 + 80, w: 160, h: 52 };
+  const pauseChampBtn: Rect = { x: W / 2 + 100, y: H / 2 + 80, w: 160, h: 52 };
   const pickRects: { kind: ChampKind; r: Rect }[] = [
     { kind: 'kiem', r: { x: 124, y: 240, w: 240, h: 306 } },
     { kind: 'phap', r: { x: 388, y: 240, w: 240, h: 306 } },
@@ -276,6 +279,11 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.pressed.has('p') || st.pressed.has('Escape')) {
         g.phase = 'play';
         sfx.tone(340, 0.06, 'sine', 0.1);
+      }
+      for (const c of st.clicks) {
+        if (inRect(pauseResumeBtn, c.x, c.y)) { g.phase = 'play'; sfx.tone(340, 0.06, 'sine', 0.1); }
+        else if (inRect(pauseReplayBtn, c.x, c.y)) { start(); }
+        else if (inRect(pauseChampBtn, c.x, c.y)) { g.phase = 'menu'; g.shop = false; }
       }
     } else if (g.phase === 'over') {
       g.overT += dt;
@@ -826,7 +834,7 @@ export function mount(host: HTMLElement, standalone = false) {
     glowText(ctx, `${s.kills[0]}`, W / 2 - 150, 40, { size: 24, color: '#ff8a7a' });
     glowText(ctx, 'VS', W / 2, 40, { size: 16, color: '#cfd8ff' });
     glowText(ctx, `${s.kills[1]}`, W / 2 + 150, 40, { size: 24, color: '#7cc0ff' });
-    glowText(ctx, fmtTime(s.time), W / 2, 40, { size: 20, color: '#fff' });
+    glowText(ctx, fmtTime(s.time), W / 2, 68, { size: 18, color: '#fff' });
     // base hp mini bars
     const br = bases(s, 0), bb = bases(s, 1);
     drawHpBar(W / 2 - 110, 20, 70, 6, br.hp / br.maxHp, '#ff8a7a');
@@ -855,27 +863,27 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // player panel (bottom-left)
     if (p) {
-      glass(ctx, 18, H - 104, 300, 88, 16, { top: 'rgba(24,34,72,.92)', fill: 'rgba(10,14,34,.92)', bottom: 'rgba(6,8,20,.94)' });
+      glass(ctx, 24, H - 112, 300, 88, 16, { top: 'rgba(24,34,72,.92)', fill: 'rgba(10,14,34,.92)', bottom: 'rgba(6,8,20,.94)' });
       const def = CHAMPS[p.champ!];
       const portraitSpec = ANIME_PRESETS.find((pp) => pp.id === (p.champ === 'kiem' ? 'moba-fighter' : p.champ === 'phap' ? 'moba-mage' : p.champ === 'xathu' ? 'moba-archer' : 'moba-assassin'))!;
       ctx.save();
       ctx.fillStyle = '#1c2a4a';
       ctx.beginPath();
-      ctx.arc(56, H - 60, 26, 0, TAU);
+      ctx.arc(62, H - 68, 26, 0, TAU);
       ctx.fill();
       ctx.strokeStyle = '#ffe27a';
       ctx.lineWidth = 2.5;
       ctx.stroke();
       ctx.restore();
-      if (!drawMainPortrait(ctx, 56, H - 60, 44)) drawAnimePortrait(ctx, portraitSpec, 56, H - 60, 44, { t: _t });
-      glowText(ctx, `${def.name} · Lv.${p.lvl}`, 92, H - 86, { size: 14, color: '#fff', align: 'left' });
-      drawHpBar(92 + 100, H - 68, 200, 12, p.hp / p.maxHp, '#7dffb2');
-      drawHpBar(92 + 100, H - 49, 200, 8, (p.mp ?? 0) / (p.maxMp ?? 1), '#4de2ff');
+      if (!drawMainPortrait(ctx, 62, H - 68, 44)) drawAnimePortrait(ctx, portraitSpec, 62, H - 68, 44, { t: _t });
+      glowText(ctx, `${def.name} · Lv.${p.lvl}`, 98, H - 94, { size: 14, color: '#fff', align: 'left' });
+      drawHpBar(98 + 100, H - 76, 200, 12, p.hp / p.maxHp, '#7dffb2');
+      drawHpBar(98 + 100, H - 57, 200, 8, (p.mp ?? 0) / (p.maxMp ?? 1), '#4de2ff');
       glowText(ctx, `${Math.ceil(p.hp)}/${Math.round(p.maxHp)}`, 190, H - 72, { size: 10, weight: 700, color: '#06121e' });
       glowText(ctx, `${Math.ceil(p.mp ?? 0)}/${Math.round(p.maxMp ?? 0)}`, 190, H - 53, { size: 9, weight: 700, color: '#06121e' });
-      glowText(ctx, `🪙 ${Math.floor(p.gold ?? 0)}`, 26, H - 26, { size: 14, color: '#ffe27a', align: 'left' });
+      glowText(ctx, `🪙 ${Math.floor(p.gold ?? 0)}`, 32, H - 34, { size: 14, color: '#ffe27a', align: 'left' });
       const items = p.items ?? [];
-      glowText(ctx, items.length ? items.map((i) => ITEMS[i].icon).join(' ') : '(chưa có trang bị)', 112, H - 27, { size: 15, color: '#dfe6ff', align: 'left', weight: 600, blur: 0 });
+      glowText(ctx, items.length ? items.map((i) => ITEMS[i].icon).join(' ') : '(chưa có trang bị)', 118, H - 35, { size: 15, color: '#dfe6ff', align: 'left', weight: 600, blur: 0 });
       if (!p.alive) {
         glowText(ctx, `Hồi sinh sau ${Math.ceil(p.respawn ?? 0)}s`, W / 2, H / 2 + 120, { size: 26, color: '#ff9d8a', glow: 'rgba(0,0,0,.8)' });
       }
@@ -1027,6 +1035,9 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
     glowText(ctx, '⏸ TẠM DỪNG', W / 2, H / 2 - 20, { size: 52, color: '#fff', glow: 'rgba(110,180,255,.75)' });
     glowText(ctx, 'Nhấn P để tiếp tục', W / 2, H / 2 + 40, { size: 20, color: '#b9c8ff', weight: 600 });
+    drawButton(ctx, pauseResumeBtn, '▶ Tiếp tục', { hover: inRect(pauseResumeBtn, st.ptr.x, st.ptr.y), size: 16 });
+    drawButton(ctx, pauseReplayBtn, '🔄 Chơi lại', { hover: inRect(pauseReplayBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#2b3a8a', '#4a63e8'] });
+    drawButton(ctx, pauseChampBtn, '⚔ Đổi tướng', { hover: inRect(pauseChampBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#8a2b4a', '#e04a6a'] });
   }
 
   function drawOver() {

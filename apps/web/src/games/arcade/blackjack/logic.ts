@@ -63,7 +63,7 @@ export function hit(s: BlackjackState): void {
 export function stand(s: BlackjackState): void {
   if (s.phase !== 'play') return;
   s.phase = 'dealer';
-  while (handValue(s.dealer) < 17) s.dealer.cards.push(s.deck.pop()!);
+  while (handValue(s.dealer) < 17 && s.deck.length > 0) s.dealer.cards.push(s.deck.pop()!);
   const pv = handValue(s.player), dv = handValue(s.dealer);
   if (isBust(s.dealer) || pv > dv) s.result = 'win';
   else if (pv < dv) s.result = 'lose';

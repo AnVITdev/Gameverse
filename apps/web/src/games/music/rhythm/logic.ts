@@ -94,7 +94,7 @@ export function step(s: RhythmState, dt: number) {
   // cleanup old
   s.notes = s.notes.filter((n) => !(n.hit || n.missed) || n.y < H + 100);
   if (s.health <= 0) s.phase = 'lose';
-  if (s.time >= s.duration && s.notes.every((n) => n.hit || n.missed)) {
+  if (s.phase === 'play' && s.time >= s.duration && s.notes.every((n) => n.hit || n.missed)) {
     s.phase = 'win';
   }
 }

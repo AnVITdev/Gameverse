@@ -1,8 +1,0 @@
-{
-  "siteId": "cdf739f3-dfb7-4828-a951-280add71932f",
-  "name": "linh tinh freebuff (web đa game)",
-  "productionUrl": "https://linh-tinh-web-a-game-hnj1mg.freebuff.site",
-  "previewUrl": "https://linh-tinh-web-a-game-hnj1mg-preview.freebuff.site",
-  "deployManifest": "deploy/manifest.json",
-  "buildCommand": "npm run build"
-}

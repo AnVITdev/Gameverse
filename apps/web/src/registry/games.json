@@ -37,13 +37,12 @@
     {
       "id": "gta6",
       "dir": "flagship",
-      "title": "GTA6: Neon City",
+      "title": "GTA6: Neon City (2.5D)",
       "emoji": "🌆",
       "file": "gta6-neon-city.html",
       "href": "./gta6.html",
       "genres": [
         "action",
-        "flagship",
         "open-world"
       ],
       "tags": [
@@ -53,16 +52,15 @@
         "truy nã",
         "drift"
       ],
-      "desc": "Thành phố mở 3000m, 25 ô phố, góc nhìn 2.5D/3D thứ ba với 4 góc quay đổi bằng phím C (thứ ba, nóc xe, điện ảnh, toàn cảnh; camera xoay theo xe, toà tháp nhiều tầng dựng khối 3D, cửa sổ sáng, đèn neon, mưa rào, bến cảng): đi bộ hoặc lái xe thể thao có drift và đèn pha, giao thông và người đi bộ đông đúc, phạm tội sẽ kích hoạt truy nã 1–5 sao với cảnh sát truy đuổi và nổ súng, nhiệm vụ giao hàng 2 chặng kiếm tiền, chu kỳ ngày/đêm neon, minimap và lưu kỷ lục tiền mặt.",
+      "desc": "Bản 2.5D chơi ngay trên trình duyệt (bản 3D 360° nằm ở Khu 3D): thành phố mở 3000m, 25 ô phố, camera xoay theo xe, toà tháp dựng khối 3D, cửa sổ sáng, đèn neon, mưa rào, bến cảng. Đi bộ hoặc lái xe thể thao có drift và đèn pha, giao thông và người đi bộ đông đúc, phạm tội kích hoạt truy nã 1–5 sao với cảnh sát truy đuổi và nổ súng, nhiệm vụ giao hàng 2 chặng kiếm tiền, chu kỳ ngày/đêm neon, minimap và lưu kỷ lục tiền mặt.",
       "meta": [
         "👤 1 người",
         "🚗 Lái xe drift",
         "🚨 Truy nã 1–5 sao",
         "📦 Nhiệm vụ giao hàng"
       ],
-      "badge": "🌆 Flagship",
-      "popularity": 100,
-      "flagship": "gta6"
+      "badge": "🌆 2.5D",
+      "popularity": 92
     },
     {
       "id": "warzone",
@@ -760,7 +758,7 @@
       "meta": [
         "👤 1 người",
         "🎲 5 ván",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 40,
@@ -785,7 +783,7 @@
       "meta": [
         "👤 1 người",
         "🃏 Bài",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 38,
@@ -810,7 +808,7 @@
       "meta": [
         "👤 1-2 người",
         "🎯 4 hàng",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 36,
@@ -837,7 +835,7 @@
         "👤 1 người · vs máy",
         "🚢 5 tàu",
         "🎯 Bắn chìm",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 34,
@@ -864,7 +862,7 @@
         "👤 1 người",
         "🪨 5 đá",
         "🎯 Bắn mục tiêu",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 32,
@@ -891,7 +889,7 @@
         "👤 1 người",
         "🎵 4 lane",
         "🎯 Nhịp",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 30,
@@ -918,7 +916,7 @@
         "👤 1 người",
         "🀄 Ghép cặp",
         "⏱ 5 phút",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 28,
@@ -945,7 +943,7 @@
         "👤 1 người",
         "🧟 10 wave",
         "🎯 Bắn",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 30,
@@ -973,7 +971,7 @@
         "👤 1 người",
         "⚽ 4 vs 4",
         "⏱ 90 giây",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 34,
@@ -1199,7 +1197,7 @@
       "meta": [
         "👤 1 người",
         "✊ 5 ván",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 26,
@@ -1224,7 +1222,7 @@
       "meta": [
         "👤 1 người",
         "🪙 10 lượt",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 25,
@@ -1248,7 +1246,7 @@
       "meta": [
         "👤 1 người",
         "🃏 10 lượt",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 24,
@@ -1272,7 +1270,7 @@
       "meta": [
         "👤 1 người",
         "🔢 1-100",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 23,
@@ -1296,7 +1294,7 @@
       "meta": [
         "👤 1 người",
         "🔤 6 mạng",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 22,
@@ -1322,7 +1320,7 @@
       "meta": [
         "👤 1 người",
         "🎨 Chuỗi màu",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 21,
@@ -1346,7 +1344,7 @@
       "meta": [
         "👤 1 người",
         "🧩 4x4",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 20,
@@ -1370,7 +1368,7 @@
       "meta": [
         "👤 1 người",
         "🔐 4 số",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 19,
@@ -1394,7 +1392,7 @@
       "meta": [
         "👤 1 người",
         "❌ 3x3",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 18,
@@ -1418,7 +1416,7 @@
       "meta": [
         "👤 1 người",
         "⚡ Phản xạ",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 17,
@@ -1446,7 +1444,7 @@
         "👤 1 người · 2 người",
         "⚔️ 14 võ sĩ 2D",
         "✦ Tuyệt chiêu riêng",
-        "🏆 Best score"
+        "🏆 Điểm cao"
       ],
       "badge": "🆕 Mới",
       "popularity": 76,

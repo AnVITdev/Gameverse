@@ -3,7 +3,9 @@ import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, drawPauseOverlay, fmt, clamp, TAU,
 } from '../../../engine/core';
-import { newState, stepTank, defaultAI, resetTank, TANK_R, WIN_KILLS, W, H, TankState, Tank, AI_LEVELS, AiLevel } from './logic';
+import { newState, stepTank, defaultAI, resetTank, drainEvents, TANK_R, WIN_KILLS, W, H, TankState, Tank, AI_LEVELS, AiLevel, Pickup } from './logic';
+const PICKUP_COLOR: Record<string, string> = { rapid: '#ffd166', shield: '#7de3ff', heal: '#7dffb2' };
+const PICKUP_ICON: Record<string, string> = { rapid: '⚡', shield: '🛡', heal: '❤' };
 import { glass, glowText, grain, vignette } from '../../../engine/fx';
 
 export function mount(host: HTMLElement, standalone = false) {
@@ -130,6 +132,22 @@ export function mount(host: HTMLElement, standalone = false) {
       const fire = keys.has(' ');
       const prevBullets = g.s.bullets.length;
       stepTank(g.s, dt, { move, turn, fire }, defaultAI);
+      for (const ev of drainEvents(g.s)) {
+        if (ev === 'hit-e' || ev === 'hit-p') {
+          const tk = g.s.tanks[ev === 'hit-e' ? 1 : 0];
+          parts.burst(tk.x, tk.y, 10, { colors: ev === 'hit-e' ? ['#ffd166', '#fff', '#ff8a9b'] : ['#ff6b6b', '#fff'], speed: 230, size: 3.5, life: 0.4 });
+          sfx.tone(ev === 'hit-e' ? 720 : 230, 0.06, 'square', 0.1);
+          g.shake = Math.max(g.shake, ev === 'hit-e' ? 0.12 : 0.2);
+          g.floats.push({ x: tk.x, y: tk.y - 30, text: '−1', t: 0.7, color: ev === 'hit-e' ? '#ffd166' : '#ff6b6b' });
+        } else if (ev.startsWith('pickup:')) {
+          const kind = ev.slice(7);
+          const label = kind === 'rapid' ? '⚡ BẮN NHANH!' : kind === 'shield' ? '🛡 KHIÊN!' : '❤ HỒI MÁU!';
+          g.floats.push({ x: g.s.tanks[0].x, y: g.s.tanks[0].y - 44, text: label, t: 1.2, color: PICKUP_COLOR[kind] });
+          parts.burst(g.s.tanks[0].x, g.s.tanks[0].y, 18, { colors: [PICKUP_COLOR[kind], '#fff'], speed: 220, size: 3, life: 0.5 });
+          sfx.tone(880, 0.09, 'triangle', 0.14);
+          sfx.tone(1180, 0.12, 'triangle', 0.12, undefined, 0.07);
+        }
+      }
       // death detection
       for (let i = 0; i < 2; i++) {
         const tk = g.s.tanks[i];
@@ -255,6 +273,32 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
+    // vật phẩm rơi từ xe tăng địch
+    for (const pk of g.s.pickups as Pickup[]) {
+      const col = PICKUP_COLOR[pk.kind];
+      ctx.save();
+      ctx.translate(pk.x, pk.y + Math.sin(t * 4 + pk.x) * 4);
+      ctx.globalAlpha = pk.life < 2 ? 0.4 + 0.4 * Math.sin(t * 16) : 1;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = 'rgba(8,12,26,.9)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = col;
+      ctx.font = `900 17px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(PICKUP_ICON[pk.kind], 0, 1);
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+
     // tanks
     if (!g.s.tanks[0].dead) drawTank(g.s.tanks[0], '#2a6bff', '#6a5cff', 0);
     if (!g.s.tanks[1].dead) drawTank(g.s.tanks[1], '#b83232', '#e85a5a', 1);
@@ -300,13 +344,21 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#7de3ff';
     ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Bạn: ${g.s.tanks[0].kills}/${WIN_KILLS}`, 40, 82);
+    const buffs: string[] = [];
+    if (g.s.tanks[0].rapidT > 0) buffs.push(`⚡ Bắn nhanh ${g.s.tanks[0].rapidT.toFixed(0)}s`);
+    if (g.s.tanks[0].invuln > 1.2) buffs.push(`🛡 Khiên ${g.s.tanks[0].invuln.toFixed(0)}s`);
+    if (buffs.length) {
+      ctx.fillStyle = '#ffd166';
+      ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(buffs.join('  ·  '), 40, 108);
+    }
     ctx.fillStyle = '#ff8a9b';
     ctx.textAlign = 'right';
     ctx.fillText(`Máy: ${g.s.tanks[1].kills}/${WIN_KILLS}`, W - 40, 82);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9aa6d8';
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('WASD di chuyển · Space bắn · P tạm dừng · Esc menu', W / 2, H - 18);
+    ctx.fillText('WASD di chuyển · Space bắn · Hạ địch để rơi vật phẩm ⚡🛡❤ · P tạm dừng', W / 2, H - 18);
 
     // menu
     if (g.phase === 'menu') {
@@ -317,7 +369,7 @@ export function mount(host: HTMLElement, standalone = false) {
       glowText(ctx, '🪖 ĐẤU XE TĂNG', W / 2, 180, { size: 46, color: '#a8dcff', glow: '#4de2ff', blur: 22 });
       ctx.fillStyle = '#c9d2ff';
       ctx.font = `500 18px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('Hạ 3 xe tăng địch để thắng. Tránh tường, né đạn.', W / 2, 230);
+      ctx.fillText('Hạ 3 xe tăng địch để thắng. Hạ địch rơi vật phẩm: ⚡ bắn nhanh · 🛡 khiên · ❤ hồi máu.', W / 2, 230);
       ctx.fillStyle = '#9aa6d8';
       ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText('Chọn độ khó:', W / 2, 348);

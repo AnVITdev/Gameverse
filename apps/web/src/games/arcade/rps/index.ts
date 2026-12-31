@@ -1,5 +1,5 @@
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore } from '../../../engine/core';
-import { newState, playRound, finalWinner, RpsState, Choice } from './logic';
+import { newState, playRound, finalWinner, RpsState, Choice, type AiLevel } from './logic';
 
 const W = 1280, H = 720;
 const SETTINGS_KEY = 'rps:settings';
@@ -28,7 +28,8 @@ export function mount(host: HTMLElement, standalone = false) {
   type Phase = 'menu' | 'play' | 'over' | 'help';
   const g = {
     phase: 'menu' as Phase,
-    s: newState(),
+    s: newState(Date.now() & 0x7fffffff, 5, (store.get<string>('rps:difficulty', 'normal') as AiLevel)),
+    difficulty: (store.get<string>('rps:difficulty', 'normal') as AiLevel),
     best: store.get<number>('rps:best', 0),
     newBest: false,
     shake: 0,
@@ -44,6 +45,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const againBtn: Rect = { x: W / 2 - 250, y: 512, w: 230, h: 58 };
   const menuBtn: Rect = { x: W / 2 + 20, y: 512, w: 230, h: 58 };
   const settingsBtn: Rect = { x: W - 170, y: 18, w: 150, h: 40 };
+  const diffBtn: Rect = { x: W / 2 - 110, y: 300, w: 220, h: 44 };
 
   // settings panel rects
   const sndBtn: Rect = { x: W / 2 - 260, y: 280, w: 220, h: 48 };
@@ -55,7 +57,7 @@ export function mount(host: HTMLElement, standalone = false) {
   let settingsOpen = false;
 
   function start() {
-    g.s = newState(Date.now() & 0x7fffffff);
+    g.s = newState(Date.now() & 0x7fffffff, 5, g.difficulty);
     g.newBest = false;
     g.shake = 0;
     g.pulse = 0;
@@ -207,6 +209,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#ffe27a';
       ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillText(`🏆 Kỷ lục: ${g.best} điểm`, W / 2, 340);
+      const diffLabel = g.difficulty === 'easy' ? 'Dễ' : g.difficulty === 'hard' ? 'Khó' : 'Thường';
+      drawButton(ctx, diffBtn, `Độ khó: ${diffLabel}`, { active: true });
       drawButton(ctx, startBtn, '▶ Chơi ngay', { active: true });
       drawButton(ctx, helpBtn, '❓ Trợ giúp', {});
     } else if (g.phase === 'help') {
@@ -219,6 +223,9 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = '700 24px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillStyle = '#9fb4ff';
       ctx.fillText(`Bạn ${s.playerScore}  :  ${s.aiScore} Máy   ·   Hòa ${s.draws}`, W / 2, 130);
+      ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.fillStyle = '#7dffb2';
+      ctx.fillText(`Độ khó: ${s.aiLevel}  ·  Chuỗi thắng: ${s.streak} (tốt nhất ${s.maxStreak})`, W / 2, 160);
       if (s.last) {
         const sc = s.last.result === 'win' ? '#7dffb2' : s.last.result === 'lose' ? '#ff9fb0' : '#ffe27a';
         ctx.font = '900 40px "Be Vietnam Pro", system-ui, sans-serif';
@@ -255,7 +262,8 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = '700 30px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillStyle = '#fff';
       ctx.fillText(`Bạn ${g.s.playerScore} : ${g.s.aiScore} Máy`, W / 2, 260);
-      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${g.best}`, W / 2, 310);
+      ctx.fillText(`Chuỗi thắng tốt nhất: ${g.s.maxStreak}`, W / 2, 295);
+      ctx.fillText(g.newBest ? '🏆 Kỷ lục mới!' : `Kỷ lục: ${g.best}`, W / 2, 330);
       drawButton(ctx, againBtn, 'Chơi lại', { active: true });
       drawButton(ctx, menuBtn, 'Menu', {});
     }
@@ -289,7 +297,13 @@ export function mount(host: HTMLElement, standalone = false) {
       return;
     }
     if (g.phase === 'menu') {
-      if (inRect(startBtn, x, y)) start();
+      if (inRect(diffBtn, x, y)) {
+        const order: AiLevel[] = ['easy', 'normal', 'hard'];
+        const i = order.indexOf(g.difficulty);
+        g.difficulty = order[(i + 1) % order.length];
+        store.set('rps:difficulty', g.difficulty);
+      }
+      else if (inRect(startBtn, x, y)) start();
       else if (inRect(helpBtn, x, y)) { g.phase = 'help'; g.showHelp = true; }
       return;
     }

@@ -77,6 +77,78 @@
      "file": "assets/extra/kits-cc0/kenney_city-kit-industrial/Models/GLB format/water-tower.glb",
      "group": "Công nghiệp",
      "license": "Kenney CC0"
+    },
+    {
+     "name": "k building barricade doorway a",
+     "file": "assets/extra/shooter/buildings/k-building-barricade-doorway-a.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building barricade doorway b",
+     "file": "assets/extra/shooter/buildings/k-building-barricade-doorway-b.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building barricade doorway c",
+     "file": "assets/extra/shooter/buildings/k-building-barricade-doorway-c.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building barricade window a",
+     "file": "assets/extra/shooter/buildings/k-building-barricade-window-a.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building barricade window b",
+     "file": "assets/extra/shooter/buildings/k-building-barricade-window-b.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building barricade window c",
+     "file": "assets/extra/shooter/buildings/k-building-barricade-window-c.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building border corner diagonal",
+     "file": "assets/extra/shooter/buildings/k-building-border-corner-diagonal.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building border corner round",
+     "file": "assets/extra/shooter/buildings/k-building-border-corner-round.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building border corner small",
+     "file": "assets/extra/shooter/buildings/k-building-border-corner-small.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building border corner",
+     "file": "assets/extra/shooter/buildings/k-building-border-corner.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building border high",
+     "file": "assets/extra/shooter/buildings/k-building-border-high.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k building border",
+     "file": "assets/extra/shooter/buildings/k-building-border.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
     }
    ]
   },
@@ -156,6 +228,66 @@
      "file": "assets/extra/kits-cc0/kenney_car-kit/Models/GLB format/van.glb",
      "group": "Xe cộ",
      "license": "Kenney CC0"
+    },
+    {
+     "name": "k car box",
+     "file": "assets/extra/shooter/vehicles/k-car-box.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car cone flat",
+     "file": "assets/extra/shooter/vehicles/k-car-cone-flat.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car cone",
+     "file": "assets/extra/shooter/vehicles/k-car-cone.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car debris bolt",
+     "file": "assets/extra/shooter/vehicles/k-car-debris-bolt.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car debris bumper",
+     "file": "assets/extra/shooter/vehicles/k-car-debris-bumper.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car debris door window",
+     "file": "assets/extra/shooter/vehicles/k-car-debris-door-window.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car debris door",
+     "file": "assets/extra/shooter/vehicles/k-car-debris-door.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car debris drivetrain axle",
+     "file": "assets/extra/shooter/vehicles/k-car-debris-drivetrain-axle.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car debris drivetrain",
+     "file": "assets/extra/shooter/vehicles/k-car-debris-drivetrain.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
+    },
+    {
+     "name": "k car debris nut",
+     "file": "assets/extra/shooter/vehicles/k-car-debris-nut.glb",
+     "group": "Shooter (Kenney)",
+     "license": "CC0"
     }
    ]
   },
@@ -368,6 +500,72 @@
      "file": "assets/models/blocky/blocky_19_princess.glb",
      "group": "Blocky (có animation)",
      "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character a",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-a.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character b",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-b.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character c",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-c.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character d",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-d.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character e",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-e.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character f",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-f.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character g",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-g.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character h",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-h.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character i",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-i.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character j",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-j.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blocky characters character k",
+     "file": "assets/extra/shooter/characters/k-blocky-characters-character-k.glb",
+     "group": "Shooter (nhân vật)",
+     "license": "CC0"
     }
    ]
   },
@@ -444,10 +642,472 @@
      "license": "Poly Haven CC0"
     },
     {
+     "name": "plains sunset 1k.hdr",
+     "file": "assets/extra/sky/plains_sunset_1k.hdr",
+     "group": "Ảnh bầu trời 360° (HDRI)",
+     "license": "Poly Haven CC0"
+    },
+    {
+     "name": "skidpan 1k.hdr",
+     "file": "assets/extra/sky/skidpan_1k.hdr",
+     "group": "Ảnh bầu trời 360° (HDRI)",
+     "license": "Poly Haven CC0"
+    },
+    {
      "name": "spruit sunrise 1k.hdr",
      "file": "assets/extra/sky/spruit_sunrise_1k.hdr",
      "group": "Ảnh bầu trời 360° (HDRI)",
      "license": "Poly Haven CC0"
+    },
+    {
+     "name": "sunset forest 1k.hdr",
+     "file": "assets/extra/sky/sunset_forest_1k.hdr",
+     "group": "Ảnh bầu trời 360° (HDRI)",
+     "license": "Poly Haven CC0"
+    },
+    {
+     "name": "urban street 01 1k.hdr",
+     "file": "assets/extra/sky/urban_street_01_1k.hdr",
+     "group": "Ảnh bầu trời 360° (HDRI)",
+     "license": "Poly Haven CC0"
+    }
+   ]
+  },
+  {
+   "id": "shooter-nature",
+   "label": "Cảnh vật mở rộng",
+   "icon": "🌲",
+   "items": [
+    {
+     "name": "k mini forest bridge",
+     "file": "assets/extra/shooter/nature/k-mini-forest-bridge.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest building platform",
+     "file": "assets/extra/shooter/nature/k-mini-forest-building-platform.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest building roof",
+     "file": "assets/extra/shooter/nature/k-mini-forest-building-roof.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest building structure",
+     "file": "assets/extra/shooter/nature/k-mini-forest-building-structure.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest character archer",
+     "file": "assets/extra/shooter/nature/k-mini-forest-character-archer.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest fence",
+     "file": "assets/extra/shooter/nature/k-mini-forest-fence.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest flag",
+     "file": "assets/extra/shooter/nature/k-mini-forest-flag.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest ladder",
+     "file": "assets/extra/shooter/nature/k-mini-forest-ladder.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest patch dirt",
+     "file": "assets/extra/shooter/nature/k-mini-forest-patch-dirt.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest patch grass",
+     "file": "assets/extra/shooter/nature/k-mini-forest-patch-grass.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    },
+    {
+     "name": "k mini forest plant",
+     "file": "assets/extra/shooter/nature/k-mini-forest-plant.glb",
+     "group": "Shooter (thiên nhiên)",
+     "license": "CC0"
+    }
+   ]
+  },
+  {
+   "id": "shooter-props",
+   "label": "Vật phẩm",
+   "icon": "📦",
+   "items": [
+    {
+     "name": "k food advocado half",
+     "file": "assets/extra/shooter/props/k-food-advocado-half.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food apple half",
+     "file": "assets/extra/shooter/props/k-food-apple-half.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food apple",
+     "file": "assets/extra/shooter/props/k-food-apple.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food avocado",
+     "file": "assets/extra/shooter/props/k-food-avocado.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food bacon raw",
+     "file": "assets/extra/shooter/props/k-food-bacon-raw.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food bacon",
+     "file": "assets/extra/shooter/props/k-food-bacon.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food bag flat",
+     "file": "assets/extra/shooter/props/k-food-bag-flat.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food bag",
+     "file": "assets/extra/shooter/props/k-food-bag.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food banana",
+     "file": "assets/extra/shooter/props/k-food-banana.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food barrel",
+     "file": "assets/extra/shooter/props/k-food-barrel.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    },
+    {
+     "name": "k food beet",
+     "file": "assets/extra/shooter/props/k-food-beet.glb",
+     "group": "Shooter (vật phẩm)",
+     "license": "CC0"
+    }
+   ]
+  },
+  {
+   "id": "shooter-scifi",
+   "label": "Khoa học viễn tưởng",
+   "icon": "🛸",
+   "items": [
+    {
+     "name": "k modular space cables",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-cables.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor corner",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-corner.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor end",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-end.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor intersection",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-intersection.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor junction",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-junction.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor transition",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-transition.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor wide corner",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-wide-corner.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor wide end",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-wide-end.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor wide intersection",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-wide-intersection.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor wide",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor-wide.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    },
+    {
+     "name": "k modular space corridor",
+     "file": "assets/extra/shooter/sci-fi/k-modular-space-corridor.glb",
+     "group": "Shooter (sci-fi)",
+     "license": "CC0"
+    }
+   ]
+  },
+  {
+   "id": "shooter-weapons",
+   "label": "Vũ khí",
+   "icon": "🔫",
+   "items": [
+    {
+     "name": "k blaster blaster a",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-a.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster b",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-b.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster c",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-c.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster d",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-d.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster e",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-e.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster f",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-f.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster g",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-g.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster h",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-h.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster i",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-i.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster j",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-j.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    },
+    {
+     "name": "k blaster blaster k",
+     "file": "assets/extra/shooter/weapons/k-blaster-blaster-k.glb",
+     "group": "Shooter (vũ khí)",
+     "license": "CC0"
+    }
+   ]
+  },
+  {
+   "id": "shooter-prototype",
+   "label": "Nguyên mẫu",
+   "icon": "🧊",
+   "items": [
+    {
+     "name": "k prototype animal bison",
+     "file": "assets/extra/shooter/prototype/k-prototype-animal-bison.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype animal dog",
+     "file": "assets/extra/shooter/prototype/k-prototype-animal-dog.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype animal horse",
+     "file": "assets/extra/shooter/prototype/k-prototype-animal-horse.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype button floor round small",
+     "file": "assets/extra/shooter/prototype/k-prototype-button-floor-round-small.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype button floor round",
+     "file": "assets/extra/shooter/prototype/k-prototype-button-floor-round.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype button floor square small",
+     "file": "assets/extra/shooter/prototype/k-prototype-button-floor-square-small.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype button floor square",
+     "file": "assets/extra/shooter/prototype/k-prototype-button-floor-square.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype coin",
+     "file": "assets/extra/shooter/prototype/k-prototype-coin.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype column low",
+     "file": "assets/extra/shooter/prototype/k-prototype-column-low.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype column rounded",
+     "file": "assets/extra/shooter/prototype/k-prototype-column-rounded.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    },
+    {
+     "name": "k prototype column",
+     "file": "assets/extra/shooter/prototype/k-prototype-column.glb",
+     "group": "Shooter (nguyên mẫu)",
+     "license": "CC0"
+    }
+   ]
+  },
+  {
+   "id": "shooter-enemies",
+   "label": "Kẻ địch",
+   "icon": "👾",
+   "items": [
+    {
+     "name": "q easy enemies frog",
+     "file": "assets/extra/shooter/enemies/q-easy-enemies-frog.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q easy enemies rat",
+     "file": "assets/extra/shooter/enemies/q-easy-enemies-rat.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q easy enemies snake angry",
+     "file": "assets/extra/shooter/enemies/q-easy-enemies-snake-angry.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q easy enemies snake",
+     "file": "assets/extra/shooter/enemies/q-easy-enemies-snake.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q easy enemies spider",
+     "file": "assets/extra/shooter/enemies/q-easy-enemies-spider.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q easy enemies wasp",
+     "file": "assets/extra/shooter/enemies/q-easy-enemies-wasp.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q monsters bat",
+     "file": "assets/extra/shooter/enemies/q-monsters-bat.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q monsters dragon",
+     "file": "assets/extra/shooter/enemies/q-monsters-dragon.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q monsters skeleton",
+     "file": "assets/extra/shooter/enemies/q-monsters-skeleton.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q monsters slime",
+     "file": "assets/extra/shooter/enemies/q-monsters-slime.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
+    },
+    {
+     "name": "q toonshooter b alien",
+     "file": "assets/extra/shooter/enemies/q-toonshooter-b-alien.glb",
+     "group": "Shooter (kẻ địch)",
+     "license": "CC0"
     }
    ]
   }

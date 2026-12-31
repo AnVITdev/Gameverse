@@ -180,12 +180,13 @@ export function mount(host: HTMLElement, standalone = false) {
         if (settings.sound) sfx.tone(520, 0.07, 'square', 0.1);
         if (settings.haptic) vibrate(8);
         if (!g.s.over && g.s.turn === 2) {
-          let tries = 0;
-          while (tries < 20) {
-            const mc = Math.floor(Math.random() * COLS);
-            if (drop(g.s, mc)) { if (settings.sound) sfx.tone(320, 0.07, 'square', 0.08); break; }
-            tries++;
+          // máy đi: thử lần lượt các cột để luôn tìm được nước đi hợp lệ
+          const order = Array.from({ length: COLS }, (_, i) => i).sort(() => Math.random() - 0.5);
+          let moved = false;
+          for (const mc of order) {
+            if (drop(g.s, mc)) { if (settings.sound) sfx.tone(320, 0.07, 'square', 0.08); moved = true; break; }
           }
+          if (!moved) { /* bảng đầy, không còn nước đi */ }
         }
         if (g.s.over) finish();
       }

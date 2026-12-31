@@ -81,7 +81,21 @@ export function mount(host: HTMLElement, standalone = false) {
   function hitHole(hole: number, px: number, py: number) {
     const r = whack(g.s, hole);
     g.hammer = { x: px, y: py, t: 0.16 };
+    if (r.bomb) {
+      g.shake = 0.28;
+      g.floats.push({ x: px, y: py - 30, text: '💥 BOM! −20', t: 0.9, color: '#ff7a59' });
+      parts.burst(px, py, 28, { colors: ['#ff7a59', '#ffd166', '#555', '#fff'], speed: 320, size: 5, life: 0.6 });
+      sfx.tone(110, 0.22, 'sawtooth', 0.18, 50);
+      sfx.noise(0.2, 0.16, 400, 0.8);
+      return;
+    }
     if (r.hit) {
+      if (r.fever) {
+        g.flashGold = 0.35;
+        g.floats.push({ x: W / 2, y: 150, text: '🔥 FEVER x2 ĐIỂM!', t: 1.2, color: '#ffb020' });
+        sfx.tone(660, 0.12, 'triangle', 0.16);
+        sfx.tone(990, 0.2, 'triangle', 0.16, undefined, 0.09);
+      }
       g.floats.push({ x: px, y: py - 30, text: `+${r.points}`, t: 0.8, color: r.kind === 'gold' ? '#ffe27a' : '#7dffb2' });
       parts.burst(px, py, r.kind === 'gold' ? 26 : 16, {
         colors: r.kind === 'gold' ? ['#ffe27a', '#ffb020', '#fff'] : ['#ffd166', '#c98a4b', '#fff'],
@@ -175,12 +189,12 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText('Chuột thò lên khỏi hang — đập càng nhanh càng nhiều điểm.', W / 2, 234);
       ctx.fillStyle = '#93b08a';
       ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText('45 giây · chuột vàng 50 điểm · chuột trốn hoặc đập trượt sẽ mất chuỗi.', W / 2, 264);
+      ctx.fillText('45 giây · chuột vàng 50 điểm · tránh bom 💣 · chuỗi 8 bật FEVER x2 điểm.', W / 2, 264);
       // 3 quy tắc nhỏ
       const cards: [string, string, string][] = [
         ['🐭', 'Chuột thường', '10 điểm × chuỗi'],
         ['✨', 'Chuột vàng', '50 điểm, thò nhanh hơn'],
-        ['🔥', 'Chuỗi liên tiếp', 'Mỗi lần +25% điểm'],
+        ['💣', 'Bom nổ', 'Chuỗi 8 → FEVER x2 điểm'],
       ];
       for (let i = 0; i < 3; i++) {
         const x = 348 + i * 200;
@@ -244,9 +258,15 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = g.s.combo >= 2 ? '#ffd166' : '#9ab38f';
       ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(`🔥 Chuỗi x${g.s.combo}  (×${mult.toFixed(2).replace(/0$/, '')})`, W - 112, 60);
-      ctx.fillStyle = '#9ab38f';
-      ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-      ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best) || '—'}`, W - 112, 86);
+      if (g.s.feverT > 0) {
+        ctx.fillStyle = '#ffb020';
+        ctx.font = `900 18px 'Be Vietnam Pro', system-ui, sans-serif`;
+        ctx.fillText(`FEVER x2  ${g.s.feverT.toFixed(1)}s`, W - 112, 86);
+      } else {
+        ctx.fillStyle = '#9ab38f';
+        ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
+        ctx.fillText(`🏆 Kỷ lục: ${fmt(g.best) || '—'}`, W - 112, 86);
+      }
 
       // ---------- bàn hang chuột ----------
       const shakeX = g.shake > 0 ? Math.sin(g.shake * 100) * 4 * (g.shake / 0.16) : 0;
@@ -301,8 +321,13 @@ export function mount(host: HTMLElement, standalone = false) {
             ctx.rect(hx - 90, hy - 170, 180, 170 + HOLE_RY - 6);
             ctx.clip();
             const gold = m.kind === 'gold';
+            const bomb = m.kind === 'bomb';
             const body = ctx.createLinearGradient(0, my - 50, 0, my + 40);
-            if (gold) {
+            if (bomb) {
+              body.addColorStop(0, '#8a94a8');
+              body.addColorStop(0.45, '#2c3345');
+              body.addColorStop(1, '#0c0f18');
+            } else if (gold) {
               body.addColorStop(0, '#fff3a8');
               body.addColorStop(0.5, '#ffd23d');
               body.addColorStop(1, '#b87a10');
@@ -312,8 +337,8 @@ export function mount(host: HTMLElement, standalone = false) {
               body.addColorStop(1, '#5c3818');
             }
             const squash = hit ? 1 - 0.3 * Math.sin(Math.min(1, hitAge / 0.28) * Math.PI) : 1;
-            // tai
-            for (const sgn of [-1, 1]) {
+            // tai (bom không có tai)
+            if (!bomb) for (const sgn of [-1, 1]) {
               ctx.beginPath();
               ctx.arc(hx + sgn * 34, my - 34, 17, 0, TAU);
               ctx.fillStyle = gold ? '#ffcf40' : '#a8703c';
@@ -327,11 +352,25 @@ export function mount(host: HTMLElement, standalone = false) {
             ctx.beginPath();
             ctx.ellipse(hx, my, 44, 44 * squash, 0, 0, TAU);
             ctx.fillStyle = body;
-            ctx.shadowColor = gold ? 'rgba(255,200,60,.85)' : 'rgba(0,0,0,.5)';
-            ctx.shadowBlur = gold ? 26 : 10;
+            ctx.shadowColor = bomb ? 'rgba(255,90,40,.9)' : gold ? 'rgba(255,200,60,.85)' : 'rgba(0,0,0,.5)';
+            ctx.shadowBlur = bomb ? 22 : gold ? 26 : 10;
             ctx.fill();
             ctx.shadowColor = 'transparent';
             ctx.shadowBlur = 0;
+            if (bomb && !hit) {
+              // ngòi nổ + tia lửa
+              const sp = 0.5 + 0.5 * Math.sin(t * 18 + i);
+              ctx.strokeStyle = '#c9a35a';
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.moveTo(hx, my - 42);
+              ctx.quadraticCurveTo(hx + 14, my - 60, hx + 18, my - 66);
+              ctx.stroke();
+              ctx.fillStyle = `rgba(255,${150 + sp * 80},60,${0.7 + 0.3 * sp})`;
+              ctx.beginPath();
+              ctx.arc(hx + 18, my - 66, 6 + sp * 3, 0, TAU);
+              ctx.fill();
+            }
             // bụng sáng
             ctx.beginPath();
             ctx.ellipse(hx, my + 16, 26, 20, 0, 0, TAU);

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ghép Trái Cây — Suika</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1a1f3a;color:#e9e9f2;font-family:"Segoe UI",system-ui,sans-serif}
+#wrap{display:flex;flex-direction:column;height:100%}
+#bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#12152a;border-bottom:1px solid #2c3152;font-size:13px}
+#bar a{color:#ffb347;text-decoration:none;background:#1b1f38;border:1px solid #2c3152;border-radius:999px;padding:4px 10px}
+#bar .pill{background:#1b1f38;border:1px solid #2c3152;border-radius:999px;padding:4px 10px;color:#ffe0a8;font-weight:700}
+canvas{flex:1;display:block;background:#0d1020;touch-action:none}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,10,22,.78);z-index:5}
+#overlay .panel{background:#151829;border:1px solid #2c3152;border-radius:16px;padding:20px;max-width:360px;text-align:center}
+#overlay h1{margin:0 0 8px;color:#ffb347}#overlay p{color:#a6accb;font-size:13px;line-height:1.6}
+#overlay button{margin-top:10px;padding:10px 20px;border:0;border-radius:10px;background:#ffb347;color:#1a1204;font-weight:700;cursor:pointer}
+#touchHint{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:12px;color:#9aa0bd;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="bar">
+    <a href="./index.html">← GameVerse</a>
+    <span class="pill" id="score">⭐ 0</span>
+    <span class="pill" id="best">🏆 0</span>
+    <span class="pill" id="next">Tiếp: 🍒</span>
+  </div>
+  <canvas id="c"></canvas>
+</div>
+<div id="overlay"><div class="panel">
+  <h1>Ghép Trái Cây</h1>
+  <p>Thả trái cây vào hộp. Hai trái cùng loại chạm nhau sẽ ghép thành trái lớn hơn. Hộp đầy tràn = thua. Kéo/thả hoặc chạm để chọn vị trí, thả để thả.</p>
+  <button id="startBtn">Chơi ngay</button>
+</div></div>
+<div id="touchHint">Kéo ngang để chọn vị trí • thả để thả trái cây</div>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=canvas.clientWidth;H=canvas.height=canvas.clientHeight;}
+window.addEventListener('resize',resize);resize();
+
+// fruit types: radius, color, score, next index
+const FRUITS=[
+ {r:16,color:'#ff5a6e',name:'🍒',score:1},
+ {r:22,color:'#ff8c42',name:'🍊',score:3},
+ {r:30,color:'#ffd166',name:'🍋',score:6},
+ {r:38,color:'#7dffb2',name:'🍏',score:10},
+ {r:48,color:'#9b7cff',name:'🍇',score:15},
+ {r:60,color:'#ff6fb3',name:'🍉',score:25},
+];
+const BOX={left:0,top:0}; // computed
+let boxL,boxR,boxT,boxB,boxW;
+function layout(){boxW=Math.min(W*0.9,360);boxL=(W-boxW)/2;boxR=boxL+boxW;boxT=60;boxB=H-20;}
+layout();window.addEventListener('resize',layout);
+
+let fruits=[]; // {x,y,vx,vy,type,merging}
+let currentType=0;
+let score=0, best=+localStorage.getItem('suika_best')||0;
+let gameOver=false, started=false;
+let dropX=0; // current x
+let aimX=W/2;
+
+function newType(){return Math.floor(Math.random()*3);} // start small
+
+function spawnFruit(type,x,y){fruits.push({x,y,vx:0,vy:0,type,merging:false,dead:false});}
+
+function update(dt){
+ if(gameOver) return;
+ // current drop follows aim
+ // physics
+ const g=900;
+ for(const f of fruits){
+   f.vy+=g*dt;
+   f.x+=f.vx*dt; f.y+=f.vy*dt;
+   // wall
+   const r=FRUITS[f.type].r;
+   if(f.x-r<boxL){f.x=boxL+r;f.vx*=-0.3;}
+   if(f.x+r>boxR){f.x=boxR-r;f.vx*=-0.3;}
+   if(f.y+r>boxB){f.y=boxB-r;f.vy*=-0.2;f.vx*=0.9;}
+   // damping
+   f.vx*=0.995;
+ }
+ // collisions
+ for(let i=0;i<fruits.length;i++){
+   for(let j=i+1;j<fruits.length;j++){
+     const a=fruits[i],b=fruits[j];
+     const ra=FRUITS[a.type].r,rb=FRUITS[b.type].r;
+     const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=ra+rb;
+     if(d<min && d>0){
+       // merge?
+       if(a.type===b.type && !a.merging && !b.merging && a.type<FRUITS.length-1){
+         a.merging=true;b.merging=true;
+         // merge into b position, remove both, add next
+         const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+         setTimeout(()=>{
+           const idx=fruits.indexOf(a); if(idx>=0) fruits.splice(idx,1);
+           const idx2=fruits.indexOf(b); if(idx2>=0) fruits.splice(idx2,1);
+           spawnFruit(a.type+1,mx,my);
+           const nf=fruits[fruits.length-1]; nf.vy=-50;
+           score+=FRUITS[a.type+1].score; updateScore();
+         },0);
+       } else {
+         const nx=dx/d,ny=dy/d,overlap=min-d;
+         a.x-=nx*overlap/2; a.y-=ny*overlap/2;
+         b.x+=nx*overlap/2; b.y+=ny*overlap/2;
+         // velocity exchange simple
+         const rvx=a.vx-b.vx, rvy=a.vy-b.vy;
+         const vn=rvx*nx+rvy*ny;
+         if(vn>0){
+           a.vx-=vn*nx*0.5; a.vy-=vn*ny*0.5;
+           b.vx+=vn*nx*0.5; b.vy+=vn*ny*0.5;
+         }
+       }
+     }
+   }
+ }
+ // remove merging marked? handled via splice async; guard duplicates by flag check above
+ // clean dead
+ fruits=fruits.filter(f=>!f.dead);
+ // game over: any fruit top above line
+ for(const f of fruits){
+   if(f.y-FRUITS[f.type].r < boxT+20 && Math.abs(f.vy)<5){
+     // only if stacked high
+   }
+ }
+ // simpler: game over if fruit center above danger line for 2s
+ // check top overflow
+ let overflow=false;
+ for(const f of fruits){
+   if(f.y - FRUITS[f.type].r < boxT+10){ overflow=true; }
+ }
+ if(overflow){
+   // delay
+   if(!this._ov) this._ov=0;
+   this._ov+=dt;
+   if(this._ov>1.2){ endGame(); }
+ } else { this._ov=0; }
+}
+
+function updateScore(){document.getElementById('score').textContent='⭐ '+score; if(score>best){best=score;localStorage.setItem('suika_best',best);document.getElementById('best').textContent='🏆 '+best;}}
+
+let lastTime=performance.now();
+function loop(t){
+ const dt=Math.min(0.033,(t-lastTime)/1000); lastTime=t;
+ if(started && !gameOver) update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // box
+ ctx.fillStyle='#1b1f38'; ctx.fillRect(boxL,boxT,boxW,H-boxT);
+ ctx.strokeStyle='#4a5080'; ctx.lineWidth=3; ctx.strokeRect(boxL,boxT,boxW,H-boxT);
+ // danger line
+ ctx.strokeStyle='rgba(255,90,110,.5)'; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(boxL,boxT+30); ctx.lineTo(boxR,boxT+30); ctx.stroke(); ctx.setLineDash([]);
+ // fruits
+ for(const f of fruits){
+   const fr=FRUITS[f.type];
+   ctx.beginPath(); ctx.arc(f.x,f.y,fr.r,0,Math.PI*2);
+   ctx.fillStyle=fr.color; ctx.fill();
+   ctx.strokeStyle='rgba(0,0,0,.3)'; ctx.lineWidth=2; ctx.stroke();
+   ctx.fillStyle='#fff'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(fr.name,f.x,f.y);
+ }
+ // current drop indicator
+ if(started && !gameOver){
+   const fr=FRUITS[currentType];
+   ctx.globalAlpha=0.6;
+   ctx.beginPath(); ctx.arc(aimX,boxT-10,fr.r,0,Math.PI*2); ctx.fillStyle=fr.color; ctx.fill();
+   ctx.globalAlpha=1;
+   ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.beginPath(); ctx.moveTo(aimX,boxT); ctx.lineTo(aimX,boxB); ctx.stroke();
+ }
+ ctx.fillStyle='#9aa0bd'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('Kéo để chọn vị trí, thả để thả', boxL, boxT-14);
+}
+
+// input
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();aimX=e.clientX-r.left; aimX=Math.max(boxL+FRUITS[currentType].r,Math.min(boxR-FRUITS[currentType].r,aimX));});
+canvas.addEventListener('pointerup',e=>{
+ if(!started||gameOver) return;
+ const fr=FRUITS[currentType];
+ spawnFruit(currentType,aimX,boxT+fr.r+5);
+ fruits[fruits.length-1].vy=0;
+ currentType=newType();
+ document.getElementById('next').textContent='Tiếp: '+FRUITS[currentType].name;
+});
+// keyboard
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft') aimX=Math.max(boxL+16,aimX-20);
+ if(e.key==='ArrowRight') aimX=Math.min(boxR-16,aimX+20);
+ if(e.key===' '||e.key==='Enter'){ if(started&&!gameOver){ const fr=FRUITS[currentType]; spawnFruit(currentType,aimX,boxT+fr.r+5); currentType=newType(); document.getElementById('next').textContent='Tiếp: '+FRUITS[currentType].name;} }
+});
+
+function endGame(){
+ gameOver=true;
+ document.getElementById('overlay').style.display='flex';
+ document.querySelector('#overlay .panel').innerHTML='<h1>Hết chỗ!</h1><p>Điểm: '+score+' • Kỷ lục: '+best+'</p><button onclick="location.reload()">Chơi lại</button>';
+}
+
+document.getElementById('startBtn').addEventListener('click',()=>{
+ document.getElementById('overlay').style.display='none';
+ started=true; gameOver=false; score=0; fruits=[]; currentType=newType();
+ document.getElementById('next').textContent='Tiếp: '+FRUITS[currentType].name;
+ updateScore();
+});
+best=+localStorage.getItem('suika_best')||0;
+document.getElementById('best').textContent='🏆 '+best;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+PY

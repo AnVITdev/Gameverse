@@ -1,5 +1,6 @@
 export type Choice = 'rock' | 'paper' | 'scissors';
 export type Result = 'win' | 'lose' | 'draw';
+export type AiLevel = 'easy' | 'normal' | 'hard';
 
 export interface RpsRound { player: Choice; ai: Choice; result: Result; }
 
@@ -13,10 +14,13 @@ export interface RpsState {
   last: RpsRound | null;
   over: boolean;
   seed: number;
+  aiLevel: AiLevel;
+  streak: number;
+  maxStreak: number;
 }
 
-export function newState(seed = 1, maxRounds = 5): RpsState {
-  return { round: 0, maxRounds, playerScore: 0, aiScore: 0, draws: 0, history: [], last: null, over: false, seed };
+export function newState(seed = 1, maxRounds = 5, aiLevel: AiLevel = 'normal'): RpsState {
+  return { round: 0, maxRounds, playerScore: 0, aiScore: 0, draws: 0, history: [], last: null, over: false, seed, aiLevel, streak: 0, maxStreak: 0 };
 }
 
 function rng(seed: number): () => number {
@@ -25,8 +29,23 @@ function rng(seed: number): () => number {
 }
 
 const CHOICES: Choice[] = ['rock', 'paper', 'scissors'];
+const BEATS: Record<Choice, Choice> = { rock: 'paper', paper: 'scissors', scissors: 'rock' };
 
 export function aiChoice(s: RpsState, r: () => number = rng(s.seed + s.round)): Choice {
+  if (s.aiLevel === 'easy') return CHOICES[Math.floor(r() * 3)] ?? 'rock';
+  if (s.aiLevel === 'hard' && s.history.length >= 3) {
+    const counts: Record<Choice, number> = { rock: 0, paper: 0, scissors: 0 };
+    for (const h of s.history) counts[h.player]++;
+    let most: Choice = 'rock';
+    for (const c of CHOICES) if (counts[c] > counts[most]) most = c;
+    // counter the predicted next (player tends to repeat most common)
+    return BEATS[most];
+  }
+  // normal: slight bias toward countering last player move
+  if (s.history.length > 0) {
+    const last = s.history[s.history.length - 1].player;
+    if (r() < 0.55) return BEATS[last];
+  }
   return CHOICES[Math.floor(r() * 3)] ?? 'rock';
 }
 
@@ -40,8 +59,8 @@ export function playRound(s: RpsState, player: Choice, rngFn: () => number = rng
   if (s.over) return s.last ?? { player, ai: player, result: 'draw' };
   const ai = aiChoice(s, rngFn);
   const result = beats(player, ai);
-  if (result === 'win') s.playerScore++;
-  else if (result === 'lose') s.aiScore++;
+  if (result === 'win') { s.playerScore++; s.streak++; if (s.streak > s.maxStreak) s.maxStreak = s.streak; }
+  else if (result === 'lose') { s.aiScore++; s.streak = 0; }
   else s.draws++;
   const r: RpsRound = { player, ai, result };
   s.last = r;

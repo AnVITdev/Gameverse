@@ -368,6 +368,12 @@ for (const id of IDS) {
   const ctx = await browser.newContext(touch
     ? { viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
     : { viewport: { width: 1440, height: 900 } });
+  // Bỏ qua lớp hướng dẫn nhanh (chỉ hiện lần đầu) để kịch bản chạm tới màn chơi thật.
+  await ctx.addInitScript((gid) => {
+    try {
+      localStorage.setItem('gv:' + gid + ':onboarded', 'true');
+    } catch {}
+  }, id);
   const page = await ctx.newPage();
   const cdp = touch ? await ctx.newCDPSession(page) : null;
   const errors = [];

@@ -1,32 +1,41 @@
+# Không bắt buộc cho Vercel build/run — ẩn khỏi GitHub
+/apps/studio/
+/apps/web/public/studio/
+/apps/web/versions/
+/apps/web/AGENTS.md
+/apps/web/tests/
+/.agents/
+/.freebuff/
+/.cloud-attachments/
+/docs/
+/deploy/
+/nhân vật chính/
+/releases/
+/AGENTS.md
+/progress.md
+/skills-lock.json
+/scripts/
+
+# Giữ thư mục build/cache local
 node_modules/
 dist/
 *.log
 *.local
 .DS_Store
 Thumbs.db
-
-# Godot local caches, editor downloads and exports
-/apps/studio/.godot/
-/apps/studio/.tools/
-/apps/studio/build/
-/apps/web/public/studio/
-/releases/
 *.pfx
 *.p12
 *.keystore
 *.jks
 
-# Kho asset gốc rất nặng (830 MB) — bản web rút gọn đã nằm trong apps/web/public/3d
-/nhân vật chính/assets/
-
 # Vercel CLI
 .vercel/
+.vercel
 
 # Biến môi trường / khóa bí mật
 .env
 .env.*
+.env*
 **/.env
 **/.env.*
-
-.vercel
-.env*
+!.env.example

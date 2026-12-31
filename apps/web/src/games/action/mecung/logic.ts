@@ -355,7 +355,7 @@ export function stepMecung(s: MecungState, dt: number): StepEvent {
         s.lives--;
         s.combo = 0;
         ev.ghost = 'died';
-        if (s.lives < 0) {
+        if (s.lives <= 0) {
           s.state = 'over';
           ev.over = true;
         } else {

@@ -6,7 +6,7 @@ export function flip(s: CoinState, guess: Side, rngFn: () => number = rng(s.seed
   if (s.over) return s.last ?? { guess, result: guess, win: true };
   const result: Side = rngFn() < 0.5 ? 'heads' : 'tails';
   const win = result === guess;
-  if (win) { s.score++; s.streak++; if (s.streak > s.bestStreak) s.bestStreak = s.streak; }
+  if (win) { s.score += 1 + Math.floor(s.streak/2); s.streak++; if (s.streak > s.bestStreak) s.bestStreak = s.streak; }
   else s.streak = 0;
   const r = { guess, result, win };
   s.last = r;

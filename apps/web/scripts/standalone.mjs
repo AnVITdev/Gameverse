@@ -38,6 +38,7 @@ for (const [id, meta] of Object.entries(GAMES)) {
 <style>${css}</style>
 </head>
 <body class="standalone">
+<a href="../index.html" style="position:fixed;top:8px;left:8px;z-index:9999;padding:6px 12px;border-radius:10px;background:rgba(6,8,20,.85);color:#fff;text-decoration:none;font:700 13px system-ui,sans-serif;border:1px solid rgba(255,255,255,.2)">← Hub</a>
 <div id="app"></div>
 <script>window.__GV_CHAR_BASE='../characters/main/';</script>
 <script>${js}</script>

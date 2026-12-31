@@ -2,7 +2,7 @@
 // Thế giới mở 6000×6000, 12 đảo, 6 cổ vật, 8 mặt hàng, 12 loài cá, trùm Kraken và 100 tính năng.
 
 export const WORLD = 6000;
-export const HOUR_SEC = 20;
+export const HOUR_SEC = 240; // 4 phút = 1 ngày (trước đây 20 giây, quá chóng mặt)
 export const SAVE_VERSION = 4;
 export const TAU = Math.PI * 2;
 export const GRID = 240;
@@ -362,7 +362,7 @@ export interface Counters {
   fishCaught: number; treasures: number; tradeSpent: number; tradeRevenue: number; questsDone: number; goldEarned: number;
 }
 export interface HS {
-  ver: number; seed: number; rng: number; diff: Diff; daily: boolean; dailyKey: string;
+  ver: number; seed: number; rng: number; diff: Diff; daily: boolean; dailyKey: string; runId?: number;
   t: number; hour: number; night: boolean; weather: Weather; weatherT: number; windDir: number; windPower: number; lightningT: number;
   phase: 'playing' | 'dead' | 'win';
   x: number; y: number; heading: number; speed: number;
@@ -388,7 +388,7 @@ export interface HS {
   nextId: number; whirlLoot: boolean[];
   codex: Record<string, number>; events: GameEvent[];
 }
-export interface CreateOpts { seed?: number; diff?: Diff; daily?: boolean; dailyKey?: string }
+export interface CreateOpts { seed?: number; diff?: Diff; daily?: boolean; dailyKey?: string; runId?: number }
 
 const DIFF_HP: Record<Diff, number> = { easy: 0.8, normal: 1, hard: 1.3 };
 const DIFF_DMG: Record<Diff, number> = { easy: 0.75, normal: 1, hard: 1.25 };
@@ -485,7 +485,7 @@ export function createGame(opts: CreateOpts = {}): HS {
   }
   const floats: FloatItem[] = [];
   const s: HS = {
-    ver: SAVE_VERSION, seed, rng: seed, diff, daily: !!opts.daily, dailyKey,
+    ver: SAVE_VERSION, seed, rng: seed, diff, daily: !!opts.daily, dailyKey, runId: opts.runId ?? 0,
     t: 0, hour: 8, night: false, weather: 'clear', weatherT: 70, windDir: -0.5, windPower: 0.55, lightningT: 3,
     phase: 'playing',
     x: startX, y: startY, heading: Math.PI, speed: 0,
@@ -926,7 +926,8 @@ export function hurtPlayer(s: HS, dmg: number, kind: 'shot' | 'melee' | 'heat' |
   if (kind === 'heat' || kind === 'lightning') { if (hasRelic(s, 'sunstone')) d *= 0.5; unlock(s, 'relic-sunstone'); }
   d = Math.max(1, d - armorOf(s) * 0.7);
   s.hp -= d;
-  if (dmg >= 12) pushEvent(s, { t: 'hit', value: Math.round(d) });
+  // Phản hồi rõ cho mọi đòn (kể cả đá ngầm 5 sát thương / sức nóng): floater + rung + âm thanh
+  if (dmg >= 4) pushEvent(s, { t: 'hit', value: Math.round(d), kind });
   if (s.hp <= 0) {
     s.hp = 0; s.phase = 'dead';
     pushEvent(s, { t: 'dead' });
@@ -976,9 +977,9 @@ export function killEnemy(s: HS, e: Enemy, byPlayer = true): void {
     s.captainDead = true;
     unlock(s, 'boss-pirate');
     s.gold += 180; s.counters.goldEarned += 180;
-    pushEvent(s, { t: 'bossDown', name: def.name, value: def.gold + 180 });
+    pushEvent(s, { t: 'bossDown', name: def.name, value: def.gold + 180, x: e.x, y: e.y });
   } else if (byPlayer) {
-    pushEvent(s, { t: 'sunk', name: def.name, value: gold });
+    pushEvent(s, { t: 'sunk', name: def.name, value: gold, x: e.x, y: e.y });
   }
 }
 function defeatKraken(s: HS): void {
@@ -1154,7 +1155,7 @@ export function update(s: HS, dt: number, input: Input): void {
     target = 0; anchored = true; s.speed *= Math.pow(0.004, dt);
     unlock(s, 'ctrl-anchor'); unlock(s, 'ship-anchor-visual');
   }
-  s.speed += (target - s.speed) * Math.min(1, dt * 2.1);
+  s.speed += (target - s.speed) * Math.min(1, dt * 2.6);
   if (input.throttle || input.turn) unlock(s, 'ctrl-sail');
   unlock(s, 'ship-wake'); unlock(s, 'ship-flags');
   if (s.upgrades.sail + s.upgrades.cannon + s.upgrades.hull + s.upgrades.cargo > 0) unlock(s, 'ship-visual');
@@ -1199,25 +1200,33 @@ export function update(s: HS, dt: number, input: Input): void {
     for (let i = s.enemies.length - 1; i >= 0; i--) if (s.enemies[i].hp <= 0) s.enemies.splice(i, 1);
     if (m.t >= m.max) s.maelstrom = null;
   }
-  // Va chạm đảo
+  // Va chạm đảo: đẩy ra bờ rồi xoay mũi theo đường tiếp tuyến (trượt dọc bờ, không kẹt cứng)
   for (const isl of ISLANDS) {
-    const d = dist(nx, ny, isl.x, isl.y), minD = isl.r + SHIP_R;
-    if (d < minD) {
-      const a = Math.atan2(ny - isl.y, nx - isl.x);
-      nx = isl.x + Math.cos(a) * minD; ny = isl.y + Math.sin(a) * minD;
-      s.speed *= 0.5;
+    const dx = nx - isl.x, dy = ny - isl.y, d = Math.hypot(dx, dy), minD = isl.r + SHIP_R;
+    if (d < minD && d > 0.01) {
+      const ux = dx / d, uy = dy / d;
+      nx = isl.x + ux * minD; ny = isl.y + uy * minD;
+      let tx = -uy, ty = ux;
+      if (Math.cos(s.heading) * tx + Math.sin(s.heading) * ty < 0) { tx = -tx; ty = -ty; }
+      s.heading = turnToward(s.heading, Math.atan2(ty, tx), dt * 2.6);
+      s.speed *= 1 - Math.min(0.25, dt * 0.7);
     }
   }
-  // Đá ngầm / băng / dung nham
+  // Đá ngầm / băng / dung nham: trượt vòng qua đá; chỉ rách thân khi lao vào đủ nhanh
   for (const r of ROCKS) {
-    const d = dist(nx, ny, r.x, r.y), minD = r.r + SHIP_R;
-    if (d < minD) {
-      const a = Math.atan2(ny - r.y, nx - r.x);
-      nx = r.x + Math.cos(a) * minD; ny = r.y + Math.sin(a) * minD;
-      s.speed *= 0.45;
-      if ((s.rockCd ?? 0) <= 0) {
-        s.rockCd = 0.9;
-        hurtPlayer(s, r.kind === 'lava' ? 10 : 7, 'rock');
+    const dx = nx - r.x, dy = ny - r.y, d = Math.hypot(dx, dy), minD = r.r + SHIP_R;
+    if (d < minD && d > 0.01) {
+      const ux = dx / d, uy = dy / d;
+      // tốc độ lao vào theo pháp tuyến (trước khi bị chặn)
+      const inward = -(Math.cos(s.heading) * ux + Math.sin(s.heading) * uy) * s.speed;
+      nx = r.x + ux * minD; ny = r.y + uy * minD;
+      let tx = -uy, ty = ux;
+      if (Math.cos(s.heading) * tx + Math.sin(s.heading) * ty < 0) { tx = -tx; ty = -ty; }
+      s.heading = turnToward(s.heading, Math.atan2(ty, tx), dt * 3.4);
+      s.speed *= 1 - Math.min(0.3, dt * 1.0);
+      if (inward > 60 && (s.rockCd ?? 0) <= 0) {
+        s.rockCd = 1.9;
+        hurtPlayer(s, r.kind === 'lava' ? 10 : 5, 'rock');
         unlock(s, 'world-shallows');
       }
     }

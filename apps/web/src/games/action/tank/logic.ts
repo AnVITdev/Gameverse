@@ -32,7 +32,11 @@ export interface Tank {
   dead: boolean;
   respawnT: number;
   invuln: number;
+  rapidT: number; // còn bao lâu bắn nhanh
 }
+
+export type PickupKind = 'rapid' | 'shield' | 'heal';
+export interface Pickup { x: number; y: number; kind: PickupKind; life: number; t: number; }
 
 export interface Bullet {
   x: number; y: number;
@@ -46,6 +50,8 @@ export interface Wall { x: number; y: number; w: number; h: number; }
 export interface TankState {
   tanks: [Tank, Tank];
   bullets: Bullet[];
+  pickups: Pickup[];
+  events: string[];
   walls: Wall[];
   time: number;
   over: boolean;
@@ -62,7 +68,7 @@ export interface TankInput {
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 function makeTank(x: number, y: number, angle: number): Tank {
-  return { x, y, angle, vx: 0, vy: 0, hp: TANK_HP, cooldown: 0, kills: 0, dead: false, respawnT: 0, invuln: 0 };
+  return { x, y, angle, vx: 0, vy: 0, hp: TANK_HP, cooldown: 0, kills: 0, dead: false, respawnT: 0, invuln: 0, rapidT: 0 };
 }
 
 function defaultWalls(): Wall[] {
@@ -78,12 +84,12 @@ export function newState(seed = 0): TankState {
   const walls = defaultWalls();
   const t0 = makeTank(200, H / 2, 0);
   const t1 = makeTank(W - 200, H / 2, Math.PI);
-  return { tanks: [t0, t1], bullets: [], walls, time: 0, over: false, winner: 0, aiLevel: 'normal' };
+  return { tanks: [t0, t1], bullets: [], pickups: [], events: [], walls, time: 0, over: false, winner: 0, aiLevel: 'normal' };
 }
 
 export function resetTank(t: Tank, x: number, y: number, angle: number) {
   t.x = x; t.y = y; t.angle = angle; t.vx = 0; t.vy = 0;
-  t.hp = TANK_HP; t.cooldown = 0; t.dead = false; t.respawnT = 0; t.invuln = 1.0;
+  t.hp = TANK_HP; t.cooldown = 0; t.dead = false; t.respawnT = 0; t.invuln = 1.0; t.rapidT = 0;
 }
 
 export function dist(a: Vec, b: Vec): number {
@@ -136,7 +142,12 @@ export function stepTank(s: TankState, dt: number, input: TankInput, aiInput: (s
     }
     if (t.invuln > 0) t.invuln = Math.max(0, t.invuln - dt);
     if (t.cooldown > 0) t.cooldown = Math.max(0, t.cooldown - dt);
+    if (t.rapidT > 0) t.rapidT = Math.max(0, t.rapidT - dt);
   }
+
+  // pickups trôi và hết hạn
+  for (const pk of s.pickups) { pk.life -= dt; pk.t += dt; }
+  s.pickups = s.pickups.filter((pk) => pk.life > 0);
 
   // player input
   if (!p.dead) {
@@ -151,7 +162,7 @@ export function stepTank(s: TankState, dt: number, input: TankInput, aiInput: (s
     inBounds(p);
     separateFromWalls(p, s.walls);
     if (input.fire && p.cooldown <= 0) {
-      p.cooldown = FIRE_COOLDOWN;
+      p.cooldown = p.rapidT > 0 ? FIRE_COOLDOWN * 0.45 : FIRE_COOLDOWN;
       const bx = p.x + Math.cos(p.angle) * (TANK_R + 6);
       const by = p.y + Math.sin(p.angle) * (TANK_R + 6);
       s.bullets.push({ x: bx, y: by, vx: Math.cos(p.angle) * BULLET_SPEED, vy: Math.sin(p.angle) * BULLET_SPEED, owner: 0, life: BULLET_LIFE });
@@ -210,20 +221,46 @@ export function stepTank(s: TankState, dt: number, input: TankInput, aiInput: (s
         t.hp -= 1;
         // remove bullet
         s.bullets = s.bullets.filter((x) => x !== b);
+        s.events.push(i === 0 ? 'hit-p' : 'hit-e');
         if (t.hp <= 0) {
           t.dead = true;
           t.respawnT = RESPAWN_T;
           const killer = b.owner;
           s.tanks[killer].kills += 1;
+          s.events.push(i === 0 ? 'kill-p' : 'kill-e');
+          // hạ địch thì rơi vật phẩm: máu nếu người chơi yếu, còn lại là bắn nhanh / khiên
+          if (i === 1) {
+            const kind: PickupKind = s.tanks[0].hp < TANK_HP ? 'heal' : (s.tanks[0].rapidT > 0 ? 'shield' : (Math.random() < 0.5 ? 'rapid' : 'shield'));
+            s.pickups.push({ x: t.x, y: t.y, kind, life: 10, t: 0 });
+          }
           if (s.tanks[killer].kills >= WIN_KILLS) {
             s.over = true;
             s.winner = killer === 0 ? 1 : 2;
+            return;
           }
         }
         break;
       }
     }
   }
+
+  // người chơi nhặt vật phẩm
+  if (!p.dead) {
+    for (const pk of [...s.pickups]) {
+      if (dist(pk, p) > TANK_R + 16) continue;
+      s.pickups = s.pickups.filter((x) => x !== pk);
+      if (pk.kind === 'rapid') p.rapidT = 8;
+      else if (pk.kind === 'shield') p.invuln = Math.max(p.invuln, 4);
+      else p.hp = Math.min(TANK_HP, p.hp + 1);
+      s.events.push('pickup:' + pk.kind);
+    }
+  }
+}
+
+export function drainEvents(s: TankState): string[] {
+  const out = s.events.slice();
+  s.events.length = 0;
+  return out;
 }
 
 export function defaultAI(s: TankState): TankInput {

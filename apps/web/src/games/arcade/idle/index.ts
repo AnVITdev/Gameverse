@@ -10,7 +10,7 @@ import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '
 import { Camera25D } from '../../../engine/cam25d';
 import {
   IdleState, UpgradeId, createGame, step, clickHit, buyUpgrade, upgradeCost, upgradeLevel,
-  clickDamage, dps, gameScore, drainEvents, stageName, isBossStage, BOSS_EVERY,
+  clickDamage, dps, gameScore, drainEvents, stageName, isBossStage, BOSS_EVERY, RAGE_NEED, RAGE_TIME,
 } from './logic';
 
 const W = 1280, H = 720;
@@ -333,6 +333,17 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       for (const ev of drainEvents(s)) {
         if (ev === 'crit') g.monHitT = Math.max(g.monHitT, 0.5);
+        else if (ev === 'rage') {
+          cam.shake(0.3);
+          g.banner = `🔥 CUỒNG NỘ! x2 sát thương ${RAGE_TIME}s`;
+          g.bannerT = 1.4;
+          addFloat(g.monX, 280, '🔥 CUỒNG NỘ!', '#ffb020', 34);
+          parts.burst(g.monX, 420, 34, { colors: ['#ffb020', '#ff5a3a', '#fff'], speed: 300, size: 5, life: 0.7 });
+          sfx.tone(220, 0.16, 'sawtooth', 0.18, 440);
+          sfx.tone(660, 0.22, 'triangle', 0.16, 990);
+        } else if (ev === 'rageEnd') {
+          addFloat(g.monX, 280, 'Hết cuồng nộ', '#b9c4e8', 20);
+        }
       }
       if (g.autoFloatT <= 0 && g.monDieT <= 0) {
         const dealt = hpBefore - s.monster.hp;
@@ -667,7 +678,20 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`✨ Tự đánh ${dps(s).toFixed(1)}/s`, W / 2 + 92, 38);
     ctx.fillStyle = '#b9c4e8';
     ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Tỉ lệ chí mạng 15% · Trùm mỗi ${BOSS_EVERY} tầng`, W / 2, 58);
+    if (s.rageT > 0) {
+      ctx.fillStyle = '#ffb020';
+      ctx.font = `800 13px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`🔥 CUỒNG NỘ x2 SÁT THƯƠNG · ${s.rageT.toFixed(1)}s`, W / 2, 58);
+    } else {
+      const rw = 150, rx = W / 2 - rw / 2;
+      ctx.fillStyle = 'rgba(255,255,255,.12)';
+      rr(ctx, rx, 50, rw, 8, 4); ctx.fill();
+      ctx.fillStyle = '#ff9f3d';
+      rr(ctx, rx, 50, Math.max(4, rw * (s.rage / RAGE_NEED)), 8, 4); ctx.fill();
+      ctx.fillStyle = '#c9b9a0';
+      ctx.font = `600 11px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.fillText(`Chém tay ${s.rage}/${RAGE_NEED} → Cuồng Nộ x2`, W / 2, 72);
+    }
 
     // top-right: gold
     glass(ctx, W - 420, 14, 280, 82, 18, { sheen: t * 0.3 });

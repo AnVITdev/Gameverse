@@ -3,7 +3,7 @@ import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect,
   markPlayed, recordScore, drawPauseOverlay, fmt, clamp, TAU,
 } from '../../../engine/core';
-import { newState, stepSpace, W, H, PLAYER_Y, PLAYER_R, ENEMY_R, SpaceState, PowerType } from './logic';
+import { newState, stepSpace, drainEvents, W, H, PLAYER_Y, PLAYER_R, ENEMY_R, SpaceState, PowerType } from './logic';
 import { glass, glowText, grain, vignette } from '../../../engine/fx';
 
 const POWER_COLOR: Record<PowerType, string> = {
@@ -28,6 +28,7 @@ export function mount(host: HTMLElement, standalone = false) {
     newBest: false,
     stars: Array.from({ length: 120 }, (_, i) => ({ x: (i * 137) % W, y: (i * 71) % H, s: (i % 3) + 1 })),
     bombPressed: false,
+    floats: [] as { x: number; y: number; text: string; t: number; color: string }[],
   };
 
   const startBtn: Rect = { x: W / 2 - 170, y: 520, w: 340, h: 64 };
@@ -63,11 +64,43 @@ export function mount(host: HTMLElement, standalone = false) {
         right: keys.has('ArrowRight') || keys.has('d') || keys.has('D'),
         fire: keys.has(' '),
         bomb: bombEdge,
+        dash: st.pressed.has('Shift') || st.pressed.has('x') || st.pressed.has('X'),
       };
       stepSpace(g.s, dt, input);
+      for (const ev of drainEvents(g.s)) {
+        const px = g.s.playerX, py = PLAYER_Y;
+        if (ev === 'kill') {
+          g.floats.push({ x: px, y: py - 60, text: 'HẠ!', t: 0.5, color: '#9fffe0' });
+          sfx.tone(640, 0.05, 'triangle', 0.07, 900);
+        } else if (ev === 'bossdown') {
+          g.floats.push({ x: W / 2, y: H / 2 - 40, text: '💥 HẠ TRÙM! +200', t: 1.4, color: '#ffd166' });
+          sfx.tone(180, 0.3, 'sawtooth', 0.2, 80);
+          sfx.tone(520, 0.2, 'triangle', 0.18, undefined, 0.12);
+        } else if (ev === 'hurt') {
+          g.floats.push({ x: px, y: py - 50, text: 'TRÚNG ĐẠN!', t: 0.9, color: '#ff8a9b' });
+          sfx.tone(160, 0.16, 'sawtooth', 0.16, 80);
+        } else if (ev === 'dash') {
+          g.floats.push({ x: px, y: py - 48, text: 'LƯỚT!', t: 0.45, color: '#7de3ff' });
+          sfx.noise(0.08, 0.06, 1800, 1.4);
+        } else if (ev === 'wave') {
+          g.floats.push({ x: W / 2, y: 150, text: `WAVE ${g.s.wave + 1}`, t: 1.3, color: '#a8dcff' });
+          sfx.tone(440, 0.12, 'triangle', 0.1);
+        } else if (ev.startsWith('power:')) {
+          const kind = ev.slice(6) as PowerType;
+          g.floats.push({ x: px, y: py - 56, text: `+${POWER_LETTER[kind]}`, t: 0.8, color: POWER_COLOR[kind] });
+          sfx.tone(880, 0.08, 'triangle', 0.12);
+        } else if (ev === 'bomb') {
+          g.floats.push({ x: W / 2, y: H / 2, text: '💣 BOM!', t: 0.8, color: '#ff8a9b' });
+          sfx.noise(0.25, 0.16, 300, 0.8);
+        }
+      }
       if (g.s.over) finish();
     } else {
       g.bombPressed = false;
+    }
+    for (let i = g.floats.length - 1; i >= 0; i--) {
+      g.floats[i].t -= dt;
+      if (g.floats[i].t <= 0) g.floats.splice(i, 1);
     }
     if (st.pressed.has('p')) {
       if (g.phase === 'play') g.phase = 'pause';
@@ -305,6 +338,21 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
+    // chữ nổi khi có sự kiện
+    for (const f of g.floats) {
+      ctx.save();
+      ctx.globalAlpha = clamp(f.t / 0.35, 0, 1);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `900 24px 'Be Vietnam Pro', system-ui, sans-serif`;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,.6)';
+      ctx.strokeText(f.text, f.x, f.y - (1 - f.t) * 28);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y - (1 - f.t) * 28);
+      ctx.restore();
+    }
+
     // flash on hit
     if (g.s.flash > 0) {
       ctx.fillStyle = `rgba(255,80,100,${g.s.flash})`;
@@ -324,6 +372,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = g.s.weapon === 'normal' ? '#9aa6d8' : '#ffd166';
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Vũ khí: ${g.s.weapon.toUpperCase()}${g.s.weaponT > 0 ? ` (${g.s.weaponT.toFixed(0)}s)` : ''}`, 40, 104);
+    ctx.fillStyle = g.s.dashCd <= 0 ? '#7de3ff' : '#5a648a';
+    ctx.textAlign = 'left';
+    ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.fillText(g.s.dashCd <= 0 ? '⚡ LƯỚT: SẴN SÀNG (Shift)' : `⚡ Lướt hồi ${g.s.dashCd.toFixed(1)}s`, 40, 128);
     ctx.fillStyle = '#ff8a9b';
     ctx.textAlign = 'right';
     ctx.font = `800 20px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -336,7 +388,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9aa6d8';
     ctx.font = `600 14px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText('A/D hoặc ←/→ di chuyển · Space bắn · B bom · P tạm dừng · Esc menu', W / 2, H - 18);
+    ctx.fillText('A/D hoặc ←/→ di chuyển · Space bắn · Shift/X lướt tránh đạn · B bom · P tạm dừng', W / 2, H - 18);
 
     if (g.phase === 'menu') {
       ctx.fillStyle = 'rgba(4,6,16,.55)';

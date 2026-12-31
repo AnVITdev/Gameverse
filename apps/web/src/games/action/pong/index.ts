@@ -38,6 +38,8 @@ export function mount(host: HTMLElement, standalone = false) {
     newRally: false,
     ptrTarget: null as number | null,
     rallyT: 0,
+    call: '',
+    callT: 0,
   };
 
   const oneBtn: Rect = { x: W / 2 - 270, y: 392, w: 250, h: 64 };
@@ -107,11 +109,22 @@ export function mount(host: HTMLElement, standalone = false) {
         parts.burst(p.ball.x + FX0, p.ball.y + FY0, 5, { colors: ['#9fd0ff', '#fff'], speed: 140, size: 3, life: 0.3 });
       }
       if (ev.hit) {
-        sfx.tone(ev.hit === 1 ? 520 : 600, 0.06, 'square', 0.11);
-        g.flash = 0.12;
-        parts.burst(p.ball.x + FX0, p.ball.y + FY0, 10, {
+        const smash = ev.smash !== 0;
+        sfx.tone(smash ? (ev.hit === 1 ? 780 : 880) : ev.hit === 1 ? 520 : 600, 0.06, 'square', smash ? 0.14 : 0.11);
+        g.flash = smash ? 0.2 : 0.12;
+        if (smash) {
+          g.shake = Math.max(g.shake, 0.14);
+          g.call = 'ĐẬP MẠNH!';
+          g.callT = 0.8;
+          sfx.noise(0.06, 0.08, 2200, 1.4);
+        } else if (ev.rally > 0 && ev.rally % 5 === 0) {
+          g.call = `CHUỖI x${ev.rally}!`;
+          g.callT = 0.9;
+          sfx.tone(900, 0.08, 'triangle', 0.1, 1200);
+        }
+        parts.burst(p.ball.x + FX0, p.ball.y + FY0, smash ? 18 : 10, {
           colors: ev.hit === 1 ? ['#3df5ff', '#bff8ff', '#fff'] : ['#ff7a59', '#ffd166', '#fff'],
-          speed: 200, size: 3.6, life: 0.4,
+          speed: smash ? 300 : 200, size: smash ? 4.6 : 3.6, life: 0.4,
         });
       }
       if (ev.scored) {
@@ -167,6 +180,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     if (g.flash > 0) g.flash = Math.max(0, g.flash - dt);
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt);
+    if (g.callT > 0) g.callT = Math.max(0, g.callT - dt);
     if (g.phase === 'play' && g.p.serveT <= 0) g.rallyT += dt;
     parts.update(dt);
 
@@ -247,6 +261,14 @@ export function mount(host: HTMLElement, standalone = false) {
 
     // bảng điểm trên
     drawHud();
+    if (g.callT > 0 && g.call && g.phase === 'play') {
+      ctx.save();
+      ctx.globalAlpha = clamp(g.callT / 0.3, 0, 1);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      glowText(ctx, g.call, W / 2, FY0 + 70 - (0.9 - g.callT) * 20, { size: 40, color: '#ffe9a8', glow: '#ff8a2a', blur: 20 });
+      ctx.restore();
+    }
 
     if (g.phase === 'menu') drawMenu(t);
     if (g.phase === 'pause') {

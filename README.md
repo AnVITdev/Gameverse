@@ -1,33 +1,105 @@
-# GameVerse
+<div align="center">
 
-Mở thư mục này trong Freebuff để dùng chung AGENTS.md, bộ skill và hàng đợi. Có thể nhắn **tiếp**, **tiếp web**, **tiếp game**, **tiến độ**, **G01**, **review G01**, **đóng gói**. Nếu chat chưa đọc rule, nhắn “Đọc AGENTS.md, tiếp”.
+# 🎮 GameVerse
 
-| Thư mục | Nội dung |
-|---|---|
-| apps/web | Cổng game Vite, game TypeScript, các trang HTML và test |
-| apps/studio | Một dự án Godot 4.3, 24 game dùng chung cho Web, điện thoại và Windows |
-| .agents/skills | Kho skill chung. skills-lock.json tại gốc ghi nguồn của các skill cài thêm |
-| scripts | Điều phối AI, xuất và kiểm tra Studio |
-| docs | Quy trình, phiếu công việc, ảnh QA, tài liệu cũ trong archive |
-| releases | ZIP Windows và mã kiểm tra cục bộ, không đưa lên Git |
+**Cổng game web đa thể loại & Khu 3D 360° — chơi ngay trên trình duyệt, không cần cài đặt!**
 
-## Chạy từ gốc bằng PowerShell
+[![Live Demo](https://img.shields.io/badge/Ch%C6%A1i%20Ngay-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
+[![Games](https://img.shields.io/badge/55%2B%20Game-2D%20%7C%202.5D%20%7C%203D-ff6b35?style=for-the-badge)](./apps/web)
+[![Platform](https://img.shields.io/badge/PC%20%26%20Mobile-B%C3%A0n%20ph%C3%ADm%20%2B%20C%E1%BA%A3m%20%E1%BB%A9ng-2ea44f?style=for-the-badge)](./apps/web)
+[![Vite](https://img.shields.io/badge/Vite-TypeScript-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
 
-Nhắn **làm thêm 1 game mới** để AI theo [quy trình tạo game](docs/new-game.md). Khi phiên cũ bị ngắt, mở cùng thư mục và nhắn **tiếp** hoặc **tiếp NEW-orbit** với mã thật. Xem [mốc bàn giao](progress.md). Nếu có nhiều chat đang làm, chỉ rõ mã cần tiếp quản.
+*Hơn 55 trò chơi từ hành động, đối kháng, phiêu lưu biển cả đến giải đố cổ điển và thế giới 3D 360°. Tối ưu cho cả máy tính lẫn điện thoại xoay ngang, hỗ trợ tải bản offline chơi mọi lúc.*
 
-- npm run dev mở máy chủ Vite. Truy cập địa chỉ hiện trên terminal. Chọn Studio hoặc mở /studio/index.html. Không mở trực tiếp HTML Godot qua file://.
-- npm test -- tests/sokoban.test.ts chạy test web riêng.
-- npm run tasks xem phiếu. Chi tiết trong [quy trình Freebuff](docs/freebuff.md).
-- npm run studio -- web xuất 24 game vào apps/web/public/studio/. WebAssembly và dữ liệu .pck tải khi vào Studio. Chơi trên điện thoại bằng trình duyệt hỗ trợ WebGL 2, xoay ngang.
-- Android: đã có preset "Android" trong apps/studio/export_presets.cfg (APK arm64, gói com.gameverse.studio). Máy này chưa có template Android, JDK và Android SDK nên chưa xuất được APK. Khi có đủ, chạy: `apps/studio/.tools/godot/Godot_v4.3-stable_win64_console.exe --headless --path apps/studio --export-release "Android" apps/studio/build/android/GameVerse.apk`. Chưa có bản iOS.
-- npm run studio -- pc tạo releases/GameVerse-Windows-x64.zip. Giải nén cả thư mục rồi mở GameVerse.exe cạnh GameVerse.pck. Nút tải ZIP thử nghiệm chỉ hiện khi dùng máy chủ dev qua localhost.
-- npm run studio -- all xuất cả hai đích. npm run studio -- verify đối chiếu kích thước Web và mã SHA-256 của ZIP hiện có. node scripts/check-studio.mjs thử Chrome cảm ứng giả lập sau khi xuất cả hai.
-- Bản xuất dùng Godot trong apps/studio/.tools/godot hoặc biến GODOT_BIN. Cache và template 4.3.stable ở apps/studio/.tools/appdata/Godot/export_templates/. Đây là công cụ cục bộ, không đi kèm Git. Máy mới cần Node, npm ci, Godot 4.3 cùng template Windows x64, Web không luồng và (cho Android) Android template, JDK 17, Android SDK. Máy đóng gói PC cần PowerShell trên Windows.
+</div>
 
-## Phát hành
+---
 
-Tệp ZIP cục bộ chưa ký. So sánh Get-FileHash .\releases\GameVerse-Windows-x64.zip -Algorithm SHA256 với giá trị từ kênh tin cậy độc lập. SHA-256 chỉ kiểm tra toàn vẹn khi có mốc đáng tin. Người thay được cả ZIP lẫn tệp .sha256 có thể thay cả hai.
+## ✨ Điểm nổi bật
 
-Trước khi phát hành công khai, ký mã cho ứng dụng và gói cài chứa cả dữ liệu, kiểm tra chữ ký và phân phối qua HTTPS. Để khóa riêng ngoài kho mã. Nếu cần bảng xếp hạng hoặc thành tích có thưởng, máy chủ phải xác thực kết quả. Không tin điểm hoặc bản lưu từ máy khách. Chưa có dịch vụ xác thực này.
+- **55+ game sẵn sàng chơi ngay** — chỉ cần mở link, không cần đăng nhập hay tải ứng dụng nặng.
+- **Đầy đủ thể loại**: Hành động, Đối kháng, Chiến thuật, Giải đố, Thể thao, Nhạc điệu, Arcade, Phiêu lưu & 3D 360°.
+- **Hỗ trợ đa thiết bị**: Dùng chung luật chơi mượt mà cho **bàn phím / chuột** (PC) và **nút chạm / joystick ảo** (điện thoại).
+- **Độ khó thử thách**: Nhiều game kinh điển hỗ trợ tới 4 mức độ (bao gồm mức **ASIA** cực khó).
+- **Chơi offline**: Mỗi game có sẵn bản HTML độc lập trong `apps/web/public/downloads/` để lưu về máy chơi khi không có mạng.
 
-Studio dùng Godot 4.3 theo dự án gốc. Trước khi phát hành, thử nâng cấp trên nhánh riêng, rà soát giấy phép tài nguyên và thử trên thiết bị thật. Không coi hoàn tất build là kiểm chứng gameplay.
+---
+
+## 🔥 Tựa game nổi bật
+
+| Tựa game | Thể loại | Mô tả ngắn |
+|---|---|---|
+| **⚓ Hải Trình Huyền Thoại** | Phiêu lưu biển cả | Khám phá 12 đảo, giao thương, câu cá 12 loài, săn cổ vật, chiến đấu Kraken 2 pha và góc nhìn thứ nhất trên mũi tàu. |
+| **🥊 Võ Đài** | Đối kháng 2D | 14 nhân vật với đòn đấm, đá, ném, lao, tuyệt chiêu 2 bậc, 4 sân đấu và chế độ 2 người chơi hoặc đấu AI. |
+| **⚡ Warzone: Đại Chiến Neon** | Hành động | Bắn súng tốc độ cao trong đấu trường neon rực rỡ. |
+| **⚔️ MOBA 3v3** | Chiến thuật / Đấu trường | Phối hợp đẩy trụ và hạ gục đối thủ trong trận đấu 3v3 gọn nhẹ. |
+| **🛡️ Chiến Binh Tối Thượng H5** | Hành động | Càn quét kẻ địch và nâng cấp sức mạnh liên tục. |
+| **🪂 PUBG / Free Fire (Web)** | Sinh tồn | Phiên bản web thu gọn, vào trận nhanh ngay trên trình duyệt. |
+
+### 🌐 Khu 3D 360° & Game xu hướng
+
+- **GTA 3D** — Đi bộ, chạy, lái xe arcade và hoàn thành nhiệm vụ trong thành phố 3D 360°.
+- **Vườn Thú 3D** — Khám phá động vật 3D giữa đồng cỏ hoàng hôn với bản đồ gợi ý.
+- **Công Viên Khủng Long 3D** — Tham quan 6 loài khủng long với chu kỳ ngày/đêm, thời tiết, chụp ảnh và chế độ khám phá.
+- **Đua Xe 3D** — Đường đua rộng, camera bám sau mượt mà và nút quay lại đường nhanh.
+- **Bảo Tàng 3D 360°** — Không gian trưng bày hàng chục mô hình 3D xoay nhìn tự do.
+- **Game xu hướng**: *Suika Merge*, *Survivors*, *Idle Tycoon*.
+
+---
+
+## 🚀 Chạy thử trên máy tính
+
+Yêu cầu: **Node.js 18+**
+
+```bash
+# 1. Cài đặt phụ thuộc
+npm install
+
+# 2. Chạy máy chủ phát triển
+npm run dev
+
+# 3. Build bản production (dùng cho Vercel)
+npm run build
+```
+
+Sau khi chạy `npm run dev`, mở địa chỉ hiển thị trên terminal để trải nghiệm toàn bộ cổng game.
+
+---
+
+## ☁️ Triển khai lên Vercel
+
+Dự án đã được cấu hình sẵn qua [`vercel.json`](./vercel.json):
+
+- **Build Command**: `npm run build && rm -rf apps/web/dist/studio`
+- **Output Directory**: `apps/web/dist`
+- **Clean URLs**: Bật sẵn (`cleanUrls: true`)
+- **Cache Control**: Tối ưu bộ nhớ đệm dài hạn cho `/assets/*` và `/3d/assets/*`
+
+Chỉ cần **Import repository** vào Vercel và nhấn **Deploy** — không cần cấu hình thêm biến môi trường.
+
+---
+
+## 📁 Cấu trúc thư mục
+
+```text
+.
+├── apps/
+│   └── web/            # Cổng game chính (Vite + TypeScript + HTML + 3D)
+│       ├── public/     # Asset web, Khu 3D 360° và bản tải offline
+│       └── src/        # Engine dùng chung, hub và mã nguồn từng game
+├── package.json        # Scripts dev / build / preview
+├── vercel.json         # Cấu hình triển khai Vercel
+└── README.md           # Giới thiệu dự án
+```
+
+---
+
+## 📄 Ghi chú & Tài nguyên
+
+Một số mô hình 3D, sprite và ảnh nền 360° được sử dụng từ các bộ tài nguyên miễn phí CC0 (Kenney, Quaternius, Poly Haven).
+
+<div align="center">
+
+**Chúc bạn chơi game vui vẻ! Nếu thích dự án, hãy để lại một ⭐ trên GitHub nhé.**
+
+</div>

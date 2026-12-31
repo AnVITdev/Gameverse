@@ -1,3 +1,0 @@
-PR review for package.json
-Do new dependencies come from trusted sources with the intended versions?
-Choose Only select repositories. Verify one saved, usable repo in Sideguard. Open a docs-only PR. Under Checks > Sideguard verify App 5865035. Record PR number, full PR head SHA, check SHA and result. Match both SHAs again after each push. Incomplete checks are unverified.

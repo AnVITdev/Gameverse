@@ -2,7 +2,7 @@
 export const ARENA = { w: 1400, h: 900 };
 export const PLAYER_R = 16;
 
-export type UpgradeId = 'dmg' | 'speed' | 'bolts' | 'magnet' | 'heal' | 'hp' | 'cd';
+export type UpgradeId = 'dmg' | 'speed' | 'bolts' | 'magnet' | 'heal' | 'hp' | 'cd' | 'orb' | 'nova';
 
 export interface UpgradeDef {
   id: UpgradeId;
@@ -19,6 +19,8 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'magnet', name: 'Nam Châm', desc: '+40% bán kính hút ngọc XP', icon: '🧲' },
   { id: 'hp', name: 'Thể Lực', desc: '+25 máu tối đa và hồi đầy', icon: '❤️' },
   { id: 'heal', name: 'Thuốc Bổ', desc: 'Hồi 40% máu ngay lập tức', icon: '🧪' },
+  { id: 'orb', name: 'Vệ Tinh', desc: '+1 quả cầu xoay quanh gây sát thương', icon: '🪐' },
+  { id: 'nova', name: 'Sóng Xung Kích', desc: 'Định kỳ nổ sóng gây sát thương quanh người', icon: '💫' },
 ];
 
 export interface RPlayer {
@@ -34,6 +36,9 @@ export interface RPlayer {
   level: number;
   xp: number;
   xpNext: number;
+  orbs: number;
+  novaLevel: number;
+  novaCd: number;
 }
 
 export interface REnemy {
@@ -46,6 +51,7 @@ export interface REnemy {
   boss: boolean;
   hitT: number;
   slowT: number;
+  orbT?: number; // hồi chiêu trúng vệ tinh
 }
 
 export interface RGem { id: number; x: number; y: number; value: number; }
@@ -70,6 +76,7 @@ export interface RoguelikeState {
   bossCount: number;
   events: string[];
   damageTaken: number;
+  novaFx: number; // 0..1 hiệu ứng sóng xung kích
 }
 
 export function createRun(seed = 1): RoguelikeState {
@@ -88,6 +95,9 @@ export function createRun(seed = 1): RoguelikeState {
       level: 1,
       xp: 0,
       xpNext: 10,
+      orbs: 0,
+      novaLevel: 0,
+      novaCd: 0,
     },
     enemies: [],
     gems: [],
@@ -104,6 +114,7 @@ export function createRun(seed = 1): RoguelikeState {
     bossCount: 0,
     events: [],
     damageTaken: 0,
+    novaFx: 0,
   };
 }
 
@@ -171,6 +182,8 @@ export function applyUpgrade(s: RoguelikeState, id: UpgradeId, rng: () => number
   else if (id === 'magnet') p.magnet *= 1.4;
   else if (id === 'hp') { p.maxHp += 25; p.hp = p.maxHp; }
   else if (id === 'heal') p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.4);
+  else if (id === 'orb') p.orbs = Math.min(6, p.orbs + 1);
+  else if (id === 'nova') { p.novaLevel = Math.min(5, p.novaLevel + 1); if (p.novaCd <= 0) p.novaCd = 2.5; }
   else return false;
   s.pendingLevels = Math.max(0, s.pendingLevels - 1);
   if (s.pendingLevels > 0) {
@@ -348,6 +361,47 @@ export function step(s: RoguelikeState, dt: number, input: { dx: number; dy: num
       s.gems.splice(i, 1);
       gainXp(s, g.value);
       s.events.push('gem');
+    }
+  }
+
+  // ---- vệ tinh xoay quanh người ----
+  if (s.novaFx > 0) s.novaFx = Math.max(0, s.novaFx - dt * 1.8);
+  if (p.orbs > 0) {
+    for (const e of s.enemies) {
+      if (e.hp <= 0) continue;
+      const cdt = Math.max(0, (e.orbT ?? 0) - dt);
+      e.orbT = cdt;
+      if (cdt > 0) continue;
+      for (let i = 0; i < p.orbs; i++) {
+        const a = s.time * 2.6 + (i * Math.PI * 2) / p.orbs;
+        const ox = p.x + Math.cos(a) * 72;
+        const oy = p.y + Math.sin(a) * 72;
+        if (Math.hypot(e.x - ox, e.y - oy) <= e.radius + 12) {
+          e.hp -= p.dmg * 0.7;
+          e.hitT = 0.14;
+          e.orbT = 0.35;
+          s.events.push('orb');
+          break;
+        }
+      }
+    }
+  }
+
+  // ---- sóng xung kích định kỳ ----
+  if (p.novaLevel > 0) {
+    p.novaCd -= dt;
+    if (p.novaCd <= 0) {
+      p.novaCd = 5.5;
+      s.novaFx = 1;
+      const radius = 150 + p.novaLevel * 14;
+      const dmg = p.dmg * 1.4 * p.novaLevel;
+      for (const e of s.enemies) {
+        if (e.hp > 0 && Math.hypot(e.x - p.x, e.y - p.y) <= radius + e.radius) {
+          e.hp -= dmg;
+          e.hitT = 0.14;
+        }
+      }
+      s.events.push('nova');
     }
   }
 

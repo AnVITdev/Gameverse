@@ -21,7 +21,7 @@ export interface FPlayer {
 
 export interface Ball { x: number; y: number; vx: number; vy: number; }
 
-export interface MatchInput { dx: number; dy: number; shoot: boolean; }
+export interface MatchInput { dx: number; dy: number; shoot: boolean; power?: number; }
 
 export interface MatchState {
   players: FPlayer[];
@@ -36,6 +36,7 @@ export interface MatchState {
   controlled: number;
   kickOff: Team;
   events: string[];
+  lastPowerShot: number;
 }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -72,6 +73,7 @@ export function createMatch(duration = MATCH_TIME, kickOff: Team = 'home'): Matc
     controlled: 3,
     kickOff,
     events: [],
+    lastPowerShot: 0,
   };
   resetPositions(s, kickOff);
   s.phase = 'play';
@@ -229,11 +231,13 @@ export function step(s: MatchState, dt: number, input: MatchInput = { dx: 0, dy:
   const cp = s.players.find((p) => p.id === s.controlled)!;
   const gm = goalMouth();
 
-  // user shot
+  // user shot (giữ để tích lực: power 1..1.6)
   if (input.shoot && cp.kickCd <= 0 && dist(cp.x, cp.y, b.x, b.y) <= PLAYER_R + BALL_R + 16) {
+    const pw = clamp(input.power ?? 1, 1, 1.6);
     const aimY = clamp(gm.cy + input.dy * 58, gm.y0 + 18, gm.y1 - 18);
-    doKick(s, cp, aimY, 580);
+    doKick(s, cp, aimY, 580 * pw);
     s.events.push('shot');
+    if (pw > 1.25) { s.lastPowerShot = 1; s.events.push('powerShot'); }
   }
 
   // AI kicks
@@ -245,6 +249,8 @@ export function step(s: MatchState, dt: number, input: MatchInput = { dx: 0, dy:
     const spread = p.role === 'gk' ? 80 : 60;
     const aimY = clamp(gm.cy + (Math.random() * 2 - 1) * spread, gm.y0 + 18, gm.y1 - 18);
     const power = p.role === 'gk' ? 430 : 440 + Math.random() * 90;
+    // thủ môn bắt cú sút mạnh => pha cứu thua
+    if (p.role === 'gk' && Math.hypot(b.vx, b.vy) > 260) s.events.push('save');
     if (!homeSide && dist(p.x, p.y, 0, FIELD.h / 2) < 420) doKick(s, p, aimY, power);
     else if (homeSide && dist(p.x, p.y, FIELD.w, FIELD.h / 2) < 420) doKick(s, p, aimY, power);
     else doKick(s, p, aimY, 360);
@@ -269,7 +275,14 @@ export function step(s: MatchState, dt: number, input: MatchInput = { dx: 0, dy:
     const dy = b.y - p.y;
     const d = Math.hypot(dx, dy);
     const min = PLAYER_R + BALL_R;
-    if (d < min && d > 0.001) {
+    if (d <= 0.001) {
+      b.x = p.x + min;
+      b.y = p.y;
+      b.vx = 110;
+      b.vy = 0;
+      continue;
+    }
+    if (d < min) {
       const nx = dx / d;
       const ny = dy / d;
       b.x = p.x + nx * min;

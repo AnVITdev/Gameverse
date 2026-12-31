@@ -43,8 +43,9 @@ export interface PongState {
   /** số lần bóng chạm vợt trong ván */
   rallies: number;
   lastScorer: 0 | 1 | 2;
+  smashT: number; // hiệu ứng đập mạnh
 }
-export interface StepOut { hit: 0 | 1 | 2; scored: 0 | 1 | 2; wall: boolean; }
+export interface StepOut { hit: 0 | 1 | 2; scored: 0 | 1 | 2; wall: boolean; smash: 0 | 1 | 2; rally: number; }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -65,6 +66,7 @@ export function newPong(serveDir: 1 | -1 = 1): PongState {
     winner: 0,
     rallies: 0,
     lastScorer: 0,
+    smashT: 0,
   };
 }
 
@@ -100,8 +102,9 @@ export function aiDir(s: PongState, side: 'left' | 'right', rng: () => number = 
 
 /** Một bước mô phỏng. `p1dir`/`p2dir`: -1 lên, 1 xuống, 0 đứng yên. */
 export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number, rng: () => number = Math.random, aiSpeed: number = AI_SPEED): StepOut {
-  const out: StepOut = { hit: 0, scored: 0, wall: false };
+  const out: StepOut = { hit: 0, scored: 0, wall: false, smash: 0, rally: 0 };
   if (s.over) return out;
+  if (s.smashT > 0) s.smashT = Math.max(0, s.smashT - dt);
   movePaddle(s.left, p1dir, dt);
   movePaddle(s.right, p2dir, dt, aiSpeed);
   if (s.serveT > 0) {
@@ -125,7 +128,8 @@ export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number,
     out.wall = true;
   }
   // vợt: nội suy vị trí giao với mặt vợt để bóng không xuyên qua khi dt lớn
-  const tryPaddle = (p: Paddle, side: -1 | 1): boolean => {
+  let smashSide: 0 | 1 | 2 = 0;
+  const tryPaddle = (p: Paddle, side: -1 | 1, moving: boolean): boolean => {
     const px = side === -1 ? PADDLE_X : FIELD_W - PADDLE_X - PADDLE_W;
     const face = side === -1 ? px + PADDLE_W + BALL_R : px - BALL_R;
     const wasBefore = side === -1 ? prevX >= face : prevX <= face;
@@ -135,21 +139,28 @@ export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number,
     const yAt = prevY + (b.y - prevY) * t;
     if (yAt < p.y - BALL_R * 0.6 || yAt > p.y + PADDLE_H + BALL_R * 0.6) return false;
     const off = clamp((yAt - (p.y + PADDLE_H / 2)) / (PADDLE_H / 2), -1, 1);
-    const sp = Math.min(BALL_SPEED_MAX, Math.max(BALL_SPEED0, ballSpeed(b)) * 1.06);
+    // đập mạnh: vợt đang di chuyển khi chạm bóng => bóng nhanh hơn
+    const smash = moving;
+    const baseSp = Math.min(BALL_SPEED_MAX, Math.max(BALL_SPEED0, ballSpeed(b)) * 1.06);
+    const sp = smash ? Math.min(BALL_SPEED_MAX * 1.12, baseSp * 1.16) : baseSp;
     const ang = off * 0.9; // tối đa ~52 độ
     b.vx = Math.cos(ang) * sp * (side === -1 ? 1 : -1);
     b.vy = Math.sin(ang) * sp;
     b.x = side === -1 ? face + 0.5 : face - 0.5;
     b.y = clamp(yAt, BALL_R, FIELD_H - BALL_R);
+    if (smash) { s.smashT = 0.6; smashSide = side === -1 ? 1 : 2; }
     return true;
   };
-  if (tryPaddle(s.left, -1)) {
+  if (tryPaddle(s.left, -1, p1dir !== 0)) {
     out.hit = 1;
     s.rallies++;
-  } else if (tryPaddle(s.right, 1)) {
+    out.rally = s.rallies;
+  } else if (tryPaddle(s.right, 1, p2dir !== 0)) {
     out.hit = 2;
     s.rallies++;
+    out.rally = s.rallies;
   }
+  out.smash = smashSide;
   // ghi điểm khi bóng ra ngoài sân
   if (b.x < -BALL_R * 2) {
     s.s2++;

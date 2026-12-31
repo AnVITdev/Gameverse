@@ -163,7 +163,7 @@ scene.add(sun);
 scene.add(new THREE.AmbientLight(0xffffff, 0.2));
 
 let skyReady = false;
-new RGBELoader().load('assets/extra/sky/kloofendal_48d_partly_cloudy_1k.hdr', (tex) => {
+new RGBELoader().load('assets/extra/sky/urban_street_01_1k.hdr', (tex) => {
   tex.mapping = THREE.EquirectangularReflectionMapping;
   scene.background = tex;
   scene.environment = tex;
@@ -201,9 +201,9 @@ const suspect = { x: 36, z: -36, yaw: -Math.PI / 2, ti: 0, speed: SUSPECT_SPEED,
 const game = {
   phase: 'menu', missionIdx: 0, step: 0, cp: 0, timeLeft: 0, money: 0,
   chaseT: 0, nextT: 0, autoOrbit: false, charPick: 'blocky_01_hero', worldReady: false,
-  npcReady: false, animalsReady: false, error: null,
+  npcReady: false, animalsReady: false, natureReady: false, error: null,
 };
-let camYaw = Math.PI, camPitch = 0.34, camDist = 8, lastDragT = -99;
+let camYaw = Math.PI, camPitch = 0.10, camDist = 7.0, lastDragT = -99;
 const npcs = { passenger: null, walkers: [] };
 const animals = [];
 let marker = null, markerRing = null, markerBeam = null;
@@ -533,6 +533,52 @@ async function loadAnimals() {
   return mixers;
 }
 let animalMixers = [];
+
+// Cây cối, bụi, đá, núi đá: model 3D CC0 có sẵn (Quaternius stylized nature) trong public/3d/assets/extra/nature
+const NATURE_FILES = ['CommonTree_Dead_1', 'BirchTree_Dead_1', 'Willow_Dead_1', 'Bush_1', 'BushBerries_1', 'Rock_Moss_1', 'Rock_Moss_3', 'Rock_Moss_5', 'Rock_1', 'Rock_2'];
+let natureCount = 0;
+async function loadNature() {
+  const protos = [];
+  for (const f of NATURE_FILES) {
+    try { const g = await loader.loadAsync('assets/extra/nature/' + f + '.glb'); protos.push(g.scene); }
+    catch (e) { console.warn('nature', f, e); protos.push(null); }
+  }
+  const valid = protos.filter(Boolean);
+  if (!valid.length) { game.natureReady = true; return; }
+  const place = (proto, x, z, targetH, rotY) => {
+    const o = proto.clone(true);
+    o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    o.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(o);
+    const hh = Math.max(0.1, b.max.y - b.min.y);
+    const sc = targetH / hh;
+    o.scale.setScalar(sc);
+    o.position.set(x, 0.11 - b.min.y * sc, z);
+    o.rotation.y = rotY;
+    world.add(o);
+    natureCount++;
+    return o;
+  };
+  // 1) Vòng cây/bụi/đá quanh thành phố (ngoài hàng rào chắn)
+  for (let i = 0; i < 70; i++) {
+    const a = (i / 70) * Math.PI * 2 + 0.17;
+    const rr = 51 + ((i * 7) % 10);
+    const pi = i % 10;
+    const proto = protos[pi] || valid[pi % valid.length];
+    const isTree = pi <= 2;
+    const isBush = pi >= 3 && pi <= 4;
+    const hgt = isTree ? 10 + (i % 3) * 2 : isBush ? 4.5 + (i % 2) : 3.5 + (i % 3) * 1.2;
+    place(proto, Math.cos(a) * rr, Math.sin(a) * rr, hgt, i * 1.7);
+  }
+  // 2) Núi đá xa (model đá phóng lớn) làm đường chân trời
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + 0.35;
+    const rr = 72 + ((i * 11) % 18);
+    const proto = protos[5 + (i % 5)] || valid[i % valid.length];
+    place(proto, Math.cos(a) * rr, Math.sin(a) * rr, 20 + (i % 4) * 6, i * 1.3);
+  }
+  game.natureReady = true;
+}
 
 function updateAnimals(dt) {
   for (const m of animalMixers) m.update(dt);
@@ -885,20 +931,21 @@ function updateMission(dt) {
 function updateCamera(dt) {
   if (game.phase === 'menu') {
     const t = performance.now() * 0.00012;
-    camera.position.set(Math.sin(t) * 44, 24, Math.cos(t) * 44);
-    camera.lookAt(0, 2, 0);
+    // Camera thấp ngang tầm người, xoay quanh rìa công viên để thấy phố và cây.
+    camera.position.set(Math.sin(t) * 22, 3.0, Math.cos(t) * 22);
+    camera.lookAt(0, 5.5, 0);
     return;
   }
   if (player.mode === 'car') {
     if (game.autoOrbit) { /* đã xoay trong updateCar */ }
-    const tx = car.x, ty = 1.7, tz = car.z;
+    const tx = car.x, ty = 1.35, tz = car.z;
     const cp = Math.cos(camPitch);
     camera.position.set(tx + Math.sin(camYaw) * cp * camDist, ty + Math.sin(camPitch) * camDist, tz + Math.cos(camYaw) * cp * camDist);
     camera.lookAt(tx, ty, tz);
   } else {
     if (game.autoOrbit) camYaw += dt * 0.65;
-    camDist += (7.2 - camDist) * Math.min(1, dt * 3);
-    const tx = player.x, ty = 1.35, tz = player.z;
+    camDist += (5.8 - camDist) * Math.min(1, dt * 3);
+    const tx = player.x, ty = 1.55, tz = player.z;
     const cp = Math.cos(camPitch);
     camera.position.set(tx + Math.sin(camYaw) * cp * camDist, ty + Math.sin(camPitch) * camDist, tz + Math.cos(camYaw) * cp * camDist);
     camera.lookAt(tx, ty, tz);
@@ -1026,7 +1073,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
   lastPX = e.clientX; lastPY = e.clientY;
   camYaw -= dx * 0.0065;
-  camPitch = clamp(camPitch + dy * 0.004, 0.08, 1.15);
+  camPitch = clamp(camPitch + dy * 0.004, 0.02, 1.0);
   lastDragT = performance.now() / 1000;
 });
 const endDrag = () => { dragging = false; };
@@ -1090,7 +1137,7 @@ function resetGame() {
   }
   car.x = 0; car.z = 6.4; car.yaw = 0; car.speed = 0; car.steer = 0;
   if (car.g) { car.g.position.set(car.x, BASE_Y, car.z); car.g.rotation.y = car.yaw; }
-  camYaw = Math.PI; camPitch = 0.34; camDist = 7.2;
+  camYaw = Math.PI; camPitch = 0.10; camDist = 6.0;
   $('endOv').classList.add('hidden');
   startMission(0);
 }
@@ -1141,7 +1188,7 @@ $('btnStart').addEventListener('click', startGame);
     msg.textContent = 'Đang tải nhân vật và xe…';
     await setPlayerCharacter(game.charPick);
     game.worldReady = true;
-    await Promise.all([loadNpcs(), loadAnimals().then((m) => { animalMixers = m; })]);
+    await Promise.all([loadNpcs(), loadAnimals().then((m) => { animalMixers = m; }), loadNature()]);
     msg.textContent = 'Sẵn sàng! Chọn nhân vật rồi bấm Bắt đầu.';
     $('btnStart').disabled = false;
 
@@ -1158,7 +1205,7 @@ $('btnStart').addEventListener('click', startGame);
           suspect: { x: +suspect.x.toFixed(1), z: +suspect.z.toFixed(1), visible: suspect.visible },
           marker: marker ? [Math.round(marker.position.x), Math.round(marker.position.z), marker.visible] : null,
           anim: player.char ? { cur: player.char.cur, clips: Object.keys(player.char.actions) } : null,
-          npcs: npcs.walkers.length, animals: animals.length, error: game.error || null,
+          npcs: npcs.walkers.length, animals: animals.length, nature: natureCount, natureReady: game.natureReady, error: game.error || null,
         };
       },
       start: startGame,
