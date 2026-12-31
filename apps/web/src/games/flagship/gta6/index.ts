@@ -668,7 +668,7 @@ export function mount(host: HTMLElement, standalone = false) {
     // neon title
     const bob = Math.sin(t * 1.6) * 4;
     ctx.save();
-    ctx.font = `900 132px 'Be Vietnam Pro', system-ui, sans-serif`;
+    ctx.font = `900 96px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textBaseline = 'alphabetic';
     const tg = ctx.createLinearGradient(W / 2 - 240, 150, W / 2 + 240, 300);
     tg.addColorStop(0, '#ffd166');
@@ -677,18 +677,18 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.shadowColor = 'rgba(255,80,170,.9)';
     ctx.shadowBlur = 34;
     ctx.fillStyle = tg;
-    ctx.fillText('GTA6', W / 2, 236 + bob);
+    ctx.fillText('NEON CITY', W / 2, 236 + bob);
     ctx.strokeStyle = 'rgba(255,255,255,.55)';
     ctx.lineWidth = 2;
     ctx.shadowBlur = 0;
-    ctx.strokeText('GTA6', W / 2, 236 + bob);
+    ctx.strokeText('NEON CITY', W / 2, 236 + bob);
     ctx.restore();
     ctx.save();
     ctx.font = `900 34px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.shadowColor = 'rgba(90,216,255,.9)';
     ctx.shadowBlur = 22;
     ctx.fillStyle = '#dff6ff';
-    ctx.fillText('N E O N   C I T Y', W / 2, 288);
+    ctx.fillText('2 . 5 D   E D I T I O N', W / 2, 288);
     ctx.restore();
     ctx.font = `600 18px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(215,225,250,.86)';

@@ -13,7 +13,7 @@ const ELEMENT_COLOR: Record<string, string> = {
   'Dark': '#b06aff', 'Ice': '#8ae8ff', 'Wood': '#7ad68a', 'Earth': '#d6a060', 'Star': '#ff9ad6',
 };
 const GAME_LABEL: Record<string, string> = {
-  moba: 'Arena', pubg: 'PUBG', gta6: 'GTA 6', survival: 'Survival Island', warzone: 'Warzone',
+  moba: 'Arena', pubg: 'PUBG', gta6: 'Neon City', survival: 'Survival Island', warzone: 'Warzone',
   'warrior-h5': 'H5 Warrior', roguelike: 'Roguelike', horror: 'Horror', zombie: 'Zombie', boom: 'Boom',
   drift: 'Drift', football: 'Soccer', basketball: 'Basketball', tetris: 'Tetris', snake: 'Snake',
   minesweeper: 'Minesweeper', sudoku: 'Sudoku', chess: 'Chess', mahjong: 'Mahjong', pikachu: 'Pikachu',

@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const registry = JSON.parse(await readFile(path.join(root, 'src/registry/games.json'), 'utf8'));
-const GAMES = registry.games.map((g) => g.id);
+const GAMES = registry.games.filter((g) => g.download !== false).map((g) => g.id);
 const DIR = Object.fromEntries(registry.games.map((g) => [g.id, g.dir]));
 const W = 960, H = 540, Q = 0.58;
 

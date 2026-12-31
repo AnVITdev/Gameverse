@@ -327,7 +327,7 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
     ctx.restore();
   }
 
-  // mũi
+  // nose
   ctx.strokeStyle = shade(c.skin, -0.35);
   ctx.lineWidth = 0.6;
   ctx.beginPath();

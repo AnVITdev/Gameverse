@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const registry = JSON.parse(await readFile(path.join(root, 'src/registry/games.json'), 'utf8'));
-const GAMES = Object.fromEntries(registry.games.map((g) => [g.id, { title: g.title, file: g.file, dir: g.dir }]));
+const GAMES = Object.fromEntries(registry.games.filter((g) => g.download !== false).map((g) => [g.id, { title: g.title, file: g.file, dir: g.dir, download: g.download }]));
 
 const only = process.argv.slice(2);
 await mkdir(path.join(root, 'public/downloads'), { recursive: true });

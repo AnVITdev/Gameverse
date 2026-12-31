@@ -35,9 +35,41 @@
   ],
   "games": [
     {
+      "id": "neoncity3d",
+      "dir": "flagship",
+      "title": "Neon City 3D 360°",
+      "emoji": "🌆",
+      "file": "neon-city-3d.html",
+      "href": "./3d/gta3d.html",
+      "download": false,
+      "genres": [
+        "action",
+        "flagship",
+        "open-world"
+      ],
+      "tags": [
+        "3d",
+        "open world",
+        "driving",
+        "missions",
+        "360",
+        "city"
+      ],
+      "desc": "A full 3D open city with a 360° camera and HDRI sky: pick 1 of 8 characters (walk, run and punch animations), hop into a sedan and drive the streets while animals roam around. 4 clear missions — delivery, passenger pickup, chase and checkpoint race; arrows and the map show the way, and the C key turns the 360° camera.",
+      "meta": [
+        "👤 1 player",
+        "🚗 Drive & missions",
+        "🌐 360° camera",
+        "🎯 4 missions"
+      ],
+      "badge": "🌆 3D 360°",
+      "popularity": 100,
+      "flagship": "neoncity3d"
+    },
+    {
       "id": "gta6",
       "dir": "flagship",
-      "title": "GTA6: Neon City (2.5D)",
+      "title": "Neon City 2.5D",
       "emoji": "🌆",
       "file": "gta6-neon-city.html",
       "href": "./gta6.html",
@@ -46,13 +78,13 @@
         "open-world"
       ],
       "tags": [
-        "gta",
+        "neon city",
         "open world",
         "driving",
         "wanted",
         "drift"
       ],
-      "desc": "A 2.5D version you can play right in the browser (the 3D 360° version lives in the 3D Zone): a 3000m open city, 25 city blocks, a camera that turns with the car, 3D block towers, lit windows, neon lights, rain, and a harbor. Walk or drive a sports car with drift and headlights, dense traffic and pedestrians, crimes trigger a 1–5 star wanted level with police chases and gunfire, two-stage delivery missions to earn cash, a neon day/night cycle, a minimap, and a saved cash record.",
+      "desc": "The compact 2.5D spin-off (the full 3D 360° city is its own game): a 3000m open city, 25 city blocks, a camera that turns with the car, 3D block towers, lit windows, neon lights, rain and a harbor. Walk or drive a sports car with drift and headlights, dense traffic and pedestrians, crimes trigger a 1–5 star wanted level with police chases and gunfire, two-stage delivery missions to earn cash, a neon day/night cycle, a minimap, and a saved cash record.",
       "meta": [
         "👤 1 player",
         "🚗 Drift driving",
@@ -60,7 +92,7 @@
         "📦 Delivery missions"
       ],
       "badge": "🌆 2.5D",
-      "popularity": 92
+      "popularity": 5
     },
     {
       "id": "warzone",
@@ -83,7 +115,7 @@
         "2.5d",
         "shooting"
       ],
-      "desc": "An open 2.5D/3D block-built battlefield in the GTA6 style (ruins, barracks, tall multi-floor watchtowers, 3D shadows, sunset-dust-night, WebGL bloom): 5 camera angles switched with the C key (third person, soldier shoulder, tank roof, cinematic, wide — the camera turns with your heading or turret). Command a Blue soldier with 3 AI squadmates: 3 guns (rifle, SMG, piercing sniper), grenades, medkits, sprint; board a Blue tank and fire a 120mm cannon to destroy Red tanks and barracks, capture points A-B-C to drain Red tickets (each held point keeps draining enemy tickets). The enemy has 6 AI soldiers and 2 self-propelled AI tanks attacking, with a second tank reinforcement mid-battle; when you die you respawn after 5 seconds at the nearest held point; win by destroying the Red HQ or draining Red tickets.",
+      "desc": "An open 2.5D/3D block-built battlefield in a blocky open-world style (ruins, barracks, tall multi-floor watchtowers, 3D shadows, sunset-dust-night, WebGL bloom): 5 camera angles switched with the C key (third person, soldier shoulder, tank roof, cinematic, wide — the camera turns with your heading or turret). Command a Blue soldier with 3 AI squadmates: 3 guns (rifle, SMG, piercing sniper), grenades, medkits, sprint; board a Blue tank and fire a 120mm cannon to destroy Red tanks and barracks, capture points A-B-C to drain Red tickets (each held point keeps draining enemy tickets). The enemy has 6 AI soldiers and 2 self-propelled AI tanks attacking, with a second tank reinforcement mid-battle; when you die you respawn after 5 seconds at the nearest held point; win by destroying the Red HQ or draining Red tickets.",
       "meta": [
         "👤 1 player · 3 AI squadmates",
         "🚜 Tank with a 120mm cannon",

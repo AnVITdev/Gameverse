@@ -18,6 +18,7 @@ export interface GameMeta {
   meta: string[];
   badge?: string;
   flagship?: string;
+  download?: boolean;
   popularity: number;
   added?: string;
 }

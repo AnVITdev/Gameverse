@@ -4,7 +4,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import registry from './src/registry/games.json' with { type: 'json' };
 
 const root = import.meta.dirname;
-export const GAMES: string[] = registry.games.map((g) => g.id);
+export const GAMES: string[] = registry.games.filter((g: any) => g.download !== false).map((g: any) => g.id);
 
 export default defineConfig({
   base: './',

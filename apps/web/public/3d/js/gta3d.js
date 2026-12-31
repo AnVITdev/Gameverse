@@ -1,4 +1,4 @@
-// 3D Street 360° — GTA: Neon City (remake for clarity, ease of play)
+// Neon City 3D 360° (remake for clarity, ease of play)
 // - Characters: 8 Blocky characters (Vuena, CC0) with original idle/walk/run/punch animations.
 // - City, car: Kenney City Kit / Car Kit (CC0). Animal: Quaternius (CC0).
 // - Sky: Poly Haven HDRI 360° (CC0). three.js r160 (MIT), vendored locally.

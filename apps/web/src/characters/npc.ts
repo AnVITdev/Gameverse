@@ -35,7 +35,7 @@ export const NPC_GAMES = [
 ] as const;
 
 export const NPC_GAME_LABEL: Record<string, string> = {
-  moba: 'Arena', pubg: 'PUBG', gta6: 'GTA 6', survival: 'Survival Island', warzone: 'Warzone',
+  moba: 'Arena', pubg: 'PUBG', gta6: 'Neon City', survival: 'Survival Island', warzone: 'Warzone',
   'warrior-h5': 'H5 Warrior', roguelike: 'Roguelike', horror: 'Horror', zombie: 'Zombie', boom: 'Boom',
   drift: 'Drift', football: 'Soccer', basketball: 'Basketball', tetris: 'Tetris', snake: 'Snake',
   minesweeper: 'Minesweeper', sudoku: 'Sudoku', chess: 'Chess', mahjong: 'Mahjong', pikachu: 'Pikachu',

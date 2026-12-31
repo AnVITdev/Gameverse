@@ -1,7 +1,7 @@
 // Generates stylized 960x519 JPEG covers for the P6 games into public/covers.
 // Usage: node scripts/make-covers.mjs [id ...]
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -483,7 +483,7 @@ const covers = {
       ${enemy(890, 300, 96, '#ff4d6a', '#6a0f22', true)}
       <div style="position:absolute;right:0;top:250px;width:96px;height:240px;background:linear-gradient(180deg,#c9c3d6,#55506e);border-radius:10px 0 0 10px;box-shadow:-10px 10px 20px rgba(0,0,0,.5);"><div style="position:absolute;left:22px;top:110px;width:52px;height:120px;border-radius:26px 26px 0 0;background:#1a1430;border:3px solid #ffd166;"></div></div>
       <div style="position:absolute;left:44px;top:30px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,50,.9),0 5px 0 rgba(60,40,10,.8);">🏰 DEFENSE TOWER</div>
-      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#c9ffd8;letter-spacing:3px;">TOWER DEFENSE · 10 BATCHS · 20 LIVES</div>
+      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#c9ffd8;letter-spacing:3px;">TOWER DEFENSE · 10 WAVES · 20 LIVES</div>
       <div style="position:absolute;right:50px;top:120px;width:200px;height:52px;border-radius:14px;background:rgba(10,14,26,.78);border:1.5px solid rgba(140,255,120,.5);color:#8affc4;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;">❤ 20 · 🪙 150</div>
       <div style="position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(6,10,6,.72) 100%);"></div>
     </body>`;
@@ -546,7 +546,7 @@ const covers = {
       <div style="position:absolute;left:600px;top:120px;width:90px;height:90px;border-radius:50%;border:6px solid #ff5a4d;box-shadow:0 0 26px rgba(255,80,70,.8);"><div style="position:absolute;left:50%;top:50%;width:54px;height:6px;background:#ff5a4d;transform:translate(-50%,-50%);"></div><div style="position:absolute;left:50%;top:50%;width:6px;height:54px;background:#ff5a4d;transform:translate(-50%,-50%);"></div></div>
       <div style="position:absolute;right:70px;top:40px;font-size:60px;filter:drop-shadow(0 0 24px rgba(255,60,60,.8));">🧟</div>
       <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ff8a8a;text-shadow:0 0 30px rgba(255,60,60,.9),0 5px 0 rgba(60,8,8,.9);">ZOMBIE WAVES</div>
-      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#ffd0c0;letter-spacing:3px;">ZOMBIE WAVE SURVIVAL · 10 BATCHS</div>
+      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#ffd0c0;letter-spacing:3px;">ZOMBIE WAVE SURVIVAL · 10 WAVES</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(3,8,6,.72) 100%);"></div>
     </body>`;
   })(),
@@ -633,7 +633,7 @@ const covers = {
       <div style="position:absolute;left:700px;top:166px;height:60px;width:10px;border-radius:5px;background:linear-gradient(180deg,rgba(255,220,120,.6),transparent);"></div>
       <div style="position:absolute;left:760px;top:250px;font-size:120px;filter:drop-shadow(0 0 30px rgba(255,210,90,.7));transform:rotate(10deg);">🏆</div>
       <div style="position:absolute;left:44px;top:14px;font-size:54px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(80,130,255,.95),0 5px 0 rgba(10,20,90,.9);">FOUR ARMY</div>
-      <div style="position:absolute;left:48px;top:80px;font-size:20px;font-weight:800;color:#c8dcff;letter-spacing:3px;">CONNECT 4 · 4 CONSECUTIVE COCKS</div>
+      <div style="position:absolute;left:48px;top:80px;font-size:20px;font-weight:800;color:#c8dcff;letter-spacing:3px;">CONNECT 4 · 4 IN A ROW</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(3,5,16,.72) 100%);"></div>
     </body>`;
   })(),
@@ -766,7 +766,7 @@ const covers = {
       <div style="position:absolute;left:50px;top:72px;font-size:80px;font-weight:900;color:#fff4d0;letter-spacing:3px;line-height:1;text-shadow:0 0 34px rgba(255,170,60,.9),0 6px 0 #5a2a10,0 2px 2px rgba(0,0,0,.8);">NAVIGATION</div>
       <div style="position:absolute;left:54px;top:156px;font-size:37px;font-weight:900;color:#ffe08a;letter-spacing:9px;text-shadow:0 0 24px rgba(120,220,255,.55),0 4px 0 rgba(20,40,80,.9);">LEGENDARY</div>
       <div style="position:absolute;left:56px;top:206px;display:flex;gap:8px;">
-        ${['12 ISLANDS', '6 ANTIQUES', 'KRAKEN 2 PHA', '100 FEATURES'].map((t) => `<div style="padding:5px 12px;border-radius:999px;background:rgba(6,20,46,.78);border:1px solid rgba(255,214,130,.5);color:#ffe9b8;font-size:13px;font-weight:800;letter-spacing:1px;">${t}</div>`).join('')}
+        ${['12 ISLANDS', '6 ANTIQUES', 'KRAKEN 2 PHASES', '100 FEATURES'].map((t) => `<div style="padding:5px 12px;border-radius:999px;background:rgba(6,20,46,.78);border:1px solid rgba(255,214,130,.5);color:#ffe9b8;font-size:13px;font-weight:800;letter-spacing:1px;">${t}</div>`).join('')}
       </div>
       <div style="position:absolute;left:0;top:0;width:960px;height:519px;background:radial-gradient(circle at 50% 48%,transparent 52%,rgba(2,6,20,.62) 100%);"></div>
     </body>`;
@@ -774,11 +774,26 @@ const covers = {
 };
 
 const only = process.argv.slice(2);
+const registry = JSON.parse(await readFile(path.join(root, 'src/registry/games.json'), 'utf8'));
+const titleOf = Object.fromEntries(registry.games.map((g) => [g.id, g.title || g.id]));
+function defaultCover(id, title) {
+  const t = String(title || id).toUpperCase();
+  return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1a2a6b,#070a1c 78%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
+    <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(100,150,255,.05) 0 2px,transparent 2px 24px);"></div>
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;">
+      <div style="font-size:26px;font-weight:700;color:#8fd0ff;letter-spacing:6px;opacity:.85;">GAMEVERSE</div>
+      <div style="margin-top:18px;font-size:62px;font-weight:900;color:#ffe27a;text-shadow:0 0 40px rgba(255,180,60,.85),0 6px 0 rgba(120,70,10,.7);letter-spacing:2px;">${t}</div>
+      <div style="margin-top:14px;width:120px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe27a,transparent);margin-left:auto;margin-right:auto;"></div>
+    </div>
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 48%,rgba(3,5,14,.72) 100%);"></div>
+  </body>`;
+}
 await mkdir(path.join(root, 'public/covers'), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: W, height: H } });
-for (const [id, html] of Object.entries(covers)) {
-  if (only.length && !only.includes(id)) continue;
+const ids = only.length ? only : registry.games.map((g) => g.id);
+for (const id of ids) {
+  const html = covers[id] || defaultCover(id, titleOf[id]);
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"></head>${html}</html>`, { waitUntil: 'load' });
   const buf = await page.screenshot({ type: 'jpeg', quality: 84 });
   await writeFile(path.join(root, 'public/covers', id + '.jpg'), buf);

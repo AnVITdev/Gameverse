@@ -103,8 +103,8 @@ function cardHtml(g: GameMeta, fav: boolean) {
       <p class="desc">${esc(g.desc)}</p>
       <div class="meta">${meta}</div>
       <div class="actions">
-        <a class="btn play" href="${g.href}">▶ Play now</a>
-        <a class="btn download" href="${downloadOf(g)}" download="${g.file}">⬇ Download</a>
+        <a class="btn play" href="${g.href}">▶ Play now</a>${g.download === false ? '' : `
+        <a class="btn download" href="${downloadOf(g)}" download="${g.file}">⬇ Download</a>`}
       </div>
     </div>
   </article>`;
