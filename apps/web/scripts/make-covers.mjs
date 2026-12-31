@@ -776,14 +776,20 @@ const covers = {
 const only = process.argv.slice(2);
 const registry = JSON.parse(await readFile(path.join(root, 'src/registry/games.json'), 'utf8'));
 const titleOf = Object.fromEntries(registry.games.map((g) => [g.id, g.title || g.id]));
+const COVER_ICON = {
+  neoncity3d:'🏙️', gta6:'🌃', moba:'⚔️', 'warrior-h5':'🗡️', pubg:'🪂', horror:'👻', boom:'💣', chess:'♟️', ludo:'🎲', oanquan:'🧮', snake:'🐍', sokoban:'📦', tetris:'🧱', tank:'🛡️', space:'🚀', rps:'✊', coinflip:'🪙', highlow:'🃏', guessnumber:'🔢', hangman:'🪢', simon:'🎨', fifteen:'🔲', mastermind:'🔐', tictactoe:'❌', reflex:'⚡',
+};
 function defaultCover(id, title) {
   const t = String(title || id).toUpperCase();
+  const icon = COVER_ICON[id] || '🎮';
   return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1a2a6b,#070a1c 78%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
     <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(100,150,255,.05) 0 2px,transparent 2px 24px);"></div>
-    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;">
-      <div style="font-size:26px;font-weight:700;color:#8fd0ff;letter-spacing:6px;opacity:.85;">GAMEVERSE</div>
-      <div style="margin-top:18px;font-size:62px;font-weight:900;color:#ffe27a;text-shadow:0 0 40px rgba(255,180,60,.85),0 6px 0 rgba(120,70,10,.7);letter-spacing:2px;">${t}</div>
-      <div style="margin-top:14px;width:120px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe27a,transparent);margin-left:auto;margin-right:auto;"></div>
+    <div style="position:absolute;left:90px;top:90px;font-size:260px;filter:drop-shadow(0 0 40px rgba(255,180,60,.6));transform:rotate(-8deg);opacity:.92;">${icon}</div>
+    <div style="position:absolute;right:60px;top:60px;font-size:120px;filter:drop-shadow(0 0 30px rgba(100,180,255,.6));transform:rotate(12deg);opacity:.85;">${icon}</div>
+    <div style="position:absolute;left:50%;bottom:70px;transform:translateX(-50%);text-align:center;">
+      <div style="font-size:22px;font-weight:700;color:#8fd0ff;letter-spacing:6px;opacity:.85;">GAMEVERSE</div>
+      <div style="margin-top:10px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 40px rgba(255,180,60,.85),0 6px 0 rgba(120,70,10,.7);letter-spacing:2px;">${t}</div>
+      <div style="margin-top:12px;width:160px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe27a,transparent);margin-left:auto;margin-right:auto;"></div>
     </div>
     <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 48%,rgba(3,5,14,.72) 100%);"></div>
   </body>`;
