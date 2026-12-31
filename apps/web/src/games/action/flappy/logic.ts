@@ -1,4 +1,4 @@
-// Vượt Chướng Ngại (Flappy) — logic thuần: trọng lực, cánh vỗ, ống, va chạm, tính điểm.
+// Flappy — pure logic: gravity, flapping wings, tubes, collisions, scoring.
 export const VIEW_W = 1280;
 export const VIEW_H = 720;
 export const GROUND_H = 92;

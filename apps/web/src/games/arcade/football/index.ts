@@ -1,4 +1,4 @@
-// Bóng Đá Sân Cỏ — trận 4v4 trên sân cỏ 2.5D, nhân vật anime, camera theo bóng, ăn mừng bàn thắng.
+// Field Soccer — 4v4 match on 2.5D field, anime characters, ball camera, goal celebration.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, rand,
@@ -103,7 +103,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.keys.has('s') || st.keys.has('ArrowDown')) dy += 1;
       const holdShoot = st.keys.has(' ') || st.keys.has('j');
       const shoot = holdShoot || st.pressed.has(' ') || st.pressed.has('j');
-      // giữ Space để tích lực sút mạnh (tối đa +60%)
+      // Hold Space to accumulate strong kick power (maximum +60%)
       g.charge = holdShoot ? clamp(g.charge + dt * 1.5, 0, 1) : 0;
       step(s, dt, { dx, dy, shoot, power: 1 + g.charge * 0.6 });
 

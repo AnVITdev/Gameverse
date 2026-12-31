@@ -1,4 +1,4 @@
-// Cao Hay Thấp — 10 ván đoán lá sau cao hay thấp hơn lá hiện tại, bài 2.5D, hiện kết quả từng ván.
+// High Or Low — 10 rounds of guessing whether the next card is higher or lower than the current card, 2.5D card, displaying the results of each game.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, guess, HighLowState } from './logic';
 

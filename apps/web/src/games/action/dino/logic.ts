@@ -1,32 +1,32 @@
-// Khủng Long Lướt Gió — logic thuần: nhảy cao thấp, cúi người, vật cản, tốc độ tăng dần.
+// Wind Surfing Dinosaur — pure logic: jump high and low, crouch, obstacles, increasing speed.
 export const W = 1280;
 export const GROUND_Y = 560;
 export const DINO_X = 160;
 export const BASE_SPEED = 420;
 export const MAX_SPEED = 920;
-/** gia tốc: mỗi giây cộng thêm px/s */
+/** acceleration: per second plus px/s */ 
 export const SPEED_RATE = 13.5;
 export const GRAVITY = 2400;
 export const JUMP_V = 860;
-/** nhả phím nhảy sớm thì tốc độ bay lên bị cắt còn chừng này */
+/** If you release the jump key too early, the ascent speed will be cut to this level */ 
 export const JUMP_CUT_V = 520;
-/** giữ cúi khi đang bay = rơi nhanh gấp bội */
+/** keep crouched while flying = fall much faster */ 
 export const FAST_FALL_MUL = 2.6;
-/** giây đầu chưa có vật cản */
+/** The first second there are no obstacles */ 
 export const GRACE = 3;
 export const DINO_W = 46;
 export const DINO_H = 56;
 export const DUCK_W = 62;
 export const DUCK_H = 32;
 export const HIT_INSET = 6;
-/** điểm = quãng đường × 0.025 */
+/** points = distance × 0.025 */ 
 export const SCORE_RATE = 0.025;
-/** mốc đổi ngày sang đêm */
+/** The turning point from day to night */ 
 export const NIGHT_SCORE = 700;
 
 export type ObstacleKind = 'cactus' | 'ptero';
 export interface Dino {
-  /** toạ độ chân khủng long (khi đứng yên = GROUND_Y) */
+  /** coordinates of dinosaur feet (when standing still = GROUND_Y) */ 
   y: number;
   vy: number;
   ducking: boolean;
@@ -35,15 +35,15 @@ export interface Dino {
 export interface Obstacle {
   id: number;
   kind: ObstacleKind;
-  /** mép trái hình vẽ */
+  /** left edge of the drawing */ 
   x: number;
-  /** mép trên hình vẽ */
+  /** edge on the drawing */ 
   y: number;
   w: number;
   h: number;
-  /** với khủng long bay: độ cao mép dưới so với mặt đất (18 = phải nhảy, 38 = cúi, 150 = bay trên đầu) */
+  /** for flying dinosaurs: lower edge height above ground (18 = must jump, 38 = crouch, 150 = fly overhead) */ 
   alt: number;
-  /** biến thể hình vẽ: 0 = xương rồng nhỏ, 1 = lớn, 2 = cụm; ptero: 0..2 */
+  /** drawing variation: 0 = small cactus, 1 = large, 2 = cluster; ptero: 0..2 */ 
   variant: number;
 }
 export interface DinoState {
@@ -54,17 +54,17 @@ export interface DinoState {
   score: number;
   time: number;
   nextId: number;
-  /** quãng đường còn lại tới vật cản kế tiếp (px) */
+  /** remaining distance to next obstacle (px) */ 
   gap: number;
   alive: boolean;
-  /** thời gian kể từ lúc ngã */
+  /** time since fall */ 
   overT: number;
   passed: number;
 }
 export interface DinoInput {
-  /** vừa bấm nhảy trong khung hình này */
+  /** just clicked jump in this frame */ 
   jump: boolean;
-  /** đang giữ phím nhảy */
+  /** holding the jump key */ 
   hold: boolean;
   duck: boolean;
 }
@@ -72,7 +72,7 @@ export interface DinoEvents {
   jumped: boolean;
   landed: boolean;
   died: boolean;
-  /** số vật cản vừa đi qua trong khung hình này */
+  /** number of obstacles that have just passed in this frame */ 
   passed: number;
   spawned: Obstacle | null;
 }
@@ -96,17 +96,17 @@ export function newRun(): DinoState {
   };
 }
 
-/** tốc độ thế giới tại thời điểm `time` giây. */
+/** world speed at time `time` seconds. */ 
 export function speedAt(time: number): number {
   return Math.min(MAX_SPEED, BASE_SPEED + Math.max(0, time) * SPEED_RATE);
 }
 
-/** vận tốc nhảy ban đầu (tăng nhẹ theo tốc độ chạy để tầm nhảy rộng hơn). */
+/** Initial jump speed (increases slightly with running speed for wider jump range). */ 
 export function jumpVelocity(speed: number): number {
   return JUMP_V + (speed - BASE_SPEED) * 0.2;
 }
 
-/** hộp va chạm thân khủng long, nhỏ hơn hình vẽ cho dễ thở. */
+/** Dinosaur body collision box, smaller than pictured for ease of breathing. */ 
 export function dinoBox(s: DinoState): Box {
   const d = s.dino;
   if (d.ducking && d.onGround) {
@@ -117,7 +117,7 @@ export function dinoBox(s: DinoState): Box {
 
 export function obstacleBox(o: Obstacle): Box {
   if (o.kind === 'ptero') return { x: o.x + 9, y: o.y + 9, w: o.w - 18, h: o.h - 16 };
-  // xương rồng: chỉ tính phần thân giữa, không tính gai hai bên
+  // Cactus: only the middle body is counted, the spines on both sides are not included
   return { x: o.x + 5, y: o.y + 4, w: o.w - 10, h: o.h - 6 };
 }
 
@@ -125,20 +125,20 @@ export function overlap(a: Box, b: Box): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-/** khoảng cách (px) tới vật cản kế tiếp, tính theo thời gian phản ứng tối thiểu. */
+/** distance (px) to the next obstacle, calculated by minimum reaction time. */ 
 export function gapAfter(speed: number, obstacleW: number, rng: () => number = Math.random): number {
   const t = 0.8 + rng() * 0.62;
   const tighten = 1 - ((speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)) * 0.16;
   return speed * t * tighten + obstacleW * 0.5;
 }
 
-/** tạo vật cản mới ở mép phải; `rng` cho phép tái lập khi test. */
+/** create a new obstacle on the right edge; `rng` allows reproducibility when testing. */ 
 export function makeObstacle(s: DinoState, rng: () => number = Math.random): Obstacle {
   const id = s.nextId++;
   const canPtero = s.time > 6 && s.speed >= 560;
   const roll = rng();
   if (canPtero && roll < 0.3) {
-    // 0 = bay thấp (phải nhảy), 1 = bay tầm trung (cúi hoặc nhảy), 2 = bay cao (chạy dưới)
+    // 0 = fly low (have to jump), 1 = fly mid range (crouch or jump), 2 = fly high (run under)
     const r = rng();
     const alt = r < 0.42 ? 18 : r < 0.78 ? 38 : 150;
     const h = 36;
@@ -155,7 +155,7 @@ function emptyEvents(): DinoEvents {
   return { jumped: false, landed: false, died: false, passed: 0, spawned: null };
 }
 
-/** một bước mô phỏng; `dt` tính bằng giây. */
+/** one step simulation; `dt` in seconds. */ 
 export function stepDino(s: DinoState, dt: number, inp: DinoInput, rng: () => number = Math.random): DinoEvents {
   const ev = emptyEvents();
   if (!s.alive) {
@@ -168,7 +168,7 @@ export function stepDino(s: DinoState, dt: number, inp: DinoInput, rng: () => nu
   s.dist += s.speed * dt;
   s.score = Math.floor(s.dist * SCORE_RATE);
 
-  // ---- nhảy / cúi ----
+  // ---- jump / crouch ----
   if (inp.jump && d.onGround) {
     d.vy = -jumpVelocity(s.speed);
     d.onGround = false;
@@ -177,8 +177,8 @@ export function stepDino(s: DinoState, dt: number, inp: DinoInput, rng: () => nu
   }
   if (!d.onGround) {
     let g = GRAVITY;
-    if (!inp.hold && d.vy < -JUMP_CUT_V) d.vy = -JUMP_CUT_V; // nhảy thấp khi nhả sớm
-    if (inp.duck) g *= FAST_FALL_MUL; // cúi giữa không trung = rơi nhanh
+    if (!inp.hold && d.vy < -JUMP_CUT_V) d.vy = -JUMP_CUT_V;/// Low jump on early release
+    if (inp.duck) g *= FAST_FALL_MUL;/// bow in mid-air = fall quickly
     d.ducking = false;
     d.vy += g * dt;
     d.y += d.vy * dt;
@@ -192,9 +192,9 @@ export function stepDino(s: DinoState, dt: number, inp: DinoInput, rng: () => nu
     d.ducking = inp.duck;
   }
 
-  // ---- vật cản di chuyển ----
+  // ---- moving obstacle ----
   for (const o of s.obs) o.x -= s.speed * dt;
-  // vật cản đã đi qua khủng long
+  // Obstacles have passed through dinosaurs
   for (const o of s.obs) {
     if (!o || o.id < 0) continue;
     if (o.x + o.w < DINO_X && o.x + o.w + s.speed * dt >= DINO_X) {
@@ -202,15 +202,15 @@ export function stepDino(s: DinoState, dt: number, inp: DinoInput, rng: () => nu
       s.passed++;
     }
   }
-  // dọn vật cản ra khỏi màn hình
+  // Remove obstructions from the screen
   for (let i = s.obs.length - 1; i >= 0; i--) {
     if (s.obs[i].x + s.obs[i].w < -30) s.obs.splice(i, 1);
   }
 
-  // ---- sinh vật cản ----
+  // ---- blocking creature ----
   if (s.time > GRACE) {
     s.gap -= s.speed * dt;
-    // chỉ sinh khi vật cản cuối đã vào trong màn hình để khoảng cách luôn đủ xa
+    // Only spawn when the last obstacle has entered the screen so that the distance is always far enough
     if (s.gap <= 0) {
       const o = makeObstacle(s, rng);
       s.obs.push(o);
@@ -219,7 +219,7 @@ export function stepDino(s: DinoState, dt: number, inp: DinoInput, rng: () => nu
     }
   }
 
-  // ---- va chạm ----
+  // ---- collide ----
   const db = dinoBox(s);
   for (const o of s.obs) {
     if (overlap(db, obstacleBox(o))) {
@@ -232,7 +232,7 @@ export function stepDino(s: DinoState, dt: number, inp: DinoInput, rng: () => nu
   return ev;
 }
 
-/** 0..1: mức chuyển sang cảnh đêm quanh mốc NIGHT_SCORE. */
+/** 0..1: transition level to night scene around the NIGHT_SCORE mark. */ 
 export function nightAmount(score: number): number {
   return clamp((score - (NIGHT_SCORE - 40)) / 80, 0, 1);
 }

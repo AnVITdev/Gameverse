@@ -1,5 +1,5 @@
-// Chiến Binh Tối Thượng H5 — logic thuần: action RPG side-view, combo 3 đòn, dash i-frame,
-// nộ khí + tuyệt kỹ, 6 đợt địch (2 boss có pattern riêng), rớt đồ, nâng cấp, lưu tiến trình.
+// Ultimate Warrior H5 — pure logic: side-view RPG action, 3-hit combo, i-frame dash,
+// Rage + ultimate skills, 6 enemy waves (2 bosses have their own patterns), item drops, upgrades, save progress.
 
 export const ARENA_L = 90;
 export const ARENA_R = 1190;
@@ -76,7 +76,7 @@ export function rankName(rank: number): string {
 
 export interface Player {
   x: number;
-  /** độ cao bật lên khỏi mặt đất (0 = đứng đất) */
+  /** height off the ground (0 = standing on the ground) */ 
   y: number;
   vy: number;
   facing: 1 | -1;
@@ -85,11 +85,11 @@ export interface Player {
   atk: number;
   speed: number;
   rage: number;
-  /** bước combo hiện tại 0..2 */
+  /** current combo step 0..2 */ 
   combo: number;
   comboNext: number;
   atkCd: number;
-  /** thời gian còn lại của cú vung kiếm */
+  /** remaining time of the sword swing */ 
   swingT: number;
   swingT0: number;
   swingDone: boolean;
@@ -150,7 +150,7 @@ export interface WarriorState {
   hitStop: number;
   shake: number;
   nextId: number;
-  /** số đòn đã vung (cho nhịp âm thanh) */
+  /** number of blows swung (for audio beat) */ 
   swings: number;
 }
 
@@ -205,7 +205,7 @@ export function newRun(rng: () => number = Math.random): WarriorState {
   return s;
 }
 
-/** tính lại bậc chiến binh và chỉ số người chơi theo nâng cấp + số đợt đã qua */
+/** Recalculate warrior level and player stats according to upgrades + number of rounds passed */ 
 export function recalc(s: WarriorState): void {
   const p = s.player;
   s.rank = clamp(1 + Math.floor((s.wavesCleared + p.up.atk + p.up.hp) / 4), 1, 8);
@@ -374,11 +374,11 @@ function spawnAdds(s: WarriorState, e: Enemy, rng: () => number): void {
   }
 }
 
-/** một bước mô phỏng; `dt` giây. */
+/** one step simulation; `dt` seconds. */ 
 export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () => number = Math.random): StepEvents {
   const ev = emptyEvents();
   if (s.phase !== 'fight') return ev;
-  // hit-stop: đóng băng ngắn khi đòn nặng chạm đích
+  // hit-stop: short freeze when the heavy blow hits the target
   if (s.hitStop > 0) {
     s.hitStop = Math.max(0, s.hitStop - dt);
     return ev;
@@ -388,7 +388,7 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
   if (s.shake > 0) s.shake = Math.max(0, s.shake - dt);
   const p = s.player;
 
-  // ---------- sinh địch theo hàng đợi ----------
+  // ---------- spawn enemies in queue ----------
   while (s.spawnQ.length && s.spawnQ[0].t <= s.waveT) {
     const sp = s.spawnQ.shift()!;
     const e = createEnemy(s, sp, rng);
@@ -396,14 +396,14 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     if (e.boss) ev.bossSpawn = true;
   }
 
-  // ---------- người chơi ----------
+  // ---------- player ----------
   if (p.atkCd > 0) p.atkCd -= dt;
   if (p.dashCd > 0) p.dashCd -= dt;
   if (p.iframeT > 0) p.iframeT -= dt;
   if (p.hurtT > 0) p.hurtT -= dt;
   if (p.ultT > 0) p.ultT -= dt;
 
-  // nhảy
+  // dance
   if (inp.jump && p.y === 0 && p.dashT <= 0 && p.ultT <= 0) {
     p.vy = JUMP_V;
     p.y = 0.01;
@@ -418,7 +418,7 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     }
   }
 
-  // lướt có i-frame
+  // surf with i-frame
   if (inp.dash && p.dashCd <= 0 && p.dashT <= 0 && p.ultT <= 0) {
     let dir = 0;
     if (inp.left) dir -= 1;
@@ -432,7 +432,7 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     ev.dashed = true;
   }
 
-  // di chuyển
+  // move
   if (p.dashT > 0) {
     p.x = clamp(p.x + p.facing * DASH_SPEED * dt, ARENA_L, ARENA_R);
     p.dashT -= dt;
@@ -446,7 +446,7 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     }
   }
 
-  // tuyệt kỹ khi đầy nộ
+  // Great skill when full of rage
   if (inp.ult && p.rage >= RAGE_MAX && p.ultT <= 0 && p.dashT <= 0) {
     p.ultT = ULT_TIME;
     p.iframeT = Math.max(p.iframeT, 0.65);
@@ -462,11 +462,11 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
       hitEnemy(s, e, p.atk * ULT_MULT, 110, rng, ev, true);
       ev.hit = true;
     }
-    // tuyệt kỹ không tự sinh nộ từ chính đòn của nó
+    // The ultimate skill does not generate rage from its own attack
     p.rage = 0;
   }
 
-  // bắt đầu vung đòn + combo 3 nhịp
+  // Start swinging + 3-beat combo
   if (inp.atk && p.atkCd <= 0 && p.dashT <= 0 && p.ultT <= 0) {
     if (p.comboNext > 0 && p.combo < 2) p.combo++;
     else p.combo = 0;
@@ -518,7 +518,7 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     }
   }
 
-  // ---------- địch ----------
+  // ---------- enemy ----------
   for (const e of s.enemies) {
     if (e.dead) continue;
     if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -638,7 +638,7 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     }
   }
 
-  // ---------- đạn của địch ----------
+  // ---------- enemy bullets ----------
   for (let i = s.projectiles.length - 1; i >= 0; i--) {
     const pr = s.projectiles[i];
     pr.x += pr.vx * dt;
@@ -654,7 +654,7 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     if (dead) s.projectiles.splice(i, 1);
   }
 
-  // ---------- đồ rơi ----------
+  // ---------- dropped items ----------
   for (let i = s.drops.length - 1; i >= 0; i--) {
     const d = s.drops[i];
     d.t += dt;
@@ -674,10 +674,10 @@ export function stepWarrior(s: WarriorState, dt: number, inp: StepIn, rng: () =>
     }
   }
 
-  // dọn địch đã chết
+  // clear dead enemy
   if (s.enemies.some((e) => e.dead)) s.enemies = s.enemies.filter((e) => !e.dead);
 
-  // ---------- hết đợt ----------
+  // ---------- end of batch ----------
   if (s.phase === 'fight' && s.spawnQ.length === 0 && s.enemies.length === 0 && s.waveT > 0.5) {
     ev.waveCleared = true;
     s.wavesCleared++;

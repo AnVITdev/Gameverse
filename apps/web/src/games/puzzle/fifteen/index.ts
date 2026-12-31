@@ -1,4 +1,4 @@
-// Ghép Hình 15 — sliding puzzle 4x4, bàn gỗ 2.5D, phím mũi tên + chạm, tính giờ và điểm.
+// Puzzle 15 — 4x4 sliding puzzle, 2.5D wooden table, arrow keys + touch, timer and score.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, move, FifteenState } from './logic';
 

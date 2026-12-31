@@ -1,4 +1,4 @@
-// Tháp Phòng Thủ — Tower Defense 2.5D: quái đi theo đường mòn, đặt 3 loại tháp lên bệ đá, giữ mạng qua 10 đợt.
+// Tower Defense — Tower Defense 2.5D: monsters follow the path, place 3 types of towers on the stone pedestal, keep alive for 10 waves.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, fmt, rand,
@@ -200,9 +200,9 @@ function grassTufts() {
   return out;
 }
 
-/** Lớp không khí động: bóng mây trôi, tia nắng, cỏ đung đưa, bướm bay. */
+/** The layer of air is dynamic: shadows of clouds drifting, rays of sunlight, grass swaying, butterflies flying. */ 
 function drawAmbient(ctx: Ctx, t: number) {
-  // bóng mây lớn trôi ngang cánh đồng
+  // A large cloud shadow drifted across the field
   for (let i = 0; i < 3; i++) {
     const cx = ((t * 20 + i * 560) % (W + 760)) - 380;
     const cy = 220 + i * 150;
@@ -212,7 +212,7 @@ function drawAmbient(ctx: Ctx, t: number) {
     ctx.fillStyle = cg;
     ctx.beginPath(); ctx.ellipse(cx, cy, 290, 140, 0, 0, TAU); ctx.fill();
   }
-  // tia nắng chéo
+  // cross rays of sunlight
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 4; i++) {
@@ -227,7 +227,7 @@ function drawAmbient(ctx: Ctx, t: number) {
     ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  // cỏ đung đưa
+  // swaying grass
   ctx.save();
   ctx.lineCap = 'round';
   for (const tf of grassTufts()) {
@@ -242,7 +242,7 @@ function drawAmbient(ctx: Ctx, t: number) {
     ctx.stroke();
   }
   ctx.restore();
-  // bướm bay lượn
+  // butterflies fly
   for (let i = 0; i < 7; i++) {
     const ax = 120 + ((i * 193) % 1000), ay = 150 + ((i * 97) % 400);
     const x = ax + Math.sin(t * 0.55 + i * 1.7) * 72 + Math.sin(t * 1.3 + i) * 14;
@@ -271,7 +271,7 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
   else if (e.kind === 'tank') { r = 25; body = '#8f96b0'; body2 = '#343a52'; name = 'tank'; }
   else if (e.kind === 'boss') { r = 34; body = '#ff4d6a'; body2 = '#6a0f22'; name = 'boss'; }
   const x = pos.x, y = pos.y;
-  // vệt tốc độ cho quái nhanh
+  // Speed ​​streak for fast monsters
   if (e.kind === 'runner') {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -282,7 +282,7 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
     }
     ctx.restore();
   }
-  // hào quang cho trùm
+  // aura for boss
   if (e.kind === 'boss') {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -320,7 +320,7 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
   ctx.strokeStyle = 'rgba(8,8,20,.5)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  // vết nứt đá cho quái trâu
+  // Stone cracks for buffalo monsters
   if (e.kind === 'tank') {
     ctx.save();
     ctx.strokeStyle = 'rgba(20,24,42,.55)';
@@ -333,7 +333,7 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
     ctx.beginPath(); ctx.ellipse(-r * 0.55, r * 0.42, r * 0.26, r * 0.12, -0.3, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  // lửa trên đầu trùm
+  // fire on the boss’s head
   if (e.kind === 'boss') {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -352,7 +352,7 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
     }
     ctx.restore();
   }
-  // chớp trắng khi trúng đòn
+  // Flashes white when hit
   if ((e.hitT ?? 0) > 0.02) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -422,7 +422,7 @@ function drawEnemy(ctx: Ctx, e: Enemy, pos: { x: number; y: number }, t: number)
 function drawTower(ctx: Ctx, type: TowerType, x: number, y: number, angle: number, recoil: number, t: number, ghost = false) {
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.62;
-  // vòng phép xoay dưới chân tháp
+  // The magic circle rotates at the base of the tower
   ctx.save();
   ctx.translate(x, y + 14);
   ctx.scale(1, 0.42);
@@ -525,7 +525,7 @@ function drawTower(ctx: Ctx, type: TowerType, x: number, y: number, angle: numbe
     orb.addColorStop(1, 'rgba(60,140,255,0)');
     ctx.fillStyle = orb;
     ctx.beginPath(); ctx.arc(x, y - 44, 20 + Math.sin(t * 4 + x) * 3, 0, TAU); ctx.fill();
-    // bông tuyết bay quanh tháp băng
+    // Snowflakes flying around the ice tower
     if (!ghost) {
       for (let k = 0; k < 3; k++) {
         const a = t * 1.8 + k * 2.1 + x;
@@ -535,7 +535,7 @@ function drawTower(ctx: Ctx, type: TowerType, x: number, y: number, angle: numbe
       }
     }
   }
-  // ánh lửa ở nòng khi vừa bắn
+  // The flash of fire in the barrel when fired
   if (!ghost && recoil > 0.45) {
     const fxp = x + Math.cos(angle) * 30, fyp = y - 16 + Math.sin(angle) * 30;
     ctx.save();
@@ -604,7 +604,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.floats.length > 20) g.floats.shift();
   }
 
-  // nâng cấp tháp đang chọn: +50% sát thương, +12% tầm, +15% tốc bắn mỗi cấp
+  // Upgrade the currently selected tower: +50% damage, +12% range, +15% fire speed per level
   function upgradeAt(spot: number) {
     const s = g.s;
     if (!s) return;
@@ -668,7 +668,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     const s = g.s;
     if (g.phase === 'play' && s) {
-      // keyboard: 1-3 chọn tháp, Space bắt đầu đợt, Esc về menu
+      // keyboard: 1-3 select tower, Space starts wave, Esc to menu
       const idxKeys: Record<string, number> = { '1': 0, '2': 1, '3': 2 };
       for (const k of Object.keys(idxKeys)) {
         if (st.pressed.has(k)) g.buildType = TOWER_LIST[idxKeys[k]];
@@ -721,7 +721,7 @@ export function mount(host: HTMLElement, standalone = false) {
               sfx.tone(180, 0.07, 'square', 0.06);
             }
           } else if (g.selSpot === hit) {
-            // bấm lại tháp đang chọn để nâng cấp
+            // Click again on the currently selected tower to upgrade
             upgradeAt(hit);
           } else {
             g.selSpot = hit;
@@ -762,7 +762,7 @@ export function mount(host: HTMLElement, standalone = false) {
           finish(s, false);
         }
       }
-      // hiệu ứng hạ quái: tiền vàng bắn ra rồi bay về góc HUD
+      // Monster defeat effect: gold coins shoot out and fly to the HUD corner
       if (s.killFx.length) {
         for (const kf of s.killFx) {
           addFloat(kf.x, kf.y - 30, `+${kf.gold} 🪙`, '#ffd166', kf.boss ? 30 : 20);
@@ -862,7 +862,7 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.restore();
         }
         drawTower(ctx, tw.type, tw.x, tw.y, tw.angle, tw.recoil, t);
-        // cấp tháp: chấm vàng trên đầu
+        // tower level: yellow dot on top
         for (let lv = 0; lv < tw.level; lv++) {
           const px = tw.x - (tw.level - 1) * 8 + lv * 16;
           ctx.fillStyle = '#ffd166';
@@ -933,7 +933,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
       parts.draw(ctx);
 
-      // tiền vàng bay về HUD
+      // Gold coins fly back to HUD
       for (const c of g.coins) {
         if (c.t < 0) continue;
         const k = clamp(c.t / 0.8, 0, 1);

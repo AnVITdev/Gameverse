@@ -1,4 +1,4 @@
-// Bóng Rổ 3 Điểm — ném bóng vào rổ bằng tay kéo, sân đấu 2.5D, 60 giây, combo, swish.
+// 3-Point Basketball — throw the ball into the basket with a drag hand, 2.5D court, 60 seconds, combo, swish.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, fmt, rand,
@@ -170,7 +170,7 @@ function buildArena(): HTMLCanvasElement {
   return c;
 }
 
-/** Vẽ sân theo thời gian thực: vạch 3 điểm, cột bóng rổ, bảng rổ, vành. */
+/** Draw the court in real time: 3-point line, basketball posts, backboard, rim. */ 
 function drawCourt(ctx: Ctx, t: number, s: BBState, netT: number, rimShake: number) {
   // three-point arc on floor: ellipse arc around hoop base
   const cx = RIM.x - 10, cy = 668;
@@ -338,7 +338,7 @@ export function mount(host: HTMLElement, standalone = false) {
     best: store.get<number>('basketball:best', 0),
     dragging: false,
     dragX: 0, dragY: 0,
-    dragT: 0, // thời gian giữ kéo
+    dragT: 0,/// traction holding time
     netT: 0,
     rimShake: 0,
     floats: [] as FloatTxt[],
@@ -417,7 +417,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     if (g.phase === 'play' && s) {
       g.dragT += dt;
-      // bắt đầu kéo: nhấn gần bóng (trong bán kính 130px quanh bóng) và bóng đang đứng yên
+      // Start dragging: press near the ball (within a 130px radius around it) and the ball is stationary
       const canHold = !s.ball.flying && s.resetT <= 0 && s.phase === 'play';
       for (const c of st.clicks) {
         if (canHold && Math.hypot(c.x - s.ball.x, c.y - s.ball.y) < 150) {
@@ -428,7 +428,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       if (st.ptr.down && g.dragging) {
         g.dragX = st.ptr.x; g.dragY = st.ptr.y;
-        // giới hạn tay kéo trong MAX_DRAG
+        // limit the handle in MAX_DRAG
         const dx = g.dragX - s.ball.x, dy = g.dragY - s.ball.y;
         const len = Math.hypot(dx, dy);
         if (len > MAX_DRAG) {
@@ -437,11 +437,11 @@ export function mount(host: HTMLElement, standalone = false) {
         }
       }
       if (!st.ptr.down && g.dragging) onRelease(s);
-      // bàn phím: giữ SPACE để lấy đà rồi thả (ném theo hướng chéo cố định? bỏ) — chỉ dùng chuột/cảm ứng
+      // keyboard: hold SPACE to gain momentum then release (throw in fixed diagonal direction? cancel) — use mouse/touch only
       g.lastPtrX = st.ptr.x; g.lastPtrY = st.ptr.y;
 
       const wasFlying = s.ball.flying;
-      // chia bước vật lý nhỏ để đường bay ổn định cả khi máy chậm (dt lớn)
+      // divided into small physical steps so that the flight path is stable even when the machine is slow (large dt)
       const nSub = Math.max(1, Math.min(10, Math.ceil(dt / 0.0085)));
       for (let i = 0; i < nSub; i++) step(s, dt / nSub);
       if (g.dragging) {
@@ -449,7 +449,7 @@ export function mount(host: HTMLElement, standalone = false) {
         previewPath(s.ball.x, s.ball.y, d.vx, d.vy, g.path);
       } else g.path.length = 0;
 
-      // trail bóng bay
+      // balloon trail
       if (s.ball.flying) {
         g.trail.push({ x: s.ball.x, y: s.ball.y, a: 0.5 });
         if (g.trail.length > 14) g.trail.shift();
@@ -609,7 +609,7 @@ export function mount(host: HTMLElement, standalone = false) {
       // the ball (draw slightly larger while held to show it is the hand ball)
       const holdScale = !s.ball.flying && !g.dragging ? 1 + 0.06 * Math.sin(t * 4) : 1;
       drawBall(ctx, s.ball.x, s.ball.y, BALL_R * holdScale, s.ball.spin + (g.dragging ? g.dragT * 2 : 0), t, s.ball.flying);
-      // hand hint when idle (gộp với nhãn 2/3 điểm)
+      // hand hint when idle (combined with label 2/3 points)
       if (!s.ball.flying && s.resetT <= 0 && !g.dragging && s.phase === 'play') {
         ctx.save();
         ctx.textAlign = 'center';

@@ -1,4 +1,4 @@
-// Phản Xạ — bấm khi đèn xanh bật; 5 lượt, tính tốc độ trung bình và nhanh nhất (ms).
+// Reflection — press when the green light is on; 5 turns, calculate average and fastest speed (ms).
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, startTrial, tick, react, ReflexState, delayRange, type ReflexDifficulty } from './logic';
 

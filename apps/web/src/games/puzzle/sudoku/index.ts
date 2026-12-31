@@ -1,4 +1,4 @@
-// Điền Số Sudoku — 3 mức, gợi ý, bàn phím + chuột, bộ đếm giờ và lưu kỷ lục.
+// Sudoku Number Filling — 3 levels, hints, keyboard + mouse, timer and record saving.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect,
   markPlayed, recordScore, recordDaily, seedForDate, drawPauseOverlay, TAU,
@@ -13,7 +13,7 @@ import { drawAnimeChar, drawAnimePortrait, ANIME_PRESETS, AnimeCharSpec } from '
 const W = 1280, H = 720;
 const TILE = 60;
 const GX = 66, GY = 104;
-const SLAB = 16; // độ dày mặt trước bàn 2.5D
+const SLAB = 16;/// Table front thickness 2.5D
 
 const SAGE: AnimeCharSpec = (() => {
   const base = ANIME_PRESETS.find((p) => p.id === 'moba-mage')!;
@@ -48,7 +48,7 @@ export function mount(host: HTMLElement, standalone = false) {
     flashT: 0,
   };
 
-  // nút bàn phím số
+  // numeric keypad button
   const numRect = (v: number): Rect => {
     const i = v - 1;
     return { x: PANEL_X + (i % 3) * 204, y: 112 + Math.floor(i / 3) * 74, w: 196, h: 66 };
@@ -238,7 +238,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawGrid(t: number) {
     const s = g.s;
     const cellAtXY = (idx: number) => ({ x: GX + (idx % 9) * TILE, y: GY + Math.floor(idx / 9) * TILE });
-    // nền bàn 2.5D: bóng đổ, mặt trước dày, mặt trên
+    // 2.5D table background: shadow, thick front, top
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.45)';
     rr(ctx, GX - 4, GY + SLAB + 8, TILE * 9 + 24, TILE * 9 + 16, 16);
@@ -262,7 +262,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.strokeStyle = 'rgba(150,180,255,.55)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    // cạnh sáng trên + đinh tán 4 góc
+    // top bright edge + 4 corner rivets
     ctx.strokeStyle = 'rgba(255,255,255,.35)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -275,7 +275,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = 'rgba(255,255,255,.65)';
       ctx.beginPath(); ctx.arc(rx - 1, ry - 1, 1.3, 0, TAU); ctx.fill();
     }
-    // tô sáng hàng / cột / khối của ô đang chọn
+    // highlight the row/column/block of the currently selected cell
     const cur = s.cursor;
     const cr = Math.floor(cur / 9), cc = cur % 9;
     const cb = Math.floor(cr / 3) * 3, cbc = Math.floor(cc / 3) * 3;
@@ -297,7 +297,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillRect(x, y, TILE, TILE);
       }
     }
-    // số
+    // number
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < 81; i++) {
@@ -317,7 +317,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       ctx.fillText(String(v), cx, cy);
     }
-    // đường kẻ mảnh + đậm
+    // thin + bold lines
     for (let i = 0; i <= 9; i++) {
       const thick = i % 3 === 0;
       ctx.strokeStyle = thick ? 'rgba(180,200,255,.85)' : 'rgba(140,160,255,.22)';
@@ -329,7 +329,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.lineTo(GX + 9 * TILE, GY + i * TILE);
       ctx.stroke();
     }
-    // viền ô đang chọn
+    // border of the currently selected cell
     if (g.phase !== 'menu') {
       const curPos = cellAtXY(cur);
       ctx.save();
@@ -346,7 +346,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawRightPanel(t: number) {
     const s = g.s;
     const font = `'Be Vietnam Pro', system-ui, sans-serif`;
-    // thẻ đầu
+    // head card
     glass(ctx, PANEL_X, 22, PANEL_W, 74, 16, { top: 'rgba(30,44,118,.9)', fill: 'rgba(10,16,44,.84)', bottom: 'rgba(6,10,28,.92)', border: 'rgba(130,160,255,.4)', shadow: 16 });
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -371,7 +371,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`🏆 Best: ${store.get<number>(bestKey(s.diff), 0)}`, PANEL_X + PANEL_W - 16, 66);
     ctx.textAlign = 'left';
 
-    // bàn phím số
+    // numeric keypad
     const rem = remainingDigits(s);
     for (let v = 1; v <= 9; v++) {
       const r = numRect(v);
@@ -398,7 +398,7 @@ export function mount(host: HTMLElement, standalone = false) {
     drawButton(ctx, pauseBtn, '⏸  Pause (P)', { hover: inRect(pauseBtn, st.ptr.x, st.ptr.y), size: 15, color: ['#26356e', '#3c50a0'] });
     drawButton(ctx, menuBtn, '🏠  Main menu (Esc)', { hover: inRect(menuBtn, st.ptr.x, st.ptr.y), size: 15, color: ['#26356e', '#3c50a0'] });
 
-    // thẻ hướng dẫn
+    // instruction card
     glass(ctx, PANEL_X, 468, PANEL_W, 182, 16, { top: 'rgba(22,32,86,.86)', fill: 'rgba(10,16,44,.8)', bottom: 'rgba(6,10,28,.9)', border: 'rgba(130,160,255,.34)', shadow: 14 });
     ctx.fillStyle = '#9fb4e8';
     ctx.font = `700 13px ${font}`;
@@ -540,7 +540,7 @@ export function mount(host: HTMLElement, standalone = false) {
       drawButton(ctx, newBtn, '🔄  New game', { hover: inRect(newBtn, st.ptr.x, st.ptr.y), size: 21, color: ['#1c4fc2', '#3d8bff'] });
       drawButton(ctx, backBtn, '🏠  Main menu', { hover: inRect(backBtn, st.ptr.x, st.ptr.y), size: 16, color: ['#3a4a68', '#56688c'] });
     }
-    // pháo hoa giấy nhỏ
+    // Small confetti fireworks
     const rng = (i: number) => Math.abs(Math.sin(i * 12.9898 + 4.1414) * 43758.5453) % 1;
     for (let i = 0; i < 26; i++) {
       const age = (t * 0.6 + rng(i)) % 1;

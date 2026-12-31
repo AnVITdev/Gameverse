@@ -1,4 +1,4 @@
-// Nhân vật chính đang chọn: lưu trong localStorage, dùng lại ở mọi game.
+// The main character is choosing: save in localStorage, reuse in every game.
 import type { AnimeCharSpec } from '../engine/animeChar';
 import { HEROES, getHero, type Hero } from './roster';
 import { clearMainChar } from './mainCast';
@@ -32,7 +32,7 @@ export function setActiveHero(id: string): boolean {
   return true;
 }
 
-/** Dùng nhân vật đang chọn thay cho một preset cũ; giữ mọi trường khác của preset. */
+/** Use the currently selected character instead of an old preset; keep all other fields of the preset. */ 
 export function heroOr(fallback?: AnimeCharSpec | null): AnimeCharSpec {
   const hero = getActiveHero();
   return {

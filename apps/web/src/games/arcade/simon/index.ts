@@ -1,4 +1,4 @@
-// Nhớ Màu — lặp lại chuỗi 4 màu dài dần, 4 nút phát sáng + âm thanh, phím 1–4 hoặc chạm.
+// Remember Colors — repeats a sequence of 4 gradually increasing colors, 4 illuminated buttons + sound, 1–4 keys or touch.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore } from '../../../engine/core';
 import { newState, nextRound, press, SimonState, Color } from './logic';
 

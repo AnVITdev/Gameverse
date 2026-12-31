@@ -1,12 +1,12 @@
-// GTA6: Neon City — logic thuần: thành phố mở top-down 2000m, đi bộ / lái xe có drift,
-// giao thông, người đi bộ, cảnh sát truy đuổi theo mức truy nã 1–5, nhiệm vụ giao hàng 2 chặng.
+// GTA6: Neon City — pure logic: open city top-down 2000m, walking/driving with drift,
+// traffic, pedestrians, police chases according to wanted level 1–5, 2-way delivery mission.
 
 export const CITY = 3000;
 export const CELL = 500;
-/** Số ô phố mỗi chiều (lưới 6×6). */
+/** Number of street squares in each direction (6×6 grid). */ 
 export const GRID = 6;
 export const ROAD_HALF = 50;
-/** Tâm các đường lớn theo trục x và trục y (lưới 6×6 ô phố). */
+/** Center of major roads along x and y axis (6×6 grid). */ 
 export const ROAD_LINES = [250, 750, 1250, 1750, 2250, 2750];
 export const PLAYER_R = 12;
 export const CAR_R = 24;
@@ -17,7 +17,7 @@ export const COP_R = 15;
 export const COP_HP = 60;
 export const PED_R = 9;
 export const MAX_WANTED = 5;
-/** Khoảng cách từ tim đường tới vỉa hè người đi bộ (đủ trong lòng đường, ngoài toà nhà). */
+/** Distance from the center of the road to the pedestrian sidewalk (enough inside the road, outside the building). */ 
 export const SIDEWALK = ROAD_HALF - 12;
 export const WANTED_COOLDOWN = 14;
 export const TRAFFIC_COUNT = 18;
@@ -40,7 +40,7 @@ export interface Box { x: number; y: number; w: number; h: number }
 export type BuildingKind = 'tower' | 'shop' | 'hotel' | 'police' | 'garage' | 'park';
 export interface Building extends Box { kind: BuildingKind; hue: number; solid: boolean }
 
-// Bố cục toà nhà trong mỗi ô phố (toạ độ cục bộ 400×400).
+// Building layout in each street block (local coordinates 400×400).
 const LAYOUTS: Box[][] = [
   [{ x: 0, y: 0, w: 400, h: 170 }, { x: 0, y: 190, w: 190, h: 210 }, { x: 210, y: 190, w: 190, h: 210 }],
   [{ x: 0, y: 0, w: 180, h: 400 }, { x: 200, y: 0, w: 200, h: 190 }, { x: 200, y: 210, w: 200, h: 190 }],
@@ -52,7 +52,7 @@ function blockOrigin(gx: number, gy: number): { x: number; y: number } {
   return { x: gx * CELL + 300, y: gy * CELL + 300 };
 }
 
-/** Các ô đặc biệt: công viên, sở cảnh sát, gara. */
+/** Special cells: parks, police stations, garages. */ 
 const PARKS: [number, number][] = [[1, 1], [4, 1], [1, 4]];
 const GARAGES: [number, number][] = [[0, 3], [3, 4], [4, 4]];
 const POLICE_CELL: [number, number] = [2, 2];
@@ -98,7 +98,7 @@ export function onRoad(x: number, y: number): boolean {
   return false;
 }
 
-/** Trả về toà nhà đặc gần nhất mà hình tròn (x,y,r) chạm phải, hoặc null. */
+/** Returns the nearest solid building that the circle (x,y,r) touches, or null. */ 
 export function hitSolid(x: number, y: number, r: number): Building | null {
   for (const b of BUILDINGS) {
     if (!b.solid) continue;
@@ -110,7 +110,7 @@ export function hitSolid(x: number, y: number, r: number): Building | null {
   return null;
 }
 
-/** Đẩy hình tròn ra khỏi toà nhà; trả về { x, y, hit }. */
+/** Push the circle off the building; returns { x, y, hit }. */ 
 export function resolveCircle(x: number, y: number, r: number): { x: number; y: number; hit: boolean } {
   let hit = false;
   for (let pass = 0; pass < 2; pass++) {
@@ -127,7 +127,7 @@ export function resolveCircle(x: number, y: number, r: number): { x: number; y: 
         x = nx + (dx / d) * r;
         y = ny + (dy / d) * r;
       } else {
-        // tâm nằm trong toà nhà: đẩy ra cạnh gần nhất
+        // center is inside the building: push to the nearest edge
         const dl = x - b.x, dr = b.x + b.w - x, dt = y - b.y, db = b.y + b.h - y;
         const m = Math.min(dl, dr, dt, db);
         if (m === dl) x = b.x - r;
@@ -143,7 +143,7 @@ export function resolveCircle(x: number, y: number, r: number): { x: number; y: 
   return { x, y, hit };
 }
 
-/** Điểm trên đường gần nhất (dùng để hồi xe / đặt mục tiêu). */
+/** Nearest road point (used for recovery/targeting). */ 
 export function nearestRoadPoint(x: number, y: number): { x: number; y: number } {
   let best = ROAD_LINES[0], bestD = Infinity;
   for (const l of ROAD_LINES) {
@@ -174,7 +174,7 @@ export interface StepEvents {
   gunshot: boolean; copShot: boolean; hitCop: boolean; killedCop: boolean; pedHit: boolean; crash: boolean;
   explode: boolean; enterCar: boolean; exitCar: boolean; cash: boolean; missionDone: boolean; missionFail: boolean;
   hurt: boolean; wantedUp: boolean; wantedDown: boolean;
-  copHit: boolean; // cảnh sát bị bắn trúng (không chết)
+  copHit: boolean;/// police officer was shot (not killed)
 }
 export interface CityState {
   t: number; clock: number; player: Player; car: Car; peds: Ped[]; cops: Cop[]; traffic: Traffic[]; tracers: Tracer[];
@@ -194,14 +194,14 @@ export function emptyEvents(): StepEvents {
   };
 }
 
-/** Độ đêm 0 (ngày) → 1 (đêm sâu). clock 0 = 06:00, 0.5 = 18:00. */
+/** Night degree 0 (day) → 1 (deep night). clock 0 = 06:00, 0.5 = 18:00. */ 
 export function nightFactor(clock: number): number {
   const c = ((clock % 1) + 1) % 1;
   if (c < 0.25) return 0; // 06:00–12:00
-  if (c < 0.4) return 0; // 12:00–15:36 chưa tối
-  if (c < 0.55) return (c - 0.4) / 0.15; // hoàng hôn 15:36–19:12
-  if (c < 0.9) return 1; // đêm
-  return 1 - (c - 0.9) / 0.1; // hừng sáng 03:36–06:00
+  if (c < 0.4) return 0;/// 12:00–15:36 is not yet dark
+  if (c < 0.55) return (c - 0.4) / 0.15;/// sunset 15:36–19:12
+  if (c < 0.9) return 1;/// night
+  return 1 - (c - 0.9) / 0.1;/// dawn 03:36–06:00
 }
 
 function pickFarPoint(px: number, py: number, minD: number, rng: () => number): { x: number; y: number } {
@@ -266,7 +266,7 @@ export function addWanted(s: CityState, n: number): void {
   s.seenT = 0;
 }
 
-/** Vùng giật drift: |vận tốc ngang| so với vận tốc dọc (0..1). */
+/** Drift jerk zone: |horizontal velocity| compared to vertical velocity (0..1). */ 
 export function driftAmount(car: Car): number {
   const sp = Math.hypot(car.vx, car.vy);
   if (sp < 40) return 0;
@@ -286,23 +286,23 @@ function stepCar(s: CityState, inp: StepIn, dt: number): void {
   const fx = Math.cos(c.ang), fy = Math.sin(c.ang);
   let vf = c.vx * fx + c.vy * fy;
   let vl = -c.vx * fy + c.vy * fx;
-  const fwdIn = -inp.dy; // W = đi tới
+  const fwdIn = -inp.dy;/// W = go to
   if (fwdIn > 0) vf += ACCEL * dt;
   else if (fwdIn < 0) vf -= (vf > 10 ? BRAKE : REV_ACCEL) * dt;
-  // ma sát lăn
+  // rolling friction
   vf *= Math.exp(-(fwdIn === 0 ? 1.1 : 0.25) * dt);
   vf = Math.max(-REV_MAX, Math.min(MAX_SPEED, vf));
-  // độ bám ngang: thả phanh tay → trượt
+  // Horizontal grip: release the handbrake → slide
   const grip = inp.handbrake ? DRIFT_GRIP : GRIP;
   vl *= Math.exp(-grip * dt);
-  // đánh lái theo tốc độ: đổi hướng đầu xe nhưng vận tốc thế giới giữ nguyên
-  // (nhờ vậy thân xe trượt ngang khi bám ngang thấp — drift bằng phanh tay)
+  // Steering according to speed: change the direction of the vehicle but the world speed remains the same
+  // (so the car body slides sideways when holding low sideways — drifting with the handbrake)
   const sf = Math.min(1, Math.abs(vf) / 130);
   const turn = inp.dx * TURN * (inp.handbrake ? 1.45 : 1) * sf * (vf >= 0 ? 1 : -1);
   c.ang += turn * dt;
   c.vx = fx * vf - fy * vl;
   c.vy = fy * vf + fx * vl;
-  // di chuyển + va chạm
+  // move + collision
   const r = resolveCircle(c.x + c.vx * dt, c.y + c.vy * dt, CAR_R);
   const impact = carSpeed(c);
   if (r.hit) {
@@ -315,7 +315,7 @@ function stepCar(s: CityState, inp: StepIn, dt: number): void {
   } else {
     c.x = r.x; c.y = r.y;
   }
-  // đè người đi bộ
+  // crush pedestrians
   for (const ped of s.peds) {
     if (ped.downT > 0) continue;
     if ((ped.x - c.x) ** 2 + (ped.y - c.y) ** 2 < (CAR_R + PED_R) ** 2 && impact > 70) {
@@ -326,7 +326,7 @@ function stepCar(s: CityState, inp: StepIn, dt: number): void {
       addWanted(s, 1);
     }
   }
-  // đền, xe chết máy
+  // Temple, car stalled
   if (c.hp <= 0) {
     c.hp = 0; c.dead = true; c.respawnT = 6; c.occupied = false;
     c.vx = 0; c.vy = 0;
@@ -349,7 +349,7 @@ function stepFoot(s: CityState, inp: StepIn, dt: number, rng: () => number): voi
     p.x = r.x; p.y = r.y;
     p.ang = Math.atan2(ny, nx);
   }
-  // vào xe
+  // get in the car
   const c = s.car;
   if (!c.dead && (p.x - c.x) ** 2 + (p.y - c.y) ** 2 < 62 ** 2) {
     if (inp.enterCar) {
@@ -357,7 +357,7 @@ function stepFoot(s: CityState, inp: StepIn, dt: number, rng: () => number): voi
       s.ev.enterCar = true;
     }
   }
-  // bắn súng (hitscan)
+  // shooting (hitscan)
   p.fireCd = Math.max(0, p.fireCd - dt);
   if (inp.fire && p.fireCd <= 0) {
     p.fireCd = 0.26;
@@ -395,7 +395,7 @@ function stepCops(s: CityState, dt: number, rng: () => number): void {
     const dx = target.x - cop.x, dy = target.y - cop.y;
     const d = Math.hypot(dx, dy) || 1;
     const sp = 140 + s.wanted * 22;
-    // đuổi tới gần rồi giữ khoảng cách
+    // chase closer and keep your distance
     const want = d > 170 ? sp : d < 110 ? -sp * 0.5 : 0;
     const tvx = (dx / d) * want, tvy = (dy / d) * want;
     const k = Math.min(1, dt * 4.5);
@@ -405,7 +405,7 @@ function stepCops(s: CityState, dt: number, rng: () => number): void {
     cop.x = mv.x; cop.y = mv.y;
     cop.ang = Math.atan2(dy, dx);
     cop.flash = Math.max(0, cop.flash - dt);
-    // nổ súng
+    // open fire
     cop.shootT -= dt;
     if (d < 300 && cop.shootT <= 0) {
       cop.shootT = 1.15 - s.wanted * 0.09 + rng() * 0.4;
@@ -428,11 +428,11 @@ function stepCops(s: CityState, dt: number, rng: () => number): void {
       }
     }
   }
-  // giữ đúng số cảnh sát theo mức truy nã
+  // Keep the correct number of police according to the wanted level
   const desired = Math.min(s.wanted * 3, 15);
   while (s.cops.length < desired) s.cops.push(spawnCop(s, rng));
   while (s.cops.length > desired) s.cops.pop();
-  // giảm truy nã khi mất dấu
+  // Reduced wanted when lost
   if (s.wanted > 0) {
     let seen = false;
     for (const cop of s.cops) {
@@ -482,14 +482,14 @@ function stepMission(s: CityState, dt: number, rng: () => number): void {
 
 function stepWorld(s: CityState, dt: number, rng: () => number): void {
   const TAU = Math.PI * 2;
-  // giao thông
+  // traffic
   for (const tr of s.traffic) {
     const move = tr.dir * tr.speed * dt;
     const pos = (tr.axis === 0 ? tr.x : tr.y) + move;
     const wrapped = ((pos + 80) % (CITY + 160) + (CITY + 160)) % (CITY + 160) - 80;
     if (tr.axis === 0) { tr.x = wrapped; tr.y = tr.line + tr.dir * 24; }
     else { tr.y = wrapped; tr.x = tr.line - tr.dir * 24; }
-    // va chạm với xe người chơi
+    // collide with the player’s vehicle
     const c = s.car;
     const tgt = c.occupied ? c : null;
     if (tgt && !c.dead && s.bumpCd <= 0) {
@@ -502,7 +502,7 @@ function stepWorld(s: CityState, dt: number, rng: () => number): void {
       }
     }
   }
-  // người đi bộ
+  // pedestrian
   const p = s.player;
   for (const ped of s.peds) {
     if (ped.downT > 0) {
@@ -520,7 +520,7 @@ function stepWorld(s: CityState, dt: number, rng: () => number): void {
     const vx = ped.dir === 1 ? 1 : ped.dir === 3 ? -1 : 0;
     const vy = ped.dir === 0 ? -1 : ped.dir === 2 ? 1 : 0;
     let nx = ped.x + vx * ped.speed * dt, ny = ped.y + vy * ped.speed * dt;
-    // tới góc giao lộ (cách tim đường đúng bằng SIDEWALK) thì có thể rẽ, độ lệch ≤ 3px
+    // When you reach the corner of the intersection (the exact distance from the road centerline is equal to SIDEWALK), you can turn, deviation ≤ 3px
     for (const l of ROAD_LINES) {
       if (vx !== 0 && Math.abs(Math.abs(nx - l) - SIDEWALK) < 3 && rng() < 0.6) {
         const side = nx > l ? 1 : -1;
@@ -541,10 +541,10 @@ function stepWorld(s: CityState, dt: number, rng: () => number): void {
     }
     ped.x = nx; ped.y = ny;
   }
-  // vệt đạn mờ dần
+  // Bullet trails fade away
   for (const tr of s.tracers) tr.t += dt;
   s.tracers = s.tracers.filter((tr) => tr.t < tr.life);
-  // hồi xe sau khi nổ
+  // recovery after explosion
   if (s.car.dead) {
     s.car.respawnT -= dt;
     if (s.car.respawnT <= 0) {
@@ -556,7 +556,7 @@ function stepWorld(s: CityState, dt: number, rng: () => number): void {
   void p; void TAU;
 }
 
-/** Một bước mô phỏng. dt tính bằng giây. */
+/** One step simulation. dt in seconds. */ 
 export function stepCity(s: CityState, inp: StepIn, dt: number, rng: () => number = Math.random): StepEvents {
   const ev = emptyEvents();
   s.ev = ev;
@@ -565,11 +565,11 @@ export function stepCity(s: CityState, inp: StepIn, dt: number, rng: () => numbe
   s.clock = (s.clock + dt / DAY_LEN) % 1;
   s.bumpCd = Math.max(0, s.bumpCd - dt);
   s.player.hurtT = Math.max(0, s.player.hurtT - dt);
-  // di chuyển: đi bộ (vào xe xử lý trong stepFoot) hoặc lái xe
+  // Move: walk (enter the car handle in stepFoot) or drive
   if (s.player.onFoot) stepFoot(s, inp, dt, rng);
   else {
     stepCar(s, inp, dt);
-    // ra xe (sau khi đã lái; nếu xe vừa nổ thì người chơi đã bị hất ra rồi)
+    // exit the car (after driving; if the car had just exploded, the player would have been thrown out)
     if (!s.player.onFoot && inp.enterCar) {
       const c = s.car;
       const out = resolveCircle(c.x + Math.cos(c.ang + Math.PI / 2) * 44, c.y + Math.sin(c.ang + Math.PI / 2) * 44, PLAYER_R);

@@ -1,4 +1,4 @@
-// Bóng Bàn — đấu 1 người với máy hoặc 2 người chung máy, chạm 7 điểm thắng.
+// Table Tennis — play 1 person against the computer or 2 people on the same machine, touch 7 points to win.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
@@ -82,14 +82,14 @@ export function mount(host: HTMLElement, standalone = false) {
   }
 
   const stop = runLoop((dt, t) => {
-    // ---------- input & cập nhật ----------
+    // ---------- input & update ----------
     if (g.phase === 'play') {
       if (st.pressed.has('p')) {
         g.phase = 'pause';
         sfx.tone(300, 0.06, 'sine', 0.1);
       }
       const p = g.p;
-      // người chơi trái: W/S hoặc mũi tên; 1P kéo chuột / chạm cũng điều khiển vợt trái
+      // player left: W/S or arrow; 1P mouse drag/touch also controls the left racket
       let d1 = keyDir(st.keys, ['w', 'ArrowUp'], ['s', 'ArrowDown']);
       if (!g.twoP && st.ptr.down && st.ptr.x < W / 2 + 80) {
         g.ptrTarget = clamp(st.ptr.y - FY0 - PADDLE_H / 2, 0, FIELD_H - PADDLE_H);
@@ -136,7 +136,7 @@ export function mount(host: HTMLElement, standalone = false) {
           speed: 280, size: 4.2, life: 0.5,
         });
       }
-      // vệt bóng
+      // shadow streak
       if (p.serveT <= 0) {
         g.trail.push({ x: p.ball.x, y: p.ball.y });
         if (g.trail.length > 14) g.trail.shift();
@@ -184,13 +184,13 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.phase === 'play' && g.p.serveT <= 0) g.rallyT += dt;
     parts.update(dt);
 
-    // ---------- vẽ ----------
+    // ---------- draw ----------
     ctx.save();
     if (g.shake > 0) {
       const k = g.shake / 0.2;
       ctx.translate((Math.random() - 0.5) * 10 * k, (Math.random() - 0.5) * 8 * k);
     }
-    // nền: gradient sân đấu
+    // background: stadium gradient
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#070b1c');
     bg.addColorStop(0.55, '#0b1530');
@@ -199,7 +199,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillRect(0, 0, W, H);
     motes(ctx, W, H, t, { colors: ['#3df5ff', '#ff7a59', '#8fb7ff'], n: 30, seed: 7, rise: 10 });
 
-    // khung sân
+    // yard frame
     glass(ctx, FX0 - 14, FY0 - 14, FIELD_W + 28, FIELD_H + 28, 22, {
       top: 'rgba(28,48,92,.55)', fill: 'rgba(8,14,32,.62)', bottom: 'rgba(4,8,20,.8)',
       border: 'rgba(110,180,255,.4)', glow: 'rgba(60,140,255,.2)', sheen: t, shadow: 30,
@@ -209,7 +209,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.clip();
     ctx.fillStyle = 'rgba(10,22,48,.35)';
     ctx.fillRect(FX0, FY0, FIELD_W, FIELD_H);
-    // vạch giữa sân
+    // midfield line
     ctx.strokeStyle = 'rgba(150,200,255,.3)';
     ctx.lineWidth = 4;
     ctx.setLineDash([14, 16]);
@@ -223,7 +223,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.strokeStyle = 'rgba(150,200,255,.18)';
     ctx.lineWidth = 3;
     ctx.stroke();
-    // vệt bóng
+    // shadow streak
     for (let i = 0; i < g.trail.length; i++) {
       const q = g.trail[i];
       const a = ((i + 1) / g.trail.length) * 0.34;
@@ -234,7 +234,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     drawPaddle(PADDLE_X, g.p.left.y, '#3df5ff', '#0a6c9a');
     drawPaddle(FIELD_W - PADDLE_X - PADDLE_W, g.p.right.y, '#ff7a59', '#9a2a1a');
-    // bóng
+    // ball
     if (g.p.serveT <= 0 || g.phase === 'pause') {
       const bx = g.p.ball.x + FX0, by = g.p.ball.y + FY0;
       ctx.save();
@@ -250,7 +250,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
       ctx.restore();
     } else {
-      // đếm ngược giao bóng
+      // serve countdown
       const left = Math.max(0, g.p.serveT);
       ctx.save();
       ctx.globalAlpha = clamp(left / 0.45, 0, 1);
@@ -259,7 +259,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     ctx.restore();
 
-    // bảng điểm trên
+    // scoreboard above
     drawHud();
     if (g.callT > 0 && g.call && g.phase === 'play') {
       ctx.save();
@@ -325,7 +325,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(g.twoP ? 'PLAYER 1 · W/S' : 'YOU · W/S', W / 2 - 90, 100);
     ctx.fillText(g.twoP ? 'PLAYER 2 · ↑/↓' : 'CPU', W / 2 + 90, 100);
-    // chỉ số bên trái / phải
+    // left/right indicator
     ctx.textAlign = 'left';
     ctx.fillStyle = '#8fa9dd';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -334,7 +334,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'right';
     ctx.fillText('First to 7 points wins · P pause', W - 34, 34);
     ctx.fillText(`Rally best: ${g.bestRally}`, W - 34, 58);
-    // tốc độ bóng / chuỗi đỡ hiện tại: góc dưới phải trong sân
+    // Current ball speed/support chain: bottom right corner of the court
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(140,175,230,.55)';
     ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;

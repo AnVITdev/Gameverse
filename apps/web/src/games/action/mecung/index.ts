@@ -1,4 +1,4 @@
-// Mê Cung Kinh Điển — ăn hết chấm, né 4 hồn ma, ăn viên năng lượng để săn ngược.
+// Classic Maze — eat all the dots, avoid 4 ghosts, eat energy pellets to hunt backwards.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect,
   markPlayed, recordScore, drawPauseOverlay, TAU,
@@ -123,7 +123,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     if (g.shake > 0) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
 
-    // nền
+    // background
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#070a1e');
     bg.addColorStop(0.55, '#0b1030');
@@ -155,7 +155,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.phase !== 'menu') drawSidePanels(s, t);
     motes(ctx, W, H, t, { colors: ['#9fb4ff', '#ffe9a8'], n: 14, seed: 11, rise: 7, area: [340, 10, 600, 700] });
 
-    // ---------- HUD theo màn ----------
+    // ---------- HUD by level ----------
     if (g.phase === 'menu') drawMenu(t);
     else {
       if (s.state === 'dead') {
@@ -187,7 +187,7 @@ export function mount(host: HTMLElement, standalone = false) {
   });
 
   function drawMaze(s: MecungState, t: number) {
-    // tường
+    // wall
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
         if (MAZE[y][x] !== '#') continue;
@@ -208,7 +208,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fill();
       }
     }
-    // chấm
+    // dot
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
         const c = s.grid[y][x];
@@ -235,7 +235,7 @@ export function mount(host: HTMLElement, standalone = false) {
         }
       }
     }
-    // người chơi
+    // player
     const pac = s.pac;
     const cx = px(pac.x);
     const cy = py(pac.y);
@@ -249,15 +249,15 @@ export function mount(host: HTMLElement, standalone = false) {
     drawAnimeChar(ctx, mazeSpec, 0, 0, TILE * 0.9, { pose: 'idle', facing: 'right', t, cache: false });
     ctx.restore();
 
-    // hồn ma
+    // ghost
     for (const gh of s.ghosts) {
       const dx = px(gh.x) - cx;
       const dy = py(gh.y) - cy;
-      if (g.phase !== 'menu' && dx * dx + dy * dy < 0.35 * 0.35) continue; // đang chết: ẩn ma trùng chỗ
+      if (g.phase !== 'menu' && dx * dx + dy * dy < 0.35 * 0.35) continue;/// dying: hiding in the same place
       drawGhost(gh, t, s);
     }
 
-    // điểm nổi
+    // floating point
     for (const p of s.popups) {
       const a = clamp(p.t * 2, 0, 1);
       ctx.save();
@@ -290,7 +290,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.beginPath();
       ctx.arc(gx, gy - r * 0.12, r, Math.PI, 0);
       ctx.lineTo(gx + r, gy + r * 0.72);
-      // chân lượn sóng
+      // wavy legs
       const waves = 3;
       const ww = (2 * r) / waves;
       const off = Math.sin(t * 9 + gx) * 1.6;
@@ -303,14 +303,14 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.closePath();
       ctx.fill();
       ctx.shadowBlur = 0;
-      // bóng sáng trên đầu
+      // Shiny light on head
       ctx.fillStyle = 'rgba(255,255,255,.2)';
       ctx.beginPath();
       ctx.ellipse(gx - r * 0.3, gy - r * 0.6, r * 0.4, r * 0.22, -0.5, 0, TAU);
       ctx.fill();
     }
     if (scared) {
-      // mắt sợ + miệng răng cưa
+      // Scared eyes + serrated mouth
       ctx.fillStyle = flashing ? '#1c2a9a' : '#ffffff';
       for (const ex of [-r * 0.36, r * 0.36]) {
         ctx.beginPath();
@@ -329,7 +329,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.lineTo(gx + mw, my);
       ctx.stroke();
     } else {
-      // mắt
+      // eye
       for (const ex of [-r * 0.36, r * 0.36]) {
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
@@ -346,7 +346,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function drawSidePanels(s: MecungState, t: number) {
     const font = `'Be Vietnam Pro', system-ui, sans-serif`;
-    // panel trái
+    // left panel
     glass(ctx, 22, 44, 304, 128, 18, { top: 'rgba(26,40,104,.86)', fill: 'rgba(10,16,44,.82)', bottom: 'rgba(6,10,28,.9)', border: 'rgba(130,160,255,.4)', shadow: 18 });
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -407,7 +407,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(`${s.powerT.toFixed(1)}s · combo +${200 * Math.pow(2, Math.min(3, s.combo))}`, 40, 370);
     }
 
-    // panel phải
+    // right panel
     glass(ctx, 954, 44, 304, 250, 18, { top: 'rgba(26,40,104,.86)', fill: 'rgba(10,16,44,.82)', bottom: 'rgba(6,10,28,.9)', border: 'rgba(130,160,255,.4)', shadow: 18 });
     ctx.fillStyle = '#9fb4e8';
     ctx.font = `700 13px ${font}`;
@@ -494,7 +494,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = `600 15px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(txt, x + 34, y);
     });
-    // hàng ma minh họa
+    // ghost row illustration
     const demo: Ghost[] = [
       { name: 'blinky', color: '#ff4d5e', x: 0, y: 0, dir: 'right', next: 'right', speed: 0, mode: 'chase', home: { x: 0, y: 0 }, corner: { x: 0, y: 0 } },
       { name: 'pinky', color: '#ff8ad8', x: 0, y: 0, dir: 'down', next: 'down', speed: 0, mode: 'chase', home: { x: 0, y: 0 }, corner: { x: 0, y: 0 } },

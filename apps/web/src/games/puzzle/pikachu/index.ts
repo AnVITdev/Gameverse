@@ -1,4 +1,4 @@
-// Kết Nối — nối 2 ô giống nhau bằng đường đi tối đa 2 lần gấp.
+// Connect — connect 2 identical cells by a path of up to 2 folds.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, fmt, easeOutCubic,
@@ -204,7 +204,7 @@ export function mount(host: HTMLElement, standalone = false) {
         return;
       }
     }
-    // không nối được: chọn lại ô mới + rung nhẹ
+    // Unable to connect: select new cell again + vibrate slightly
     g.sel = p;
     g.shake = 0.18;
     sfx.tone(180, 0.08, 'square', 0.07);
@@ -253,7 +253,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     parts.update(dt);
 
-    // phím tắt
+    // shortcut
     if (g.phase === 'play') {
       if (st.pressed.has('h')) useHint();
       if (st.pressed.has('s')) useShuffle();
@@ -353,7 +353,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const sizeName = g.size === 'easy' ? 'Easy' : g.size === 'normal' ? 'Normal' : g.size === 'hard' ? 'Hard' : 'ASIA';
       ctx.fillText(`${sizeName} · ${g.rows}×${g.cols}`, 226, 76);
 
-      // ---------- bàn cờ ----------
+      // ---------- chessboard ----------
       const shakeX = g.shake > 0 ? Math.sin(g.shake * 90) * 3 * (g.shake / 0.18) : 0;
       ctx.save();
       ctx.translate(shakeX, 0);
@@ -363,7 +363,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.strokeStyle = 'rgba(120,150,255,.28)';
       ctx.lineWidth = 2;
       ctx.stroke();
-      // lưới nền
+      // background grid
       ctx.strokeStyle = 'rgba(255,255,255,.05)';
       ctx.lineWidth = 1;
       for (let c = 0; c <= g.cols; c++) {
@@ -378,7 +378,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.lineTo(g.ox + g.cols * g.cs, g.oy + r * g.cs + 0.5);
         ctx.stroke();
       }
-      // các ô
+      // cells
       const pad = Math.max(3, Math.round(g.cs * 0.07));
       for (let r = 0; r < g.rows; r++) {
         for (let c = 0; c < g.cols; c++) {
@@ -395,11 +395,11 @@ export function mount(host: HTMLElement, standalone = false) {
           const lift = isSel ? -Math.max(3, Math.round(g.cs * 0.08)) : 0;
           const ty = y + lift;
           ctx.save();
-          // bóng đổ dưới chân khối
+          // shadow falls at the base of the block
           ctx.fillStyle = 'rgba(0,0,0,.42)';
           rr(ctx, x + 3, ty + depth + 4, s, s, rad);
           ctx.fill();
-          // mặt trước khối 2.5D
+          // 2.5D block front
           const faceG = ctx.createLinearGradient(0, ty + s - 10, 0, ty + s + depth);
           faceG.addColorStop(0, hue[1]);
           faceG.addColorStop(1, '#0c0f24');
@@ -409,7 +409,7 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.strokeStyle = 'rgba(0,0,0,.35)';
           ctx.lineWidth = 1.5;
           ctx.stroke();
-          // mặt trên khối
+          // block top surface
           rr(ctx, x, ty, s, s, rad);
           const gg = ctx.createLinearGradient(x, ty, x, ty + s);
           gg.addColorStop(0, hue[0]);
@@ -423,14 +423,14 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.lineWidth = isSel ? 3 : 1.5;
           ctx.strokeStyle = isSel ? '#ffffff' : isHint ? '#ffd166' : 'rgba(255,255,255,.35)';
           ctx.stroke();
-          // cạnh sáng phía trên
+          // bright edge above
           ctx.strokeStyle = 'rgba(255,255,255,.5)';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(x + rad * 0.7, ty + 1.6);
           ctx.lineTo(x + s - rad * 0.7, ty + 1.6);
           ctx.stroke();
-          // bóng sáng phía trên
+          // shine above
           rr(ctx, x + s * 0.12, ty + s * 0.07, s * 0.76, s * 0.26, s * 0.12);
           ctx.fillStyle = 'rgba(255,255,255,.2)';
           ctx.fill();
@@ -447,7 +447,7 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.restore();
         }
       }
-      // đường nối vừa ghép
+      // newly joined seam
       if (g.pathFx) {
         const a = Math.max(0, Math.min(1, g.pathFx.t / 0.36));
         ctx.save();
@@ -469,7 +469,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       ctx.restore();
 
-      // thông báo nổi
+      // floating notification
       if (g.msgT > 0 && g.msg) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, g.msgT / 0.4);
@@ -488,7 +488,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.restore();
       }
 
-      // ---------- bảng phải ----------
+      // ---------- right panel ----------
       glass(ctx, 952, 104, 288, 560, 22, { top: 'rgba(30,38,80,.82)', fill: 'rgba(10,14,32,.82)', bottom: 'rgba(5,7,18,.92)', border: 'rgba(120,150,255,.32)', glow: 'rgba(90,120,255,.14)', shadow: 26 });
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
@@ -525,7 +525,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     parts.draw(ctx);
 
-    // ---------- lớp phủ thắng / thua ----------
+    // ---------- win/loss overlay ----------
     if (g.phase === 'win' || g.phase === 'lose') {
       const win = g.phase === 'win';
       ctx.save();

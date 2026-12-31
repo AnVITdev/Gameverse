@@ -1,8 +1,8 @@
-// Mê Cung Kinh Điển — logic thuần: ăn chấm, 4 hồn ma đuổi bắt, viên năng lượng, lên màn.
+// Classic Labyrinth — pure logic: score points, 4 ghosts to chase, energy pellets, level up.
 export const COLS = 19;
 export const ROWS = 21;
 
-// '#' tường, '.' chấm thường, 'o' viên năng lượng, ' ' ô trống
+// '#' wall, '.' regular dot, 'o' energy capsule, ' ' empty box
 export const MAZE: readonly string[] = [
   '###################',
   '#........#........#',
@@ -78,7 +78,7 @@ const GHOST_DEFS: { name: GhostName; color: string; home: { x: number; y: number
 
 export function makeGrid(): string[][] {
   const grid = MAZE.map((row) => row.split(''));
-  // ô xuất phát của người chơi và nhà ma không có chấm
+  // The player’s starting square and the haunted house do not have dots
   grid[PAC_START.y][PAC_START.x] = ' ';
   for (const g of GHOST_DEFS) grid[g.home.y][g.home.x] = ' ';
   return grid;
@@ -154,7 +154,7 @@ export function resetPositions(s: MecungState) {
 
 export function setDir(s: MecungState, d: Dir) {
   s.pac.next = d;
-  // đổi hướng ngược lại được ngay giữa ô
+  // You can change direction right in the middle of the box
   if (OPP[d] === s.pac.dir) s.pac.dir = d;
 }
 
@@ -170,7 +170,7 @@ export function ghostSpeed(s: MecungState, g: Ghost): number {
 
 type Choose = (pos: { x: number; y: number }, curDir: Dir) => Dir;
 
-// Di chuyển trên lưới ô: đi tới tâm ô kế tiếp, tới tâm thì chọn hướng mới.
+// Move on the grid: go to the center of the next cell, when you reach the center, choose a new direction.
 function advance(e: Mover, dist: number, grid: string[][], choose?: Choose) {
   let guard = 0;
   while (dist > 1e-9 && guard++ < 80) {
@@ -254,7 +254,7 @@ function chooseGhostDir(s: MecungState, g: Ghost, pos: { x: number; y: number },
   return best;
 }
 
-/** Tiến mô phỏng `dt` giây. Trả về sự kiện vừa xảy ra để UI phát âm thanh / hiệu ứng. */
+/** Advance simulation `dt` seconds. Returns the event that just happened for the UI to play the sound/effect. */ 
 export interface StepEvent { ate?: 'dot' | 'power'; ghost?: 'eaten' | 'died'; clear?: boolean; over?: boolean }
 
 export function stepMecung(s: MecungState, dt: number): StepEvent {

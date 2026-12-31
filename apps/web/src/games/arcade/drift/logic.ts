@@ -1,4 +1,4 @@
-// Đua Xe Drift — logic thuần: đường đua vòng, vật lý xe trượt, checkpoint, tính vòng, điểm drift.
+// Drift Racing — pure logic: circuit track, drifting physics, checkpoints, lap count, drift score.
 export const WORLD = { w: 1600, h: 1000 };
 export const TRACK_HALF = 78; // half width of the asphalt band
 export const CAR_R = 18;
@@ -48,7 +48,7 @@ export interface DriftState {
   phase: 'play' | 'done';
   events: string[];
   hits: number;
-  boost: number; // giây còn lại của turbo (nạp bằng cách drift)
+  boost: number;/// turbo seconds remaining (charge by drift)
   turboCount: number;
 }
 
@@ -191,14 +191,14 @@ export function step(s: DriftState, dt: number, input: DriftInput) {
     if (c.driftT > 0.35 && s.drift >= 10) {
       s.driftBanked += s.drift;
       s.events.push('banked');
-      // drift xong nạp turbo để phóng nhanh
+      // After drifting, charge the turbo to launch quickly
       if (c.onTrack) {
         s.boost = Math.min(2.2, s.boost + Math.min(1.2, s.drift / 220));
         s.turboCount++;
         s.events.push('turbo');
       }
     } else if (s.drift > 0 && !c.onTrack) {
-      // ra cỏ mất chuỗi drift đang giữ
+      // Out of the grass, I lost the drift chain I was holding
       s.events.push('driftLost');
     }
     c.driftT = 0;

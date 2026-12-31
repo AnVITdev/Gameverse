@@ -1,4 +1,4 @@
-// Ô Ăn Quan — luật thuần: rải đá, ăn quan dây chuyền, mượn đá, tính điểm.
+// O An Quan — pure rules: spread stones, eat necklaces, borrow stones, calculate points.
 export const NAMES = ['You', 'CPU'];
 export const mod = (n: number) => ((n % 12) + 12) % 12;
 export const owner = (i: number) => (i >= 1 && i <= 5 ? 0 : i >= 7 && i <= 11 ? 1 : -1);

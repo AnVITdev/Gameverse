@@ -1,4 +1,4 @@
-// Đấu Xe Tăng — xe tăng người chơi đấu với máy, hạ 3 lần để thắng.
+// Tank Battle — the player’s tank fights against the machine, defeating it 3 times to win.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, drawPauseOverlay, fmt, clamp, TAU,
@@ -273,7 +273,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
-    // vật phẩm rơi từ xe tăng địch
+    // Items dropped from enemy tanks
     for (const pk of g.s.pickups as Pickup[]) {
       const col = PICKUP_COLOR[pk.kind];
       ctx.save();

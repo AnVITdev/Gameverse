@@ -1,4 +1,4 @@
-// Đẩy Thùng — dữ liệu 8 màn chơi và cách tính sao.
+// Push the Barrel — 8 levels data and how to calculate stars.
 export interface LevelDef { name: string; par: number; map: string[]; }
 export const LEVELS: LevelDef[] = [
   {

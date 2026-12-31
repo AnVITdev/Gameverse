@@ -1,4 +1,4 @@
-// Hệ thống quản lý phân bổ tài nguyên — logic thuần: phân bổ, phân bổ lại (preempt), giải phóng, hàng đợi.
+// Resource allocation management system — pure logic: allocate, reallocate (preempt), release, queue.
 export type Priority = 'critical' | 'high' | 'normal' | 'low';
 export const PRIORITY_RANK: Record<Priority, number> = { critical: 0, high: 1, normal: 2, low: 3 };
 

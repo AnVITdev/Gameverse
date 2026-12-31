@@ -1,4 +1,4 @@
-// Tung Xu — đoán Sấp/Ngửa qua 10 ván, đồng xu 2.5D xoay lật, chuỗi thắng nhân điểm.
+// Coin Toss — predict Tails/Fails through 10 games, 2.5D coin rotates, winning streak multiplies points.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, flip, CoinState, Side } from './logic';
 

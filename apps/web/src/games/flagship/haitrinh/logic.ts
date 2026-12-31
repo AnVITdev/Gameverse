@@ -1,8 +1,8 @@
-// Hải Trình Huyền Thoại — lõi luật chơi thuần (không DOM), dùng cho trình duyệt và test.
-// Thế giới mở 6000×6000, 12 đảo, 6 cổ vật, 8 mặt hàng, 12 loài cá, trùm Kraken và 100 tính năng.
+// Legendary Passage — pure rules core (no DOM), used for browser and testing.
+// 6000×6000 open world, 12 islands, 6 artifacts, 8 items, 12 fish species, Kraken boss and 100 features.
 
 export const WORLD = 6000;
-export const HOUR_SEC = 240; // 4 phút = 1 ngày (trước đây 20 giây, quá chóng mặt)
+export const HOUR_SEC = 240;/// 4 minutes = 1 day (previously 20 seconds, too dizzy)
 export const SAVE_VERSION = 4;
 export const TAU = Math.PI * 2;
 export const GRID = 240;
@@ -25,7 +25,7 @@ export function isNight(hour: number): boolean {
   return hour >= 19 || hour < 5;
 }
 
-// ---------- RNG có hạt giống (lưu trong state để save/load tái lập) ----------
+// ---------- RNG has seed (stored in state to save/load again) ----------
 export function nextRng(o: { rng: number }): number {
   let t = (o.rng = (o.rng + 0x6d2b79f5) | 0);
   t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -46,7 +46,7 @@ export function dailySeedFor(key: string): number {
   return (h >>> 0) % 1000000000 || 1;
 }
 
-// ---------- Bách khoa 100 tính năng ----------
+// ---------- Encyclopedia of 100 features ----------
 export type FeatureGroup = 'world' | 'ship' | 'combat' | 'econ' | 'explore' | 'crew' | 'ui';
 export interface FeatureDef { id: string; name: string; desc: string; group: FeatureGroup; icon: string; }
 export const GROUPS: { id: FeatureGroup; label: string; icon: string }[] = [
@@ -60,7 +60,7 @@ export const GROUPS: { id: FeatureGroup; label: string; icon: string }[] = [
 ];
 
 export const FEATURES: FeatureDef[] = [
-  // A. Thế Giới & Hành Trình (16)
+  // A. World & Journey (16)
   { id: 'world-open', name: '6000m open world', desc: 'An ocean 6000×6000 units wide — go anywhere.', group: 'world', icon: '🌊' },
   { id: 'world-12islands', name: 'Archipelago of 12 islands', desc: '12 distinct islands with names and legends.', group: 'world', icon: '🏝️' },
   { id: 'world-biomes', name: '7 biomes', desc: 'Coral, gem forest, volcano, ice, fairy-tale, moon, mist.', group: 'world', icon: '🌍' },
@@ -77,7 +77,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'world-shallows', name: 'Shallows & reefs', desc: 'Coastal shallows slow the ship; reefs deal damage.', group: 'world', icon: '🪨' },
   { id: 'world-whirlpool', name: 'Whirlpools', desc: 'Whirlpools pull the ship, spin it and hide treasure at the center.', group: 'world', icon: '🌀' },
   { id: 'world-fogvisibility', name: 'Weather visibility', desc: 'Fog and storms narrow the captain’s view.', group: 'world', icon: '👁️' },
-  // B. Con Tàu & Điều Khiển (16)
+  // B. Ship & Control (16)
   { id: 'ctrl-sail', name: 'Keyboard steering', desc: 'W/S throttle, A/D steer, or arrow keys.', group: 'ship', icon: '⌨️' },
   { id: 'ctrl-touch', name: 'Multi-button touch', desc: 'Steer, throttle, cannon, interact and skill buttons for touch screens.', group: 'ship', icon: '📱' },
   { id: 'ctrl-mouse', name: 'Mouse aim & fire', desc: 'Click the sea to fire cannons in that direction.', group: 'ship', icon: '🖱️' },
@@ -94,7 +94,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'ship-wake', name: 'Wake trail', desc: 'White foam and the wake lengthen with speed.', group: 'ship', icon: '💦' },
   { id: 'ship-lantern', name: 'Night lantern', desc: 'The lantern glows warmly as night falls.', group: 'ship', icon: '🏮' },
   { id: 'ship-flags', name: 'Flag waving', desc: 'The red flag on the mast flutters in the wind.', group: 'ship', icon: '🚩' },
-  // C. Chiến Đấu & Sinh Tồn (16)
+  // C. Combat & Survival (16)
   { id: 'combat-broadside', name: 'Broadside cannons', desc: 'Fire both side batteries at once.', group: 'combat', icon: '💣' },
   { id: 'combat-projectile', name: 'Fiery cannon shots', desc: 'Cannonballs fly straight with a fire trail and explode on hit.', group: 'combat', icon: '☄️' },
   { id: 'combat-skills', name: 'Special skills', desc: 'Three skills Q/R/T with their own cooldowns.', group: 'combat', icon: '✨' },
@@ -111,7 +111,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'combat-plunder', name: 'Raid merchant ships', desc: 'Merchant ships flee when attacked; sink them to take their cargo.', group: 'combat', icon: '💰' },
   { id: 'combat-sharks', name: 'Shark attacks', desc: 'Sharks dive in to bite the ship if you linger near fishing spots.', group: 'combat', icon: '🦈' },
   { id: 'combat-kraken', name: '2-phase Kraken boss', desc: 'A giant Kraken with tentacles, poison ink and an enraged phase.', group: 'combat', icon: '🐙' },
-  // D. Kinh Tế & Hải Cảng (14)
+  // D. Economy & Ports (14)
   { id: 'port-dock', name: 'Dock at port', desc: 'Get close to any pier and press E to open the port screen.', group: 'econ', icon: '⚓' },
   { id: 'port-markets', name: '8 trade goods', desc: 'Silk, spices, pearls, ore, ice stone, relics, rum, herbs.', group: 'econ', icon: '📊' },
   { id: 'port-prices', name: 'Dynamic prices', desc: 'Prices change with time, stock and region.', group: 'econ', icon: '💹' },
@@ -126,7 +126,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'econ-loot', name: 'Floating crates & loot', desc: 'Auto-collect floating wood, gold, food and cargo.', group: 'econ', icon: '🎁' },
   { id: 'econ-gold', name: 'Treasure & gold best', desc: 'Accumulate gold and beat your wealth record each voyage.', group: 'econ', icon: '🏆' },
   { id: 'econ-blackmarket', name: 'Pay fine to clear wanted level', desc: 'Pay gold at a port to clear wanted stars and call off hunters.', group: 'econ', icon: '⚖️' },
-  // E. Khám Phá & Nhiệm Vụ (18)
+  // E. Exploration & Quests (18)
   { id: 'relic-six', name: '6 legendary relics', desc: 'Six relics spread across the archipelago unlock powers and the finale.', group: 'explore', icon: '🏺' },
   { id: 'relic-compass', name: 'Pirate Compass', desc: 'At Fairytale Temple: points to treasure and +10% loot gold.', group: 'explore', icon: '🧭' },
   { id: 'relic-stormdrum', name: 'Thunder Drum', desc: 'At Ice Island: unlocks Bullet Storm (Q).', group: 'explore', icon: '🥁' },
@@ -145,7 +145,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'fish-record', name: 'Weight records', desc: 'Saves the heaviest fish caught for each species.', group: 'explore', icon: '⚖️' },
   { id: 'fish-conditions', name: 'Condition-based fish', desc: 'Some species appear only by region, at night or in certain weather.', group: 'explore', icon: '🌦️' },
   { id: 'night-moon', name: 'Golden Moon Island ritual', desc: 'The Dragon King Pearl appears only after night falls.', group: 'explore', icon: '🌕' },
-  // F. Thủy Thủ & Tiến Trình (10)
+  // F. Sailors & Progress (10)
   { id: 'crew-hire', name: 'Hire crew', desc: 'Hire crew at the tavern, up to 6.', group: 'crew', icon: '🧑‍✈️' },
   { id: 'crew-morale', name: 'Crew morale', desc: 'High morale speeds the ship; unpaid or unfed crew lowers it.', group: 'crew', icon: '💪' },
   { id: 'crew-effect', name: 'Crew boosts power', desc: 'Each crew member adds speed and reduces cannon reload time.', group: 'crew', icon: '🤝' },
@@ -156,7 +156,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'boss-pirate', name: 'Night Shadow Captain', desc: 'Defeat the pirate boss guarding Blackrock Cave.', group: 'crew', icon: '☠️' },
   { id: 'ending-legend', name: 'Legend finale', desc: 'Defeat the Kraken to earn an S/A/B/C rank.', group: 'crew', icon: '🏁' },
   { id: 'prog-newgame', name: 'New voyage', desc: 'Start over at a new difficulty; records and encyclopedia are kept.', group: 'crew', icon: '🔄' },
-  // G. Giao Diện, Âm Thanh & Lưu (10)
+  // G. Interface, Sound & Save (10)
   { id: 'ui-hud', name: 'Full HUD', desc: 'HP, gold, food, wind, time, XP and skills on one screen.', group: 'ui', icon: '📺' },
   { id: 'ui-minimap', name: 'Radar minimap', desc: 'A mini compass shows islands, enemies, treasure and waypoints.', group: 'ui', icon: '🧿' },
   { id: 'ui-questtracker', name: 'Quest log', desc: 'Tracks the main story chapter and side quest progress.', group: 'ui', icon: '📖' },
@@ -169,7 +169,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'qa-save', name: 'Autosave & continue', desc: 'Auto-saves to localStorage and adds a Continue button in the menu.', group: 'ui', icon: '💾' },
 ];
 
-// ---------- Thực thể & kiểu dữ liệu ----------
+// ---------- Entities & data types ----------
 export type Weather = 'clear' | 'windy' | 'rain' | 'fog' | 'storm';
 export const WEATHER_LABEL: Record<Weather, string> = {
   clear: 'Clear', windy: 'Strong wind', rain: 'Heavy rain', fog: 'Fog', storm: 'Storm',
@@ -339,7 +339,7 @@ export const MAIN_QUESTS: { title: string; desc: string; gold: number; xp: numbe
 ];
 export const TITLES = ['Rookie', 'Sailor', 'Navigator', 'First Mate', 'Captain', 'Sea King', 'Legend of the Sea'];
 
-// ---------- Trạng thái trò chơi ----------
+// ---------- Game Status ----------
 export interface Enemy {
   id: number; kind: EnemyKind; x: number; y: number; heading: number; speed: number; hp: number; maxHp: number;
   r: number; fireCd: number; meleeCd: number; provoked: boolean; patrolT: number; strafe: number; orbit: number; age: number;
@@ -518,7 +518,7 @@ export function createGame(opts: CreateOpts = {}): HS {
     codex: {}, events: [],
   };
   for (let i = 0; i < 3; i++) s.bounties.push(makeBounty(s));
-  // Vật trôi nổi ban đầu quanh các đảo
+  // Objects initially floated around the islands
   for (let i = 0; i < 16; i++) {
     const isl = ISLANDS[Math.floor(nextRng(s) * ISLANDS.length)];
     const a = nextRng(s) * TAU, d = isl.r + 120 + nextRng(s) * 260;
@@ -538,7 +538,7 @@ export function createGame(opts: CreateOpts = {}): HS {
   return s;
 }
 
-// ---------- Thị trường & cảng ----------
+// ---------- Markets & ports ----------
 export interface MarketRow { id: GoodId; name: string; icon: string; buy: number; sell: number; stock: number; tag: 'cheap' | 'demand' | ''; owned: number }
 function hashStr(t: string): number {
   let h = 0;
@@ -694,7 +694,7 @@ export function getRumor(s: HS): string {
   return 'Rumor: the whole ocean speaks your name — Legend of the Sea!';
 }
 
-// ---------- Nhiệm vụ & treo thưởng ----------
+// ---------- Missions & rewards ----------
 export function mainProgress(s: HS): { cur: number; need: number } {
   switch (s.mainIdx) {
     case 0: return { cur: Math.min(3, s.counters.discovered), need: 3 };
@@ -784,7 +784,7 @@ export function deserializeState(txt: string): HS | null {
   }
 }
 
-// ---------- Hàng đợi sự kiện ----------
+// ---------- Event Queue ----------
 function pushEvent(s: HS, e: GameEvent): void {
   if (s.events.length > 48) s.events.splice(0, s.events.length - 47);
   s.events.push(e);
@@ -795,7 +795,7 @@ export function drainEvents(s: HS): GameEvent[] {
   return out;
 }
 
-// ---------- Khám phá hải đồ ----------
+// ---------- Explore the chart ----------
 export function revealAround(s: HS, dt: number): void {
   s.revealT = (s.revealT ?? 0) - dt;
   if (s.revealT > 0) return;
@@ -810,7 +810,7 @@ export function revealAround(s: HS, dt: number): void {
   }
 }
 
-// ---------- Sinh tàu địch ----------
+// ---------- Spawn enemy ships ----------
 function spotFree(x: number, y: number, pad = 70): boolean {
   if (x < 90 || y < 90 || x > WORLD - 90 || y > WORLD - 90) return false;
   for (const isl of ISLANDS) if (dist(x, y, isl.x, isl.y) < isl.r + pad) return false;
@@ -852,7 +852,7 @@ function pickEnemyKind(s: HS): EnemyKind {
   return r < 0.62 ? 'pirate' : r < 0.84 ? 'frigate' : 'ghost';
 }
 
-// ---------- Đạn pháo ----------
+// ---------- Artillery shells ----------
 export function fireAt(s: HS, angle: number): boolean {
   if (s.phase !== 'playing' || s.reload > 0) return false;
   s.reload = reloadTimeOf(s);
@@ -919,14 +919,14 @@ export function useRepair(s: HS): boolean {
   return true;
 }
 
-// ---------- Sát thương ----------
+// ---------- Damage ----------
 export function hurtPlayer(s: HS, dmg: number, kind: 'shot' | 'melee' | 'heat' | 'lightning' | 'rock' = 'shot'): void {
   if (s.phase !== 'playing') return;
   let d = dmg * diffEnemyDmg(s);
   if (kind === 'heat' || kind === 'lightning') { if (hasRelic(s, 'sunstone')) d *= 0.5; unlock(s, 'relic-sunstone'); }
   d = Math.max(1, d - armorOf(s) * 0.7);
   s.hp -= d;
-  // Phản hồi rõ cho mọi đòn (kể cả đá ngầm 5 sát thương / sức nóng): floater + rung + âm thanh
+  // Clear feedback for all attacks (including 5 damage/heat reef): floater + vibration + sound
   if (dmg >= 4) pushEvent(s, { t: 'hit', value: Math.round(d), kind });
   if (s.hp <= 0) {
     s.hp = 0; s.phase = 'dead';
@@ -993,7 +993,7 @@ function defeatKraken(s: HS): void {
   pushEvent(s, { t: 'krakenDead' });
 }
 
-// ---------- Câu cá ----------
+// ---------- Go fishing ----------
 export function eligibleFish(s: HS, spot: FishSpot): FishDef[] {
   const night = isNight(s.hour);
   const list = FISH.filter((f) => {
@@ -1086,12 +1086,12 @@ function updateFishing(s: HS, dt: number): void {
   }
 }
 
-// ---------- Vòng lặp thế giới ----------
+// ---------- World Loop ----------
 export function update(s: HS, dt: number, input: Input): void {
   if (s.phase !== 'playing') { if (s.events.length > 48) s.events.splice(0, s.events.length - 48); return; }
   dt = clamp(dt, 0, 0.05);
   s.t += dt;
-  // Giờ & ngày đêm
+  // Hours & day & night
   const prevHour = s.hour;
   s.hour = (s.hour + (dt * 24) / HOUR_SEC) % 24;
   const wasNight = isNight(prevHour);
@@ -1108,7 +1108,7 @@ export function update(s: HS, dt: number, input: Input): void {
     pushEvent(s, { t: 'dawn', value: wages });
   }
   if (s.night) unlock(s, 'ship-lantern');
-  // Thời tiết
+  // Weather
   s.weatherT -= dt;
   if (s.weatherT <= 0) {
     const roll = nextRng(s);
@@ -1129,13 +1129,13 @@ export function update(s: HS, dt: number, input: Input): void {
     }
   }
   s.windDir = normAngle(s.windDir + Math.sin(s.t * 0.09) * dt * 0.22);
-  // Hồi chiêu
+  // Cooldown
   s.reload = Math.max(0, s.reload - dt);
   s.qCd = Math.max(0, s.qCd - dt); s.rCd = Math.max(0, s.rCd - dt); s.tCd = Math.max(0, s.tCd - dt);
   s.ramCd = Math.max(0, s.ramCd - dt); s.boostCd = Math.max(0, s.boostCd - dt);
   s.rockCd = Math.max(0, (s.rockCd ?? 0) - dt);
   if (s.boostT > 0) s.boostT = Math.max(0, s.boostT - dt);
-  // Lái tàu
+  // Drive the train
   const turnRate = (2.25 + 0.12 * s.upgrades.sail) * dt;
   if (input.turn) s.heading = normAngle(s.heading + clamp(input.turn, -1, 1) * turnRate);
   let sailMax = (210 + 15 * s.upgrades.sail) * (1 + 0.022 * s.crew);
@@ -1161,10 +1161,10 @@ export function update(s: HS, dt: number, input: Input): void {
   if (s.upgrades.sail + s.upgrades.cannon + s.upgrades.hull + s.upgrades.cargo > 0) unlock(s, 'ship-visual');
   let nx = s.x + Math.cos(s.heading) * s.speed * dt;
   let ny = s.y + Math.sin(s.heading) * s.speed * dt;
-  // Hải lưu
+  // Ocean current
   const flow = currentAt(s.x, s.y);
   if (flow) { nx += flow.vx * dt; ny += flow.vy * dt; unlock(s, 'world-currents'); }
-  // Xoáy nước
+  // Whirlpool
   for (let i = 0; i < WHIRLPOOLS.length; i++) {
     const w = WHIRLPOOLS[i];
     const d = dist(nx, ny, w.x, w.y);
@@ -1184,7 +1184,7 @@ export function update(s: HS, dt: number, input: Input): void {
       }
     }
   }
-  // Vòng xoáy kỹ năng
+  // Skill spiral
   if (s.maelstrom) {
     const m = s.maelstrom;
     m.t += dt;
@@ -1200,7 +1200,7 @@ export function update(s: HS, dt: number, input: Input): void {
     for (let i = s.enemies.length - 1; i >= 0; i--) if (s.enemies[i].hp <= 0) s.enemies.splice(i, 1);
     if (m.t >= m.max) s.maelstrom = null;
   }
-  // Va chạm đảo: đẩy ra bờ rồi xoay mũi theo đường tiếp tuyến (trượt dọc bờ, không kẹt cứng)
+  // Island collision: push out to shore then turn the bow tangentially (slide along the shore, not get stuck)
   for (const isl of ISLANDS) {
     const dx = nx - isl.x, dy = ny - isl.y, d = Math.hypot(dx, dy), minD = isl.r + SHIP_R;
     if (d < minD && d > 0.01) {
@@ -1212,12 +1212,12 @@ export function update(s: HS, dt: number, input: Input): void {
       s.speed *= 1 - Math.min(0.25, dt * 0.7);
     }
   }
-  // Đá ngầm / băng / dung nham: trượt vòng qua đá; chỉ rách thân khi lao vào đủ nhanh
+  // Reef/ice/lava: slide around rocks; only breaks the body when rushed fast enough
   for (const r of ROCKS) {
     const dx = nx - r.x, dy = ny - r.y, d = Math.hypot(dx, dy), minD = r.r + SHIP_R;
     if (d < minD && d > 0.01) {
       const ux = dx / d, uy = dy / d;
-      // tốc độ lao vào theo pháp tuyến (trước khi bị chặn)
+      // normal entry speed (before being blocked)
       const inward = -(Math.cos(s.heading) * ux + Math.sin(s.heading) * uy) * s.speed;
       nx = r.x + ux * minD; ny = r.y + uy * minD;
       let tx = -uy, ty = ux;
@@ -1231,14 +1231,14 @@ export function update(s: HS, dt: number, input: Input): void {
       }
     }
   }
-  // Sức nóng núi lửa
+  // Volcanic heat
   const volcano = ISLAND_BY_ID.hoason;
   if (dist(nx, ny, volcano.x, volcano.y) < 430) {
     s.heatTick -= dt;
     if (s.heatTick <= 0) { s.heatTick = 1.3; hurtPlayer(s, 5, 'heat'); }
   }
   s.x = clamp(nx, 50, WORLD - 50); s.y = clamp(ny, 50, WORLD - 50);
-  // Lửa sát thương húc tàu
+  // Fire damage rams ships
   if (s.ramCd > 0) s.ramCd = Math.max(0, s.ramCd - dt);
   if (Math.abs(s.speed) > sailMax * 0.82) {
     for (const e of s.enemies) {
@@ -1252,7 +1252,7 @@ export function update(s: HS, dt: number, input: Input): void {
       }
     }
   }
-  // Khám phá đảo
+  // Explore the island
   for (const isl of ISLANDS) {
     if (s.discovered[isl.id]) continue;
     if (dist(s.x, s.y, isl.x, isl.y) < isl.r + 120) {
@@ -1278,7 +1278,7 @@ export function update(s: HS, dt: number, input: Input): void {
   if (s.events.length > 48) s.events.splice(0, s.events.length - 48);
 }
 
-// ---------- Vật trôi nổi ----------
+// ---------- Floating object ----------
 function updateFloats(s: HS, dt: number): void {
   for (const f of s.floats) {
     if (!f.active) {
@@ -1307,7 +1307,7 @@ function updateFloats(s: HS, dt: number): void {
   }
 }
 
-// ---------- Cập nhật tàu địch ----------
+// ---------- Enemy ship update ----------
 function updateEnemies(s: HS, dt: number): void {
   s.spawnT -= dt;
   if (s.spawnT <= 0) {
@@ -1419,7 +1419,7 @@ function updateEnemies(s: HS, dt: number): void {
       e.x = clamp(e.x, 70, WORLD - 70); e.y = clamp(e.y, 70, WORLD - 70);
       continue;
     }
-    // Tàu chiến
+    // Battleship
     if (!e.provoked && d < def.aggro) e.provoked = true;
     if (!e.provoked) {
       e.patrolT += dt * 0.35;
@@ -1443,7 +1443,7 @@ function updateEnemies(s: HS, dt: number): void {
         s.projectiles.push({ x: e.x + Math.cos(a) * e.r, y: e.y + Math.sin(a) * e.r, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, dmg: def.dmg, life: def.range / 400 + 0.2, from: 'enemy', kind: 'ball', r: 5 });
       }
     }
-    // Đẩy tàu địch ra khỏi đảo
+    // Push enemy ships off the island
     for (const isl of ISLANDS) {
       const di = dist(e.x, e.y, isl.x, isl.y), minD = isl.r + e.r;
       if (di < minD) {
@@ -1456,7 +1456,7 @@ function updateEnemies(s: HS, dt: number): void {
   if (s.projectiles.length > 500) s.projectiles.splice(0, s.projectiles.length - 500);
 }
 
-// ---------- Cập nhật đạn ----------
+// ---------- Ammo update ----------
 function updateProjectiles(s: HS, dt: number): void {
   const lair = ISLAND_BY_ID.longvuong;
   const keep: Projectile[] = [];
@@ -1490,7 +1490,7 @@ function updateProjectiles(s: HS, dt: number): void {
   s.projectiles = keep;
 }
 
-// ---------- Tương tác (phím E / nút chạm) ----------
+// ---------- Interaction (E key / touch button) ----------
 export function collectRelic(s: HS, id: RelicId): boolean {
   if (hasRelic(s, id)) return false;
   const def = RELIC_BY_ID[id];
@@ -1512,7 +1512,7 @@ export function collectRelic(s: HS, id: RelicId): boolean {
 export function interact(s: HS): InteractResult {
   if (s.phase !== 'playing') return 'none';
   if (s.fishing) return fishAction(s);
-  // Đổ bộ tàu địch suy yếu
+  // Landing of enemy ships is weakened
   for (const e of s.enemies) {
     if (!ENEMY_DEFS[e.kind].hostile) continue;
     if (dist(s.x, s.y, e.x, e.y) < 100) {
@@ -1526,14 +1526,14 @@ export function interact(s: HS): InteractResult {
       return 'boardFail';
     }
   }
-  // Cổ vật trên đảo
+  // Antiquities on the island
   for (const isl of ISLANDS) {
     if (!isl.relic || hasRelic(s, isl.relic)) continue;
     if (dist(s.x, s.y, isl.x, isl.y) > isl.r + 105) continue;
     if (isl.relic === 'pearl' && !isNight(s.hour)) { pushEvent(s, { t: 'relicLocked' }); return 'relicLocked'; }
     if (collectRelic(s, isl.relic)) return 'relic';
   }
-  // Kho báu đánh dấu X
+  // Treasure marked X
   for (const c of s.chests) {
     if (c.opened || dist(s.x, s.y, c.x, c.y) > 72) continue;
     c.opened = true;
@@ -1550,7 +1550,7 @@ export function interact(s: HS): InteractResult {
     refreshQuests(s);
     return 'chest';
   }
-  // Cập cảng
+  // Dock
   for (const isl of ISLANDS) {
     if (!isl.port) continue;
     if (dist(s.x, s.y, isl.x, isl.y) <= isl.r + 115) {
@@ -1560,7 +1560,7 @@ export function interact(s: HS): InteractResult {
       return 'port';
     }
   }
-  // Điểm câu cá
+  // Fishing spot
   const sp = fishSpotNear(s, 95);
   if (sp) { startFishing(s, sp); return 'fishStart'; }
   return 'none';

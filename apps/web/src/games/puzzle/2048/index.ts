@@ -1,4 +1,4 @@
-// Ghép Số 2048 — bàn 4×4 & 5×5, vuốt/phím, hoàn tác 1 bước, kỷ lục cục bộ.
+// Match Number 2048 — 4×4 & 5×5 board, swipe/key, 1-step undo, local record.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles, TAU,
   markPlayed, recordScore, recordDaily, seededRng, seedForDate,

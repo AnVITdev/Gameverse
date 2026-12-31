@@ -1,4 +1,4 @@
-// Bóng Bàn — logic thuần: bóng nảy tường / vợt, tính điểm, máy đỡ bóng, giao bóng.
+// Table Tennis — pure logic: ball bouncing off wall/racket, scoring, ball blocker, serve.
 export const FIELD_W = 1000;
 export const FIELD_H = 560;
 export const BALL_R = 13;
@@ -31,19 +31,19 @@ export interface PongState {
   ball: Ball;
   left: Paddle;
   right: Paddle;
-  /** điểm người chơi bên trái / bên phải */
+  /** left/right player points */ 
   s1: number;
   s2: number;
-  /** thời gian chờ trước khi giao bóng (0 = bóng đang bay) */
+  /** waiting time before serving (0 = ball in flight) */ 
   serveT: number;
-  /** hướng giao bóng kế tiếp: -1 sang trái, 1 sang phải */
+  /** Next serve direction: -1 to the left, 1 to the right */ 
   serveDir: number;
   over: boolean;
   winner: 0 | 1 | 2;
-  /** số lần bóng chạm vợt trong ván */
+  /** number of times the ball touches the racket in a game */ 
   rallies: number;
   lastScorer: 0 | 1 | 2;
-  smashT: number; // hiệu ứng đập mạnh
+  smashT: number;/// thumping effect
 }
 export interface StepOut { hit: 0 | 1 | 2; scored: 0 | 1 | 2; wall: boolean; smash: 0 | 1 | 2; rally: number; }
 
@@ -70,9 +70,9 @@ export function newPong(serveDir: 1 | -1 = 1): PongState {
   };
 }
 
-/** Đặt bóng ở giữa sân và giao về phía `dir` (-1 trái, 1 phải). */
+/** Place the ball in the middle of the field and serve towards `dir` (-1 left, 1 right). */ 
 export function serveBall(s: PongState, dir: 1 | -1, rng: () => number = Math.random): void {
-  const ang = (rng() * 2 - 1) * 0.6; // lệch tối đa ~34 độ
+  const ang = (rng() * 2 - 1) * 0.6;/// Maximum deviation ~34 degrees
   s.ball = {
     x: FIELD_W / 2,
     y: FIELD_H / 2,
@@ -82,13 +82,13 @@ export function serveBall(s: PongState, dir: 1 | -1, rng: () => number = Math.ra
   s.serveT = 0;
 }
 
-/** Di chuyển vợt theo hướng `dir` (-1 lên, 1 xuống) trong `dt` giây. */
+/** Move the racket in the `dir` direction (-1 up, 1 down) for `dt` seconds. */ 
 export function movePaddle(p: Paddle, dir: number, dt: number, speed = PADDLE_SPEED): void {
   const d = dir === 0 ? 0 : dir > 0 ? 1 : -1;
   p.y = clamp(p.y + d * speed * dt, 0, FIELD_H - PADDLE_H);
 }
 
-/** Hướng đỡ bóng cho máy: bám theo bóng khi bóng đi về phía vợt, về giữa khi bóng đi xa. */
+/** Ball support direction for the machine: follow the ball when it goes towards the racket, towards the middle when the ball goes away. */ 
 export function aiDir(s: PongState, side: 'left' | 'right', rng: () => number = Math.random, err = 26): number {
   const b = s.ball;
   const toward = side === 'left' ? b.vx < 0 : b.vx > 0;
@@ -100,7 +100,7 @@ export function aiDir(s: PongState, side: 'left' | 'right', rng: () => number = 
   return diff > 0 ? 1 : -1;
 }
 
-/** Một bước mô phỏng. `p1dir`/`p2dir`: -1 lên, 1 xuống, 0 đứng yên. */
+/** One step simulation. `p1dir`/`p2dir`: -1 up, 1 down, 0 stationary. */ 
 export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number, rng: () => number = Math.random, aiSpeed: number = AI_SPEED): StepOut {
   const out: StepOut = { hit: 0, scored: 0, wall: false, smash: 0, rally: 0 };
   if (s.over) return out;
@@ -117,7 +117,7 @@ export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number,
   const prevY = b.y;
   b.x += b.vx * dt;
   b.y += b.vy * dt;
-  // nảy tường trên / dưới
+  // bounce wall top/bottom
   if (b.y < BALL_R) {
     b.y = BALL_R;
     b.vy = Math.abs(b.vy);
@@ -127,7 +127,7 @@ export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number,
     b.vy = -Math.abs(b.vy);
     out.wall = true;
   }
-  // vợt: nội suy vị trí giao với mặt vợt để bóng không xuyên qua khi dt lớn
+  // racket: interpolate the position of intersection with the racket surface so that the ball does not penetrate when the dt is large
   let smashSide: 0 | 1 | 2 = 0;
   const tryPaddle = (p: Paddle, side: -1 | 1, moving: boolean): boolean => {
     const px = side === -1 ? PADDLE_X : FIELD_W - PADDLE_X - PADDLE_W;
@@ -135,15 +135,15 @@ export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number,
     const wasBefore = side === -1 ? prevX >= face : prevX <= face;
     const nowPast = side === -1 ? b.x <= face : b.x >= face;
     if (!wasBefore || !nowPast) return false;
-    const t = Math.abs(prevX - face) / Math.max(1e-6, Math.abs(prevX - b.x)); // 0..1: lúc bóng tới mặt vợt
+    const t = Math.abs(prevX - face) / Math.max(1e-6, Math.abs(prevX - b.x));/// 0..1: when the ball reaches the racket face
     const yAt = prevY + (b.y - prevY) * t;
     if (yAt < p.y - BALL_R * 0.6 || yAt > p.y + PADDLE_H + BALL_R * 0.6) return false;
     const off = clamp((yAt - (p.y + PADDLE_H / 2)) / (PADDLE_H / 2), -1, 1);
-    // đập mạnh: vợt đang di chuyển khi chạm bóng => bóng nhanh hơn
+    // smash: the racket is moving when it touches the ball => the ball is faster
     const smash = moving;
     const baseSp = Math.min(BALL_SPEED_MAX, Math.max(BALL_SPEED0, ballSpeed(b)) * 1.06);
     const sp = smash ? Math.min(BALL_SPEED_MAX * 1.12, baseSp * 1.16) : baseSp;
-    const ang = off * 0.9; // tối đa ~52 độ
+    const ang = off * 0.9;/// maximum ~52 degrees
     b.vx = Math.cos(ang) * sp * (side === -1 ? 1 : -1);
     b.vy = Math.sin(ang) * sp;
     b.x = side === -1 ? face + 0.5 : face - 0.5;
@@ -161,7 +161,7 @@ export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number,
     out.rally = s.rallies;
   }
   out.smash = smashSide;
-  // ghi điểm khi bóng ra ngoài sân
+  // Score points when the ball goes out of court
   if (b.x < -BALL_R * 2) {
     s.s2++;
     out.scored = 2;
@@ -184,7 +184,7 @@ export function stepPong(s: PongState, dt: number, p1dir: number, p2dir: number,
   return out;
 }
 
-/** Trạng thái bàn phím: -1 lên, 1 xuống, 0 đứng yên. */
+/** Keyboard status: -1 up, 1 down, 0 stationary. */ 
 export function keyDir(keys: Iterable<string>, up: string[], down: string[]): number {
   const set = keys instanceof Set ? keys : new Set(keys);
   let d = 0;

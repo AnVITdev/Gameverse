@@ -1,4 +1,4 @@
-// Vượt Chướng Ngại — chim vỗ cánh bay qua ống, tốc độ tăng dần, kỷ lục cục bộ.
+// Overcoming the Obstacle — bird flapping its wings to fly through the tube, increasing speed, local record.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, drawPauseOverlay,
@@ -214,7 +214,7 @@ export function mount(host: HTMLElement, standalone = false) {
         const topH = p.gapY - p.gapH / 2;
         const botY = p.gapY + p.gapH / 2;
         const drawPipe = (x: number, y: number, w: number, h: number) => {
-          // 2.5D: mặt bên phải tối + bóng đổ phía sau
+          // 2.5D: dark right side + shadow behind
           ctx.save();
           ctx.fillStyle = 'rgba(8,40,18,.55)';
           ctx.beginPath();
@@ -240,7 +240,7 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.fillStyle = 'rgba(255,255,255,.25)';
           rr(ctx, x + w * 0.16, y + 8, w * 0.12, Math.max(0, h - 16), 5);
           ctx.fill();
-          // đinh tán dọc thân ống
+          // rivets along the pipe body
           for (let k = 0; k < Math.floor(h / 46); k++) {
             const ry = y + 26 + k * 46;
             ctx.fillStyle = 'rgba(10,50,24,.55)';
@@ -248,7 +248,7 @@ export function mount(host: HTMLElement, standalone = false) {
             ctx.fillStyle = 'rgba(255,255,255,.35)';
             ctx.beginPath(); ctx.arc(x + w * 0.84 - 1.2, ry - 1.2, 1.6, 0, Math.PI * 2); ctx.fill();
           }
-          // lá dây leo
+          // vine leaves
           ctx.strokeStyle = 'rgba(24,110,50,.7)';
           ctx.lineWidth = 3;
           ctx.beginPath();
@@ -279,14 +279,14 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.fillStyle = 'rgba(255,255,255,.3)';
           rr(ctx, x + 12, y + 5, 10, capH - 10, 5);
           ctx.fill();
-          // mặt trên 2.5D của nắp
+          // 2.5D top surface of the lid
           const tg = ctx.createLinearGradient(0, y, 0, y + 8);
           tg.addColorStop(0, 'rgba(210,255,220,.85)');
           tg.addColorStop(1, 'rgba(120,230,150,.25)');
           ctx.fillStyle = tg;
           rr(ctx, x + 5, y + 2, w - 10, 7, 3.5);
           ctx.fill();
-          // mặt bên phải của nắp
+          // right side of the lid
           ctx.fillStyle = 'rgba(8,48,20,.5)';
           ctx.beginPath();
           ctx.moveTo(x + w - 4, y + 6);

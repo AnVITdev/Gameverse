@@ -1,5 +1,5 @@
-// Renderer nhân vật 2D tỉ lệ anime thật (khoảng 5 đầu), nét mảnh, tô bóng mềm.
-// Không dùng pixel: mọi thứ là đường cong, vẽ ở độ phân giải cao.
+// Renderer of a 2D character with realistic anime proportions (about 5 heads), thin strokes, soft shading.
+// No pixels: everything is curves, drawn in high resolution.
 import { Ctx, TAU } from './core';
 import type { AnimeCharSpec, AnimeColors, AnimeDrawOpts, WeaponType } from './animeChar';
 
@@ -46,7 +46,7 @@ function ink(ctx: Ctx, w = 0.7, color = INK) {
   ctx.stroke();
 }
 
-/** Chi (tay/chân) thuôn, có khối sáng trái và viền tối. */
+/** Limbs (arms/legs) are oblong, have a bright left block and a dark border. */ 
 function limb(
   ctx: Ctx,
   ax: number, ay: number, bx: number, by: number,
@@ -64,7 +64,7 @@ function limb(
   ctx.fillStyle = lin(ctx, ax + nx * w1, ay, ax - nx * w1, ay, [[0, dark], [0.5, fill], [1, shade(fill, -0.28)]]);
   ctx.fill();
   ink(ctx);
-  // gợi nếp gấp
+  // suggests folds
   ctx.strokeStyle = 'rgba(0,0,0,0.18)';
   ctx.lineWidth = 0.5;
   ctx.beginPath();
@@ -164,7 +164,7 @@ function hairBack(ctx: Ctx, c: Col, style: string) {
 }
 
 function hairFront(ctx: Ctx, c: Col, style: string) {
-  // mũ tóc
+  // hair cap
   ctx.beginPath();
   ctx.moveTo(41.4, 9.4);
   ctx.bezierCurveTo(40.6, 1.6, 46, -1.4, 50, -1.4);
@@ -178,7 +178,7 @@ function hairFront(ctx: Ctx, c: Col, style: string) {
   ctx.fill();
   ink(ctx, 0.75);
 
-  // mái tóc theo kiểu
+  // styled hair
   ctx.fillStyle = c.hair;
   const spike = (pts: number[][]) => {
     ctx.beginPath();
@@ -200,7 +200,7 @@ function hairFront(ctx: Ctx, c: Col, style: string) {
     spike([[41.8, 2.4], [45.6, 0.6], [44.6, 8.8], [47.8, 2.2], [50, 9.4], [52.4, 2.2], [55.6, 8.8], [54.4, 0.6], [58.2, 2.4], [57.4, 9.4], [42.6, 9.4]]);
   }
 
-  // lọn hai bên
+  // curl both sides
   for (const s of [-1, 1]) {
     ctx.beginPath();
     ctx.moveTo(50 + s * 8.4, 4.6);
@@ -212,7 +212,7 @@ function hairFront(ctx: Ctx, c: Col, style: string) {
     ink(ctx, 0.65);
   }
 
-  // sợi sáng
+  // bright fiber
   ctx.strokeStyle = 'rgba(255,255,255,0.24)';
   ctx.lineWidth = 0.55;
   for (let i = 0; i < 5; i++) {
@@ -222,7 +222,7 @@ function hairFront(ctx: Ctx, c: Col, style: string) {
     ctx.quadraticCurveTo(x + 1.4, 4.6, x + 0.6, 7.4);
     ctx.stroke();
   }
-  // vệt bóng kiểu anime
+  // anime style shadow streaks
   ctx.strokeStyle = 'rgba(255,255,255,0.35)';
   ctx.lineWidth = 0.9;
   ctx.beginPath();
@@ -242,7 +242,7 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
     ink(ctx, 0.5);
   }
 
-  // lông mày
+  // eyebrow
   ctx.strokeStyle = c.hairDark;
   ctx.lineWidth = 0.85;
   const tilt = pose === 'attack' ? -0.6 : pose === 'hurt' ? 0.7 : 0.15;
@@ -257,7 +257,7 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
   for (const cx of [ex, ex2]) {
     const dir = cx < 50 ? -1 : 1;
     ctx.save();
-    // tròng trắng
+    // white irises
     ctx.beginPath();
     ctx.moveTo(cx - 3.2, ey);
     ctx.quadraticCurveTo(cx - 1.5, ey - 3.7, cx + 1.3, ey - 3.5);
@@ -276,12 +276,12 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
     ctx.beginPath();
     ctx.ellipse(cx + dir * 0.25, ey + 0.2, 2.4, 3.1, 0, 0, TAU);
     ctx.fill();
-    // đồng tử
+    // pupils
     ctx.fillStyle = '#120c22';
     ctx.beginPath();
     ctx.ellipse(cx + dir * 0.25, ey + 0.35, 1.05, 1.7, 0, 0, TAU);
     ctx.fill();
-    // điểm sáng
+    // bright spot
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.beginPath();
     ctx.ellipse(cx - 0.9, ey - 1.5, 0.75, 0.95, -0.3, 0, TAU);
@@ -290,7 +290,7 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
     ctx.beginPath();
     ctx.arc(cx + 1.1, ey + 1.6, 0.42, 0, TAU);
     ctx.fill();
-    // mí trên đậm
+    // dark upper eyelid
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.05;
     ctx.beginPath();
@@ -298,20 +298,20 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
     ctx.quadraticCurveTo(cx - 1.3, ey - 3.8, cx + 1.5, ey - 3.6);
     ctx.quadraticCurveTo(cx + 3.4, ey - 3.3, cx + 3.4, ey - 0.6);
     ctx.stroke();
-    // đuôi mi
+    // eyelashes
     ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.moveTo(cx + dir * 2.7, ey - 2.6);
     ctx.lineTo(cx + dir * 4.2, ey - 3.8);
     ctx.stroke();
-    // mi dưới mảnh
+    // thin lower eyelid
     ctx.strokeStyle = 'rgba(30,16,44,0.45)';
     ctx.lineWidth = 0.55;
     ctx.beginPath();
     ctx.moveTo(cx - 2.2, ey + 2.5);
     ctx.quadraticCurveTo(cx, ey + 3.2, cx + 2.2, ey + 2.4);
     ctx.stroke();
-    // mi khép khi chớp
+    // eyelids close when blinking
     if (blink > 0) {
       ctx.fillStyle = shade(c.skin, 0.02);
       ctx.beginPath();
@@ -334,7 +334,7 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
   ctx.moveTo(50.9, ey + 3.4);
   ctx.quadraticCurveTo(51.7, ey + 4.6, 50.7, ey + 4.9);
   ctx.stroke();
-  // miệng
+  // mouth
   ctx.strokeStyle = '#8a4a5a';
   ctx.lineWidth = 0.75;
   ctx.beginPath();
@@ -349,7 +349,7 @@ function face(ctx: Ctx, c: Col, pose: string, blink: number) {
     ctx.quadraticCurveTo(50, ey + 7.1, 51.2, ey + 6.4);
   }
   ctx.stroke();
-  // má hồng
+  // pink cheeks
   ctx.fillStyle = 'rgba(255,140,150,0.22)';
   for (const s of [-1, 1]) {
     ctx.beginPath();
@@ -527,7 +527,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
   ctx.rotate(lean);
   ctx.translate(-50, -46);
 
-  // hông / quần
+  // hips/pants
   ctx.fillStyle = lin(ctx, 40, 44, 60, 56, [[0, shade(c.pants, 0.2)], [1, shade(c.pants, -0.2)]]);
   ctx.beginPath();
   ctx.moveTo(41, 43);
@@ -538,7 +538,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
   ctx.fill();
   ink(ctx);
 
-  // thân trên
+  // upper body
   const g = lin(ctx, 37, 26, 63, 48, [[0, shade(c.outfit, 0.16)], [0.55, c.outfit], [1, shade(c.outfit, -0.26)]]);
   ctx.fillStyle = g;
   ctx.beginPath();
@@ -552,7 +552,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
   ctx.fill();
   ink(ctx);
 
-  // vai áo
+  // shirt shoulder
   for (const s of [-1, 1]) {
     ctx.fillStyle = lin(ctx, 50 + s * 12, 26, 50 + s * 18, 33, [[0, shade(c.outfit, 0.18)], [1, shade(c.outfit, -0.2)]]);
     ctx.beginPath();
@@ -561,7 +561,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
     ink(ctx, 0.5);
   }
 
-  // bóng bên phải
+  // ball on the right
   ctx.fillStyle = 'rgba(20,10,40,0.16)';
   ctx.beginPath();
   ctx.moveTo(55, 26);
@@ -571,7 +571,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
   ctx.closePath();
   ctx.fill();
 
-  // cổ áo
+  // collar
   ctx.fillStyle = shade(c.outfit, 0.2);
   ctx.beginPath();
   ctx.moveTo(44, 26);
@@ -584,7 +584,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
   ctx.fill();
   ink(ctx, 0.55);
 
-  // nếp vải + đường kéo
+  // Fabric folds + pull line
   ctx.strokeStyle = 'rgba(0,0,0,0.18)';
   ctx.lineWidth = 0.5;
   for (const sx of [43, 47, 53, 57]) {
@@ -600,7 +600,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
   ctx.quadraticCurveTo(39.8, 37, 41, 44);
   ctx.stroke();
 
-  // thắt lưng
+  // belt
   ctx.fillStyle = c.metal;
   ctx.beginPath();
   ctx.moveTo(39.8, 43.6);
@@ -616,7 +616,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
   ctx.fill();
   ink(ctx, 0.4);
 
-  // trang phục dưới
+  // bottom outfit
   if (style === 'dress' || style === 'pleated') {
     const long = style === 'dress';
     ctx.fillStyle = lin(ctx, 34, 46, 66, 68, [[0, shade(c.outfit2, 0.25)], [1, shade(c.outfit2, -0.2)]]);
@@ -642,7 +642,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
     ctx.rect(35.6, long ? 66 : 58, 28.8, 1.6);
     ctx.fill();
   } else if (style === 'coat') {
-    // vạt áo dài hai bên
+    // Long skirt on both sides
     for (const s of [-1, 1]) {
       ctx.fillStyle = lin(ctx, 40, 44, 50 + s * 20, 72, [[0, shade(c.outfit2, 0.1)], [1, shade(c.outfit2, -0.25)]]);
       ctx.beginPath();
@@ -674,7 +674,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
     ctx.rect(38, 47.4, 24, 2.6);
     ctx.fill();
   } else if (style === 'armor') {
-    // giáp ngực
+    // chest armor
     ctx.fillStyle = lin(ctx, 38, 28, 62, 44, [[0, shade(c.metal, 0.3)], [0.6, c.metal], [1, shade(c.metal, -0.4)]]);
     ctx.beginPath();
     ctx.moveTo(39, 29);
@@ -696,7 +696,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
     ctx.fill();
     ink(ctx, 0.4);
   } else if (style === 'hoodie') {
-    // mũ trùm sau cổ
+    // hood behind the neck
     ctx.fillStyle = shade(c.outfit, -0.22);
     ctx.beginPath();
     ctx.moveTo(42, 25.6);
@@ -714,7 +714,7 @@ function torso(ctx: Ctx, c: Col, style: string, lean: number) {
       ctx.stroke();
     }
   } else if (style === 'suit') {
-    // ve áo + cà vạt
+    // lapel + tie
     ctx.fillStyle = shade(c.outfit, -0.3);
     ctx.beginPath();
     ctx.moveTo(44, 26);
@@ -929,7 +929,7 @@ export interface Anime2DOpts extends AnimeDrawOpts {
   blink?: number;
 }
 
-/** Vẽ nhân vật 2D tỉ lệ anime, chân đặt tại feetY, tâm ngang tại x. */
+/** Draw a 2D character with anime scale, feet placed at feetY, horizontal center at x. */ 
 export function drawAnime2D(ctx: Ctx, spec: AnimeCharSpec, x: number, feetY: number, size: number, opts: Anime2DOpts = {}) {
   const c = colors(spec);
   const pose = opts.pose || 'idle';
@@ -955,7 +955,7 @@ export function drawAnime2D(ctx: Ctx, spec: AnimeCharSpec, x: number, feetY: num
     ctx.translate(-50, -92);
   }
 
-  // bóng chân
+  // foot ball
   ctx.save();
   ctx.globalAlpha = 0.34;
   const sg = ctx.createRadialGradient(50, 98, 2, 50, 98, 26);
@@ -973,7 +973,7 @@ export function drawAnime2D(ctx: Ctx, spec: AnimeCharSpec, x: number, feetY: num
 
   hairBack(ctx, c, style);
 
-  // chân
+  // foot
   const hipY = 50 + breathe * 0.2 - lean * 8;
   const hipA_L = pose === 'run' ? Math.sin(phase) * 0.55 : pose === 'attack' ? 0.32 : 0.06;
   const hipA_R = pose === 'run' ? -Math.sin(phase) * 0.55 : pose === 'attack' ? -0.28 : -0.06;
@@ -989,7 +989,7 @@ export function drawAnime2D(ctx: Ctx, spec: AnimeCharSpec, x: number, feetY: num
 
   torso(ctx, c, outfit, lean);
 
-  // cổ
+  // neck
   ctx.fillStyle = lin(ctx, 46, 20, 54, 27, [[0, shade(c.skin, 0.05)], [1, shade(c.skin, -0.25)]]);
   ctx.beginPath();
   ctx.moveTo(46.6, 20);
@@ -1004,7 +1004,7 @@ export function drawAnime2D(ctx: Ctx, spec: AnimeCharSpec, x: number, feetY: num
   ctx.ellipse(50, 21.4, 4.2, 1.4, 0, 0, TAU);
   ctx.fill();
 
-  // đầu
+  // head
   const headShift = lean * 3;
   ctx.save();
   ctx.translate(headShift, 0);
@@ -1023,7 +1023,7 @@ export function drawAnime2D(ctx: Ctx, spec: AnimeCharSpec, x: number, feetY: num
   ctx.fill();
   ink(ctx, 0.75);
 
-  // bóng bên phải mặt
+  // shadow on the right side of the face
   ctx.fillStyle = 'rgba(80,40,60,0.16)';
   ctx.beginPath();
   ctx.moveTo(55, 4);
@@ -1038,13 +1038,13 @@ export function drawAnime2D(ctx: Ctx, spec: AnimeCharSpec, x: number, feetY: num
   accessory(ctx, c, acc, t);
   ctx.restore();
 
-  // tay trước (tay cầm vũ khí)
+  // front hand (arm-holding hand)
   const frontA = pose === 'run' ? -Math.sin(phase) * 0.75 - 0.2 : pose === 'attack' ? -1.15 : 0.16;
   const frontB = pose === 'attack' ? -0.55 : frontA + 0.4;
   const [wx, wy, wa] = arm(ctx, c, 62, shoulderY, frontA, frontB, false);
   if (spec.weapon && spec.weapon !== 'none') weapon(ctx, c, spec.weapon, wx, wy, wa);
 
-  // ánh sáng viền
+  // rim light
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 0.1;

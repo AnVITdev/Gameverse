@@ -1,4 +1,4 @@
-// Rắn Thần — rắn săn mồi neon: combo, cổng dịch chuyển, chướng ngại vật, sức mạnh.
+// Divine Snake — neon predator snake: combos, portals, obstacles, powers.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, recordDaily, seededRng, seedForDate, randInt, rand, choice, backdrop, fmt,

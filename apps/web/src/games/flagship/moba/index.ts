@@ -328,7 +328,7 @@ export function mount(host: HTMLElement, standalone = false) {
   });
 
   // ---------- WORLD DRAW ----------
-    // ---------- nền tĩnh (cỏ + sông + đường đất) vẽ 1 lần vào canvas phụ 1600×1600 ----------
+    // ---------- static background (grass + river + dirt road) drawn once on a 1600×1600 sub-canvas ----------
   let groundCache: HTMLCanvasElement | null = null;
 
   function buildGround(): HTMLCanvasElement {
@@ -336,7 +336,7 @@ export function mount(host: HTMLElement, standalone = false) {
     cv.width = WORLD;
     cv.height = WORLD;
     const c = cv.getContext('2d')!;
-    // mặt đất: cỏ mảng + bụi cỏ + hoa rải theo ô
+    // Ground: patch of grass + grass bushes + flowers scattered in rows
     const gr = c.createLinearGradient(0, 0, WORLD, WORLD);
     gr.addColorStop(0, '#14301f');
     gr.addColorStop(0.45, '#10261c');
@@ -368,7 +368,7 @@ export function mount(host: HTMLElement, standalone = false) {
         }
       }
     }
-    // sông chéo: nước xanh + bờ cỏ (sóng vẽ động mỗi khung hình)
+    // Diagonal river: green water + grass bank (animated waves each frame)
     c.save();
     c.lineCap = 'round';
     c.strokeStyle = 'rgba(8,28,36,.9)';
@@ -398,7 +398,7 @@ export function mount(host: HTMLElement, standalone = false) {
     c.lineTo(1488, 1412);
     c.stroke();
     c.restore();
-    // 3 đường: đường đất có viền, lòng đường, vết bánh
+    // 3 roads: dirt road with rim, roadbed, cake tracks
     const lanes = g.s.lanes;
     for (const lane of ['top', 'mid', 'bot'] as const) {
       const p = lanes[lane];
@@ -440,12 +440,12 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawWorld(t: number) {
     const s = g.s;
 
-    // nền tĩnh blit từ canvas phụ (chỉ vẽ vùng đang nhìn thấy)
+    // blit static background from secondary canvas (draws only visible area)
     if (!groundCache) groundCache = buildGround();
     const vx = clamp(Math.floor(g.cam.x), 0, WORLD - W - 2);
     const vy = clamp(Math.floor(g.cam.y), 0, WORLD - H - 2);
     ctx.drawImage(groundCache, vx, vy, W + 2, H + 2, vx, vy, W + 2, H + 2);
-    // gợn sóng chạy dọc sông
+    // Ripples run along the river
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineWidth = 3;
@@ -466,7 +466,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
 
 
-    // ---------- sàn rune hai nhà chính ----------
+    // ---------- two main house rune floors ----------
     for (const team of [0, 1] as Team[]) {
       const b = team === 0 ? RED_BASE : BLUE_BASE;
       glow(ctx, b.x, b.y, 250, TEAM_RGB[team], 0.2);
@@ -507,7 +507,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (!u.alive) continue;
       glow(ctx, u.x, u.y, 76, u.buff ? '180,120,255' : '255,170,90', 0.3);
       ctx.save();
-      // bãi quái: sàn đất + vòng rune quay
+      // Monster camp: dirt floor + rotating rune ring
       ctx.fillStyle = 'rgba(24,20,14,.72)';
       ctx.beginPath();
       ctx.arc(u.x, u.y, u.r + 13, 0, TAU);
@@ -520,7 +520,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.arc(u.x, u.y, u.r + 20, 0, TAU);
       ctx.stroke();
       ctx.setLineDash([]);
-      // bóng + thân quái anime
+      // shadow + anime monster body
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath();
       ctx.ellipse(u.x + 4, u.y + u.r * 0.75, u.r * 0.9, u.r * 0.4, 0, 0, TAU);
@@ -552,13 +552,13 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.restore();
       }
       ctx.save();
-      // bóng đổ
+      // shadow
       ctx.fillStyle = 'rgba(0,0,0,.42)';
       ctx.beginPath();
       ctx.ellipse(u.x + 6, u.y + (big ? 26 : 18), big ? 58 : 32, big ? 20 : 12, 0, 0, TAU);
       ctx.fill();
       if (big) {
-        // bệ đá bát giác
+        // octagonal stone pedestal
         const R = 62;
         ctx.beginPath();
         for (let k = 0; k < 8; k++) {
@@ -584,7 +584,7 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.lineTo(u.x + Math.cos(a) * (R - 22), u.y + Math.sin(a) * (R - 22) * 0.86);
         }
         ctx.stroke();
-        // thành + cổng vòm
+        // citadel + archway
         ctx.fillStyle = '#3a446e';
         rr(ctx, u.x - 34, u.y - 38, 68, 46, 8);
         ctx.fill();
@@ -606,7 +606,7 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.closePath();
           ctx.fill();
         }
-        // tinh thể pha lê trên đỉnh
+        // Crystal crystal on top
         const pulse = 0.75 + 0.25 * Math.sin(t * 3 + u.x);
         glow(ctx, u.x, u.y - 54, 56 * pulse, rgb, 0.55);
         const cg2 = ctx.createLinearGradient(u.x, u.y - 100, u.x, u.y - 44);
@@ -625,7 +625,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.lineWidth = 1.5;
         ctx.stroke();
       } else {
-        // tháp canh: bệ đá + thân trụ + pha lê đội + vết nứt khi yếu
+        // Watchtower: stone pedestal + pillar body + crown crystal + crack when weak
         const dmgK = clamp(u.hp / u.maxHp, 0, 1);
         rr(ctx, u.x - 30, u.y - 6, 60, 32, 9);
         const pg = ctx.createLinearGradient(u.x, u.y - 8, u.x, u.y + 28);
@@ -744,16 +744,16 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.arc(u.x, u.y, u.r + 11, 0, TAU);
         ctx.stroke();
       }
-      // bóng đổ
+      // shadow
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath();
       ctx.ellipse(u.x + 3, u.y + u.r * 0.82, u.r * 0.95, u.r * 0.42, 0, 0, TAU);
       ctx.fill();
-      // nhân vật anime
+      // anime characters
       const champPresetId = u.champ === 'kiem' ? 'moba-fighter' : u.champ === 'phap' ? 'moba-mage' : u.champ === 'xathu' ? 'moba-archer' : 'moba-assassin';
       const champBase = ANIME_PRESETS.find((p) => p.id === champPresetId)!;
       const champSpec = isPlayer ? heroOr(champBase) : champBase;
-      // tô màu đội cho outfit
+      // Color the outfit for the outfit
       const ccols = champSpec.colors!;
       const teamSpec = { ...champSpec, id: champSpec.id + '-' + u.team, colors: { ...ccols, outfit: isPlayer ? ccols.outfit : (u.team === 0 ? '#b84040' : ccols.outfit), outfit2: isPlayer ? ccols.outfit2 : (u.team === 0 ? '#5a1a1a' : ccols.outfit2) } };
       const pose = (u as any).casting ? 'attack' : 'idle';

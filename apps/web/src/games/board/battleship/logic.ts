@@ -1,4 +1,4 @@
-// Hải Chiến (Battleship) — logic thuần: đặt tàu, bắn, AI săn/tấn công.
+// Battleship — pure logic: ship, shoot, AI hunts/attacks.
 export const SIZE = 10;
 export const SHIPS = [5, 4, 3, 3, 2];
 
@@ -10,7 +10,7 @@ export interface Ship {
 }
 
 export interface Board {
-  grid: number[][]; // 0 nước, >0 id tàu
+  grid: number[][];/// 0 countries, >0 ship id
   hits: boolean[][];
   shots: boolean[][];
   ships: Ship[];
@@ -19,7 +19,7 @@ export interface Board {
 export interface BattleshipState {
   player: Board;
   enemy: Board;
-  turn: 0 | 1; // 0 người chơi bắn, 1 máy bắn
+  turn: 0 | 1;/// 0 players shoot, 1 machine shoots
   over: boolean;
   winner: 0 | 1 | 2;
   playerShots: number;
@@ -74,7 +74,7 @@ export function placeShips(b: Board, rng: () => number = Math.random): boolean {
   return true;
 }
 
-/** Đặt 1 tàu theo chiều dài/ngang; trả về true nếu hợp lệ. */
+/** Place 1 ship lengthwise/transversely; Returns true if valid. */ 
 export function tryPlaceShip(b: Board, x: number, y: number, len: number, horizontal: boolean): boolean {
   const ship: Ship = { x, y, len, horizontal };
   if (!canPlace(b, ship)) return false;
@@ -178,10 +178,10 @@ export function aiChoose(state: BattleshipState, level: AiLevel = 'normal'): { x
     });
   };
   const uniq = dedupe(targets);
-  // Dễ: đôi khi bắn mò thay vì truy đuổi
+  // Easy: sometimes shoot blindly instead of chasing
   if (uniq.length > 0 && !(level === 'easy' && Math.random() < 0.45)) {
     if (level === 'hard') {
-      // Khó: nếu có 2 ô trúng liền nhau thì bắn tiếp cùng hướng
+      // Difficult: if there are 2 consecutive hit boxes, continue shooting in the same direction
       for (const h of hits) {
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const ax = h.x + dx, ay = h.y + dy;

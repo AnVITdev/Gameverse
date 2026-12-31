@@ -1,7 +1,7 @@
-// PUBG: Chiến Trường Sinh Tồn — logic thuần: battle royale top-down 2.5D.
-// Bản đồ lớn chia vùng địa hình (đồng cỏ, khu phố, kho vũ khí, đường mòn), đạn đạo có
-// tốc độ/tầm xa/độ giật/độ toả, phụ kiện súng (ống ngắm, giảm thanh, băng mở rộng, báng súng),
-// reload/đổi súng, stamina chạy nước rút, bo nhiều pha, AI tìm chỗ nấp & nghe tiếng súng.
+// PUBG: Battle Royale — pure logic: 2.5D top-down battle royale.
+// Large map divided terrain (grasslands, neighborhoods, armories, trails), ballistics available
+// speed/range/recoil/radiation, gun accessories (scopes, silencers, extension clips, grips),
+// reload/swap guns, sprint stamina, multi-boost, AI finds cover & hears gunfire.
 
 export const MAP = 2400;
 export const MAP_CENTER = 1200;
@@ -258,7 +258,7 @@ export const SPAWNS: { x: number; y: number }[] = [
   { x: 420, y: 1700 }, { x: 700, y: 1960 }, { x: 1900, y: 520 }, { x: 1520, y: 360 }, { x: 2120, y: 900 }, { x: 300, y: 1320 },
 ];
 
-// ---------- hình học ----------
+// ---------- geometry ----------
 export function blockedObstacles(obstacles: Obstacle[], x: number, y: number, r: number): boolean {
   for (const o of obstacles) {
     const nx = clamp(x, o.x, o.x + o.w);
@@ -269,7 +269,7 @@ export function blockedObstacles(obstacles: Obstacle[], x: number, y: number, r:
   return false;
 }
 
-/** Liang–Barsky: đoạn thẳng có cắt hình chữ nhật không. */
+/** Liang–Barsky: does the line intersect the rectangle? */ 
 export function segRect(x1: number, y1: number, x2: number, y2: number, r: { x: number; y: number; w: number; h: number }): boolean {
   let t0 = 0, t1 = 1;
   const dx = x2 - x1, dy = y2 - y1;
@@ -299,7 +299,7 @@ export function segDist(x1: number, y1: number, x2: number, y2: number, cx: numb
   return Math.hypot(cx - (x1 + dx * t), cy - (y1 + dy * t));
 }
 
-/** Đường ngắm có thông thoáng (không bị vật cản che) không. */
+/** Is the line of sight clear (not obstructed by obstacles). */ 
 export function lineClear(obstacles: Obstacle[], x1: number, y1: number, x2: number, y2: number): boolean {
   for (const o of obstacles) if (segRect(x1, y1, x2, y2, o)) return false;
   return true;
@@ -312,7 +312,7 @@ function moveEnt(s: PubgState, e: { x: number; y: number }, dx: number, dy: numb
   if (!blockedObstacles(s.obstacles, e.x, ny, r)) e.y = ny;
 }
 
-// ---------- phụ kiện & chỉ số súng ----------
+// ---------- gun accessories & stats ----------
 export function currentWeapon(p: Player): WeaponInst | null {
   return p.slots[p.slot];
 }
@@ -355,21 +355,21 @@ export function aliveBots(s: PubgState): number {
   return n;
 }
 
-// ---------- sinh bản đồ ----------
+// ---------- map generation ----------
 export function generateObstacles(): Obstacle[] {
   const out: Obstacle[] = [];
   let id = 1;
   const add = (kind: ObstacleKind, x: number, y: number, w: number, h: number) => out.push({ id: id++, kind, x, y, w, h });
-  // khu phố: lưới nhà 4x4 chừa 2 ô làm quảng trường
+  // Neighborhood: 4x4 house grid leaving 2 squares for squares
   for (let j = 0; j < 4; j++) {
     for (let i = 0; i < 4; i++) {
       if ((i === 1 && j === 1) || (i === 2 && j === 2)) continue;
       add('house', 300 + i * 170, 300 + j * 170, 110, 100);
     }
   }
-  // kho vũ khí: 3x3 thùng gỗ quân dụng
+  // Arsenal: 3x3 military wooden crates
   for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) add('crate', 1520 + i * 180, 1480 + j * 180, 64, 44);
-  // đồng cỏ: đá & cây rải đều (bỏ nếu rơi vào vùng khác)
+  // Grassland: stones & trees spread evenly (discard if they fall in another area)
   for (let i = 0; i < 36; i++) {
     const x = 100 + hash(i * 2.3 + 1) * (MAP - 200);
     const y = 100 + hash(i * 3.7 + 9) * (MAP - 200);
@@ -396,7 +396,7 @@ export function generateLoot(obstacles: Obstacle[], rng: () => number): Loot[] {
     const pt = spot(x0, y0, x1, y1);
     out.push({ id: id++, kind, x: Math.round(pt.x), y: Math.round(pt.y), weapon, n, taken: false });
   };
-  // kho vũ khí (1460..2060): đồ xịn
+  // armory (1460..2060): genuine items
   add('weapon', 1480, 1420, 2040, 1500, 'ar');
   add('weapon', 1480, 1440, 1520, 2020, 'sniper');
   add('weapon', 1980, 1460, 2040, 2020, 'sniper');
@@ -415,7 +415,7 @@ export function generateLoot(obstacles: Obstacle[], rng: () => number): Loot[] {
   add('silencer', 1480, 1440, 2040, 2020);
   add('extmag', 1480, 1440, 2040, 2020);
   add('grip', 1480, 1440, 2040, 2020);
-  // khu phố (240..960)
+  // neighborhood (240..960)
   add('weapon', 240, 240, 960, 960, 'smg');
   add('weapon', 240, 240, 960, 960, 'smg');
   add('weapon', 240, 240, 960, 960, 'smg');
@@ -435,7 +435,7 @@ export function generateLoot(obstacles: Obstacle[], rng: () => number): Loot[] {
   add('vest', 240, 240, 960, 960);
   add('extmag', 240, 240, 960, 960);
   add('grip', 240, 240, 960, 960);
-  // đồng cỏ: đồ lẻ
+  // grasslands: odd items
   add('weapon', 100, 100, MAP - 100, MAP - 100, 'pistol');
   add('weapon', 100, 100, MAP - 100, MAP - 100, 'pistol');
   add('weapon', 100, 100, MAP - 100, MAP - 100, 'smg');
@@ -462,7 +462,7 @@ function freeSpot(obstacles: Obstacle[], x: number, y: number, r: number, rng: (
   return { x: px, y: py };
 }
 
-// ---------- tạo trận ----------
+// ---------- create battle ----------
 export function newMatch(rng: () => number = Math.random): PubgState {
   const obstacles = generateObstacles();
   const loot = generateLoot(obstacles, rng);
@@ -502,7 +502,7 @@ export function newMatch(rng: () => number = Math.random): PubgState {
   };
 }
 
-// ---------- tiếng súng & AI nghe ----------
+// ---------- gunfire & AI listening ----------
 export function emitNoise(s: PubgState, x: number, y: number, radius: number, sourceId: number, rng: () => number = Math.random): void {
   s.pings.push({ x, y, r: radius, t: 0, life: 0.9 });
   if (s.pings.length > 40) s.pings.splice(0, s.pings.length - 40);
@@ -669,7 +669,7 @@ function applyPickup(s: PubgState, l: Loot, ev: StepEvents): void {
   }
 }
 
-// ---------- cập nhật đạn ----------
+// ---------- ammo update ----------
 function stepBullets(s: PubgState, dt: number, rng: () => number, ev: StepEvents): void {
   const p = s.player;
   for (let i = s.bullets.length - 1; i >= 0; i--) {
@@ -728,10 +728,10 @@ function stepBullets(s: PubgState, dt: number, rng: () => number, ev: StepEvents
   void rng;
 }
 
-// ---------- AI địch ----------
+// ---------- Enemy AI ----------
 function pickZonePoint(s: PubgState, rng: () => number): { x: number; y: number } {
   const z = s.zone;
-  // thích điểm trong vùng địa hình, nhưng phải nằm trong bo hiện tại
+  // Like points in the terrain, but must be within the current board
   for (let k = 0; k < 6; k++) {
     const t = TERRAIN[Math.floor(rng() * TERRAIN.length)];
     const x = clamp(t.x + 40 + rng() * Math.max(40, t.w - 80), 60, MAP - 60);
@@ -775,7 +775,7 @@ function nearestLoot(s: PubgState, b: Bot, maxD: number, onlyWeapon: boolean): L
 function botThink(s: PubgState, b: Bot, rng: () => number): void {
   const p = s.player;
   const z = s.zone;
-  // ưu tiên sống còn: ngoài bo thì chạy vào tâm bo
+  // Priority for survival: outside the bo, run to the center of the bo
   if (Math.hypot(b.x - z.cx, b.y - z.cy) > z.r - 80) {
     b.state = 'rotate';
     b.healT = 0;
@@ -788,7 +788,7 @@ function botThink(s: PubgState, b: Bot, rng: () => number): void {
   if (b.state === 'cover' && b.coverT > 0) return;
   if (b.state === 'cover') b.state = b.weapon ? 'fight' : 'loot';
 
-  // nhìn: tìm địch gần nhất trong tầm nhìn và không bị che
+  // vision: find the nearest enemy within sight and not obscured
   let bx = 0, by = 0, bid = -1, bd = 560;
   if (p.hp > 0) {
     const d = Math.hypot(p.x - b.x, p.y - b.y);
@@ -853,7 +853,7 @@ function moveBotToward(s: PubgState, b: Bot, tx: number, ty: number, speed: numb
   const px = b.x, py = b.y;
   moveEnt(s, b, ux * step, uy * step, BOT_R);
   if (Math.hypot(b.x - px, b.y - py) < 0.4) {
-    // trượt dọc vật cản
+    // slide along obstacles
     moveEnt(s, b, -uy * step * b.strafeDir, ux * step * b.strafeDir, BOT_R);
   }
 }
@@ -882,7 +882,7 @@ function stepBots(s: PubgState, dt: number, rng: () => number, ev: StepEvents): 
       botThink(s, b, rng);
     }
 
-    // nhặt đồ gần đó
+    // Pick up nearby items
     for (const l of s.loot) {
       if (l.taken) continue;
       if (Math.hypot(l.x - b.x, l.y - b.y) > 44) continue;
@@ -951,13 +951,13 @@ function stepBots(s: PubgState, dt: number, rng: () => number, ev: StepEvents): 
         const def = WEAPONS[b.weapon];
         const dx = tgt.x - b.x, dy = tgt.y - b.y;
         const d = Math.hypot(dx, dy) || 1;
-        // xoay ngắm dần về mục tiêu
+        // Rotate your sights gradually towards the target
         const want = Math.atan2(dy, dx);
         let da = want - b.aim;
         while (da > Math.PI) da -= Math.PI * 2;
         while (da < -Math.PI) da += Math.PI * 2;
         b.aim += clamp(da, -6 * dt, 6 * dt);
-        // giữ khoảng cách lý tưởng + né ngang
+        // Keep an ideal distance + dodge sideways
         const pref = Math.min(def.range * 0.7, 430);
         const ux = dx / d, uy = dy / d;
         const side = b.strafeDir;
@@ -977,7 +977,7 @@ function stepBots(s: PubgState, dt: number, rng: () => number, ev: StepEvents): 
         my += ux * side * 0.8;
         const ml = Math.hypot(mx, my) || 1;
         moveEnt(s, b, (mx / ml) * 138 * dt, (my / ml) * 138 * dt, BOT_R);
-        // bắn
+        // shoot
         if (b.reloadT <= 0) {
           if (b.mag <= 0) {
             if (b.ammo > 0) b.reloadT = def.reload;
@@ -988,7 +988,7 @@ function stepBots(s: PubgState, dt: number, rng: () => number, ev: StepEvents): 
         break;
       }
     }
-    // bóng đè lên bo
+    // The ball overlaps the board
     if (Math.hypot(b.x - z.cx, b.y - z.cy) > z.r) {
       b.hp -= z.dps * dt;
       if (b.hp <= 0) killBot(s, b, null, null, ev);
@@ -1042,7 +1042,7 @@ function stepZone(s: PubgState, dt: number, rng: () => number, ev: StepEvents): 
   }
 }
 
-// ---------- bước mô phỏng chính ----------
+// ---------- main simulation step ----------
 export function stepPubg(s: PubgState, dt: number, inp: StepIn, rng: () => number = Math.random): StepEvents {
   const ev = emptyEvents();
   if (s.phase !== 'play') return ev;
@@ -1055,7 +1055,7 @@ export function stepPubg(s: PubgState, dt: number, inp: StepIn, rng: () => numbe
   p.sinceShot += dt;
   if (p.sinceShot > 0.16 && p.bloom > 0) p.bloom = Math.max(0, p.bloom - 2.4 * dt);
 
-  // ---------- di chuyển + stamina ----------
+  // ---------- movement + stamina ----------
   let mx = inp.dx, my = inp.dy;
   const ml = Math.hypot(mx, my);
   if (ml > 1) {
@@ -1073,7 +1073,7 @@ export function stepPubg(s: PubgState, dt: number, inp: StepIn, rng: () => numbe
   if (moving) moveEnt(s, p, mx * speed * dt, my * speed * dt, PLAYER_R);
   if (Number.isFinite(inp.aim)) p.aim = inp.aim;
 
-  // ---------- hồi máu ----------
+  // ---------- heal ----------
   if (inp.heal && p.meds > 0 && p.healT <= 0 && p.hp > 0 && p.hp < p.maxHp) {
     p.healT = HEAL_TIME;
     p.healTotal = HEAL_TIME;
@@ -1094,7 +1094,7 @@ export function stepPubg(s: PubgState, dt: number, inp: StepIn, rng: () => numbe
     }
   }
 
-  // ---------- nạp đạn / đổi súng ----------
+  // ---------- reload / change guns ----------
   if (p.reloadT > 0) {
     p.reloadT -= dt;
     if (p.reloadT <= 0) {
@@ -1116,7 +1116,7 @@ export function stepPubg(s: PubgState, dt: number, inp: StepIn, rng: () => numbe
   }
   if (inp.reload && p.reloadT <= 0) startReload(s, ev);
 
-  // ---------- bắn ----------
+  // ---------- shoot ----------
   const holding = inp.fire;
   if (holding && p.healT <= 0 && p.reloadT <= 0) {
     const gw = p.slots[p.slot];
@@ -1137,12 +1137,12 @@ export function stepPubg(s: PubgState, dt: number, inp: StepIn, rng: () => numbe
   }
   p.firePrev = holding;
 
-  // ---------- đạn / địch / bo ----------
+  // ---------- bullets / enemies / bullets ----------
   stepBullets(s, dt, rng, ev);
   stepBots(s, dt, rng, ev);
   stepZone(s, dt, rng, ev);
 
-  // ---------- nhặt đồ ----------
+  // ---------- pick up items ----------
   for (const l of s.loot) {
     if (l.taken) continue;
     if (Math.hypot(l.x - p.x, l.y - p.y) > PICKUP_R) continue;
@@ -1150,14 +1150,14 @@ export function stepPubg(s: PubgState, dt: number, inp: StepIn, rng: () => numbe
     if (ev.pickup === 'weapon' || ev.pickup === 'ammo' || ev.pickup === 'med' || ev.pickup === 'vest') break;
   }
 
-  // ---------- đồng hồ ping trên minimap ----------
+  // ---------- ping meter on minimap ----------
   for (let i = s.pings.length - 1; i >= 0; i--) {
     const pg = s.pings[i];
     pg.t += dt;
     if (pg.t >= pg.life) s.pings.splice(i, 1);
   }
 
-  // ---------- kết thúc ----------
+  // ---------- end ----------
   const alive = aliveBots(s);
   if (p.hp <= 0 && s.phase === 'play') {
     p.hp = 0;

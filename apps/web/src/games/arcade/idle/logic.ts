@@ -1,4 +1,4 @@
-// Anh Hùng Nhàn Rỗi (Idle Hero) — logic thuần: tự đánh theo DPS, click chém tay, vàng, nâng cấp, quái theo tầng, trùm mỗi 10 tầng.
+// Idle Hero — pure logic: self-attack based on DPS, click and slash, gold, upgrades, monsters by floor, boss every 10 floors.
 
 export type UpgradeId = 'sword' | 'aura' | 'boots' | 'crown';
 
@@ -15,7 +15,7 @@ export interface Upgrade {
 export interface Monster {
   name: string;
   icon: string;
-  tier: number; // 0..n-1 (chỉ số ngoại hình)
+  tier: number;/// 0..n-1 (appearance index)
   boss: boolean;
   hp: number;
   maxHp: number;
@@ -35,8 +35,8 @@ export interface IdleState {
   lastHitDmg: number;
   lastKillGold: number;
   hitFlash: number;
-  rage: number; // số cú chém tay để nạp cuồng nộ (0..RAGE_NEED)
-  rageT: number; // còn bao lâu cuồng nộ
+  rage: number;/// number of slashes to charge rage (0..RAGE_NEED)
+  rageT: number;/// How long is the rage left?
 }
 
 export const RAGE_NEED = 8;
@@ -159,11 +159,11 @@ function roll(s: IdleState, dmg: number, rng: Rng, manual: boolean): number {
   return out;
 }
 
-/** Chém tay (click vào quái). Trả về sát thương gây ra. */
+/** Slash hand (click on monster). Returns damage dealt. */ 
 export function clickHit(s: IdleState, rng: Rng = Math.random): number {
   if (s.monster.hp <= 0) return 0;
   s.clicks++;
-  // nạp thanh cuồng nộ: đủ RAGE_NEED cú chém tay thì bùng nộ
+  // Charge Rage bar: enough RAGE_NEED to slash your hand to become furious
   if (s.rageT <= 0) {
     s.rage++;
     if (s.rage >= RAGE_NEED) {
@@ -177,7 +177,7 @@ export function clickHit(s: IdleState, rng: Rng = Math.random): number {
   return dmg;
 }
 
-/** Tiến trình tự động: máu quái giảm theo DPS, có thể chí mạng theo từng nhịp 0.25s. */
+/** Automatic progression: monster health decreases with DPS, can critically strike every 0.25s. */ 
 export function step(s: IdleState, dt: number, rng: Rng = Math.random): void {
   s.hitFlash = Math.max(0, s.hitFlash - dt * 4);
   if (s.rageT > 0) {

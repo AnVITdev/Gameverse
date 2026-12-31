@@ -1,5 +1,5 @@
-# Không upload các thư mục nặng / không cần cho bản web lên Vercel
-nhân vật chính/
+# Do not upload heavy / unnecessary folders for the web version to Vercel
+main-cast/
 apps/studio/
 apps/web/public/studio/
 apps/web/dist/

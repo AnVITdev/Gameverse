@@ -1,4 +1,4 @@
-// Đập Chuột — logic thuần: chuột đồng / chuột vàng thò lên khỏi hang, đập trúng ăn điểm chuỗi.
+// Hit the Mouse — pure logic: the hamster / golden mouse pops up from the hole, hits it and wins chain points.
 export const HOLES = 9;
 export const DURATION = 45;
 
@@ -6,11 +6,11 @@ export type MoleKind = 'normal' | 'gold' | 'bomb';
 export interface Mole {
   hole: number;
   kind: MoleKind;
-  /** thời gian còn lại chuột ở trên mặt đất (giây) */
+  /** remaining time the mouse stays on the ground (seconds) */ 
   up: number;
-  /** thời gian đã thò lên (giây) — dùng cho hoạt ảnh */
+  /** elapsed time (seconds) — used for animation */ 
   age: number;
-  /** đã bị đập lúc nào (null = chưa) */
+  /** Has it been broken yet? (null = not yet) */ 
   hitAt: number | null;
 }
 export interface WhackState {
@@ -53,7 +53,7 @@ export function newState(): WhackState {
   };
 }
 
-/** Độ khó tăng dần theo thời gian: chuột thò nhanh hơn, mọc dày hơn, nhiều chuột vàng hơn. */
+/** The difficulty increases over time: mice poke faster, grow thicker, and have more yellow mice. */ 
 export function pacing(elapsed: number): { spawnEvery: number; upTime: number; goldChance: number; bombChance: number } {
   const t = Math.max(0, Math.min(1, elapsed / DURATION));
   return {
@@ -80,7 +80,7 @@ export function freeHoles(s: WhackState): number[] {
   return out;
 }
 
-/** Tiến thời gian `dt` giây: cập nhật chuột, sinh chuột mới, tính chuột trốn thoát. */
+/** Advance time `dt` seconds: mouse update, new mouse spawn, mouse escape count. */ 
 export function stepWhack(s: WhackState, dt: number, rng: () => number = Math.random): StepEvent {
   const ev: StepEvent = { spawned: [], escaped: [] };
   if (s.over) return ev;
@@ -94,7 +94,7 @@ export function stepWhack(s: WhackState, dt: number, rng: () => number = Math.ra
     const m = s.moles[i];
     if (!m) continue;
     if (m.hitAt !== null) {
-      // chuột bị đập: giữ lại 0.28s cho hoạt ảnh rồi biến mất
+      // Mouse is hit: remains for 0.28s for animation and then disappears
       if (s.elapsed - m.hitAt >= 0.28) s.moles[i] = null;
       continue;
     }
@@ -127,7 +127,7 @@ export function stepWhack(s: WhackState, dt: number, rng: () => number = Math.ra
   return ev;
 }
 
-/** Đập vào hang `hole`. Trúng chuột chưa bị đập: cộng điểm, tăng chuỗi. Trượt: mất chuỗi. */
+/** Hit the `hole` cave. Hit a mouse that hasn’t been beaten yet: add points, increase chain. Slip: lose the chain. */ 
 export function whack(s: WhackState, hole: number): { hit: boolean; kind?: MoleKind; points: number; bomb?: boolean; fever?: boolean } {
   if (s.over || hole < 0 || hole >= HOLES) return { hit: false, points: 0 };
   const m = s.moles[hole];
@@ -137,7 +137,7 @@ export function whack(s: WhackState, hole: number): { hit: boolean; kind?: MoleK
     return { hit: false, points: 0 };
   }
   if (m.kind === 'bomb') {
-    // đập trúng bom: mất chuỗi, trừ điểm, tắt fever
+    // hit by bomb: lose streak, deduct points, turn off fever
     s.combo = 0;
     s.bombsHit++;
     s.feverT = 0;

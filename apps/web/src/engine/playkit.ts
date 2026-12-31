@@ -1,6 +1,6 @@
-// Onboarding + cài đặt dùng chung cho các game chưa có hướng dẫn/cài đặt riêng.
-// Hiện một lần ở lần chơi đầu (lưu gv:<id>:onboarded), mở lại bằng nút ❓ ở góc phải trên.
-// Không import gì từ core để tránh vòng lặp module.
+// Onboarding + shared settings for games that don’t have separate instructions/installations.
+// Shows once the first time you play (save gv:<id>:onboarded), reopen with the ❓ button in the upper right corner.
+// Do not import anything from core to avoid module loops.
 
 interface Help {
   title: string;

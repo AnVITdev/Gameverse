@@ -259,7 +259,7 @@ const covers = {
       ${parts.join('')}
       <div style="position:absolute;left:${ox + 9 * cell + 1}px;top:${oy + 6 * cell + 1}px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff8b0,#ffe02e 55%,#e8a800);box-shadow:0 0 20px #ffd23d;clip-path:polygon(100% 50%,50% 50%,72% 8%,100% 0,100% 100%,72% 92%,50% 50%);"></div>
       ${ghost(700, 120, '#ff4d5e', true)}${ghost(806, 168, '#ff8ad8', false)}${ghost(676, 268, '#4de2ff', true)}${ghost(798, 300, '#ffb24d', false)}
-      <div style="position:absolute;left:54px;top:26px;font-weight:900;font-size:44px;letter-spacing:2px;color:#ffe27a;text-shadow:0 0 22px rgba(255,180,50,.8),0 4px 0 rgba(90,50,10,.6);">👻 MÊ CUNG KINH ĐIỂN</div>
+      <div style="position:absolute;left:54px;top:26px;font-weight:900;font-size:44px;letter-spacing:2px;color:#ffe27a;text-shadow:0 0 22px rgba(255,180,50,.8),0 4px 0 rgba(90,50,10,.6);">👻 CLASSIC LABYRINTH</div>
       <div style="position:absolute;right:44px;top:52px;font-weight:900;font-size:28px;color:#fff;opacity:.9;">+200</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(3,5,14,.72) 100%);"></div>
     </body>`;
@@ -297,8 +297,8 @@ const covers = {
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => `<div style="width:104px;height:62px;border-radius:14px;background:linear-gradient(145deg,#4a6bff,#2444c8);display:grid;place-items:center;font-weight:900;font-size:30px;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.28);">${v}</div>`).join('')}
       </div>
       <div style="position:absolute;left:494px;top:356px;display:flex;gap:10px;">
-        <div style="width:160px;height:46px;border-radius:12px;background:linear-gradient(145deg,#56688c,#3a4a68);display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;">⌫ Xóa</div>
-        <div style="width:166px;height:46px;border-radius:12px;background:linear-gradient(145deg,#e09a2b,#a85a12);display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;">💡 Gợi ý</div>
+        <div style="width:160px;height:46px;border-radius:12px;background:linear-gradient(145deg,#56688c,#3a4a68);display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;">⌫ Delete</div>
+        <div style="width:166px;height:46px;border-radius:12px;background:linear-gradient(145deg,#e09a2b,#a85a12);display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;">💡 Suggestion</div>
       </div>
       <div style="position:absolute;left:494px;top:424px;font-size:22px;color:#ffe27a;">🏆 1000 · ⏱ 05:12</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 54%,rgba(3,5,14,.72) 100%);"></div>
@@ -320,8 +320,8 @@ const covers = {
         <div style="position:absolute;left:616px;top:264px;font-size:64px;filter:drop-shadow(0 0 24px #ff8a9b);">👿</div>
       </div>
       <div style="position:absolute;right:60px;top:90px;font-size:150px;font-weight:900;color:#ffe27a;text-shadow:0 0 40px rgba(255,180,50,.9),0 6px 0 rgba(120,70,10,.6);transform:rotate(6deg);letter-spacing:-2px;">🏰</div>
-      <div style="position:absolute;right:90px;top:270px;font-size:44px;font-weight:800;color:#ff9f6b;text-shadow:0 0 22px rgba(255,120,80,.8);transform:rotate(-8deg);">Tháp Canh</div>
-      <div style="position:absolute;right:90px;top:330px;font-size:22px;color:#cfe0ff;opacity:.85;">12 màn · 5 tháp × 3 cấp</div>
+      <div style="position:absolute;right:90px;top:270px;font-size:44px;font-weight:800;color:#ff9f6b;text-shadow:0 0 22px rgba(255,120,80,.8);transform:rotate(-8deg);">Watchtower</div>
+      <div style="position:absolute;right:90px;top:330px;font-size:22px;color:#cfe0ff;opacity:.85;">12 levels · 5 towers × 3 levels</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 48%,rgba(4,3,2,.72) 100%);"></div>
     </body>`;
   })(),
@@ -341,9 +341,9 @@ const covers = {
         <div style="position:absolute;left:120px;top:110px;width:0;height:0;"><div style="position:absolute;width:54px;height:84px;border-radius:50% 50% 42% 42%;background:linear-gradient(160deg,#ff7272,#b82020);box-shadow:inset -8px -10px 0 rgba(0,0,0,.22), 0 8px 12px rgba(0,0,0,.4);"></div><div style="position:absolute;left:14px;top:-36px;width:30px;height:32px;border-radius:50%;background:#ffd9b8;box-shadow:inset -6px -4px 0 rgba(0,0,0,.15);"></div><div style="position:absolute;left:10px;top:-44px;width:38px;height:24px;border-radius:24px 24px 8px 8px;background:#2a1a12;"></div></div>
         <div style="position:absolute;left:700px;top:190px;width:0;height:0;"><div style="position:absolute;width:54px;height:84px;border-radius:50% 50% 42% 42%;background:linear-gradient(160deg,#6aa4ff,#1a40a8);box-shadow:inset -8px -10px 0 rgba(0,0,0,.22), 0 8px 12px rgba(0,0,0,.4);"></div><div style="position:absolute;left:14px;top:-36px;width:30px;height:32px;border-radius:50%;background:#f0c8a0;box-shadow:inset -6px -4px 0 rgba(0,0,0,.15);"></div><div style="position:absolute;left:10px;top:-44px;width:38px;height:24px;border-radius:24px 24px 8px 8px;background:#1a1a2a;"></div></div>
       </div>
-      <div style="position:absolute;left:60px;top:34px;font-size:58px;font-weight:900;color:#fff;text-shadow:0 0 30px rgba(80,230,140,.85),0 5px 0 rgba(10,60,30,.9);letter-spacing:1px;">⚽ BÓNG ĐÁ SÂN CỎ</div>
+      <div style="position:absolute;left:60px;top:34px;font-size:58px;font-weight:900;color:#fff;text-shadow:0 0 30px rgba(80,230,140,.85),0 5px 0 rgba(10,60,30,.9);letter-spacing:1px;">⚽ FIELD FOOTBALL</div>
       <div style="position:absolute;right:70px;top:52px;font-size:40px;font-weight:900;color:#ffd166;text-shadow:0 0 22px rgba(255,190,60,.9);">4v4 ANIME</div>
-      <div style="position:absolute;right:74px;top:106px;font-size:20px;color:#c8ffd8;opacity:.9;">Ghi bàn · 90 giây · Camera bám bóng</div>
+      <div style="position:absolute;right:74px;top:106px;font-size:20px;color:#c8ffd8;opacity:.9;">Scored · 90 seconds · Camera caught the ball</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(3,8,6,.72) 100%);"></div>
     </body>`;
   })(),
@@ -371,10 +371,10 @@ const covers = {
         <div style="position:absolute;left:100px;top:-90px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a9a,#8a1a3a 60%,#3a0a1a);box-shadow:0 0 40px rgba(255,60,90,.7), inset -12px -16px 0 rgba(0,0,0,.3);"></div>
         <div style="position:absolute;left:138px;top:-136px;width:74px;height:52px;border-radius:37px 37px 8px 8px;background:linear-gradient(160deg,#ff5470,#8a0f28);"></div>
       </div>
-      <div style="position:absolute;left:44px;top:34px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,170,50,.9),0 5px 0 rgba(110,50,10,.8);letter-spacing:1px;">⚔️ ĐẤU TRƯỜNG BẤT TẬN</div>
+      <div style="position:absolute;left:44px;top:34px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,170,50,.9),0 5px 0 rgba(110,50,10,.8);letter-spacing:1px;">⚔️ ENDLESS ARENA</div>
       <div style="position:absolute;left:50px;top:103px;font-size:22px;font-weight:800;color:#b9a8ff;letter-spacing:3px;">ROGUELIKE ARENA</div>
-      <div style="position:absolute;right:50px;top:60px;font-size:30px;font-weight:900;color:#6affd6;text-shadow:0 0 20px rgba(80,240,200,.85);">LÊN CẤP · CHỌN 1/3</div>
-      <div style="position:absolute;right:54px;top:110px;font-size:19px;color:#d9c8ff;opacity:.9;">⚔ Sát thương · ✨ Phân thân · 🧲 Nam châm</div>
+      <div style="position:absolute;right:50px;top:60px;font-size:30px;font-weight:900;color:#6affd6;text-shadow:0 0 20px rgba(80,240,200,.85);">LEVEL UP · CHOOSE 1/3</div>
+      <div style="position:absolute;right:54px;top:110px;font-size:19px;color:#d9c8ff;opacity:.9;">⚔ Damage · ✨ Clone · 🧲 Magnet</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,3,12,.74) 100%);"></div>
     </body>`;
   })(),
@@ -394,10 +394,10 @@ const covers = {
       ${cars}
       <div style="position:absolute;right:70px;top:70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#7fe0c0,#1f7a52 55%,#0c3a24);border:5px solid #c9b98a;box-shadow:0 24px 34px rgba(0,0,0,.55);"></div>
       <div style="position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(4,10,8,.82) 0%,rgba(4,10,8,.25) 46%,transparent 70%);"></div>
-      <div style="position:absolute;left:44px;top:34px;font-size:54px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,60,.9),0 5px 0 rgba(110,30,10,.8);">🏎️ ĐUA XE DRIFT</div>
-      <div style="position:absolute;left:50px;top:106px;font-size:21px;font-weight:800;color:#ffc9b0;letter-spacing:3px;">DRIFT CIRCUIT · 3 VÒNG</div>
+      <div style="position:absolute;left:44px;top:34px;font-size:54px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,60,.9),0 5px 0 rgba(110,30,10,.8);">🏎️ DRIFT RACING</div>
+      <div style="position:absolute;left:50px;top:106px;font-size:21px;font-weight:800;color:#ffc9b0;letter-spacing:3px;">DRIFT CIRCUIT · 3 ROUNDS</div>
       <div style="position:absolute;right:50px;top:300px;font-size:30px;font-weight:900;color:#ffd166;text-shadow:0 0 20px rgba(255,190,60,.9);">DRIFT COMBO x5</div>
-      <div style="position:absolute;right:54px;top:348px;font-size:19px;color:#fff;opacity:.9;text-shadow:0 2px 6px #000;">Camera bám xe · Vệt lốp · Minimap</div>
+      <div style="position:absolute;right:54px;top:348px;font-size:19px;color:#fff;opacity:.9;text-shadow:0 2px 6px #000;">Vehicle tracking camera · Tire tracks · Minimap</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,8,6,.68) 100%);"></div>
     </body>`;
   })(),
@@ -426,10 +426,10 @@ const covers = {
       ${ball(930, 330, 74, -20)}
       ${ball(150, 420, 96, 14)}
       ${dots}
-      <div style="position:absolute;left:44px;top:34px;font-size:56px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,50,.9),0 5px 0 rgba(110,40,10,.8);">🏀 BÓNG RỔ 3 ĐIỂM</div>
-      <div style="position:absolute;left:50px;top:108px;font-size:22px;font-weight:800;color:#ffd0a8;letter-spacing:3px;">3-POINT SHOOTOUT · 60 GIÂY</div>
+      <div style="position:absolute;left:44px;top:34px;font-size:56px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,50,.9),0 5px 0 rgba(110,40,10,.8);">🏀 3-POINT BASKETBALL</div>
+      <div style="position:absolute;left:50px;top:108px;font-size:22px;font-weight:800;color:#ffd0a8;letter-spacing:3px;">3-POINT SHOOTOUT · 60 SECONDS</div>
       <div style="position:absolute;right:150px;top:96px;font-size:30px;font-weight:900;color:#8affc4;text-shadow:0 0 20px rgba(90,240,190,.9);">SWISH! +3</div>
-      <div style="position:absolute;right:150px;top:142px;font-size:18px;color:#fff;opacity:.9;text-shadow:0 2px 6px #000;">Kéo để ném · Combo · Vào liên tiếp</div>
+      <div style="position:absolute;right:150px;top:142px;font-size:18px;color:#fff;opacity:.9;text-shadow:0 2px 6px #000;">Pull to throw · Combo · Enter consecutively</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(6,4,12,.68) 100%);"></div>
     </body>`;
   })(),
@@ -451,11 +451,11 @@ const covers = {
       ${slime}
       ${boss}
       ${coin(520, 350)}${coin(560, 400)}${coin(700, 380)}${coin(470, 410)}${coin(880, 360)}${coin(930, 400)}
-      <div style="position:absolute;left:44px;top:30px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(180,120,255,.95),0 5px 0 rgba(50,20,110,.9);">⚔️ ANH HÙNG NHÀN RỖI</div>
-      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#d9c8ff;letter-spacing:3px;">IDLE HERO · LEO TẦNG VÔ TẬN</div>
-      <div style="position:absolute;left:50px;top:182px;width:360px;height:56px;border-radius:14px;background:rgba(10,8,24,.72);border:1.5px solid rgba(170,150,255,.45);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-sizing:border-box;"><span>⚔️ Chém tay 14</span><span style="color:#9fe8ff;">✨ 12.5/s</span></div>
-      <div style="position:absolute;left:50px;top:250px;width:360px;height:40px;border-radius:12px;background:rgba(10,8,24,.72);border:1.5px solid rgba(255,200,90,.45);color:#ffd166;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;">🪙 1.280 vàng · TẦNG 12</div>
-      <div style="position:absolute;left:50px;top:442px;width:300px;height:44px;border-radius:12px;background:rgba(10,8,24,.7);border:1.5px solid rgba(138,255,196,.45);color:#8affc4;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;">⚔️ Kiếm Sắc Lv 3 · 🪙 28</div>
+      <div style="position:absolute;left:44px;top:30px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(180,120,255,.95),0 5px 0 rgba(50,20,110,.9);">⚔️ Idle HERO</div>
+      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#d9c8ff;letter-spacing:3px;">IDLE HERO · Climb Endless Floors</div>
+      <div style="position:absolute;left:50px;top:182px;width:360px;height:56px;border-radius:14px;background:rgba(10,8,24,.72);border:1.5px solid rgba(170,150,255,.45);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-sizing:border-box;"><span>⚔️ Hand slashing 14</span><span style="color:#9fe8ff;">✨ 12.5/s</span></div>
+      <div style="position:absolute;left:50px;top:250px;width:360px;height:40px;border-radius:12px;background:rgba(10,8,24,.72);border:1.5px solid rgba(255,200,90,.45);color:#ffd166;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;">🪙 1,280 gold · FLOOR 12</div>
+      <div style="position:absolute;left:50px;top:442px;width:300px;height:44px;border-radius:12px;background:rgba(10,8,24,.7);border:1.5px solid rgba(138,255,196,.45);color:#8affc4;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;">⚔️ Sharp Sword Lv 3 · 🪙 28</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(6,4,18,.72) 100%);"></div>
     </body>`;
   })(),
@@ -482,8 +482,8 @@ const covers = {
       ${enemy(810, 356, 50, '#b06aff', '#4a1e8a', false)}
       ${enemy(890, 300, 96, '#ff4d6a', '#6a0f22', true)}
       <div style="position:absolute;right:0;top:250px;width:96px;height:240px;background:linear-gradient(180deg,#c9c3d6,#55506e);border-radius:10px 0 0 10px;box-shadow:-10px 10px 20px rgba(0,0,0,.5);"><div style="position:absolute;left:22px;top:110px;width:52px;height:120px;border-radius:26px 26px 0 0;background:#1a1430;border:3px solid #ffd166;"></div></div>
-      <div style="position:absolute;left:44px;top:30px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,50,.9),0 5px 0 rgba(60,40,10,.8);">🏰 THÁP PHÒNG THỦ</div>
-      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#c9ffd8;letter-spacing:3px;">TOWER DEFENSE · 10 ĐỢT · 20 MẠNG</div>
+      <div style="position:absolute;left:44px;top:30px;font-size:52px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,50,.9),0 5px 0 rgba(60,40,10,.8);">🏰 DEFENSE TOWER</div>
+      <div style="position:absolute;left:50px;top:100px;font-size:21px;font-weight:800;color:#c9ffd8;letter-spacing:3px;">TOWER DEFENSE · 10 BATCHS · 20 LIVES</div>
       <div style="position:absolute;right:50px;top:120px;width:200px;height:52px;border-radius:14px;background:rgba(10,14,26,.78);border:1.5px solid rgba(140,255,120,.5);color:#8affc4;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;">❤ 20 · 🪙 150</div>
       <div style="position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(6,10,6,.72) 100%);"></div>
     </body>`;
@@ -507,8 +507,8 @@ const covers = {
       ${tank(650, 410, false, true)}
       <div style="position:absolute;left:330px;top:150px;font-size:96px;filter:drop-shadow(0 0 30px rgba(255,140,40,.9));">💥</div>
       <div style="position:absolute;left:44px;top:26px;font-size:64px;font-weight:900;color:#ffe9b0;text-shadow:0 0 30px rgba(255,150,40,.95),0 5px 0 rgba(90,30,10,.8);letter-spacing:1px;">🚜 WARZONE</div>
-      <div style="position:absolute;left:48px;top:102px;font-size:24px;font-weight:800;color:#ffd9a8;letter-spacing:4px;">ĐẠI CHIẾN NEON · CHIẾM ĐIỂM A-B-C · PHÁO 120MM</div>
-      <div style="position:absolute;right:46px;top:40px;padding:10px 20px;border-radius:16px;background:rgba(10,12,10,.8);border:2px solid rgba(255,190,90,.5);color:#ffe9b0;font-weight:900;font-size:26px;">🎥 5 GÓC QUAY 3D</div>
+      <div style="position:absolute;left:48px;top:102px;font-size:24px;font-weight:800;color:#ffd9a8;letter-spacing:4px;">THE GREAT NEON WAR · OCCUPATION OF POINTS A-B-C · 120MM GUN</div>
+      <div style="position:absolute;right:46px;top:40px;padding:10px 20px;border-radius:16px;background:rgba(10,12,10,.8);border:2px solid rgba(255,190,90,.5);color:#ffe9b0;font-weight:900;font-size:26px;">🎥 5 3D ANGLES</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 48%,rgba(8,6,4,.72) 100%);"></div>
     </body>`;
   })(),
@@ -520,8 +520,8 @@ const covers = {
       ${tile('中',640,86,-10,'#c21e3e',150)}${tile('發',780,150,8,'#1f8a4a',130)}${tile('白',540,60,6,'#2a4ab0',108)}
       ${tile('東',228,300,-6,'#1a2540',128)}${tile('南',96,120,10,'#1a2540',110)}${tile('九',404,140,-4,'#b0202e',120)}${tile('五',720,320,5,'#1f7a4a',120)}
       <div style="position:absolute;left:420px;top:300px;width:128px;height:170px;border-radius:16px;background:linear-gradient(160deg,#fffdf4,#efe6cf 58%,#cfc2a0);box-shadow:0 10px 0 #8f8468,0 26px 40px rgba(0,0,0,.6),inset 0 3px 0 #fff;transform:rotate(-7deg);">${dot(24, 28, '#1f6ae0')}${dot(70, 28, '#1f6ae0')}${dot(47, 66, '#c21e3e')}${dot(24, 104, '#1f8a4a')}${dot(70, 104, '#1f8a4a')}</div>
-      <div style="position:absolute;left:40px;top:26px;font-size:56px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,170,60,.9),0 5px 0 rgba(60,30,6,.85);">MẠT CHƯỢC</div>
-      <div style="position:absolute;left:46px;top:98px;font-size:21px;font-weight:800;color:#c9ffe8;letter-spacing:3px;">MAHJONG SOLITAIRE · 144 QUÂN</div>
+      <div style="position:absolute;left:40px;top:26px;font-size:56px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,170,60,.9),0 5px 0 rgba(60,30,6,.85);">mahjong</div>
+      <div style="position:absolute;left:46px;top:98px;font-size:21px;font-weight:800;color:#c9ffe8;letter-spacing:3px;">MAHJONG SOLITAIRE · 144 TROOPS</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(3,8,8,.74) 100%);"></div>
     </body>`;
   })(),
@@ -545,8 +545,8 @@ const covers = {
       ${zed(420, 300, 150, '#5fd06a', '#1c6a2a', false)}${zed(610, 250, 190, '#79e07a', '#1f7a34', true)}${zed(790, 330, 130, '#4fc060', '#155a24', false)}
       <div style="position:absolute;left:600px;top:120px;width:90px;height:90px;border-radius:50%;border:6px solid #ff5a4d;box-shadow:0 0 26px rgba(255,80,70,.8);"><div style="position:absolute;left:50%;top:50%;width:54px;height:6px;background:#ff5a4d;transform:translate(-50%,-50%);"></div><div style="position:absolute;left:50%;top:50%;width:6px;height:54px;background:#ff5a4d;transform:translate(-50%,-50%);"></div></div>
       <div style="position:absolute;right:70px;top:40px;font-size:60px;filter:drop-shadow(0 0 24px rgba(255,60,60,.8));">🧟</div>
-      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ff8a8a;text-shadow:0 0 30px rgba(255,60,60,.9),0 5px 0 rgba(60,8,8,.9);">SÓNG ZOMBIE</div>
-      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#ffd0c0;letter-spacing:3px;">ZOMBIE WAVE SURVIVAL · 10 ĐỢT</div>
+      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ff8a8a;text-shadow:0 0 30px rgba(255,60,60,.9),0 5px 0 rgba(60,8,8,.9);">ZOMBIE WAVES</div>
+      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#ffd0c0;letter-spacing:3px;">ZOMBIE WAVE SURVIVAL · 10 BATCHS</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(3,8,6,.72) 100%);"></div>
     </body>`;
   })(),
@@ -566,8 +566,8 @@ const covers = {
       ${eq}
       ${lanes}
       <div style="position:absolute;left:210px;top:430px;width:640px;height:8px;border-radius:5px;background:linear-gradient(90deg,transparent,#ffe27a,transparent);box-shadow:0 0 26px #ffd166;"></div>
-      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,220,.9),0 5px 0 rgba(60,20,110,.95);">NHẠC ĐIỆU</div>
-      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#d9c8ff;letter-spacing:3px;">RHYTHM · 4 LÀN · D F J K</div>
+      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,220,.9),0 5px 0 rgba(60,20,110,.95);">MUSIC</div>
+      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#d9c8ff;letter-spacing:3px;">RHYTHM · 4 LANE · D F J K</div>
       <div style="position:absolute;right:60px;top:40px;font-size:34px;font-weight:900;color:#7dffb2;text-shadow:0 0 20px rgba(90,255,170,.85);">PERFECT ×24</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,3,12,.72) 100%);"></div>
     </body>`;
@@ -593,9 +593,9 @@ const covers = {
       <div style="position:absolute;left:70px;top:56px;width:400px;height:400px;border-radius:20px;background:rgba(6,18,44,.72);box-shadow:0 26px 60px rgba(0,0,0,.6);transform:perspective(1000px) rotateY(10deg);">${cells}</div>
       <div style="position:absolute;left:${70 + 3}px;top:${56 + 3}px;transform:perspective(1000px) rotateY(10deg);transform-origin:0 0;">${shipHtml}</div>
       <div style="position:absolute;right:90px;top:70px;font-size:140px;filter:drop-shadow(0 0 34px rgba(90,170,255,.8));transform:rotate(-8deg);">🚢</div>
-      <div style="position:absolute;right:80px;top:250px;width:240px;height:46px;border-radius:14px;background:rgba(6,18,44,.8);border:2px solid rgba(255,120,100,.6);color:#ffb0a0;font-weight:900;font-size:22px;display:grid;place-items:center;">🎯 TRÚNG! +1</div>
-      <div style="position:absolute;right:80px;top:316px;font-size:21px;font-weight:800;color:#bfe0ff;letter-spacing:2px;">BẮN TỌA ĐỘ · 5 TÀU</div>
-      <div style="position:absolute;left:44px;top:26px;font-size:58px;font-weight:900;color:#a8dcff;text-shadow:0 0 30px rgba(80,170,255,.9),0 5px 0 rgba(10,40,110,.9);">HẢI CHIẾN</div>
+      <div style="position:absolute;right:80px;top:250px;width:240px;height:46px;border-radius:14px;background:rgba(6,18,44,.8);border:2px solid rgba(255,120,100,.6);color:#ffb0a0;font-weight:900;font-size:22px;display:grid;place-items:center;">🎯 WIN! +1</div>
+      <div style="position:absolute;right:80px;top:316px;font-size:21px;font-weight:800;color:#bfe0ff;letter-spacing:2px;">SHOOTING COordinateS · 5 SHIPS</div>
+      <div style="position:absolute;left:44px;top:26px;font-size:58px;font-weight:900;color:#a8dcff;text-shadow:0 0 30px rgba(80,170,255,.9),0 5px 0 rgba(10,40,110,.9);">NAVAL WAR</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(3,6,16,.72) 100%);"></div>
     </body>`;
   })(),
@@ -607,8 +607,8 @@ const covers = {
       <div style="position:absolute;inset:34px;border-radius:50%/40%;border:6px solid rgba(255,215,130,.35);box-shadow:inset 0 0 90px rgba(0,0,0,.55);"></div>
       ${card('A', '♠', false, 240, 170, -10)}${card('K', '♥', true, 420, 150, 4)}${card('7', '♦', true, 600, 160, 12)}
       <div style="position:absolute;left:640px;top:360px;">${chip(0, 0, '#c21e3e', '25')}${chip(50, 26, '#1f6ae0', '50')}${chip(100, 8, '#1f8a4a', '100')}</div>
-      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,180,60,.9),0 5px 0 rgba(40,20,6,.9);">XÌ DÁCH</div>
-      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#c8ffd8;letter-spacing:3px;">BLACKJACK 21 · CƯỢC & RÚT BÀI</div>
+      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,180,60,.9),0 5px 0 rgba(40,20,6,.9);">Blackjack</div>
+      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#c8ffd8;letter-spacing:3px;">BLACKJACK 21 · BET & DRAW</div>
       <div style="position:absolute;right:70px;top:60px;font-size:42px;font-weight:900;color:#7dffb2;text-shadow:0 0 22px rgba(90,255,170,.85);transform:rotate(6deg);">21!</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 48%,rgba(2,10,6,.74) 100%);"></div>
     </body>`;
@@ -632,8 +632,8 @@ const covers = {
       <div style="position:absolute;left:700px;top:90px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#ffe27a 28%,#d89a10 82%);box-shadow:0 0 30px rgba(255,210,90,.8),0 10px 16px rgba(0,0,0,.5);"></div>
       <div style="position:absolute;left:700px;top:166px;height:60px;width:10px;border-radius:5px;background:linear-gradient(180deg,rgba(255,220,120,.6),transparent);"></div>
       <div style="position:absolute;left:760px;top:250px;font-size:120px;filter:drop-shadow(0 0 30px rgba(255,210,90,.7));transform:rotate(10deg);">🏆</div>
-      <div style="position:absolute;left:44px;top:14px;font-size:54px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(80,130,255,.95),0 5px 0 rgba(10,20,90,.9);">BỐN QUÂN</div>
-      <div style="position:absolute;left:48px;top:80px;font-size:20px;font-weight:800;color:#c8dcff;letter-spacing:3px;">CONNECT 4 · 4 QUÂN LIÊN TIẾP</div>
+      <div style="position:absolute;left:44px;top:14px;font-size:54px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(80,130,255,.95),0 5px 0 rgba(10,20,90,.9);">FOUR ARMY</div>
+      <div style="position:absolute;left:48px;top:80px;font-size:20px;font-weight:800;color:#c8dcff;letter-spacing:3px;">CONNECT 4 · 4 CONSECUTIVE COCKS</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(3,5,16,.72) 100%);"></div>
     </body>`;
   })(),
@@ -647,9 +647,9 @@ const covers = {
       <div style="position:absolute;left:0;top:280px;width:100%;height:240px;background:linear-gradient(180deg,#1c4a3a,#0c2a20);box-shadow:inset 0 10px 24px rgba(0,0,0,.5);"></div>
       <div style="position:absolute;left:0;top:272px;width:100%;height:12px;background:linear-gradient(180deg,#d6a85a,#8a5a1a);box-shadow:0 4px 14px rgba(0,0,0,.4);"></div>
       ${die(200, 160, -14, 200, 6)}${die(470, 210, 10, 170, 3)}${die(690, 150, -6, 150, 5)}
-      <div style="position:absolute;left:260px;top:420px;font-size:36px;font-weight:900;color:#ffe27a;text-shadow:0 0 20px rgba(255,180,60,.9);">TỔNG 14</div>
-      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,140,200,.9),0 5px 0 rgba(60,20,90,.95);">TÀI XỈU</div>
-      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#d9c8ff;letter-spacing:3px;">LẮC XÚC XẮC · ĐẶT CƯỢC TÀI / XỈU</div>
+      <div style="position:absolute;left:260px;top:420px;font-size:36px;font-weight:900;color:#ffe27a;text-shadow:0 0 20px rgba(255,180,60,.9);">TOTAL 14</div>
+      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,140,200,.9),0 5px 0 rgba(60,20,90,.95);">OVER/UNI</div>
+      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#d9c8ff;letter-spacing:3px;">SHAKE THE DICE · BET ON OVER / LOW</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,3,12,.72) 100%);"></div>
     </body>`;
   })(),
@@ -669,8 +669,8 @@ const covers = {
       <div style="position:absolute;left:110px;top:236px;width:20px;height:76px;border-radius:10px;background:#2a1a0a;transform:rotate(-66deg);box-shadow:0 0 0 2px #5a3a1a;"></div>
       <div style="position:absolute;left:96px;top:232px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffb0a0,#ff3b3b 50%,#8a0e1a);box-shadow:0 10px 16px rgba(0,0,0,.5);"><div style="position:absolute;left:56px;top:34px;width:22px;height:14px;border-radius:0 10px 10px 0;background:#ffd166;"></div><div style="position:absolute;left:20px;top:30px;width:16px;height:18px;border-radius:50%;background:#fff;"><div style="position:absolute;left:5px;top:4px;width:8px;height:9px;border-radius:50%;background:#1c1208;"></div></div></div>
       ${target(600, 330, 98, '#9dff8a', '#1f8a2a')}${target(760, 300, 80, '#9dff8a', '#1f8a2a')}${target(890, 356, 70, '#9dff8a', '#1f8a2a')}
-      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,60,.9),0 5px 0 rgba(40,20,60,.9);">BẮN SÚNG CAO SU</div>
-      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#ffe0c0;letter-spacing:3px;">SLINGSHOT · KÉO & THẢ · 3 SAO</div>
+      <div style="position:absolute;left:44px;top:26px;font-size:60px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(255,150,60,.9),0 5px 0 rgba(40,20,60,.9);">SINGLE GUN SHOOTING</div>
+      <div style="position:absolute;left:48px;top:102px;font-size:22px;font-weight:800;color:#ffe0c0;letter-spacing:3px;">SLINGSHOT · DRAG & DROP · 3 STARS</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(4,6,16,.7) 100%);"></div>
     </body>`;
   })(),
@@ -690,9 +690,9 @@ const covers = {
     return `<body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:radial-gradient(circle at 40% 35%,#1b2a6b,#0a0f2c 62%,#04060f 100%);font-family:'Segoe UI',system-ui,sans-serif;position:relative;">
       <div style="position:absolute;left:50px;top:60px;width:470px;height:462px;border-radius:28px;background:rgba(8,12,34,.72);border:2px solid rgba(130,160,255,.3);box-shadow:0 26px 60px rgba(0,0,0,.6);transform:perspective(1000px) rotateY(10deg);">${grid}</div>
       <div style="position:absolute;right:80px;top:80px;font-size:130px;filter:drop-shadow(0 0 30px rgba(255,210,100,.75));transform:rotate(8deg);">🧠</div>
-      <div style="position:absolute;right:70px;top:280px;width:250px;height:48px;border-radius:14px;background:rgba(8,12,34,.85);border:2px solid rgba(120,255,170,.45);color:#8affc4;font-weight:900;font-size:22px;display:grid;place-items:center;">⼀ ĐÚNG! ×2</div>
-      <div style="position:absolute;right:70px;top:344px;font-size:21px;font-weight:800;color:#c8d8ff;letter-spacing:2px;">LẬT THẺ · TÌM CẶP</div>
-      <div style="position:absolute;left:44px;top:14px;font-size:56px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(120,160,255,.95),0 5px 0 rgba(10,20,90,.9);">TRÍ NHỚ</div>
+      <div style="position:absolute;right:70px;top:280px;width:250px;height:48px;border-radius:14px;background:rgba(8,12,34,.85);border:2px solid rgba(120,255,170,.45);color:#8affc4;font-weight:900;font-size:22px;display:grid;place-items:center;">⼀ CORRECT! ×2</div>
+      <div style="position:absolute;right:70px;top:344px;font-size:21px;font-weight:800;color:#c8d8ff;letter-spacing:2px;">FLIP THE CARDS · FIND PAIRS</div>
+      <div style="position:absolute;left:44px;top:14px;font-size:56px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px rgba(120,160,255,.95),0 5px 0 rgba(10,20,90,.9);">MEMORY</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 50%,rgba(3,5,16,.72) 100%);"></div>
     </body>`;
   })(),
@@ -717,8 +717,8 @@ const covers = {
       <div style="position:absolute;left:0;top:400px;width:100%;height:119px;background:radial-gradient(ellipse at 50% 20%,#6a3a22,#2a1612 62%,#120a0c);"></div>
       <div style="position:absolute;left:180px;top:436px;width:600px;height:5px;border-radius:4px;background:linear-gradient(90deg,transparent,#ffd166,transparent);box-shadow:0 0 22px #ffd166;"></div>
       ${fighter(250, false, '#d84a3a', '#ffd166')}${fighter(490, true, '#3a6ae0', '#8fe6ff')}
-      <div style="position:absolute;left:0;top:20px;width:100%;text-align:center;font-size:68px;font-weight:900;color:#fff;letter-spacing:4px;text-shadow:0 0 34px rgba(255,140,50,.95),0 6px 0 #7a2410;">VÕ ĐÀI</div>
-      <div style="position:absolute;left:0;top:104px;width:100%;text-align:center;font-size:22px;font-weight:800;color:#ffe27a;letter-spacing:5px;text-shadow:0 2px 0 #5a1a0a;">14 VÕ SĨ 2D · ĐẤU 1V1</div>
+      <div style="position:absolute;left:0;top:20px;width:100%;text-align:center;font-size:68px;font-weight:900;color:#fff;letter-spacing:4px;text-shadow:0 0 34px rgba(255,140,50,.95),0 6px 0 #7a2410;">RING</div>
+      <div style="position:absolute;left:0;top:104px;width:100%;text-align:center;font-size:22px;font-weight:800;color:#ffe27a;letter-spacing:5px;text-shadow:0 2px 0 #5a1a0a;">14 2D BOXERS · 1V1 FIGHT</div>
       <div style="position:absolute;left:436px;top:294px;font-size:82px;font-weight:900;color:#ffe27a;text-shadow:0 0 30px #ff7a2e,0 5px 0 #7a2410;transform:rotate(-6deg);">VS</div>
       <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 46%,rgba(6,3,12,.72) 100%);"></div>
     </body>`;
@@ -733,13 +733,13 @@ const covers = {
       <div style="position:absolute;left:520px;top:214px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff6d6,#ffd27a 38%,rgba(255,160,70,0) 70%);"></div>
       <div style="position:absolute;left:600px;top:284px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 42% 40%,#fffce8,#ffe29a 60%,#ffb85c);box-shadow:0 0 80px 30px rgba(255,190,90,.55);"></div>
       <div style="position:absolute;left:0;top:300px;width:960px;height:120px;background:linear-gradient(180deg,rgba(255,190,100,.0),rgba(255,180,90,.35) 60%,rgba(255,180,90,0));"></div>
-      <!-- Đảo xa -->
+      <!-- Far away island --> 
       <div style="position:absolute;left:690px;top:262px;width:280px;height:96px;background:linear-gradient(180deg,#1f5a6b,#123a52);clip-path:polygon(0 100%,12% 62%,26% 70%,40% 22%,54% 52%,66% 40%,82% 74%,100% 100%);filter:drop-shadow(0 0 18px rgba(255,170,80,.35));"></div>
       <div style="position:absolute;left:772px;top:196px;width:12px;height:84px;border-radius:6px;background:linear-gradient(90deg,#3a2a1c,#6a4a2c);transform:rotate(6deg);"></div>
       <div style="position:absolute;left:744px;top:186px;width:62px;height:22px;border-radius:50% 0 50% 0;background:#1f7a4c;transform:rotate(-16deg);box-shadow:-24px 10px 0 -4px #248a56;"></div>
-      <!-- Biển nhiều lớp -->
+      <!-- Multi-layered sea --> 
       ${wave(318, '#0e4d7c', 0.82)}${wave(342, '#0b3f6b', 0.9)}${wave(372, '#09335a', 0.95)}${wave(408, '#072a4c', 1)}
-      <!-- Tàu buồm -->
+      <!-- Sailing ship --> 
       <div style="position:absolute;left:250px;top:214px;width:300px;height:220px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));">
         <div style="position:absolute;left:132px;top:6px;width:10px;height:186px;border-radius:5px;background:linear-gradient(90deg,#3a2414,#8a5a2c 55%,#3a2414);"></div>
         <div style="position:absolute;left:84px;top:12px;width:12px;height:150px;border-radius:6px;background:linear-gradient(90deg,#3a2414,#7a4e26);"></div>
@@ -759,14 +759,14 @@ const covers = {
       <div style="position:absolute;left:770px;top:452px;width:150px;height:74px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 42% 30%,#8a3ac0,#3a1560 62%,#180a2c);box-shadow:0 0 30px rgba(150,70,220,.55);"></div>
       <div style="position:absolute;left:806px;top:474px;width:22px;height:16px;border-radius:50%;background:#ffe27a;box-shadow:0 0 14px #ffe27a;"></div>
       <div style="position:absolute;left:856px;top:478px;width:22px;height:16px;border-radius:50%;background:#ffe27a;box-shadow:0 0 14px #ffe27a;"></div>
-      <!-- Sóng tiền cảnh -->
+      <!-- Foreground waves --> 
       <div style="position:absolute;left:-40px;top:452px;width:1060px;height:86px;background:linear-gradient(180deg,#0a3358,#04162c);clip-path:polygon(0 34%,7% 18%,15% 40%,24% 16%,33% 42%,43% 20%,53% 44%,63% 18%,73% 40%,84% 14%,93% 36%,100% 22%,100% 100%,0 100%);"></div>
-      <!-- Tiêu đề -->
-      <div style="position:absolute;left:52px;top:42px;font-size:14px;font-weight:800;color:#bfeaff;letter-spacing:4px;text-shadow:0 2px 8px rgba(0,0,0,.7);">⚓ GAMEVERSE FLAGSHIP · 2.5D BIỂN CẢ</div>
-      <div style="position:absolute;left:50px;top:72px;font-size:80px;font-weight:900;color:#fff4d0;letter-spacing:3px;line-height:1;text-shadow:0 0 34px rgba(255,170,60,.9),0 6px 0 #5a2a10,0 2px 2px rgba(0,0,0,.8);">HẢI TRÌNH</div>
-      <div style="position:absolute;left:54px;top:156px;font-size:37px;font-weight:900;color:#ffe08a;letter-spacing:9px;text-shadow:0 0 24px rgba(120,220,255,.55),0 4px 0 rgba(20,40,80,.9);">HUYỀN THOẠI</div>
+      <!-- Title --> 
+      <div style="position:absolute;left:52px;top:42px;font-size:14px;font-weight:800;color:#bfeaff;letter-spacing:4px;text-shadow:0 2px 8px rgba(0,0,0,.7);">⚓ GAMEVERSE FLAGSHIP · 2.5D SEA</div>
+      <div style="position:absolute;left:50px;top:72px;font-size:80px;font-weight:900;color:#fff4d0;letter-spacing:3px;line-height:1;text-shadow:0 0 34px rgba(255,170,60,.9),0 6px 0 #5a2a10,0 2px 2px rgba(0,0,0,.8);">NAVIGATION</div>
+      <div style="position:absolute;left:54px;top:156px;font-size:37px;font-weight:900;color:#ffe08a;letter-spacing:9px;text-shadow:0 0 24px rgba(120,220,255,.55),0 4px 0 rgba(20,40,80,.9);">LEGENDARY</div>
       <div style="position:absolute;left:56px;top:206px;display:flex;gap:8px;">
-        ${['12 ĐẢO', '6 CỔ VẬT', 'KRAKEN 2 PHA', '100 TÍNH NĂNG'].map((t) => `<div style="padding:5px 12px;border-radius:999px;background:rgba(6,20,46,.78);border:1px solid rgba(255,214,130,.5);color:#ffe9b8;font-size:13px;font-weight:800;letter-spacing:1px;">${t}</div>`).join('')}
+        ${['12 ISLANDS', '6 ANTIQUES', 'KRAKEN 2 PHA', '100 FEATURES'].map((t) => `<div style="padding:5px 12px;border-radius:999px;background:rgba(6,20,46,.78);border:1px solid rgba(255,214,130,.5);color:#ffe9b8;font-size:13px;font-weight:800;letter-spacing:1px;">${t}</div>`).join('')}
       </div>
       <div style="position:absolute;left:0;top:0;width:960px;height:519px;background:radial-gradient(circle at 50% 48%,transparent 52%,rgba(2,6,20,.62) 100%);"></div>
     </body>`;

@@ -39,7 +39,7 @@ body::before {
   50% { transform: translate3d(2%, 1.2%, 0) rotate(2.4deg) scale(1.08); }
   100% { transform: translate3d(-1%, 2%, 0) rotate(-1.8deg) scale(1.04); }
 }
-/* lớp sao lấp lánh trôi chậm phía sau nội dung */
+/* The glittering layer of stars drifts slowly behind the content */ 
 body::after {
   content: '';
   position: fixed;

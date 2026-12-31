@@ -1,11 +1,11 @@
-// meta.ts — Hồ sơ thuyền trưởng (lưu vĩnh viễn trên thiết bị):
-// chuỗi ngày ra khơi, hành trình hằng ngày, thử thách tuần, thành tựu, bộ sưu tập và cấp bậc Danh vọng.
-// Toàn bộ hàm thuần, không phụ thuộc DOM để kiểm thử bằng vitest.
+// meta.ts — Captain profile (permanently saved on device):
+// sailing days, daily journeys, weekly challenges, achievements, collections and Fame levels.
+// All pure functions, not dependent on DOM to test with vitest.
 import { HS, dateKey, gameScore } from './logic';
 
 export const PROFILE_VERSION = 1;
 
-// ---------- Kiểu dữ liệu ----------
+// ---------- Data type ----------
 export interface PendingBonus { gold: number; wood: number; food: number }
 
 export const SYNC_KEYS = ['shipsSunk', 'fishCaught', 'treasures', 'questsDone', 'goldEarned', 'tradeRevenue', 'discovered', 'relics', 'playT'] as const;
@@ -33,7 +33,7 @@ export interface HaiProfile {
   xp: number;
   streak: number;
   bestStreak: number;
-  shields: number; // Khiên Chuỗi: bảo vệ chuỗi khi lỡ đúng 1 ngày (tối đa MAX_SHIELDS)
+  shields: number;/// Chain Shield: protects the chain when it misses exactly 1 day (maximum MAX_SHIELDS)
   lastDay: string;
   daysPlayed: string[];
   dailyDone: string;
@@ -77,7 +77,7 @@ const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFi
 const pos = (v: unknown, d = 0): number => Math.max(0, num(v, d));
 const strArr = (v: unknown): string[] => (Array.isArray(v) ? Array.from(new Set(v.filter((x): x is string => typeof x === 'string'))) : []);
 
-/** Chuẩn hoá dữ liệu hồ sơ đọc từ localStorage (chống hỏng / thiếu trường). */
+/** Normalize profile data read from localStorage (prevent corruption/missing fields). */ 
 export function normalizeProfile(raw: unknown, today: string = dateKey()): HaiProfile {
   const base = defaultProfile(today);
   if (!raw || typeof raw !== 'object') return base;
@@ -132,7 +132,7 @@ export function normalizeProfile(raw: unknown, today: string = dateKey()): HaiPr
   return r;
 }
 
-// ---------- Cấp bậc Danh vọng (meta level) ----------
+// ---------- Fame level (meta level) ----------
 export interface ProfileRank { xp: number; name: string; icon: string; perk: string; bonus: PendingBonus }
 export const PROFILE_RANKS: ProfileRank[] = [
   { xp: 0, name: 'Rookie', icon: '⚓', perk: 'No perks yet — set sail to earn Reputation', bonus: { gold: 0, wood: 0, food: 0 } },
@@ -158,7 +158,7 @@ export function rankOf(p: HaiProfile): RankInfo {
   return { idx, def, xp: p.xp, next, curInRank, needInRank, pct };
 }
 
-// ---------- Thành tựu (mục tiêu dài hạn, cộng dồn vĩnh viễn) ----------
+// ---------- Achievements (long-term goals, cumulative forever) ----------
 export type AchTier = 'bronze' | 'silver' | 'gold';
 export interface AchievementDef {
   id: string; icon: string; name: string; desc: string; tier: AchTier;
@@ -197,7 +197,7 @@ export function achievementProgress(a: AchievementDef, p: HaiProfile): { cur: nu
   return { cur, need: a.need, done: !!p.achievements[a.id], pct: Math.max(0, Math.min(1, raw / a.need)) };
 }
 
-/** Quét toàn bộ thành tựu: mở khóa cái mới, cộng Danh vọng + quà vào quỹ khởi hành. */
+/** Scan all achievements: unlock new ones, add Fame + gifts to departure fund. */ 
 export function checkAchievements(p: HaiProfile, nowTs: number = Date.now()): AchievementDef[] {
   const out: AchievementDef[] = [];
   for (const a of ACHIEVEMENTS) {
@@ -212,7 +212,7 @@ export function checkAchievements(p: HaiProfile, nowTs: number = Date.now()): Ac
   return out;
 }
 
-// ---------- Chuỗi ngày ra khơi ----------
+// ---------- A series of days at sea ----------
 export interface StreakReward { day: number; gold: number; wood: number; food: number; xp: number; label: string }
 export const STREAK_REWARDS: StreakReward[] = [
   { day: 1, gold: 20, wood: 0, food: 0, xp: 10, label: '+20 🪙' },
@@ -236,7 +236,7 @@ export function streakRewardFor(streak: number): StreakReward {
   return STREAK_REWARDS[i];
 }
 
-/** Khiên Chuỗi: tối đa 2 cái; mỗi mốc chuỗi 7 ngày (7, 14, 21…) tặng thêm 1 khiên nếu chưa đầy. */
+/** Chain Shield: maximum 2; Each 7-day streak (7, 14, 21...) gives 1 additional shield if not full. */ 
 export const MAX_SHIELDS = 2;
 export const SHIELD_MILESTONE = 7;
 
@@ -244,13 +244,13 @@ export interface ComebackGift { days: number; gold: number; wood: number; food: 
 export interface DayTouchResult {
   isNew: boolean; streak: number; tierIdx: number; reward: StreakReward | null;
   unlocked: AchievementDef[]; rankUp: boolean; comeback: ComebackGift | null;
-  /** Lỡ đúng 1 ngày nhưng đã dùng 1 Khiên Chuỗi để giữ chuỗi thay vì reset về 1. */
+  /** Missed exactly 1 day but used 1 Chain Shield to keep the chain instead of resetting it to 1. */ 
   shieldUsed: boolean;
-  /** Đạt mốc chuỗi 7 ngày nên được tặng thêm 1 Khiên Chuỗi. */
+  /** Reach the 7-day chain mark and receive 1 additional Chain Shield. */ 
   shieldEarned: boolean;
 }
 
-/** Số ngày theo lịch giữa hai khoá ngày YYYY-MM-DD (b - a). */
+/** Number of calendar days between two date courses YYYY-MM-DD (b - a). */ 
 export function daysBetweenKeys(a: string, b: string): number {
   const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
   const da = new Date(pa[0] || 2000, (pa[1] || 1) - 1, pa[2] || 1).getTime();
@@ -258,9 +258,9 @@ export function daysBetweenKeys(a: string, b: string): number {
   return Math.round((db - da) / 86400000);
 }
 
-/** Ghi nhận ngày chơi: nối dài / đặt lại chuỗi, tặng quà chuỗi vào quỹ khởi hành.
- *  Nếu người chơi nghỉ từ 2 ngày trở lên (vd. quay lại sau 1 tuần), tặng thêm Quà Trở Lại
- *  dựa trên chuỗi/kỷ lục cũ để không bị "phạt" quá nặng khi bỏ lỡ vài ngày. */
+/** Record play date: extend/reset chain, give chain gift to departure fund.
+ * If the player takes a break of 2 days or more (e.g. returns after 1 week), receive an additional Return Gift
+ * rely on old streaks/records so you don’t get too "penalized" for missing a few days. */ 
 export function touchDay(p: HaiProfile, today: string, nowTs: number = Date.now()): DayTouchResult {
   if (p.lastDay === today) {
     return { isNew: false, streak: p.streak, tierIdx: Math.max(0, (p.streak - 1) % 7), reward: null, unlocked: [], rankUp: false, comeback: null, shieldUsed: false, shieldEarned: false };
@@ -269,7 +269,7 @@ export function touchDay(p: HaiProfile, today: string, nowTs: number = Date.now(
   const prevStreak = p.streak;
   const consecutive = p.lastDay !== '' && p.lastDay === prevDateKey(today);
   const gapDays = p.lastDay !== '' ? daysBetweenKeys(p.lastDay, today) : 0;
-  // Khiên Chuỗi: lỡ đúng 1 ngày (không chơi hôm qua, lastDay cách hôm nay 2 ngày) nhưng còn khiên → giữ chuỗi.
+  // Chain Shield: missed exactly 1 day (didn’t play yesterday, lastDay was 2 days ago today) but still has the shield → keeps the chain.
   let shieldUsed = false;
   if (!consecutive && gapDays === 2 && p.shields > 0 && p.streak > 0) {
     p.shields--;
@@ -290,7 +290,7 @@ export function touchDay(p: HaiProfile, today: string, nowTs: number = Date.now(
   p.pending.wood += reward.wood;
   p.pending.food += reward.food;
   p.xp += reward.xp;
-  // Mốc 7 ngày tặng 1 Khiên Chuỗi (tối đa 2) — phần thưởng dài hạn cho thói quen cả tuần.
+  // The 7-day mark grants 1 Chain Shield (maximum 2) — a long-term reward for a whole week’s habit.
   let shieldEarned = false;
   if (p.streak % SHIELD_MILESTONE === 0 && p.shields < MAX_SHIELDS) {
     p.shields++;
@@ -298,7 +298,7 @@ export function touchDay(p: HaiProfile, today: string, nowTs: number = Date.now(
   }
   let comeback: ComebackGift | null = null;
   if (!consecutive && !shieldUsed && gapDays >= 2) {
-    // Quà trở lại: càng gắn bó trước đó (chuỗi/kỷ lục) càng hậu hĩnh, tối đa 80 vàng
+    // Return gift: the more previous (chain/record) you have, the more generous it is, up to 80 gold
     const gold = 25 + Math.min(55, Math.max(prevStreak, Math.floor(p.bestStreak / 2)) * 5);
     const wood = 1;
     const food = gapDays >= 7 ? 2 : 1;
@@ -316,7 +316,7 @@ export function touchDay(p: HaiProfile, today: string, nowTs: number = Date.now(
   };
 }
 
-// ---------- Hành trình hằng ngày ----------
+// ---------- Daily itinerary ----------
 export type GoalMetric = 'discover' | 'fish' | 'sink' | 'treasure' | 'relic' | 'trade' | 'gold' | 'quest';
 export interface DailyGoalDef { metric: GoalMetric; need: number; icon: string; short: string; label: string }
 
@@ -356,7 +356,7 @@ function hashNum(str: string): number {
 }
 
 export interface DailySet { key: string; goals: DailyGoalDef[] }
-/** 3 mục tiêu của Hành trình ngày — cố định theo ngày, công bằng cho mọi người chơi. */
+/** 3 goals of the Daily Journey — fixed by day, fair for all players. */ 
 export function dailyGoals(key: string): DailySet {
   const tpl = DAILY_TEMPLATES[hashNum(key + '#daily') % DAILY_TEMPLATES.length];
   return { key, goals: tpl.map((g) => ({ ...g })) };
@@ -399,11 +399,11 @@ export function dailyRewardGold(streak: number): number { return 40 + Math.min(5
 
 export interface DailyCompleteResult { first: boolean; xp: number; gold: number; unlocked: AchievementDef[]; rankUp: boolean }
 
-/** Hoàn thành Hành trình ngày (chỉ tính 1 lần/ngày): thưởng Danh vọng + quà khởi hành. */
+/** Complete the Daily Journey (only counted once/day): Fame reward + departure gift. */ 
 export function completeDaily(p: HaiProfile, key: string, nowTs: number = Date.now()): DailyCompleteResult {
   if (!key) return { first: false, xp: 0, gold: 0, unlocked: [], rankUp: false };
   if (p.dailyDone === key) return { first: false, xp: 0, gold: 0, unlocked: [], rankUp: false };
-  // Chỉ chấp nhận hành trình của ngày mới hơn hoặc bằng ngày đã hoàn tất gần nhất
+  // Only itineraries with dates newer than or equal to the most recent completed date are accepted
   if (p.dailyDone && key < p.dailyDone) return { first: false, xp: 0, gold: 0, unlocked: [], rankUp: false };
   const r0 = rankOf(p).idx;
   p.dailyDone = key;
@@ -416,7 +416,7 @@ export function completeDaily(p: HaiProfile, key: string, nowTs: number = Date.n
   return { first: true, xp, gold, unlocked, rankUp: rankOf(p).idx > r0 };
 }
 
-// ---------- Thử thách tuần (nhịp 7 ngày) ----------
+// ---------- Weekly challenge (7 day rhythm) ----------
 export interface WeeklyDef {
   id: string; icon: string; name: string; desc: string; metric: WeeklyMetric;
   need: number; xp: number; gold: number;
@@ -431,16 +431,16 @@ export const WEEKLY_DEFS: WeeklyDef[] = [
   { id: 'w-relic', icon: '🏺', name: 'Relic Hunt', desc: 'Collect 2 relics', metric: 'relics', need: 2, xp: 150, gold: 90 },
 ];
 
-/** Thứ Hai của tuần chứa ngày `today` (YYYY-MM-DD). */
+/** Monday of the week containing the date `today` (YYYY-MM-DD). */ 
 export function weekKeyOf(today: string): string {
   const [y, m, d] = today.split('-').map(Number);
   const dt = new Date(y || 2000, (m || 1) - 1, d || 1);
-  const dow = (dt.getDay() + 6) % 7; // 0 = Thứ Hai
+  const dow = (dt.getDay() + 6) % 7;/// 0 = Monday
   dt.setDate(dt.getDate() - dow);
   return dateKey(dt);
 }
 
-/** 3 thử thách tuần được chọn cố định theo tuần. */
+/** 3 weekly challenges are selected weekly. */ 
 export function weeklySet(weekKey: string): WeeklyDef[] {
   const pool = WEEKLY_DEFS.slice();
   const out: WeeklyDef[] = [];
@@ -487,7 +487,7 @@ export function claimWeekly(p: HaiProfile, idx: number, today: string, nowTs: nu
   return { def, xp: def.xp, gold: def.gold, unlocked, rankUp: rankOf(p).idx > r0 };
 }
 
-// ---------- Đồng bộ tiến trình chuyến đi vào hồ sơ ----------
+// ---------- Sync trip progress to profile ----------
 export interface SyncDelta {
   shipsSunk: number; fishCaught: number; treasures: number; questsDone: number;
   goldEarned: number; tradeRevenue: number; discovered: number; relics: number; playT: number;
@@ -506,7 +506,7 @@ function curSync(s: HS): Record<SyncKey, number> {
   };
 }
 
-/** Bắt đầu một chuyến mới: đánh dấu mốc đếm để không cộng trùng. */
+/** Start a new trip: mark the count to avoid overlapping. */ 
 export function beginRun(p: HaiProfile, s: HS): void {
   const id = s.runId ?? 0;
   p.run = { id, seed: s.seed, finished: false, reported: emptyReported() };
@@ -515,10 +515,10 @@ export function beginRun(p: HaiProfile, s: HS): void {
 const addUnique = (arr: string[], v: string) => { if (v && !arr.includes(v)) arr.push(v); };
 
 /**
- * Đồng bộ trạng thái chuyến đi hiện tại vào hồ sơ (an toàn gọi lặp lại nhiều lần):
- * - cộng dồn chênh lệch chỉ số vào thành tích vĩnh viễn + thử thách tuần
- * - gộp bộ sưu tập (đảo, cổ vật, loài cá, tính năng bách khoa)
- * - mở khóa thành tựu mới và cộng Danh vọng
+ * Sync current trip status to profile (safe to repeat calls multiple times):
+ * - Adds stat difference to permanent achievements + weekly challenges
+ * - combined collections (islands, artifacts, fish species, encyclopedic features)
+ * - Unlock new achievements and earn Fame
  */
 export function syncRun(p: HaiProfile, s: HS, today: string, nowTs: number = Date.now()): SyncResult {
   ensureWeekly(p, today);
@@ -538,7 +538,7 @@ export function syncRun(p: HaiProfile, s: HS, today: string, nowTs: number = Dat
       changed = true;
     }
   }
-  // Bộ sưu tập: gộp mỗi lần gọi (rẻ, idempotent)
+  // Collection: pool per call (cheap, idempotent)
   for (const k of Object.keys(s.discovered)) if (s.discovered[k]) addUnique(p.islands, k);
   for (const r of s.relics) addUnique(p.relics, r);
   for (const f of Object.keys(s.fish)) if ((s.fish[f]?.count ?? 0) > 0) addUnique(p.fish, f);
@@ -553,7 +553,7 @@ export function syncRun(p: HaiProfile, s: HS, today: string, nowTs: number = Dat
     p.stats.goldEarned += delta.goldEarned;
     p.stats.tradeRevenue += delta.tradeRevenue;
     p.stats.playSec += delta.playT;
-    // Thử thách tuần ăn theo chênh lệch tích luỹ
+    // Weekly challenge to eat according to the accumulated difference
     const wset = weeklySet(p.weekly.key);
     for (const def of wset) {
       if (p.weekly.claimed.includes(def.id)) continue;
@@ -579,7 +579,7 @@ export interface FinishResult {
   rankBefore: number; rankAfter: number; score: number;
 }
 
-/** Kết thúc chuyến đi (thắng hoặc chìm tàu): chốt thống kê, Danh vọng, thành tựu, hành trình ngày. */
+/** End of trip (win or sink ship): final statistics, Fame, achievements, daily itinerary. */ 
 export function finishRun(p: HaiProfile, s: HS, today: string, nowTs: number = Date.now()): FinishResult {
   const xp0 = p.xp;
   const r0 = rankOf(p).idx;
@@ -613,7 +613,7 @@ export function finishRun(p: HaiProfile, s: HS, today: string, nowTs: number = D
   return { unlocked, xpGain: p.xp - xp0, daily, rankBefore: r0, rankAfter: rankOf(p).idx, score: sc };
 }
 
-// ---------- Quà khởi hành (đặc quyền cấp bậc + quà chuỗi/ngày/tuần/thành tựu) ----------
+// ---------- Departure gift (rank privilege + series/day/week/achievement gift) ----------
 export function startBonusOf(p: HaiProfile): { rank: PendingBonus; pending: PendingBonus; total: PendingBonus } {
   const rank = rankOf(p).def.bonus;
   const pending = { ...p.pending };
@@ -629,7 +629,7 @@ function addBonus(s: HS, b: PendingBonus): void {
   s.food = Math.min(99, s.food + b.food);
 }
 
-/** Cộng đặc quyền cấp bậc + toàn bộ quà đang chờ vào tàu khi bắt đầu chuyến mới. */
+/** Plus rank privileges + all gifts waiting to enter the ship when starting a new trip. */ 
 export function applyStartBonuses(p: HaiProfile, s: HS): PendingBonus {
   const rank = rankOf(p).def.bonus;
   const total: PendingBonus = { gold: rank.gold + p.pending.gold, wood: rank.wood + p.pending.wood, food: rank.food + p.pending.food };
@@ -638,7 +638,7 @@ export function applyStartBonuses(p: HaiProfile, s: HS): PendingBonus {
   return total;
 }
 
-/** Chỉ cộng quà đang chờ (khi "Continue" sau một ngày vắng) — đặc quyền cấp bậc đã cộng lúc mở chuyến. */
+/** Only add pending gifts (when "Continue" after a day of absence) - level privileges added at the time of opening the trip. */ 
 export function applyPendingBonus(p: HaiProfile, s: HS): PendingBonus {
   const b = { ...p.pending };
   addBonus(s, b);
@@ -646,9 +646,9 @@ export function applyPendingBonus(p: HaiProfile, s: HS): PendingBonus {
   return b;
 }
 
-// ---------- Gợi ý "gần đạt" (giữ chân: mục tiêu kế tiếp ngay trước mắt) ----------
+// ---------- "Almost there" hint (retention: next goal right in front of you) ----------
 export interface NearAchievement { def: AchievementDef; cur: number; need: number; pct: number; left: number }
-/** Thành tựu chưa mở khóa có tiến độ cao nhất (ưu tiên mục đã bắt đầu). */
+/** Unlocked achievements have the highest progress (started items are preferred). */ 
 export function nearestAchievement(p: HaiProfile): NearAchievement | null {
   let best: NearAchievement | null = null;
   for (const a of ACHIEVEMENTS) {
@@ -662,25 +662,25 @@ export function nearestAchievement(p: HaiProfile): NearAchievement | null {
   return best;
 }
 
-// ---------- Lộ trình 7 ngày (vòng chuỗi) ----------
+// ---------- 7-day itinerary (series) ----------
 export interface RoadmapDay {
   day: number; label: string;
-  /** done: đã qua trong vòng này · today: hôm nay (chưa điểm danh) · upcoming: sắp tới */
+  /** done: passed in this round · today: today (no attendance yet) · upcoming: coming soon */ 
   state: 'done' | 'today' | 'upcoming';
   shield: boolean;
 }
 export interface Roadmap7 {
-  /** Ngày trong vòng 7 ngày ứng với hôm nay (1..7). */
+  /** Date within 7 days corresponds to today (1..7). */ 
   cycleDay: number;
   touchedToday: boolean;
   days: RoadmapDay[];
   shields: number;
   maxShields: number;
-  /** Số lần điểm danh nữa để chạm mốc 7 ngày (0 nếu vừa chạm hôm nay). */
+  /** Number of more attendance times to reach the 7-day mark (0 if just reached today). */ 
   toMilestone: number;
 }
 
-/** Lộ trình 7 ngày của chuỗi ra khơi: đánh dấu ngày đã qua, hôm nay và mốc tặng Khiên Chuỗi. */
+/** The 7-day itinerary of the sailing chain: marking the past day, today and the milestone of giving away the Chain Shield. */ 
 export function roadmap7(p: HaiProfile, today: string): Roadmap7 {
   const touched = p.lastDay === today;
   const alive = touched || (p.lastDay !== '' && p.lastDay === prevDateKey(today));
@@ -701,14 +701,14 @@ export function roadmap7(p: HaiProfile, today: string): Roadmap7 {
   };
 }
 
-// ---------- Việc nên làm tiếp theo (next best action) ----------
+// ---------- Next best action ----------
 export type NextActionTag = 'weekly' | 'daily' | 'achievement' | 'streak' | 'rank' | 'island';
 export interface NextAction { tag: NextActionTag; icon: string; title: string; detail: string }
 
 /**
- * Gợi ý một việc cụ thể, ngắn gọn mà người chơi nên làm tiếp — thuần, không sửa hồ sơ.
- * Ưu tiên: nhận thưởng tuần đang chờ → mục tiêu ngày chưa xong → kết thúc thử thách tuần →
- * thành tựu gần mở → nấc chuỗi 7 ngày → cấp bậc kế tiếp → khám phá đảo mới.
+ * Suggest one specific, brief thing the player should do next — pure, no record editing.
+ * Priority: receive pending weekly reward → unfinished daily goal → finish weekly challenge →
+ * Achievements are about to open → 7-day streak → next level → discover new islands.
  */
 export function nextBestAction(p: HaiProfile, s: HS | null, today: string): NextAction {
   const wkKey = weekKeyOf(today);
@@ -739,7 +739,7 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
     const doneCount = rows.filter((r) => r.done).length;
     const open = rows.filter((r) => !r.done);
     if (open.length) {
-      // Chọn mục tiêu đã gần xong nhất để tạo cảm giác sắp hoàn tất
+      // Choose the goal that is closest to completion to create a feeling of completion
       let pick = open[0];
       for (const r of open) if (r.cur / r.def.need > pick.cur / pick.def.need) pick = r;
       const reward = `Today’s voyage ${doneCount}/3 · reward ${dailyRewardXp(p.streak)} XP + ${dailyRewardGold(p.streak)} 🪙`;
@@ -795,7 +795,7 @@ export function nextBestAction(p: HaiProfile, s: HS | null, today: string): Next
   };
 }
 
-// ---------- Tóm tắt bộ sưu tập ----------
+// ---------- Collection summary ----------
 export interface CollectionSummary {
   islands: number; relics: number; fish: number; features: number;
   achievements: number; achTotal: number;

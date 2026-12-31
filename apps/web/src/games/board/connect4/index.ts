@@ -180,13 +180,13 @@ export function mount(host: HTMLElement, standalone = false) {
         if (settings.sound) sfx.tone(520, 0.07, 'square', 0.1);
         if (settings.haptic) vibrate(8);
         if (!g.s.over && g.s.turn === 2) {
-          // máy đi: thử lần lượt các cột để luôn tìm được nước đi hợp lệ
+          // mover: try the columns one by one to always find a valid move
           const order = Array.from({ length: COLS }, (_, i) => i).sort(() => Math.random() - 0.5);
           let moved = false;
           for (const mc of order) {
             if (drop(g.s, mc)) { if (settings.sound) sfx.tone(320, 0.07, 'square', 0.08); moved = true; break; }
           }
-          if (!moved) { /* bảng đầy, không còn nước đi */ }
+          if (!moved) { /* The board is full, there are no more moves */ }
         }
         if (g.s.over) finish();
       }

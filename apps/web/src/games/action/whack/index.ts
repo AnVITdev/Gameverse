@@ -1,4 +1,4 @@
-// Đập Chuột — chuột thò lên khỏi hang, đập trúng ăn điểm chuỗi trong 45 giây.
+// Smash the Mouse — the mouse pops out of the hole, hitting it wins chain points for 45 seconds.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, drawPauseOverlay, fmt, clamp, TAU,
@@ -190,7 +190,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#93b08a';
       ctx.font = `500 15px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText('45 seconds · golden mole 50 points · avoid bombs 💣 · 8-hit streak triggers FEVER x2 points.', W / 2, 264);
-      // 3 quy tắc nhỏ
+      // 3 small rules
       const cards: [string, string, string][] = [
         ['🐭', 'Normal mole', '10 points × streak'],
         ['✨', 'Golden mole', '50 points, pops faster'],
@@ -244,7 +244,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#cfe0c4';
       ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(`${left.toFixed(1)}s`, bx + bw + 14, by + 12);
-      // điểm giữa
+      // midpoint
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
       ctx.font = `900 44px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -252,7 +252,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#9ab38f';
       ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText('SCORE', W / 2, 82);
-      // chuỗi bên phải
+      // right chain
       ctx.textAlign = 'right';
       const mult = 1 + Math.min(g.s.combo, 10) * 0.25;
       ctx.fillStyle = g.s.combo >= 2 ? '#ffd166' : '#9ab38f';
@@ -268,7 +268,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillText(`🏆 Best: ${fmt(g.best) || '—'}`, W - 112, 86);
       }
 
-      // ---------- bàn hang chuột ----------
+      // ---------- mouse cave table ----------
       const shakeX = g.shake > 0 ? Math.sin(g.shake * 100) * 4 * (g.shake / 0.16) : 0;
       ctx.save();
       ctx.translate(shakeX, 0);
@@ -284,7 +284,7 @@ export function mount(host: HTMLElement, standalone = false) {
       for (let i = 0; i < HOLES; i++) {
         const h = holeCenter(i);
         const hx = h.x, hy = h.y + 26;
-        // bóng cỏ quanh hang
+        // grass shadows around the cave
         ctx.beginPath();
         ctx.ellipse(hx, hy + 6, HOLE_RX + 16, HOLE_RY + 10, 0, 0, TAU);
         ctx.fillStyle = 'rgba(120,180,90,.22)';
@@ -316,7 +316,7 @@ export function mount(host: HTMLElement, standalone = false) {
           if (vis > 0.02) {
             const my = hy - vis * 44;
             ctx.save();
-            // thân chuột (chỉ che phần dưới mép hang, phần trên thò hẳn ra ngoài)
+            // Mouse body (covers only the bottom part of the cave edge, the top part sticks out completely)
             ctx.beginPath();
             ctx.rect(hx - 90, hy - 170, 180, 170 + HOLE_RY - 6);
             ctx.clip();
@@ -337,7 +337,7 @@ export function mount(host: HTMLElement, standalone = false) {
               body.addColorStop(1, '#5c3818');
             }
             const squash = hit ? 1 - 0.3 * Math.sin(Math.min(1, hitAge / 0.28) * Math.PI) : 1;
-            // tai (bom không có tai)
+            // ears (bombs don’t have ears)
             if (!bomb) for (const sgn of [-1, 1]) {
               ctx.beginPath();
               ctx.arc(hx + sgn * 34, my - 34, 17, 0, TAU);
@@ -348,7 +348,7 @@ export function mount(host: HTMLElement, standalone = false) {
               ctx.fillStyle = gold ? '#ff9fb0' : '#e8a0a8';
               ctx.fill();
             }
-            // đầu + thân
+            // head + body
             ctx.beginPath();
             ctx.ellipse(hx, my, 44, 44 * squash, 0, 0, TAU);
             ctx.fillStyle = body;
@@ -358,7 +358,7 @@ export function mount(host: HTMLElement, standalone = false) {
             ctx.shadowColor = 'transparent';
             ctx.shadowBlur = 0;
             if (bomb && !hit) {
-              // ngòi nổ + tia lửa
+              // detonator + spark
               const sp = 0.5 + 0.5 * Math.sin(t * 18 + i);
               ctx.strokeStyle = '#c9a35a';
               ctx.lineWidth = 4;
@@ -371,12 +371,12 @@ export function mount(host: HTMLElement, standalone = false) {
               ctx.arc(hx + 18, my - 66, 6 + sp * 3, 0, TAU);
               ctx.fill();
             }
-            // bụng sáng
+            // bright belly
             ctx.beginPath();
             ctx.ellipse(hx, my + 16, 26, 20, 0, 0, TAU);
             ctx.fillStyle = gold ? 'rgba(255,250,210,.55)' : 'rgba(245,215,170,.55)';
             ctx.fill();
-            // mắt + mũi
+            // eyes + nose
             if (hit) {
               ctx.strokeStyle = '#2a1608';
               ctx.lineWidth = 4;
@@ -428,7 +428,7 @@ export function mount(host: HTMLElement, standalone = false) {
           }
         }
       }
-      // búa ở vị trí vừa đập
+      // hammer in the striking position
       if (g.hammer) {
         const k = 1 - g.hammer.t / 0.16;
         ctx.save();
@@ -448,7 +448,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       ctx.restore();
 
-      // chữ nổi
+      // braille
       for (const f of g.floats) {
         ctx.save();
         ctx.globalAlpha = clamp(f.t / 0.35, 0, 1);
@@ -465,7 +465,7 @@ export function mount(host: HTMLElement, standalone = false) {
       parts.draw(ctx);
     }
 
-    // ---------- lớp phủ kết thúc ----------
+    // ----------finish coating----------
     if (g.phase === 'over') {
       const rank = rankFor(g.s.score);
       const acc = Math.round(accuracy(g.s) * 100);

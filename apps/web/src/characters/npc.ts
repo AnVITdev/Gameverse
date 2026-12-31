@@ -1,5 +1,5 @@
-// 1000 nhân vật phụ kiểu anime, chia đều cho 30 game. Sinh theo công thức nên
-// mỗi máy ra cùng một bộ, không cần tải ảnh.
+// 1000 anime-style supporting characters, divided equally among 30 games. Birth according to the recommended formula
+// Each device comes out the same set, no need to download photos.
 import type { AnimeCharSpec, HairStyle, OutfitStyle, AccessoryStyle, WeaponType } from '../engine/animeChar';
 import { HAIR_STYLES, OUTFIT_STYLES, ACCESSORY_STYLES } from '../engine/animeChar';
 
@@ -147,7 +147,7 @@ export const NPCS: Npc[] = Array.from({ length: 1000 }, (_, i) => {
   const roleOutfits = OUTFIT_BY_ROLE[role] ?? ['jacket'];
   const hair = pick(HAIRS, i * 3 + roleIndex);
   const outfit = pick(OUTFITS, i * 7 + roleIndex);
-  // hoán vị chỉ số để tên cạnh nhau không trùng đệm, vẫn đủ 1000 tên riêng
+  // Transpose the index so that the names are next to each other without overlapping padding, still enough for 1000 unique names
   const pi = (i * 37) % 1000;
   const name = `${SURNAMES[pi % SURNAMES.length]} ${GIVEN[Math.floor(pi / SURNAMES.length)]}`;
   return {
@@ -196,12 +196,12 @@ export const NPC_BY_GAME: Record<string, Npc[]> = Object.fromEntries(
   NPC_GAMES.map((g) => [g, NPCS.filter((n) => n.game === g)]),
 );
 
-/** Danh sách nhân vật phụ của một game (mặc định lấy hết). */
+/** List of supporting characters of a game (all by default). */ 
 export function npcsForGame(gameId: string, limit = 999): Npc[] {
   return (NPC_BY_GAME[gameId] ?? []).slice(0, limit);
 }
 
-/** Nhân vật phụ thứ `index` của game, tự lặp vòng khi vượt số lượng. */
+/** The 'index' supporting character of the game, loops when it exceeds its number. */ 
 export function npcForGame(gameId: string, index: number): Npc {
   const list = NPC_BY_GAME[gameId] ?? NPCS;
   return list[Math.abs(index) % list.length];

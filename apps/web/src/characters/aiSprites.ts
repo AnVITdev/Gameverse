@@ -1,4 +1,4 @@
-// Mục "Nhân vật 2D": đọc manifest sprite và cho chạy thử khung hình.
+// "2D Character" section: read the manifest sprite and run a test frame.
 import { animateFrames } from '../engine/spriteSheet';
 
 interface AiChar {

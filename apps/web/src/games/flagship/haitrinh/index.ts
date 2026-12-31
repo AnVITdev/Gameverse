@@ -1,7 +1,7 @@
-// Hải Trình Huyền Thoại — flagship phiêu lưu biển cả góc nhìn thứ nhất (canvas thuần + WebAudio).
-// Giao diện, renderer thế giới mở, HUD, hải đồ, bách khoa 100 tính năng, cảng, cài đặt, lưu tự động.
-// Đồ hoạ sprite: bộ tài nguyên MIỄN PHÍ CC0 của Kenney (kenney.nl) — Pirate Pack, Fish Pack,
-// Foliage Pack, Tower Defense (Top-Down), Particle Pack; atlas nhúng trong sprites.ts (chạy cả offline).
+// Legendary Cruise — first-person ocean adventure flagship (plain canvas + WebAudio).
+// Interface, open world renderer, HUD, charts, encyclopedia of 100 features, ports, settings, autosave.
+// Sprite graphics: Kenney’s FREE CC0 resource set (kenney.nl) — Pirate Pack, Fish Pack,
+// Foliage Pack, Tower Defense (Top-Down), Particle Pack; atlas embedded in sprites.ts (runs offline too).
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect,
   Particles, markPlayed, recordScore, fmt, showToast,
@@ -35,7 +35,7 @@ import {
 const W = 1280, H = 720;
 const FONT = `'Be Vietnam Pro', system-ui, sans-serif`;
 
-// ---------- Bố cục nút ----------
+// ---------- Button layout ----------
 const R = {
   play: { x: 470, y: 420, w: 340, h: 62 } as Rect,
   fresh: { x: 470, y: 492, w: 164, h: 42 } as Rect,
@@ -72,12 +72,12 @@ const R = {
   setClose: { x: 540, y: 500, w: 200, h: 44 } as Rect,
   doneAgain: { x: 470, y: 566, w: 340, h: 52 } as Rect,
   doneMenu: { x: 470, y: 628, w: 340, h: 44 } as Rect,
-  // Hồ sơ thuyền trưởng / giữ chân người chơi
+  // Captain profile/player retention
   profileMenu: { x: 854, y: 14, w: 342, h: 56 } as Rect,
   profileLeft: { x: 18, y: 14, w: 404, h: 56 } as Rect,
   profileCenter: { x: 440, y: 14, w: 396, h: 56 } as Rect,
-  // Thẻ thuyền trưởng (chuỗi 7 ngày + Khiên + việc nên làm + tân thủ): nằm dưới hàng nút HUD,
-  // hạ đủ thấp để không bị dải chúc mừng / banner giữa màn hình đè lên lúc thăng cấp hay vào game
+  // Captain card (7-day series + Shield + things to do + beginner): located under the HUD button row,
+  // Lower it low enough so that the congratulatory strip/banner in the middle of the screen doesn’t overlap when leveling up or entering the game
   hudProfile: { x: 864, y: 206, w: 232, h: 164 } as Rect,
   pauseCaptain: { x: 490, y: 610, w: 300, h: 34 } as Rect,
   doneProfile: { x: 822, y: 566, w: 138, h: 52 } as Rect,
@@ -85,7 +85,7 @@ const R = {
   capTab: (i: number): Rect => ({ x: 136 + i * 170, y: 124, w: 160, h: 36 }),
   capClaim: (i: number): Rect => ({ x: 1004, y: 434 + i * 54, w: 128, h: 36 }),
 };
-// Nút chạm (chỉ hiện khi pointer: coarse)
+// Touch button (only visible when pointer: coarse)
 const T = {
   left: { x: 24, y: 598, w: 78, h: 84 } as Rect,
   right: { x: 110, y: 598, w: 78, h: 84 } as Rect,
@@ -112,7 +112,7 @@ function skyMix(a: number[], b: number[], t: number): string {
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
-// Hạt hiệu ứng dùng sprite (khói, lửa, tia lửa, xoáy nước) — toạ độ thế giới.
+// Effect particles use sprites (smoke, fire, sparks, whirlpool) — world coordinates.
 interface SprFx {
   x: number; y: number; vx: number; vy: number; fr: string;
   s0: number; s1: number; rot: number; vr: number;
@@ -146,7 +146,7 @@ function updateFx(list: SprFx[], dt: number) {
     const d = Math.max(0, 1 - p.drag * dt); p.vx *= d; p.vy *= d;
   }
 }
-// ---------- Trạng thái giao diện ----------
+// ---------- Interface status ----------
 type Panel = 'none' | 'port' | 'codex' | 'map' | 'pause' | 'settings' | 'captain';
 type CapFrom = 'menu' | 'pause' | 'play' | 'done';
 type CapTab = 'overview' | 'ach' | 'collection';
@@ -168,7 +168,7 @@ export interface UIState {
   setPrev: Panel; codexFrom: 'menu' | 'pause' | 'none';
   touchHint: number; tutT: number; anchoredNow: boolean; codexCache: Record<string, number>;
   fx: SprFx[];
-  // Hồ sơ thuyền trưởng bền vững (giữ chân dài hạn)
+  // Sustainable captain profile (long-term retention)
   profile: HaiProfile; today: string; capFrom: CapFrom; capTab: CapTab;
   doneMeta: FinishResult | null; doneNear: NearAchievement | null; lastBonus: PendingBonus | null;
   lastDailyDone: boolean; metaSyncT: number;
@@ -193,10 +193,10 @@ export function mount(host: HTMLElement, standalone = false) {
   const fx = postFX(st, { bloom: 0.46, thr: 0.6, chroma: 0.24, scan: 0.02, grain: 0.04, vig: 0.18, sat: 1.12, con: 1.04 });
   const parts = new Particles();
   const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-  // Dùng bộ nút chạm tự vẽ trên canvas thay cho D-pad mặc định của engine để không chồng nút.
+  // Use a set of auto-drawing touch buttons on the canvas instead of the engine’s default D-pad to avoid overlapping buttons.
   if (coarse) st.wrap.querySelector('.g-pad')?.remove();
   if (coarse) {
-    // Gợi ý xoay ngang khi cầm điện thoại dọc để chữ và nút to, dễ chạm hơn.
+    // Suggestion to rotate horizontally when holding the phone vertically so that the letters and buttons are larger and easier to touch.
     const rot = document.createElement('div');
     rot.className = 'g-rotate';
     rot.textContent = '📱 Rotate to landscape for a bigger, clearer view';
@@ -217,7 +217,7 @@ export function mount(host: HTMLElement, standalone = false) {
       g.hasSave = true;
       g.codexCache = s.codex;
       g.savedT = g.time;
-    } catch { /* bỏ qua */ }
+    } catch { /* skip */ }
     syncProfile(s, true);
   }
   function credits(): number { return 470; }
@@ -235,17 +235,17 @@ export function mount(host: HTMLElement, standalone = false) {
     celebrateT: 0, celebrateText: '', celebrateSub: '', celebrateIcon: '🏆',
   };
   g.menuS.hour = 9; g.menuS.night = false; g.menuS.weather = 'clear'; g.menuS.weatherT = 999;
-  // Móc trạng thái cho QA tự động (giống các game 3D khác)
+  // Status hook for automatic QA (like other 3D games)
   (window as unknown as { __hai?: unknown }).__hai = { g, st };
   const initSave = loadSave();
   if (initSave) { g.hasSave = true; g.codexCache = initSave.codex; }
   sfx.muted = !settings.sound;
 
-  // ---------- Hồ sơ thuyền trưởng: lưu bền vững, thông báo mở khóa ----------
+  // ---------- Captain profile: persistent save, unlock notification ----------
   function saveProfile() { store.set(PROFILE_KEY, g.profile); }
-  /** Dải chúc mừng nổi bật khi thăng cấp / mở thành tựu / xong hành trình ngày / nhận thưởng tuần. */
+  /** Outstanding congratulatory strip when leveling up / unlocking achievements / completing daily journey / receiving weekly rewards. */ 
   function celebrate(text: string, sub: string, icon: string) {
-    if (g.phase === 'done') return; // màn kết thúc đã có dải tiến bộ + toast riêng
+    if (g.phase === 'done') return;/// The ending stage has its own progress strip + toast
     g.celebrateT = 2.8; g.celebrateText = text; g.celebrateSub = sub; g.celebrateIcon = icon;
     g.flash = Math.max(g.flash, 0.4);
     sfx.unlock();
@@ -255,7 +255,7 @@ export function mount(host: HTMLElement, standalone = false) {
     for (const a of unlocked.slice(0, 2)) showToast(`${a.name} — +${a.xp} XP${a.gold ? `, +${a.gold} 🪙` : ''}`, a.icon);
     const rk = rankOf(g.profile);
     if (rk.idx > rankBefore) {
-      // Thăng cấp đã có dải chúc mừng lớn — không xếp thêm toast DOM để khỏi rối
+      // Promotion already has a large congratulatory strip — don’t stack the DOM toast to avoid confusion
       celebrate('REPUTATION RANK UP!', `${rk.def.icon} ${rk.def.name} — ${rk.def.perk}`, '⬆️');
     } else if (unlocked.length) {
       const a = unlocked[0];
@@ -263,7 +263,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (unlocked.length > 1) g.celebrateSub += `  (+${unlocked.length - 1} other achievements)`;
     }
   }
-  /** Ghi nhận ngày mới: nối chuỗi, tặng quà chuỗi, cuộn tuần mới. */
+  /** Recognize the new day: connect the chain, give chain gifts, roll the new week. */ 
   function checkDay(announce: boolean) {
     const today = dateKey();
     const r0 = rankOf(g.profile).idx;
@@ -300,7 +300,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     saveProfile();
   }
-  /** Đồng bộ tiến trình chuyến đi hiện tại vào hồ sơ (an toàn gọi lặp lại). */
+  /** Sync current trip progress to profile (repeat call safety). */ 
   function syncProfile(s: HS, notify = true): SyncResult {
     const today = dateKey();
     if (g.today !== today) checkDay(notify);
@@ -449,7 +449,7 @@ export function mount(host: HTMLElement, standalone = false) {
     store.set(SAVE_KEY, '');
     g.hasSave = false;
     g.codexCache = s.codex;
-    // Chốt hồ sơ thuyền trưởng: Danh vọng, thành tựu, hành trình ngày
+    // Closing the captain’s profile: Fame, achievements, daily journey
     const res = finishRun(g.profile, s, dateKey(), Date.now());
     g.doneMeta = res;
     g.doneNear = nearestAchievement(g.profile);
@@ -492,7 +492,7 @@ export function mount(host: HTMLElement, standalone = false) {
           sfx.noise(0.34, 0.22, 150, 0.5); sfx.tone(65, 0.36, 'sawtooth', 0.17, 32);
           addShake(0.42); addFloat(s.x, s.y - 34, `☠️ ${ev.name ?? 'Enemy ship'} +${v} 🪙`, '#ffd166', 18);
           for (let i = 0; i < 14; i++) addFloat(s.x + (Math.random() - 0.5) * 60, s.y - 20 + Math.random() * 20, '🪙', '#ffe08a', 13 + Math.random() * 4);
-          // Nổ ngay tại chỗ tàu địch vừa chìm (góc nhìn thứ nhất thấy rõ ở xa)
+          // Explode right where the enemy ship just sank (first-person view clearly visible from afar)
           const ex = ev.x ?? s.x, ey = ev.y ?? s.y;
           boom(ex, ey, 78, '#ffb04a');
           wfx(ex, ey, 'fx_fire_01', { n: 4, speed: 34, s0: 56, s1: 108, life: 0.5, a: 0.92, add: true, tint: '#ffb04a', vr: 2 });
@@ -546,7 +546,7 @@ export function mount(host: HTMLElement, standalone = false) {
             wfx(f.spotX, f.spotY, 'fx_smoke_03', { n: 4, speed: 110, s0: 16, s1: 42, life: 0.6, a: 0.6, tint: '#dff4ff' });
             wfx(f.spotX, f.spotY, 'fx_star_03', { n: 4, speed: 120, s0: 16, s1: 34, life: 0.6, a: 0.9, add: true, tint: '#ffe9a8' });
           }
-          addFloat(s.x, s.y - 32, `${ev.icon ?? '🐟'} ${ev.name ?? 'Cá'} ${ev.text ?? ''} · +${v} 🪙`, '#a8f0c8', 18);
+          addFloat(s.x, s.y - 32, `${ev.icon ?? '🐟'} ${ev.name ?? 'Fish'} ${ev.text ?? ''} · +${v} 🪙`, '#a8f0c8', 18);
           sfx.tone(700, 0.08, 'triangle', 0.11); sfx.tone(940, 0.14, 'triangle', 0.11, undefined, 0.08);
           break;
         }
@@ -661,7 +661,7 @@ export function mount(host: HTMLElement, standalone = false) {
           wfx(s.x, s.y, 'fx_smoke_03', { n: 3, speed: 80, s0: 18, s1: 44, life: 0.55, a: 0.45, tint: '#e8e2d2' });
           break;
         case 'boss': {
-          addBanner(`☠️ ${ev.name ?? 'Trùm'} appeared!`, ev.name === 'Kraken' ? 'Hit the core — dodge poison ink and tentacles' : 'Defeat the Night Shadow Captain for a big reward', 2.8, '#ff9aa8');
+          addBanner(`☠️ ${ev.name ?? 'Boss'} appears!`, ev.name === 'Kraken' ? 'Hit the core — dodge poison ink and tentacles' : 'Defeat the Night Shadow Captain for a big reward', 2.8, '#ff9aa8');
           addShake(0.55); g.flash = 0.35;
           sfx.tone(70, 0.6, 'sawtooth', 0.16, 42); sfx.noise(0.5, 0.14, 100, 0.6);
           const lair = ISLAND_BY_ID.longvuong;
@@ -671,7 +671,7 @@ export function mount(host: HTMLElement, standalone = false) {
           break;
         }
         case 'bossDown':
-          addBanner(`☠️ Defeated ${ev.name ?? 'trùm'}!`, `Reward +${v} 🪙`, 2.4, '#ffd166');
+          addBanner(`☠️ Defeated ${ev.name ?? 'boss'}!`, `Reward +${v} 🪙`, 2.4, '#ffd166');
           g.flash = 0.6; addShake(0.6); sfx.tone(98, 0.4, 'sawtooth', 0.16, 50);
           for (let i = 0; i < 20; i++) addFloat(s.x + (Math.random() - 0.5) * 80, s.y - 20 + Math.random() * 30, '🪙', '#ffe08a', 14 + Math.random() * 5);
           {
@@ -899,7 +899,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.shake = Math.max(0, g.shake - dt * 3);
     g.touchHint = Math.max(0, g.touchHint - dt);
     g.tutT = Math.max(0, g.tutT - dt);
-    // tạm dừng đồng hồ banner khi dải chúc mừng đang chiếm giữa màn hình (hai dải không chồng nhau)
+    // Pause the banner clock when the greeting strip is occupying the center of the screen (the two strips do not overlap)
     if (g.banner && g.celebrateT <= 0.01) { g.banner.t -= dt; if (g.banner.t <= 0) g.banner = null; }
     parts.update(dt);
     updateFx(g.fx, dt);
@@ -982,7 +982,7 @@ export function mount(host: HTMLElement, standalone = false) {
             if ((s.phase as string) === 'win' || (s.phase as string) === 'dead') {
               finishGame();
             } else {
-              // Camera nhìn trước theo hướng tàu chạy (look-ahead) để thấy sớm đảo/đá/địch
+              // The camera looks ahead in the direction the ship is moving (look-ahead) to see islands/rocks/enemies early
               const look = 0.16 + Math.min(1, Math.abs(s.speed) / 250) * 0.16;
               const tx = s.x + Math.cos(s.heading) * s.speed * look;
               const ty = s.y + Math.sin(s.heading) * s.speed * look;
@@ -1031,11 +1031,11 @@ export function mount(host: HTMLElement, standalone = false) {
   };
 }
 
-// ---------- Vẽ thế giới ----------
+// ---------- Drawing the world ----------
 function weatherIcon(w: Weather): string {
   return w === 'clear' ? '☀️' : w === 'windy' ? '💨' : w === 'rain' ? '🌧️' : w === 'fog' ? '🌫️' : '⛈️';
 }
-// Chiếu một điểm thế giới lên màn hình (góc nhìn thứ nhất)
+// Project a world point onto the screen (first-person perspective)
 function screenOf(g: UIState, x: number, y: number): { x: number; y: number } {
   const s = g.s ?? g.menuS;
   const p = fpScreen(s, x, y, 40);
@@ -1054,7 +1054,7 @@ function drawWorld(ctx: Ctx, g: UIState, s: HS, t: number, parts: Particles) {
   });
 }
 
-// Tàu nhỏ nhìn ngang cho khung xem trước ở xưởng đóng tàu
+// Small ship side view for preview frame at shipyard
 function drawMiniShip(ctx: Ctx, x: number, y: number, t: number) {
   const L = 150;
   const bob = Math.sin(t * 1.6) * 2;
@@ -1089,8 +1089,8 @@ function drawMiniShip(ctx: Ctx, x: number, y: number, t: number) {
   ctx.restore();
 }
 
-// ---------- HUD, bản đồ nhỏ, câu cá, nút chạm ----------
-// Biểu tượng Khiên Chuỗi vẽ bằng vector (không phụ thuộc font emoji): đầy = xanh sáng, trống = chìm.
+// ---------- HUD, minimap, fishing, touch buttons ----------
+// Chain Shield icon drawn in vector (regardless of emoji font): full = bright blue, empty = dark.
 function drawShieldGlyph(ctx: Ctx, cx: number, cy: number, s: number, owned: boolean) {
   ctx.save();
   ctx.beginPath();
@@ -1113,8 +1113,8 @@ function drawShieldGlyph(ctx: Ctx, cx: number, cy: number, s: number, owned: boo
   ctx.restore();
 }
 
-// Thẻ thuyền trưởng ở góc phải HUD (bấm để mở Hồ sơ): chuỗi ngày + Khiên Chuỗi + lộ trình 7 ngày
-// + việc nên làm tiếp theo; khi còn bước Tân thủ thì phần dưới thay bằng danh sách bước thực tế.
+// Captain card in the right corner of the HUD (click to open Profile): daily streak + Chain Shield + 7-day route
+// + what to do next; When there is a Beginner step, the lower part is replaced with the actual step list.
 function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number) {
   const r = R.hudProfile, hov = inRect(r, px, py);
   glass(ctx, r.x, r.y, r.w, r.h, 14, {
@@ -1125,7 +1125,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
   const x0 = r.x + 12, x1 = r.x + r.w - 12, iw = x1 - x0;
   ctx.save();
   ctx.textBaseline = 'middle';
-  // --- Hàng 1: chuỗi + Khiên Chuỗi + hạng ---
+  // --- Row 1: chain + Chain Shield + rank ---
   ctx.textAlign = 'left';
   ctx.font = `800 12.5px ${FONT}`; ctx.fillStyle = '#ffd98a';
   const stTxt = `🔥 ${p.streak} days`;
@@ -1143,7 +1143,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
   ctx.font = `700 10.5px ${FONT}`; ctx.fillStyle = '#bfe0ff';
   ctx.fillText(`${rk.def.icon} ${rk.def.name}`, x1, r.y + 17, Math.max(40, iw - sw - 46));
 
-  // --- Hàng 2: lộ trình 7 ngày trong vòng chuỗi ---
+  // --- Row 2: 7-day itinerary within the chain ---
   const gap = 3, segW = (iw - gap * 6) / 7, segY = r.y + 30, segH = 8;
   for (let i = 0; i < rm.days.length; i++) {
     const d = rm.days[i], sx = x0 + i * (segW + gap);
@@ -1164,7 +1164,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
     }
   }
 
-  // --- Hàng 3: việc nên làm tiếp theo ---
+  // --- Row 3: what to do next ---
   const na: NextAction = nextBestAction(p, s, today);
   const ny = r.y + 43, nh = 50;
   rr(ctx, x0, ny, iw, nh, 10);
@@ -1182,7 +1182,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
   if (dl.length <= 1) ctx.fillText(dl[0] ?? '', tx, ny + 29, tw);
   else { ctx.fillText(dl[0], tx, ny + 25, tw); ctx.fillText(dl[1], tx, ny + 37, tw); }
 
-  // --- Hàng 4: Tân thủ (nếu còn bước) hoặc tổng quan tuần / hôm nay ---
+  // --- Row 4: Beginner (if there are steps left) or week/today overview ---
   const c = s.codex;
   const steps: [boolean, string][] = [
     [!!c['ctrl-sail'], g.touch ? '◀ ▶ ⛵: set sail & steer' : 'W/A/D: raise sails & steer'],
@@ -1203,7 +1203,7 @@ function drawHudProfileCard(ctx: Ctx, g: UIState, s: HS, t: number, px: number, 
     ctx.textAlign = 'right'; ctx.font = `600 9.5px ${FONT}`; ctx.fillStyle = 'rgba(190,214,255,.7)';
     ctx.fillText(g.touch ? '🗺️ 📚 ⏸️' : 'B · C · P', x1, by + 6);
     ctx.textAlign = 'left';
-    // chỉ hiện các bước chưa xong (tối đa 4 dòng) để không rối
+    // Only show unfinished steps (maximum 4 lines) to avoid confusion
     const open = steps.filter((q) => !q[0]).slice(0, 4);
     for (let i = 0; i < open.length; i++) {
       const yy = by + 20 + i * 11.0;
@@ -1251,7 +1251,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   const hpP = clamp(s.hp / maxHp, 0, 1);
   const xpP = clamp(s.xp / xpNeed(s.level), 0, 1);
   glass(ctx, 12, 10, 504, 68, 16, { shadow: 12 });
-  // Huy hiệu cấp
+  // Level badge
   ctx.save();
   ctx.translate(46, 44);
   ctx.fillStyle = 'rgba(8,14,34,.85)';
@@ -1264,7 +1264,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   ctx.font = `900 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(String(s.level), 0, 1);
   ctx.restore();
-  // Tên & danh hiệu
+  // Name & title
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   let titleFs = 14.5;
@@ -1278,7 +1278,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   ctx.fillStyle = '#9fd8ff';
   ctx.fillText(`Lv.${s.level}`, 294, 27);
   ctx.textAlign = 'left';
-  // Thanh máu
+  // Blood bar
   rr(ctx, 78, 40, 216, 14, 7); ctx.fillStyle = 'rgba(0,0,0,.48)'; ctx.fill();
   if (hpP > 0) {
     const hg = ctx.createLinearGradient(78, 0, 294, 0);
@@ -1290,7 +1290,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   // XP
   rr(ctx, 78, 59, 216, 5, 2.5); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
   if (xpP > 0) { rr(ctx, 79, 60, 214 * xpP, 3, 1.5); ctx.fillStyle = '#7fe3ff'; ctx.fill(); }
-  // Tài nguyên (cỡ lớn, tương phản rõ hơn)
+  // Resources (large size, better contrast)
   ctx.textAlign = 'left';
   ctx.font = `700 14px ${FONT}`;
   ctx.fillStyle = '#ffe08a'; ctx.fillText(`🪙 ${fmt(s.gold)}`, 302, 25);
@@ -1301,7 +1301,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   ctx.fillStyle = '#ffb3c8'; ctx.fillText(`💪 ${s.morale}`, 452, 49);
   ctx.restore();
 
-  // Cổ vật: chưa có thì 1 pill gọn thay vì 6 ô khoá trông như nút hỏng
+  // Antiquities: if not, 1 compact pill instead of 6 lock boxes that look like broken buttons
   const ownedRelics = RELICS.filter((rl) => hasRelic(s, rl.id)).length;
   if (ownedRelics === 0) {
     glass(ctx, 14, 85, 114, 27, 12, { fill: 'rgba(10,16,36,.55)', bottom: 'rgba(6,10,26,.62)', shadow: 6 });
@@ -1327,7 +1327,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
     }
   }
 
-  // Đồng hồ + thời tiết + gió
+  // Clock + weather + wind
   glass(ctx, 530, 10, 330, 42, 14, { shadow: 10 });
   const hh = Math.floor(s.hour), mm = Math.floor((s.hour % 1) * 60);
   ctx.save();
@@ -1339,7 +1339,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   ctx.font = `700 13px ${FONT}`;
   ctx.fillStyle = '#cfe9ff';
   ctx.fillText(`${weatherIcon(s.weather)} ${WEATHER_LABEL[s.weather]}`, 636, 32);
-  // Mũi tên gió
+  // Wind arrow
   ctx.save();
   ctx.translate(780, 31);
   ctx.rotate(s.windDir);
@@ -1359,7 +1359,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
     ctx.fillText(`${'⭐'.repeat(s.bountyStars)} Wanted ${s.bountyStars} sao`, 695, 66);
     ctx.restore();
   }
-  // Thanh máu trùm
+  // Boss health bar
   const lair = ISLAND_BY_ID.longvuong;
   if (s.kraken) {
     const k = s.kraken, pct = clamp(k.hp / k.maxHp, 0, 1);
@@ -1373,7 +1373,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
     }
     ctx.strokeStyle = 'rgba(210,180,255,.65)'; ctx.lineWidth = 1.5; rr(ctx, bx, by, bw, bh, 10); ctx.stroke();
     ctx.font = `900 12.5px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
-    ctx.fillText(`🐙 KRAKEN${k.phase === 2 ? ' · CUỒNG NỘ' : ''}  ${Math.ceil(k.hp)}/${k.maxHp}`, bx + bw / 2, by + bh / 2 + 1);
+    ctx.fillText(`🐙 KRAKEN${k.phase === 2 ? ' · RAGE' : ''} ${Math.ceil(k.hp)}/${k.maxHp}`, bx + bw / 2, by + bh / 2 + 1);
     ctx.restore();
   } else {
     const cap = s.enemies.find((e) => e.kind === 'captain' && e.provoked);
@@ -1393,7 +1393,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
       ctx.restore();
     }
   }
-  // Nút HUD
+  // HUD button
   const hb = (r: Rect, ic: string, hover: boolean) => {
     glass(ctx, r.x, r.y, r.w, r.h, 11, { top: hover ? 'rgba(80,110,220,.8)' : 'rgba(24,34,78,.8)', fill: hover ? 'rgba(40,60,160,.8)' : 'rgba(12,18,44,.74)', bottom: 'rgba(6,10,26,.86)', shadow: 8 });
     ctx.save(); ctx.font = '18px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1402,7 +1402,7 @@ function drawHud(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number)
   hb(R.hudMap, '🗺️', inRect(R.hudMap, px, py));
   hb(R.hudCodex, '📚', inRect(R.hudCodex, px, py));
   hb(R.hudPause, '⏸️', inRect(R.hudPause, px, py));
-  // Thẻ thuyền trưởng gọn: chuỗi + Khiên Chuỗi + lộ trình 7 ngày + việc nên làm tiếp theo (+ Tân thủ)
+  // Compact captain card: chain + Chain Shield + 7-day itinerary + what to do next (+ Beginner)
   drawHudProfileCard(ctx, g, s, t, px, py);
   drawMinimap(ctx, g, s, t, px, py);
   drawQuestTracker(ctx, g, s);
@@ -1419,7 +1419,7 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
   const mx = r.x + pad, my = r.y + pad;
   ctx.save();
   ctx.beginPath(); rr(ctx, mx, my, mw, mw, 9); ctx.clip();
-  // Nền hải đồ: xanh đêm + vòng sáng tâm
+  // Chart background: night blue + center light circle
   const bg = ctx.createLinearGradient(mx, my, mx, my + mw);
   bg.addColorStop(0, 'rgba(12,46,82,.95)'); bg.addColorStop(0.6, 'rgba(7,26,58,.96)'); bg.addColorStop(1, 'rgba(4,14,36,.98)');
   ctx.fillStyle = bg; ctx.fillRect(mx, my, mw, mw);
@@ -1427,7 +1427,7 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
   const rad = ctx.createRadialGradient(ccx, ccy, 4, ccx, ccy, mw * 0.62);
   rad.addColorStop(0, 'rgba(90,170,220,.16)'); rad.addColorStop(1, 'rgba(90,170,220,0)');
   ctx.fillStyle = rad; ctx.fillRect(mx, my, mw, mw);
-  // Đường gió (rhumb lines) mờ + lưới kinh vĩ tuyến
+  // Blurred rhumb lines + latitude and longitude grid
   ctx.strokeStyle = 'rgba(150,205,255,.07)'; ctx.lineWidth = 1;
   for (let k = 0; k < 8; k++) {
     const an = (k / 8) * Math.PI;
@@ -1442,19 +1442,19 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
     const gx = mx + (mw * q) / 5, gy = my + (mw * q) / 5;
     ctx.beginPath(); ctx.moveTo(gx, my); ctx.lineTo(gx, my + mw); ctx.moveTo(mx, gy); ctx.lineTo(mx + mw, gy); ctx.stroke();
   }
-  // Ô đã khám phá
+  // O discovered
   for (let gy = 0; gy < 25; gy++) for (let gx = 0; gx < 25; gx++) {
     if (!s.explored[gy * 25 + gx]) continue;
     const al = 0.12 + 0.05 * Math.sin(t * 0.6 + gx * 0.5 + gy * 0.4);
     ctx.fillStyle = `rgba(120,214,232,${al})`;
     ctx.fillRect(mx + gx * cs, my + gy * cs, cs + 0.6, cs + 0.6);
   }
-  // Điểm câu (chấm nước nhỏ)
+  // Fishing point (small water point)
   for (const sp of FISH_SPOTS) {
     ctx.fillStyle = 'rgba(150,236,255,.5)';
     ctx.beginPath(); ctx.arc(mx + sp.x * sc, my + sp.y * sc, 1.4, 0, TAU); ctx.fill();
   }
-  // Đảo: đốm đất liền + viền sáng
+  // Island: mainland spot + bright edge
   for (const isl of ISLANDS) {
     const ix = mx + isl.x * sc, iy = my + isl.y * sc;
     const known = s.discovered[isl.id] || s.mapRevealed;
@@ -1490,7 +1490,7 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
       ctx.beginPath(); ctx.moveTo(cx - 3.2, cy - 3.2); ctx.lineTo(cx + 3.2, cy + 3.2); ctx.moveTo(cx + 3.2, cy - 3.2); ctx.lineTo(cx - 3.2, cy + 3.2); ctx.stroke();
     }
   }
-  // Tàu địch
+  // Enemy ship
   for (const e of s.enemies) {
     const ex = mx + e.x * sc, ey = my + e.y * sc;
     if (ex < mx - 2 || ex > mx + mw + 2 || ey < my - 2 || ey > my + mw + 2) continue;
@@ -1512,7 +1512,7 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
     ctx.fillStyle = '#ffe08a';
     ctx.save(); ctx.translate(wx, wy); ctx.rotate(Math.PI / 4); ctx.fillRect(-2.2, -2.2, 4.4, 4.4); ctx.restore();
   }
-  // Tàu người chơi + vòng tầm nhìn
+  // Player ship + vision ring
   const pxm = mx + s.x * sc, pym = my + s.y * sc;
   ctx.strokeStyle = 'rgba(127,227,255,.22)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(pxm, pym, 430 * sc, 0, TAU); ctx.stroke();
@@ -1525,7 +1525,7 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
   ctx.shadowColor = '#7fe3ff'; ctx.shadowBlur = 8;
   ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-4.5, -4.2); ctx.lineTo(-2.2, 0); ctx.lineTo(-4.5, 4.2); ctx.closePath(); ctx.fill();
   ctx.restore();
-  // Hoa gió nhỏ ở góc trên phải
+  // Small wind flower in the upper right corner
   const rx0 = mx + mw - 17, ry0 = my + 18;
   ctx.save();
   ctx.strokeStyle = 'rgba(196,228,255,.55)'; ctx.lineWidth = 1;
@@ -1537,7 +1537,7 @@ function drawMinimap(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: num
   ctx.font = `800 8px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(214,236,255,.8)'; ctx.fillText('B', rx0, ry0 - 15);
   ctx.restore();
-  // Viền trong
+  // Inner border
   ctx.strokeStyle = 'rgba(150,200,255,.22)'; ctx.lineWidth = 1;
   rr(ctx, mx + 0.5, my + 0.5, mw - 1, mw - 1, 8); ctx.stroke();
   ctx.restore();
@@ -1567,12 +1567,12 @@ function drawQuestTracker(ctx: Ctx, g: UIState, s: HS) {
   const mp = mainProgress(s);
   rr(ctx, x + 14, y + 46, w - 28, 6, 3); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
   if (mp.cur > 0 && mp.need > 0) { rr(ctx, x + 15, y + 47, (w - 30) * clamp(mp.cur / mp.need, 0, 1), 4, 2); ctx.fillStyle = '#ffd166'; ctx.fill(); }
-  // Nhiệm vụ phụ
+  // Side quests
   const sq = s.sideQuests.map((q) => `${q.done ? '✅' : '▫️'} ${q.name}`).join('   ');
   ctx.font = `600 11.5px ${FONT}`;
   ctx.fillStyle = '#bfe6d0';
   ctx.fillText(sq.slice(0, 64), x + 14, y + 66);
-  // Treo thưởng đầu tiên chưa xong
+  // The first reward has not been completed yet
   const b = s.bounties.find((bb) => bb.prog < bb.need) ?? s.bounties[0];
   if (b) {
     ctx.fillStyle = '#ffd9a0';
@@ -1788,7 +1788,7 @@ function drawFloats(ctx: Ctx, g: UIState, t: number) {
   }
 }
 
-// ---------- Thành phần giao diện dùng chung ----------
+// ---------- Shared interface components ----------
 function dim(ctx: Ctx, a = 0.62) {
   ctx.save(); ctx.fillStyle = `rgba(3,7,18,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore();
 }
@@ -1948,7 +1948,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       const label = lv >= 5 ? 'Already max' : cost ? `${cost.gold} 🪙 · ${cost.wood} 🪵` : '—';
       pbtn(ctx, R.upgBtn(i), label, { enabled: can, hover: can && inRect(R.upgBtn(i), px, py), color: 'rgba(44,108,196,.95)', size: 12.5 });
     }
-    // Khung xem trước tàu + cấp nâng cấp (lấp khoảng trống giữa thẻ nâng cấp và hàng nút)
+    // Ship preview frame + upgrade level (fills the space between the upgrade card and row of buttons)
     glass(ctx, 150, 354, 638, 104, 14, { top: 'rgba(38,58,122,.72)', fill: 'rgba(10,18,44,.72)', bottom: 'rgba(6,10,26,.84)', shadow: 8 });
     ctx.save();
     ctx.beginPath(); rr(ctx, 150, 354, 638, 104, 14); ctx.clip();
@@ -1977,7 +1977,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
       ctx.textAlign = 'left'; ctx.font = `800 10.5px ${FONT}`; ctx.fillStyle = '#9fe8ff';
       ctx.fillText(`${lv}/5`, x0 + 200, y0);
     }
-    // Hàng nút tiện ích
+    // Row of utility buttons
     const re = inRect(R.repair, px, py), he = inRect(R.hire, px, py), fe = inRect(R.fine, px, py);
     pbtn(ctx, R.repair, '🔧 Repair ship', { enabled: s.hp < shipMaxHp(s), hover: re && s.hp < shipMaxHp(s), color: 'rgba(38,124,96,.95)' });
     pbtn(ctx, R.hire, '🧑‍✈️ Hire crew', { enabled: s.crew < 6, hover: he && s.crew < 6, color: 'rgba(46,92,174,.95)' });
@@ -1985,7 +1985,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
     const ff = inRect(R.buyFood, px, py), fw = inRect(R.buyWood, px, py);
     pbtn(ctx, R.buyFood, '🍞 Buy food', { hover: ff, color: 'rgba(144,104,40,.95)', size: 12.5 });
     pbtn(ctx, R.buyWood, '🪵 Buy repair wood', { hover: fw, color: 'rgba(104,82,54,.95)', size: 12.5 });
-    // Bảng thông tin bên phải
+    // Information panel on the right
     glass(ctx, 804, 366, 340, 226, 16, { top: 'rgba(40,54,112,.7)', fill: 'rgba(12,18,44,.72)', bottom: 'rgba(7,11,28,.82)', shadow: 8 });
     ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
     ctx.fillText('📋 Ship status', 822, 392);
@@ -2023,7 +2023,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(190,208,248,.72)';
     wrapLines(ctx, 'Each crew member speeds up cannon reload and helps run the ship. Wages are paid at dawn. Hearing rumors can unlock new Encyclopedia entries.', 468)
       .slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 668, 458 + i * 20));
-    // 3 thẻ thông tin lấp khoảng trống phía dưới quán
+    // 3 information cards fill the space below the shop
     const mrows = marketRows(s, isl.id);
     const cheapN = mrows.filter((r) => r.tag === 'cheap').map((r) => r.name).join(', ') || 'None yet';
     const needN = mrows.filter((r) => r.tag === 'demand').map((r) => r.name).join(', ') || 'None yet';
@@ -2069,7 +2069,7 @@ function drawPortPanel(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: n
     }
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(190,208,248,.72)';
     ctx.fillText('Tip: Bounties refresh after claiming. You can claim many rewards each day.', 150, 462);
-    // 2 thẻ tổng kết lấp khoảng trống phía dưới bảng treo thưởng
+    // 2 summary cards fill the space below the reward board
     const bgLeft = 136, bgRight = 634, bgW = 486, bgY = 486, bgH = 138;
     glass(ctx, bgLeft, bgY, bgW, bgH, 14, { top: 'rgba(40,54,112,.66)', fill: 'rgba(12,18,44,.68)', bottom: 'rgba(7,11,28,.8)', shadow: 8 });
     glass(ctx, bgRight, bgY, bgW, bgH, 14, { top: 'rgba(40,54,112,.66)', fill: 'rgba(12,18,44,.68)', bottom: 'rgba(7,11,28,.8)', shadow: 8 });
@@ -2149,7 +2149,7 @@ function drawCodex(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.restore();
 }
 
-// ---------- Hải đồ lớn, tạm dừng, cài đặt ----------
+// ---------- Large chart, pause, settings ----------
 function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number) {
   dim(ctx, 0.7);
   glass(ctx, 140, 60, 1000, 600, 22, { top: 'rgba(40,58,124,.96)', fill: 'rgba(11,18,44,.96)', bottom: 'rgba(5,9,24,.98)', border: 'rgba(156,194,255,.42)', shadow: 28, sheen: 0.1 });
@@ -2161,7 +2161,7 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
   ctx.fillText(`Explore ${s.counters.discovered}/${ISLANDS.length} islands · ${s.relics.length}/${RELICS.length} relics`, 164, 118);
   pbtn(ctx, R.mapClose, '✕', { hover: inRect(R.mapClose, px, py), color: 'rgba(140,46,58,.95)' });
   const { x: mx, y: my, s: ms } = MAP, sc = ms / WORLD;
-  // Khung bản đồ
+  // Map frame
   ctx.save();
   rr(ctx, mx - 8, my - 8, ms + 16, ms + 16, 14); ctx.fillStyle = 'rgba(6,12,30,.9)'; ctx.fill();
   ctx.strokeStyle = 'rgba(150,190,255,.34)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -2171,26 +2171,26 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
   const bg = ctx.createLinearGradient(mx, my, mx + ms, my + ms);
   bg.addColorStop(0, '#0c3554'); bg.addColorStop(0.5, '#0a2948'); bg.addColorStop(1, '#071d38');
   ctx.fillStyle = bg; ctx.fillRect(mx, my, ms, ms);
-  // Ô đã khám phá
+  // O discovered
   const cs = ms / 25;
   for (let gy = 0; gy < 25; gy++) for (let gx = 0; gx < 25; gx++) {
     if (s.explored[gy * 25 + gx]) { ctx.fillStyle = 'rgba(120,214,226,.11)'; ctx.fillRect(mx + gx * cs, my + gy * cs, cs + 0.6, cs + 0.6); }
   }
-  // Lưới
+  // Net
   ctx.strokeStyle = 'rgba(160,210,255,.07)'; ctx.lineWidth = 1;
   for (let i = 1; i < 8; i++) {
     const d = (ms / 8) * i;
     ctx.beginPath(); ctx.moveTo(mx + d, my); ctx.lineTo(mx + d, my + ms); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mx, my + d); ctx.lineTo(mx + ms, my + d); ctx.stroke();
   }
-  // Hải lưu mờ
+  // Blurred ocean currents
   for (const c of CURRENTS) {
     ctx.save(); ctx.translate(mx + c.x * sc, my + c.y * sc); ctx.rotate(Math.atan2(c.vy, c.vx));
     ctx.strokeStyle = 'rgba(140,230,255,.13)'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 8]);
     ctx.beginPath(); ctx.ellipse(0, 0, c.rx * sc, c.ry * sc * 0.5, 0, 0, TAU); ctx.stroke();
     ctx.setLineDash([]); ctx.restore();
   }
-  // Xoáy nước
+  // Whirlpool
   for (const w of WHIRLPOOLS) {
     const wx = mx + w.x * sc, wy = my + w.y * sc, wr = Math.max(7, w.r * sc);
     ctx.save(); ctx.translate(wx, wy);
@@ -2201,7 +2201,7 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
     for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(0, 0, wr * (0.45 + k * 0.32), t * 0.8 + k * 2, t * 0.8 + k * 2 + 2.2); ctx.stroke(); }
     ctx.restore();
   }
-  // Đảo
+  // Island
   for (const isl of ISLANDS) {
     const ix = mx + isl.x * sc, iy = my + isl.y * sc;
     const known = !!s.discovered[isl.id] || s.mapRevealed;
@@ -2221,14 +2221,14 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
     ctx.fillStyle = pal.top;
     ctx.beginPath(); ctx.ellipse(ix - 1, iy - 1, Math.max(3.6, isl.r * 0.72 * sc), Math.max(2.6, isl.r * 0.52 * sc), 0, 0, TAU); ctx.fill();
     ctx.restore();
-    // Cổ vật chưa thu
+    // Uncollected antiques
     if (isl.relic && !hasRelic(s, isl.relic) && (s.mapRevealed || isl.relic !== 'pearl' || s.discovered[isl.id])) {
       ctx.save();
       ctx.fillStyle = '#ffe08a'; ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.arc(ix + 13, iy - 11, 3.2, 0, TAU); ctx.fill();
       ctx.restore();
     }
-    // Nhãn
+    // Label
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 9.5px ${FONT}`;
@@ -2240,12 +2240,12 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
     if (isl.port) { ctx.font = '10px serif'; ctx.fillText('⚓', ix - Math.max(5.5, isl.r * 1.0 * sc) - 6, iy - 2); }
     ctx.restore();
   }
-  // Điểm câu
+  // Sentence point
   for (const sp of FISH_SPOTS) {
     ctx.fillStyle = 'rgba(140,232,255,.72)';
     ctx.beginPath(); ctx.arc(mx + sp.x * sc, my + sp.y * sc, 2.2, 0, TAU); ctx.fill();
   }
-  // Kho báu khi có La Bàn
+  // Treasure when having Compass
   const compass = hasRelic(s, 'compass') || s.mapRevealed;
   if (compass) {
     for (const c of s.chests) {
@@ -2255,7 +2255,7 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
       ctx.beginPath(); ctx.moveTo(cx - 4, cy - 4); ctx.lineTo(cx + 4, cy + 4); ctx.moveTo(cx + 4, cy - 4); ctx.lineTo(cx - 4, cy + 4); ctx.stroke(); ctx.restore();
     }
   }
-  // Tàu địch trong vùng đã khám phá
+  // Enemy ships in the area have been explored
   for (const e of s.enemies) {
     if (e.kind === 'tentacle') continue;
     const gx = Math.floor(e.x / 240), gy = Math.floor(e.y / 240);
@@ -2271,7 +2271,7 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
     ctx.save(); ctx.strokeStyle = `rgba(200,120,255,${0.55 + 0.35 * Math.sin(t * 4)})`; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.arc(lx, ly, 16 + Math.sin(t * 3) * 2, 0, TAU); ctx.stroke(); ctx.restore();
   }
-  // Đường tới điểm mốc
+  // Road to landmark
   const plx = mx + s.x * sc, ply = my + s.y * sc;
   if (g.waypoint) {
     const wx = mx + g.waypoint.x * sc, wy = my + g.waypoint.y * sc;
@@ -2282,7 +2282,7 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
     ctx.shadowBlur = 0; ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.fillText('📍', wx, wy - 14);
     ctx.restore();
   }
-  // Tàu người chơi
+  // Player ship
   ctx.save();
   ctx.translate(plx, ply);
   ctx.strokeStyle = 'rgba(127,227,255,.35)'; ctx.lineWidth = 1.2;
@@ -2292,10 +2292,10 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
   ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, 0); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill();
   ctx.restore();
   ctx.restore();
-  // Viền bản đồ
+  // Map border
   ctx.save(); rr(ctx, mx, my, ms, ms, 8); ctx.strokeStyle = 'rgba(174,206,255,.6)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
 
-  // Cột trái: điểm mốc
+  // Left column: landmark
   ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
   ctx.fillText('📍 Waypoint', 164, 166);
   ctx.font = `700 13px ${FONT}`; ctx.fillStyle = g.waypoint ? '#bff6ff' : 'rgba(190,208,245,.6)';
@@ -2321,7 +2321,7 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
   ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(170,196,240,.65)';
   ['The Pirate Compass marks treasures.', 'The Ghost Lantern reveals the whole map.', 'Dark areas are unexplored.'].forEach((ln, i) => ctx.fillText(ln, 164, 506 + i * 18));
 
-  // Cột phải: hành trình
+  // Right column: itinerary
   ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe8a3';
   ctx.fillText('📜 Main Voyage', 922, 166);
   const qt = questText(s).split(' — ');
@@ -2356,13 +2356,13 @@ function drawMapOverlay(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: 
   ctx.restore();
 }
 
-// ---------- Hồ sơ thuyền trưởng (giữ chân dài hạn): tổng quan, thành tựu, bộ sưu tập ----------
+// ---------- Captain profile (long-term retention): overview, achievements, collections ----------
 function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
   const p = g.profile, today = dateKey(), rk = rankOf(p);
   const wk = weeklyView(p, today), cs = collectionSummary(p);
   dim(ctx, 0.72);
   glass(ctx, 110, 64, 1060, 604, 22, { top: 'rgba(48,60,130,.97)', fill: 'rgba(12,18,44,.97)', bottom: 'rgba(6,10,26,.98)', border: 'rgba(156,190,255,.44)', shadow: 30, sheen: 0.1 });
-  // Tiêu đề + tóm tắt hạng
+  // Title + rank summary
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = `800 19px ${FONT}`; ctx.fillStyle = '#ffe8a3';
@@ -2371,7 +2371,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.fillText(`${rk.def.icon} ${rk.def.name} · ${fmt(p.xp)} Reputation XP`, 1058, 96);
   ctx.restore();
   pbtn(ctx, R.capClose, '✕', { hover: inRect(R.capClose, px, py), color: 'rgba(140,46,58,.95)' });
-  // Thẻ tab
+  // Tabs
   const tabs: CapTab[] = ['overview', 'ach', 'collection'];
   const tabLabels = ['🌟 Overview', `🏆 Achievements ${cs.achievements}/${ACHIEVEMENT_COUNT}`, `🗺️ Collection`];
   for (let i = 0; i < tabs.length; i++) {
@@ -2388,8 +2388,8 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
   };
 
   if (g.capTab === 'overview') {
-    // ----- Cột trái: cấp bậc, chuỗi ngày, quà khởi hành -----
-    // 1) Thẻ cấp bậc Danh vọng
+    // ----- Left column: rank, date series, departure gift -----
+    // 1) Fame level card
     card(136, 170, 480, 126);
     ctx.save();
     ctx.textBaseline = 'middle';
@@ -2422,7 +2422,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText('Reputation builds from voyages, achievements, day streaks and weekly challenges.', 152, 272, 448);
     ctx.restore();
 
-    // 2) Thẻ chuỗi ngày 7 ngày (theo lộ trình roadmap7) + Khiên Chuỗi + 7 ngày qua
+    // 2) 7-day streak card (according to roadmap7) + Chain Shield + last 7 days
     card(136, 308, 480, 196);
     const rm = roadmap7(p, today);
     ctx.save();
@@ -2430,7 +2430,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.textAlign = 'left';
     ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#ffe08a';
     ctx.fillText('🔥 Days at sea streak', 152, 330);
-    // Khiên Chuỗi: 2 ô nhỏ cạnh tiêu đề (đầy = xanh, trống = chìm)
+    // Chain Shield: 2 small boxes next to the title (full = blue, empty = dark)
     for (let i = 0; i < rm.maxShields; i++) {
       const sx = 312 + i * 20;
       rr(ctx, sx, 321, 17, 18, 5);
@@ -2480,7 +2480,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.fillText(reached ? (isTodayMark ? '✓ today' : '✓ claimed') : nextUp ? '⭐ next' : '🔒 locked', cx + cw / 2, cy + 82, cw - 4);
       ctx.restore();
     }
-    // Vòng 7 ngày gần nhất: dấu ✓ ngày đã ra khơi (giữ nhịp thói quen, không bỏ chuỗi)
+    // The last 7 days: mark ✓ the day you sailed (keep the habit, don’t break the streak)
     {
       const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
       const tp = today.split('-').map(Number);
@@ -2511,7 +2511,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText('Streak gifts add to the next voyage fund automatically; long breaks earn a Comeback Gift.', 152, 492, 448);
     ctx.restore();
 
-    // 3) Thẻ việc nên làm tiếp theo + quà khởi hành gọn + thống kê
+    // 3) What to do next card + neat departure gift + statistics
     card(136, 516, 480, 128);
     const sb = startBonusOf(p);
     const na = nextBestAction(p, g.s && g.phase !== 'done' ? g.s : null, today);
@@ -2542,8 +2542,8 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText(`⚓ ${p.stats.runs} voyages · 🏆 ${p.stats.wins} wins · ⚔️ ${p.stats.shipsSunk} ships sunk · ⏱️ ${Math.max(1, Math.round(p.stats.playSec / 60))} minutes at sea`, 152, 633, 448);
     ctx.restore();
 
-    // ----- Cột phải: hành trình hôm nay + thử thách tuần -----
-    // 4) Hành trình hằng ngày
+    // ----- Right column: today’s journey + weekly challenges -----
+    // 4) Daily itinerary
     card(636, 170, 510, 210);
     const dDone = p.dailyDone === today;
     const live = g.s && g.s.daily && g.s.dailyKey === today && g.phase !== 'done' ? g.s : null;
@@ -2581,7 +2581,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText(`Completion reward (once/day): +${dailyRewardXp(p.streak)} XP · +${dailyRewardGold(p.streak)} 🪙 to voyage fund`, 652, 368, 478);
     ctx.restore();
 
-    // 5) Thử thách tuần
+    // 5) Weekly challenge
     card(636, 392, 510, 252);
     ctx.save();
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
@@ -2623,7 +2623,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText('Every week has 3 new challenges — complete them to keep your daily rhythm.', 652, 624, 478);
     ctx.restore();
   } else if (g.capTab === 'ach') {
-    // ----- Thành tựu: lưới 3 cột × 7 hàng -----
+    // ----- Achievement: 3 column × 7 row grid -----
     const x0 = 136, y0 = 172, gapX = 12, gapY = 4, colW = 328, itemH = 60;
     for (let i = 0; i < ACHIEVEMENTS.length; i++) {
       const a = ACHIEVEMENTS[i], col = i % 3, row = Math.floor(i / 3);
@@ -2667,7 +2667,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText(`Unlocked ${cs.achievements}/${ACHIEVEMENT_COUNT} achievements — each grants permanent Reputation XP and may add gold to the voyage fund.`, W / 2, 632, 960);
     ctx.restore();
   } else {
-    // ----- Bộ sưu tập: 4 thẻ (đảo, cổ vật, cá, bách khoa) -----
+    // ----- Collection: 4 cards (island, antique, fish, encyclopedia) -----
     const cardTitle = (title: string, x: number, y: number) => {
       ctx.save();
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -2675,7 +2675,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.fillText(title, x, y);
       ctx.restore();
     };
-    // 1) Đảo
+    // 1) Island
     card(136, 172, 495, 224);
     cardTitle(`🏝️ Islands explored  ${cs.islands}/${ISLANDS.length}`, 154, 196);
     for (let i = 0; i < ISLANDS.length; i++) {
@@ -2693,7 +2693,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.fillText(found ? isl.name : 'Not visited', x + 55, y + 34, 102);
       ctx.restore();
     }
-    // 2) Cổ vật
+    // 2) Antiquities
     card(651, 172, 495, 224);
     cardTitle(`🏺 Legendary relics  ${cs.relics}/${RELICS.length}`, 669, 196);
     for (let i = 0; i < RELICS.length; i++) {
@@ -2712,7 +2712,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.fillText(found ? rl.desc : `Hidden at ${ISLAND_BY_ID[rl.island]?.name ?? 'an island'}`, x + 36, y + 34, 184);
       ctx.restore();
     }
-    // 3) Cá
+    // 3) Fish
     card(136, 408, 495, 236);
     cardTitle(`🐟 Fish species caught  ${cs.fish}/${FISH.length}`, 154, 432);
     for (let i = 0; i < FISH.length; i++) {
@@ -2730,7 +2730,7 @@ function drawCaptain(ctx: Ctx, g: UIState, px: number, py: number) {
       ctx.fillText(found ? fi.name : 'Not caught', x + 55, y + 34, 102);
       ctx.restore();
     }
-    // 4) Bách khoa
+    // 4) Polytechnic
     card(651, 408, 495, 236);
     cardTitle(`📚 Voyage encyclopedia  ${cs.features}/${FEATURES.length}`, 669, 432);
     const fx0 = 669, fw = 460;
@@ -2803,7 +2803,7 @@ function drawSettings(ctx: Ctx, g: UIState, px: number, py: number) {
     ctx.fillText(labels[i], r.x + 16, r.y + 15);
     ctx.font = `600 10.5px ${FONT}`; ctx.fillStyle = 'rgba(186,206,245,.7)';
     ctx.fillText(descs[i], r.x + 16, r.y + 31);
-    // Nút gạt
+    // Toggle button
     const sw = 50, sh = 26, sx = r.x + r.w - sw - 12, sy = r.y + (r.h - sh) / 2;
     rr(ctx, sx, sy, sw, sh, sh / 2);
     ctx.fillStyle = on ? 'rgba(58,180,128,.95)' : 'rgba(48,56,88,.95)'; ctx.fill();
@@ -2822,12 +2822,12 @@ function drawSettings(ctx: Ctx, g: UIState, px: number, py: number) {
   pbtn(ctx, R.setClose, '✓ Xong', { hover: inRect(R.setClose, px, py), color: 'rgba(38,128,88,.96)', size: 15 });
 }
 
-// ---------- Menu, màn kết thúc, điều phối vẽ ----------
-// Dải hồ sơ thuyền trưởng trên menu: cấp bậc Danh vọng, chuỗi ngày, hành trình ngày, lối vào hồ sơ.
+// ---------- Menu, ending screen, drawing coordination ----------
+// Captain profile strip on the menu: Fame rank, day series, day cruise, profile entrance.
 function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   const p = g.profile, today = dateKey(), rk = rankOf(p), cs = collectionSummary(p), wk = weeklyView(p, today);
   const dDone = p.dailyDone === today;
-  // Trái: cấp bậc + XP + đặc quyền kế tiếp
+  // Left: rank + XP + next perks
   const l = R.profileLeft, lh = inRect(l, px, py);
   glass(ctx, l.x, l.y, l.w, l.h, 14, {
     top: lh ? 'rgba(72,102,196,.86)' : 'rgba(30,42,90,.8)', fill: lh ? 'rgba(28,44,120,.8)' : 'rgba(10,16,40,.74)',
@@ -2857,7 +2857,7 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
     rr(ctx, bx + 1, l.y + 43, Math.max(4, (bw - 2) * rk.pct), 5, 2.5); ctx.fillStyle = xg; ctx.fill();
   }
   ctx.restore();
-  // Giữa: chuỗi + Khiên Chuỗi + lộ trình 7 ngày + hành trình hôm nay + việc nên làm tiếp theo
+  // Middle: chain + Chain Shield + 7-day itinerary + today’s itinerary + what to do next
   const c = R.profileCenter, ch = inRect(c, px, py);
   const rm = roadmap7(p, today);
   const liveNow = g.s && g.phase !== 'done' ? g.s : null;
@@ -2871,7 +2871,7 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.save();
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  // Hàng 1: chuỗi + khiên | thử thách tuần
+  // Row 1: chain + shield | weekly challenge
   ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#ffd98a';
   const streakTxt = `🔥 Streak ${p.streak} days`;
   ctx.fillText(streakTxt, c.x + 14, c.y + 16);
@@ -2888,7 +2888,7 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.textAlign = 'right';
   ctx.font = `700 11px ${FONT}`; ctx.fillStyle = wk.claimable > 0 ? '#9df5c0' : 'rgba(190,214,250,.82)';
   ctx.fillText(wk.claimable > 0 ? `🎯 Week ${wDone}/3 · ${wk.claimable} rewards ready!` : `🎯 Week ${wDone}/3 · left: ${wk.daysLeft} days`, c.x + c.w - 14, c.y + 16);
-  // Hàng 2: lộ trình 7 ngày | hành trình hôm nay
+  // Row 2: 7-day itinerary | journey today
   const segX = c.x + 14, segW = 22, segGap = 4;
   for (let i = 0; i < rm.days.length; i++) {
     const d = rm.days[i], sx = segX + i * (segW + segGap);
@@ -2903,14 +2903,14 @@ function drawMenuProfile(ctx: Ctx, g: UIState, px: number, py: number) {
   ctx.fillStyle = dDone ? '#9df5c0' : '#dbe6ff';
   const hrsLeft = Math.max(1, 24 - new Date().getHours());
   ctx.fillText(dDone ? '🌅 Today ✓ · see you tomorrow' : liveDailyToday ? `🌅 Voyage ${dvMenu!.doneCount}/3 · ⏳ ~${hrsLeft}h` : `🌅 Daily +${dailyRewardXp(p.streak)} XP, +${dailyRewardGold(p.streak)} 🪙 · ⏳ ~${hrsLeft}h`, c.x + c.w - 14, c.y + 32);
-  // Hàng 3: việc nên làm tiếp theo
+  // Row 3: what to do next
   ctx.textAlign = 'left';
   ctx.font = '12px serif'; ctx.fillStyle = '#ffe6a8';
   ctx.fillText('✨', c.x + 13, c.y + 47);
   ctx.font = `700 10.5px ${FONT}`; ctx.fillStyle = na.tag === 'weekly' ? '#a9f6cb' : '#ffe9bd';
   ctx.fillText(`${na.icon} ${na.title}`, c.x + 30, c.y + 47, c.w - 44);
   ctx.restore();
-  // Phải: nút mở Hồ sơ thuyền trưởng + tóm tắt bộ sưu tập
+  // Right: button that opens Captain Profile + collection summary
   const r = R.profileMenu, rh = inRect(r, px, py);
   pbtn(ctx, r, '', { hover: rh, color: 'rgba(98,74,150,.95)', size: 13.5 });
   ctx.save();
@@ -2943,15 +2943,15 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   sg.addColorStop(1, 'rgba(255,188,86,0)');
   ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
   ctx.restore();
-  // Scrim tối trung tâm: đảo nền không cắt ngang chữ thống kê / nút / chip độ khó
+  // Central dark script: invert background without cutting across statistics text/buttons/difficulty chips
   const cs = ctx.createRadialGradient(W / 2, 440, 80, W / 2, 440, 430);
   cs.addColorStop(0, 'rgba(4,10,26,.5)'); cs.addColorStop(0.6, 'rgba(4,10,26,.34)'); cs.addColorStop(1, 'rgba(4,10,26,0)');
   ctx.fillStyle = cs; ctx.fillRect(0, 0, W, H);
-  // Dải tối đáy cho kỷ lục + hướng dẫn
+  // Bottom dark strip for record + instructions
   const fb = ctx.createLinearGradient(0, 584, 0, 678);
   fb.addColorStop(0, 'rgba(3,8,20,0)'); fb.addColorStop(0.32, 'rgba(3,8,20,.74)'); fb.addColorStop(1, 'rgba(3,8,20,.88)');
   ctx.fillStyle = fb; ctx.fillRect(0, 584, W, 94);
-  // Cánh hải âu trang trí
+  // Decorative seagull wings
   ctx.save();
   ctx.strokeStyle = 'rgba(235,246,255,.5)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
@@ -2961,7 +2961,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   }
   ctx.restore();
 
-  // Nhãn trên cùng: viên kính nhỏ để không chạm tiêu đề
+  // Top label: small glass so it doesn’t touch the title
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `800 12.5px ${FONT}`;
@@ -2975,7 +2975,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   ctx.restore();
   glowText(ctx, 'LEGEND', W / 2, 216, { size: 90, color: '#fff4d0', glow: 'rgba(255,170,60,.72)', blur: 34, stroke: 'rgba(8,18,44,.94)' });
   glowText(ctx, 'VOYAGE', W / 2, 280, { size: 44, color: '#ffe08a', glow: 'rgba(120,220,255,.5)', blur: 20, stroke: 'rgba(8,18,44,.94)' });
-  // Đường trang trí
+  // Decorative lines
   ctx.save();
   ctx.strokeStyle = 'rgba(255,214,130,.5)'; ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.moveTo(W / 2 - 250, 307); ctx.lineTo(W / 2 - 26, 307); ctx.moveTo(W / 2 + 26, 307); ctx.lineTo(W / 2 + 250, 307); ctx.stroke();
@@ -2991,7 +2991,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   ctx.strokeStyle = 'rgba(150,214,255,.26)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = 'rgba(228,240,255,.94)';
   ctx.fillText(statTxt, W / 2, 331);
-  // Chọn độ khó: nhãn nằm gọn phía trên hàng chip
+  // Choose difficulty: label fits above the row of chips
   ctx.textAlign = 'left'; ctx.font = `800 11px ${FONT}`; ctx.fillStyle = 'rgba(190,218,255,.86)';
   ctx.fillText('DIFFICULTY', R.diffChip(0).x + 4, 355);
   ctx.restore();
@@ -3018,7 +3018,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   }
   pbtn(ctx, R.fresh, '🌊 New Game', { hover: inRect(R.fresh, px, py), color: 'rgba(40,86,164,.94)', size: 13.5 });
   pbtn(ctx, R.daily, '🌅 Daily', { hover: inRect(R.daily, px, py), color: 'rgba(120,76,164,.94)', size: 13.5 });
-  // Nút Bách Khoa: chữ căn trái + huy hiệu tiến độ nằm gọn bên trong nút
+  // Polytechnic button: left-aligned text + progress badge fits inside the button
   const cbtn = R.codexMenu;
   pbtn(ctx, cbtn, '', { hover: inRect(cbtn, px, py), color: 'rgba(64,82,138,.94)', size: 13.5 });
   const unlocked = Object.keys(g.codexCache).length;
@@ -3032,7 +3032,7 @@ function drawMenu(ctx: Ctx, g: UIState, t: number, px: number, py: number) {
   ctx.restore();
   pbtn(ctx, R.settingsMenu, '⚙️ Settings', { hover: inRect(R.settingsMenu, px, py), color: 'rgba(64,82,138,.94)', size: 13.5 });
 
-  // Kỷ lục + hướng dẫn
+  // Record + instructions
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `800 13.5px ${FONT}`; ctx.fillStyle = '#ffe3a8';
@@ -3059,7 +3059,7 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
   ctx.restore();
-  // Tia sáng cho chiến thắng
+  // A ray of light for victory
   if (win) {
     ctx.save();
     ctx.translate(W / 2, 330);
@@ -3083,7 +3083,7 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `600 13px ${FONT}`; ctx.fillStyle = win ? '#ffe8b8' : '#ffd0d6';
   ctx.fillText(win ? 'The Kraken is defeated! Your name will be sung on every ocean forever.' : 'The ship sinks at sea... but a legend never ends.', W / 2, 154);
-  // Huy hiệu hạng
+  // Rank badge
   const rank = legendRank(s), rankLabels: Record<string, string> = { S: 'Legend of the Sea', A: 'Veteran', B: 'Seasoned', C: 'Rookie' };
   const rcol: Record<string, [string, string]> = { S: ['#ffe08a', '#d9822b'], A: ['#c8f0ff', '#4a8fe0'], B: ['#d8f0c8', '#4a9a66'], C: ['#e0e4f0', '#6a7799'] };
   const rc = rcol[rank] ?? rcol.B;
@@ -3099,7 +3099,7 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   ctx.font = `800 9.5px ${FONT}`; ctx.fillStyle = 'rgba(16,22,46,.7)';
   ctx.fillText('RANK', 424, 196);
   ctx.restore();
-  // Điểm số
+  // Score
   ctx.textAlign = 'left';
   ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = '#9fe8ff';
   ctx.fillText('LEGEND SCORE', 502, 198);
@@ -3110,11 +3110,11 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#ffe08a';
   ctx.fillText(`${rank} · ${rankLabels[rank] ?? ''}`, 502, 272);
   ctx.font = `600 11.5px ${FONT}`; ctx.fillStyle = 'rgba(190,212,248,.72)';
-  ctx.fillText(`Difficulty: ${DIFF_LABEL[s.diff]}${s.daily ? ` · Hành trình ${s.dailyKey}` : ''}`, 502, 292);
-  // Đường chia
+  ctx.fillText(`Difficulty: ${DIFF_LABEL[s.diff]}${s.daily ? ` · Voyage ${s.dailyKey}` : ''}`, 502, 292);
+  // Dividing line
   ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(346, 306); ctx.lineTo(934, 306); ctx.stroke();
-  // Bảng thống kê 2 cột
+  // 2-column statistical table
   const leftRows: [string, string][] = [
     ['⛵ Level', `${s.level} · ${titleOf(s)}`],
     ['🏝️ Islands explored', `${s.counters.discovered}/${ISLANDS.length}`],
@@ -3143,7 +3143,7 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   };
   col(leftRows, 344, 292);
   col(rightRows, 644, 292);
-  // Dải cổ vật đã thu thập giữa bảng thống kê và lời kết
+  // The strip of artifacts collected between the statistical table and the conclusion
   for (let i = 0; i < RELICS.length; i++) {
     const rl = RELICS[i], own = hasRelic(s, rl.id), cx = W / 2 + (i - (RELICS.length - 1) / 2) * 40, cy = 487;
     ctx.save();
@@ -3156,7 +3156,7 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
     ctx.fillText(own ? rl.icon : '🔒', cx, cy + 1);
     ctx.restore();
   }
-  // Dải tiến bộ thuyền trưởng: Danh vọng, chuỗi ngày, gợi ý "gần đạt", thưởng chuyến tới
+  // Captain’s progress strip: Fame, streak, "almost there" hint, next trip reward
   const prof = g.profile, rk = rankOf(prof), dm = g.doneMeta;
   glass(ctx, 344, 504, 592, 54, 12, { top: 'rgba(52,64,130,.86)', fill: 'rgba(12,18,44,.82)', bottom: 'rgba(6,10,26,.9)', border: 'rgba(160,190,255,.28)', shadow: 8 });
   ctx.save();
@@ -3190,7 +3190,7 @@ function drawDone(ctx: Ctx, g: UIState, s: HS, t: number, px: number, py: number
   pbtn(ctx, R.doneMenu, '🏠 Main Menu', { hover: inRect(R.doneMenu, px, py), color: 'rgba(60,80,150,.95)', size: 14 });
 }
 
-// Dải chúc mừng khi thăng cấp / thành tựu / xong hành trình ngày / nhận thưởng tuần
+// Congratulatory strip when leveling up / achieving / completing daily journey / receiving weekly rewards
 function drawCelebrate(ctx: Ctx, g: UIState) {
   const DUR = 2.8, el = DUR - g.celebrateT;
   const inP = clamp(el / 0.35, 0, 1), outP = clamp(g.celebrateT / 0.45, 0, 1);
@@ -3224,7 +3224,7 @@ function drawCelebrate(ctx: Ctx, g: UIState) {
   ctx.shadowBlur = 0;
   ctx.font = `700 12.5px ${FONT}`; ctx.fillStyle = 'rgba(255,238,206,.92)';
   ctx.fillText(g.celebrateSub, W / 2 + 22, y + 52, w - 130);
-  // Tia sáng lấp lánh quanh dải
+  // Light sparkles around the strip
   const n = g.settings.reduce ? 6 : 16;
   for (let i = 0; i < n; i++) {
     const ph = el * 2.4 + i * 1.7;

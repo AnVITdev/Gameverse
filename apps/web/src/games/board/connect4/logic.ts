@@ -1,4 +1,4 @@
-// Kết Nối 4 — logic thuần: thả quân vào cột, 4 quân liên tiếp thắng.
+// Connection 4 — pure logic: drop pieces into the column, 4 pieces in a row win.
 export const ROWS = 6;
 export const COLS = 7;
 

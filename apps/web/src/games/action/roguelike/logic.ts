@@ -1,4 +1,4 @@
-// Đấu Trường Bất Tận (roguelike) — logic thuần: tự động bắn, quái đuổi theo, ngọc XP, lên cấp chọn nâng cấp.
+// Endless Arena (roguelike) — pure logic: auto-shoot, chase monsters, XP gems, level up and choose to upgrade.
 export const ARENA = { w: 1400, h: 900 };
 export const PLAYER_R = 16;
 
@@ -51,7 +51,7 @@ export interface REnemy {
   boss: boolean;
   hitT: number;
   slowT: number;
-  orbT?: number; // hồi chiêu trúng vệ tinh
+  orbT?: number;/// Cooldown hits satellite
 }
 
 export interface RGem { id: number; x: number; y: number; value: number; }
@@ -76,7 +76,7 @@ export interface RoguelikeState {
   bossCount: number;
   events: string[];
   damageTaken: number;
-  novaFx: number; // 0..1 hiệu ứng sóng xung kích
+  novaFx: number;/// 0..1 shockwave effect
 }
 
 export function createRun(seed = 1): RoguelikeState {
@@ -364,7 +364,7 @@ export function step(s: RoguelikeState, dt: number, input: { dx: number; dy: num
     }
   }
 
-  // ---- vệ tinh xoay quanh người ----
+  // ---- satellites revolve around people ----
   if (s.novaFx > 0) s.novaFx = Math.max(0, s.novaFx - dt * 1.8);
   if (p.orbs > 0) {
     for (const e of s.enemies) {
@@ -387,7 +387,7 @@ export function step(s: RoguelikeState, dt: number, input: { dx: number; dy: num
     }
   }
 
-  // ---- sóng xung kích định kỳ ----
+  // ---- periodic shock waves ----
   if (p.novaLevel > 0) {
     p.novaCd -= dt;
     if (p.novaCd <= 0) {

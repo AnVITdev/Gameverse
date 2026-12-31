@@ -1,4 +1,4 @@
-// Hải Chiến — đặt 5 tàu, bắn chìm hạm đội địch; có 3 mức AI, hướng dẫn, cài đặt, cảm ứng.
+// Naval War — place 5 ships, sink the enemy fleet; There are 3 levels of AI, guidance, settings, induction.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU, haptic,
@@ -287,7 +287,7 @@ export function mount(host: HTMLElement, standalone = false) {
           g.horiz = !g.horiz;
           play(() => sfx.tone(420, 0.06, 'triangle', 0.1));
         } else if (inRect(placeRandom, c.x, c.y)) {
-          // đặt nốt các tàu còn lại ngẫu nhiên
+          // Place the remaining ships randomly
           let guard = 0;
           while (g.shipIdx < SHIPS.length && guard++ < 400) {
             const len = SHIPS[g.shipIdx];
@@ -672,7 +672,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8ecff';
     ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Score: ${g.score}${g.newBest ? '  🏆 KỶ LỤC MỚI!' : ''}`, W / 2, 264);
+    ctx.fillText(`Score: ${g.score}${g.newBest ? ' 🏆 NEW RECORD!' : ''}`, W / 2, 264);
     ctx.fillStyle = '#cfe4ff';
     ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
     ctx.fillText(`You fired ${g.s.playerShots} shots · AI fired ${g.s.enemyShots} shots · AI ${g.aiLevel === 'easy' ? 'Easy' : g.aiLevel === 'hard' ? 'Hard' : 'Normal'}`, W / 2, 312);

@@ -107,7 +107,7 @@ scene.background = new THREE.Color(0x9fb6d6);
 scene.fog = new THREE.Fog(0xaebfd8, 30, 85);
 
 const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
-// Góc nhìn ngang tầm mắt người, không nhìn từ trên xuống.
+// The viewing angle is at human eye level, not from above.
 camera.position.set(3.0, 1.35, 4.6);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -134,7 +134,7 @@ sun.shadow.bias = -0.0004;
 scene.add(sun);
 scene.add(new THREE.AmbientLight(0xffffff, 0.22));
 
-// sàn trưng bày
+// showroom floor
 const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64),
   new THREE.MeshStandardMaterial({ color: 0x232a4a, roughness: 0.85, metalness: 0.1 }));
 floor.rotation.x = -Math.PI / 2;
@@ -149,11 +149,11 @@ grid.position.y = 0.005; grid.material.transparent = true; grid.material.opacity
 grid.visible = false;
 scene.add(grid);
 
-// bầu trời HDRI để phản chiếu kim loại / thuỷ tinh
+// HDRI sky for metal/glass reflection
 const pmrem = new THREE.PMREMGenerator(renderer);
 const rgbe = new RGBELoader();
 let skyHdr = null;
-// Ảnh phố chụp ngang tầm mắt người (Poly Haven CC0): vừa làm nền trời vừa phản chiếu kim loại.
+// Street photo taken at human eye level (Poly Haven CC0): both sky background and metal reflection.
 rgbe.load('assets/extra/sky/urban_street_01_1k.hdr', (tex) => {
   skyHdr = tex;
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -163,10 +163,10 @@ rgbe.load('assets/extra/sky/urban_street_01_1k.hdr', (tex) => {
     scene.background = tex;
     scene.backgroundIntensity = 0.85;
   }
-}, undefined, () => { /* không có HDRI vẫn chạy */ });
+}, undefined, () => { /* without HDRI still runs */ });
 
 const loader = new GLTFLoader();
-let current = null;       // group chứa model đang xem
+let current = null;       // group contains the model being viewed
 let currentItem = null;
 let mixer = null;
 let catalog = null;
@@ -226,9 +226,9 @@ let viewSeq = 0;
 async function showSky(item) {
   const seq = ++viewSeq;
   $('hName').textContent = item.name;
-  $('hInfo').textContent = item.group + ' · ' + item.license + ' · ảnh cầu 360° (equirectangular)';
+  $('hInfo').textContent = item.group + ' · ' + item.license + '· 360° spherical image (equirectangular)';
   $('load').classList.remove('hidden');
-  $('load').textContent = 'Đang tải ảnh bầu trời 360°…';
+  $('load').textContent = 'Loading 360° sky photos…';
   try {
     const tex = await rgbe.loadAsync(item.file);
     if (seq !== viewSeq) return;
@@ -244,7 +244,7 @@ async function showSky(item) {
     camera.position.set(0, 0.2, 0.05);
     controls.target.set(0, 0.2, 0);
     controls.minDistance = 0.01; controls.maxDistance = 2;
-    // một khối cầu nhỏ để thấy phản chiếu ánh sáng 360°
+    // a small sphere to see 360° light reflection
     const orb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 48, 32),
       new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.08 }));
     orb.position.set(0, 0.2, -0.6);
@@ -253,7 +253,7 @@ async function showSky(item) {
   } catch (err) {
     if (seq === viewSeq) {
       scene.background = new THREE.Color(0x223055);
-      $('hInfo').textContent = 'Không tải được HDRI: ' + (err && err.message || err);
+      $('hInfo').textContent = 'Unable to download HDRI:' + (err && err.message || err);
     }
   }
   if (seq === viewSeq) $('load').classList.add('hidden');
@@ -264,7 +264,7 @@ async function showModel(item) {
   $('hName').textContent = item.name;
   $('hInfo').textContent = (item.group || '') + ' · ' + (item.license || 'CC0');
   $('load').classList.remove('hidden');
-  $('load').textContent = 'Đang tải model…';
+  $('load').textContent = 'Loading model…';
   try {
     if (skyTexture) { skyTexture.dispose(); skyTexture = null; }
     if (skyHdr) {
@@ -300,12 +300,12 @@ async function showModel(item) {
       $('hInfo').textContent += ' · ▶ ' + (clip.name || 'animation') + ' (' + gltf.animations.length + ' clip)';
     }
     const span = Math.max(1.6, h);
-    // Hạ camera về tầm mắt người: chỉ cao hơn tâm vật một chút.
+    // Lower the camera to human eye level: just a little higher than the center of the object.
     camera.position.set(span * 1.35, span * 0.58, span * 2.2);
     controls.target.set(0, Math.min(1.6, span * 0.5), 0);
     controls.update();
   } catch (err) {
-    $('hInfo').textContent = 'Lỗi tải model: ' + (err && err.message || err);
+    $('hInfo').textContent = 'Error loading model:' + (err && err.message || err);
   }
   if (seq === viewSeq) $('load').classList.add('hidden');
 }
@@ -329,7 +329,7 @@ function renderList(filter = '') {
     b.addEventListener('click', () => select(item, b));
     list.appendChild(b);
   }
-  if (!items.length) list.innerHTML = '<p style="color:#8e94b5;font-size:12px;padding:8px">Không có model khớp.</p>';
+  if (!items.length) list.innerHTML = '<p style="color:#8e94b5;font-size:12px;padding:8px">No matching models.</p>';
   if (currentItem && items.includes(currentItem)) {
     [...list.children].find((el) => el.textContent.startsWith(currentItem.name))?.classList.add('active');
   }
@@ -383,7 +383,7 @@ $('bWire').addEventListener('click', () => {
 });
 $('search').addEventListener('input', (e) => renderList(e.target.value));
 
-// Bàn phím: ← → xoay 360°, ↑ ↓ nâng hạ góc nhìn
+// Keyboard: ← → rotate 360°, ↑ ↓ raise and lower viewing angle
 const keys = new Set();
 window.addEventListener('keydown', (e) => { keys.add(e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
 window.addEventListener('keyup', (e) => keys.delete(e.key));
@@ -423,7 +423,7 @@ function tick() {
       activeCat = cat; renderTabs(); renderList(''); select(it, null); return true;
     }, get info() { return currentItem; }, camera, controls };
   } catch (err) {
-    $('load').textContent = 'Lỗi khởi động: ' + (err && err.message || err);
+    $('load').textContent = 'Startup error:' + (err && err.message || err);
   }
 })();
 </script>

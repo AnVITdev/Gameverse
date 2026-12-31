@@ -1,4 +1,4 @@
-// Cờ Ca-rô 5 ô — bàn 15×15, đấu máy (AI đánh chặn + tấn công) hoặc 2 người chơi.
+// 5-square Tic Tac Toe — 15×15 board, machine match (AI interception + attack) or 2 players.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles, TAU,
   markPlayed, recordScore,
@@ -41,7 +41,7 @@ export function mount(host: HTMLElement, standalone = false) {
   type Phase = 'menu' | 'play' | 'win' | 'draw';
   const g = {
     phase: 'menu' as Phase,
-    mode: 1 as 1 | 2, // 1 = đấu máy, 2 = 2 người
+    mode: 1 as 1 | 2,/// 1 = machine match, 2 = 2 people
     board: newBoard(SIZE),
     turn: 1,
     winner: 0,

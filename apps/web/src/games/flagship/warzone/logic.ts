@@ -1,6 +1,6 @@
-// Warzone: Đại Chiến — logic thuần: chiến trường mở 2400m, bộ binh 2 phe (Xanh vs Đỏ),
-// 3 điểm chiếm đóng A/B/C, vé lính (tickets), xe tăng điều khiển được, đạn đạo/súng,
-// lựu đạn, vật phẩm, AI đồng đội/địch/xe tăng địch, ngày-đêm bụi chiến trường.
+// Warzone: Great War — pure logic: 2400m open battlefield, 2-sided infantry (Blue vs Red),
+// 3 capture points A/B/C, tickets, controllable tanks, ballistics/guns,
+// grenades, items, AI teammates/enemies/enemy tanks, day-night battlefield dust.
 
 export type Team = 'blue' | 'red';
 export const otherTeam = (t: Team): Team => (t === 'blue' ? 'red' : 'blue');
@@ -47,33 +47,33 @@ function ob(x: number, y: number, w: number, h: number, kind: Obstacle['kind'], 
 }
 
 export const OBSTACLES: Obstacle[] = [
-  // Doanh trại 2 phe (storey cao, cờ phe)
+  // Barracks for 2 factions (high storey, faction flags)
   ob(70, 1010, 190, 380, 'hqblue', 212),
   ob(2140, 1010, 190, 380, 'hqred', 4),
-  // Thị trấn trung tâm quanh điểm B (trừ quảng trường giữa)
+  // Center town around point B (except middle square)
   ob(1000, 860, 150, 115, 'ruin', 36), ob(1250, 860, 150, 115, 'ruin', 210),
   ob(1000, 1425, 150, 115, 'ruin', 150), ob(1250, 1425, 150, 115, 'ruin', 280),
   ob(1120, 700, 160, 90, 'ruin', 90),
-  // Làng phía bắc
+  // Northern village
   ob(730, 400, 175, 120, 'ruin', 48), ob(1060, 340, 150, 105, 'ruin', 200), ob(1400, 420, 175, 115, 'ruin', 130),
   ob(900, 610, 110, 80, 'crate', 30),
-  // Kho phía nam
+  // Southern warehouse
   ob(730, 1880, 175, 115, 'ruin', 24), ob(1060, 1945, 150, 100, 'ruin', 180), ob(1400, 1870, 175, 110, 'ruin', 60),
-  // Tàn tích 2 cánh
+  // Ruins of 2 wings
   ob(410, 620, 135, 100, 'ruin', 300), ob(410, 1780, 135, 100, 'ruin', 160),
   ob(1855, 620, 135, 100, 'ruin', 44), ob(1855, 1780, 135, 100, 'ruin', 260),
-  // Hầm trú quanh 3 điểm
+  // Shelter around 3 points
   ob(545, 1000, 150, 36, 'bunker', 90), ob(545, 1364, 150, 36, 'bunker', 90),
   ob(1125, 1000, 150, 36, 'bunker', 90), ob(1125, 1364, 150, 36, 'bunker', 90),
   ob(1705, 1000, 150, 36, 'bunker', 90), ob(1705, 1364, 150, 36, 'bunker', 90),
-  // Bao cát chắn lối vào điểm
+  // Sandbags block the entrance to the point
   ob(500, 1188, 26, 96, 'sandbag', 42), ob(694, 1188, 26, 96, 'sandbag', 42),
   ob(1080, 1188, 26, 96, 'sandbag', 42), ob(1294, 1188, 26, 96, 'sandbag', 42),
   ob(1660, 1188, 26, 96, 'sandbag', 42), ob(1854, 1188, 26, 96, 'sandbag', 42),
-  // Tháp canh 4 góc chiến trường
+  // Watchtowers at 4 corners of the battlefield
   ob(503, 503, 46, 46, 'tower', 100), ob(1851, 503, 46, 46, 'tower', 100),
   ob(503, 1851, 46, 46, 'tower', 100), ob(1851, 1851, 46, 46, 'tower', 100),
-  // Thùng gỗ / bãi xe hỏng
+  // Wooden crate / broken car park
   ob(880, 1046, 38, 38, 'crate', 32), ob(1482, 1316, 38, 38, 'crate', 32),
   ob(690, 1330, 38, 38, 'crate', 32), ob(1672, 1046, 38, 38, 'crate', 32),
   ob(880, 1516, 38, 38, 'crate', 32), ob(1482, 1046, 38, 38, 'crate', 32),
@@ -106,7 +106,7 @@ export function hitSolid(x: number, y: number, r: number): Obstacle | null {
   }
   return null;
 }
-/** Đẩy hình tròn ra khỏi vật cản đặc; trả {x,y,hit}. */
+/** Push the circle away from the solid obstruction; return {x,y,hit}. */ 
 export function resolveCircle(x: number, y: number, r: number): { x: number; y: number; hit: boolean } {
   let hit = false;
   for (let pass = 0; pass < 2; pass++) {
@@ -136,7 +136,7 @@ export function resolveCircle(x: number, y: number, r: number): { x: number; y: 
   y = Math.max(r, Math.min(WORLD - r, y));
   return { x, y, hit };
 }
-/** Đường thẳng x1,y1→x2,y2 có bị nhà/điểm cao che không (AI ngắm bắn). */
+/** Is the line x1,y1→x2,y2 covered by houses/high spots (AI aiming). */ 
 export function hasLineOfSight(x1: number, y1: number, x2: number, y2: number): boolean {
   const d = Math.hypot(x2 - x1, y2 - y1);
   const steps = Math.max(1, Math.ceil(d / 22));
@@ -147,7 +147,7 @@ export function hasLineOfSight(x1: number, y1: number, x2: number, y2: number): 
   }
   return true;
 }
-/** Độ đêm 0 (ngày bụi) → 1 (đêm). clock 0 = 06:00 khét nắng, 0.5 = 18:00 hoàng hôn. */
+/** Night degree 0 (dusty day) → 1 (night). clock 0 = 06:00 sunset, 0.5 = 18:00 sunset. */ 
 export function nightFactor(clock: number): number {
   const c = ((clock % 1) + 1) % 1;
   if (c < 0.42) return 0;
@@ -156,7 +156,7 @@ export function nightFactor(clock: number): number {
   return 1 - (c - 0.88) / 0.12;
 }
 
-// ---------- thực thể ----------
+// ---------- entity ----------
 export interface Soldier {
   id: number; name: string; team: Team; isPlayer: boolean;
   x: number; y: number; vx: number; vy: number; ang: number;
@@ -221,7 +221,7 @@ export interface WarState {
 export interface StepIn {
   dx: number; dy: number; aim: number; aimDist: number;
   fire: boolean; reload: boolean; grenade: boolean; heal: boolean;
-  enterVehicle: boolean; sprint: boolean; switchTo: number; // -1 giữ nguyên, 0..2 đổi súng
+  enterVehicle: boolean; sprint: boolean; switchTo: number;/// -1 kept the same, 0..2 changed guns
 }
 export const IDLE_IN: StepIn = { dx: 0, dy: 0, aim: 0, aimDist: 300, fire: false, reload: false, grenade: false, heal: false, enterVehicle: false, sprint: false, switchTo: -1 };
 
@@ -268,7 +268,7 @@ export function newWar(rng: () => number = Math.random): WarState {
     makeTank(1, TANK_NAMES.red[0], 'red', 1965, 1200, Math.PI, true),
     makeTank(2, TANK_NAMES.red[1], 'red', 2060, 880, Math.PI, false),
   ];
-  tanks[0].fireCd = 0; // lên xe là bắn pháo ngay được
+  tanks[0].fireCd = 0;/// Once you get in the car, you can immediately shoot artillery
   const pickups: Pickup[] = [
     { id: 0, x: 620, y: 1085, kind: 'ammo', active: true, respawnT: 0 },
     { id: 1, x: 1200, y: 1085, kind: 'medkit', active: true, respawnT: 0 },
@@ -294,7 +294,7 @@ export function tankSpeed(tk: Tank): number { return Math.hypot(tk.vx, tk.vy); }
 export function ticketsLeft(s: WarState, team: Team): number { return Math.max(0, Math.ceil(s.tickets[team])); }
 export function pointsOwned(s: WarState, team: Team): number { return s.points.filter((p) => p.owner === team).length; }
 
-// ---------- sát thương ----------
+// ---------- damage ----------
 function damageSoldier(s: WarState, target: Soldier, dmg: number, byPlayer: boolean, killerName: string): boolean {
   if (!target.alive) return false;
   let left = dmg;
@@ -371,7 +371,7 @@ function explodeAt(s: WarState, x: number, y: number, radius: number, maxDmg: nu
       if (byPlayer) s.ev.hits.push({ x: tk.x, y: tk.y, byPlayer: true });
     }
   }
-  // HQ có trong vòng nổ không
+  // Is HQ in the blast ring?
   const rects: [Team, Obstacle][] = [['blue', HQ_BLUE_RECT], ['red', HQ_RED_RECT]];
   for (const [team, r] of rects) {
     if (team === sourceTeam) continue;
@@ -382,7 +382,7 @@ function explodeAt(s: WarState, x: number, y: number, radius: number, maxDmg: nu
   }
 }
 
-// ---------- người chơi ----------
+// ---------- player ----------
 function startReload(s: WarState, sol: Soldier) {
   const w = WEAPONS[sol.weaponIdx];
   if (sol.reloadT > 0 || sol.mags[sol.weaponIdx] >= w.mag || sol.reserves[sol.weaponIdx] <= 0) return;
@@ -390,7 +390,7 @@ function startReload(s: WarState, sol: Soldier) {
   void s;
 }
 function finishReloadIf(s: WarState, sol: Soldier) {
-  if (sol.reloadT > 0) return; // chỉ hoàn tất khi bộ đếm đã về 0
+  if (sol.reloadT > 0) return;/// only completed when the counter has reached 0
   const w = WEAPONS[sol.weaponIdx];
   const need = w.mag - sol.mags[sol.weaponIdx];
   const take = Math.min(need, sol.reserves[sol.weaponIdx]);
@@ -441,7 +441,7 @@ function stepPlayerTank(s: WarState, p: Soldier, tk: Tank, inp: StepIn, dt: numb
   p.vx = tk.vx; p.vy = tk.vy;
   p.ang = inp.aim;
   p.moveSpeed = tankSpeed(tk);
-  // xuống xe
+  // get off the bus
   if (inp.enterVehicle) {
     const side = tk.ang + Math.PI / 2;
     const out = resolveCircle(tk.x + Math.cos(side) * 50, tk.y + Math.sin(side) * 50, PLAYER_R);
@@ -461,25 +461,25 @@ function stepPlayer(s: WarState, inp: StepIn, dt: number, rng: () => number) {
   p.healCd = Math.max(0, p.healCd - dt);
   if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) finishReloadIf(s, p); }
 
-  // đang lái xe tăng
+  // driving a tank
   if (p.tankId !== null) {
     const tk = s.tanks[p.tankId];
     if (tk && tk.alive) { stepPlayerTank(s, p, tk, inp, dt); return; }
     p.tankId = null;
   }
-  // đổi súng
+  // change guns
   if (inp.switchTo >= 0 && inp.switchTo < WEAPONS.length && inp.switchTo !== p.weaponIdx) {
     p.weaponIdx = inp.switchTo;
     p.reloadT = 0;
   }
-  // hồi máu
+  // heal
   if (inp.heal && p.medkits > 0 && p.healCd <= 0 && p.hp < p.maxHp) {
     p.hp = Math.min(p.maxHp, p.hp + 45);
     p.medkits -= 1;
     p.healCd = 3;
     s.ev.healed = true;
   }
-  // lên xe tăng
+  // get on the tank
   if (inp.enterVehicle) {
     for (const tk of s.tanks) {
       if (tk.team === 'blue' && tk.alive && tk.deployed && !tk.occupied && Math.hypot(tk.x - p.x, tk.y - p.y) < 78) {
@@ -491,7 +491,7 @@ function stepPlayer(s: WarState, inp: StepIn, dt: number, rng: () => number) {
       }
     }
   }
-  // di chuyển
+  // move
   const mag = Math.hypot(inp.dx, inp.dy);
   const sprinting = inp.sprint && p.stamina > 4 && mag > 0.1;
   const speedBase = sprinting ? 272 : 198;
@@ -508,9 +508,9 @@ function stepPlayer(s: WarState, inp: StepIn, dt: number, rng: () => number) {
   if (sprinting) p.stamina = Math.max(0, p.stamina - 26 * dt);
   else p.stamina = Math.min(100, p.stamina + 15 * dt);
   p.ang = inp.aim;
-  // nạp đạn
+  // reload
   if (inp.reload) startReload(s, p);
-  // bắn
+  // shoot
   const w = WEAPONS[p.weaponIdx];
   if (inp.fire && p.reloadT <= 0 && p.fireCd <= 0) {
     if (p.mags[p.weaponIdx] <= 0) {
@@ -529,7 +529,7 @@ function stepPlayer(s: WarState, inp: StepIn, dt: number, rng: () => number) {
       if (p.mags[p.weaponIdx] === 0 && p.reserves[p.weaponIdx] > 0) startReload(s, p);
     }
   }
-  // lựu đạn
+  // grenade
   if (inp.grenade && p.grenades > 0 && p.grenadeCd <= 0) {
     p.grenades -= 1;
     p.grenadeCd = 0.7;
@@ -543,7 +543,7 @@ function stepPlayer(s: WarState, inp: StepIn, dt: number, rng: () => number) {
     s.ev.grenadeThrown = true;
   }
 }
-// ---------- AI lính ----------
+// ---------- AI soldier ----------
 function aiObjective(s: WarState, sol: Soldier): { x: number; y: number } {
   let best: CapturePoint | null = null;
   let bestD = Infinity;
@@ -583,7 +583,7 @@ function stepAISoldier(s: WarState, sol: Soldier, dt: number, rng: () => number)
     const d = Math.hypot(enemy.x - sol.x, enemy.y - sol.y);
     const aimErr = 0.09 + d / 5200;
     sol.ang = Math.atan2(enemy.y - sol.y, enemy.x - sol.x) + (rng() * 2 - 1) * aimErr * 0.35;
-    // giữ khoảng cách bắn đẹp + đi ngang né đạn
+    // Keep a good shooting distance + walk sideways to avoid bullets
     if (d > 300) { mx = (enemy.x - sol.x) / d; my = (enemy.y - sol.y) / d; wantSpeed = 150; }
     else if (d < 165) { mx = -(enemy.x - sol.x) / d; my = -(enemy.y - sol.y) / d; wantSpeed = 120; }
     else {
@@ -592,14 +592,14 @@ function stepAISoldier(s: WarState, sol: Soldier, dt: number, rng: () => number)
       my = ((enemy.x - sol.x) / d) * strafe * 0.6;
       wantSpeed = 85;
     }
-    if (sol.hp < 28) { // máu thấp: rút về tàu mẹ
+    if (sol.hp < 28) {/// low health: retreat to mother ship
       const home = sol.team === 'blue' ? BLUE_SPAWN : RED_SPAWN;
       const dx = home.x - sol.x, dy = home.y - sol.y;
       const dd = Math.hypot(dx, dy) || 1;
       mx = dx / dd; my = dy / dd; wantSpeed = 185;
       if (sol.medkits > 0 && sol.healCd <= 0) { sol.hp = Math.min(sol.maxHp, sol.hp + 40); sol.medkits -= 1; sol.healCd = 4; }
     }
-    // bắn
+    // shoot
     if (sol.fireCd <= 0 && sol.reloadT <= 0 && d < w.range) {
       if (sol.mags[0] <= 0) { startReload(s, sol); }
       else {
@@ -626,7 +626,7 @@ function stepAISoldier(s: WarState, sol: Soldier, dt: number, rng: () => number)
     const ny = sol.y + my * wantSpeed * dt;
     const r = resolveCircle(nx, ny, SOLDIER_R);
     if (r.hit) {
-      // kẹt vật cản (bao cát/tàn tích): thử lách sang 2 bên, chọn phía vòng được và gần mục tiêu hơn
+      // stuck in an obstacle (sandbags/ruins): try moving to both sides, choose the side that can be bypassed and is closer to the target
       const obj2 = aiObjective(s, sol);
       let bx = r.x, by = r.y, bestScore = Infinity;
       for (const sgn of [1, -1]) {
@@ -647,10 +647,10 @@ function stepAISoldier(s: WarState, sol: Soldier, dt: number, rng: () => number)
     sol.vx *= Math.exp(-8 * dt);
     sol.vy *= Math.exp(-8 * dt);
   }
-  // hút-thơm: tự nhặt túi máu nếu đứng trên đó? (giữ vật phẩm cho người chơi)
+  // suction-scent: pick up the blood bag yourself if you stand on it? (holds items for players)
 }
 
-// ---------- xe tăng ----------
+// ---------- tank ----------
 function tankTarget(s: WarState, tk: Tank): { x: number; y: number; kind: 'soldier' | 'tank' | 'hq' } {
   let bestSol: Soldier | null = null;
   let bestD = 980;
@@ -693,7 +693,7 @@ function stepAITank(s: WarState, tk: Tank, dt: number, rng: () => number) {
   tk.vy = Math.sin(tk.ang) * speed;
   const mv = resolveCircle(tk.x + tk.vx * dt, tk.y + tk.vy * dt, TANK_R);
   if (mv.hit && speed > 0) {
-    // kẹt vật cản (bao cát/tàn tích): thử lách sang hai bên để vòng qua
+    // stuck in an obstacle (sandbags/ruins): try moving to the sides to get around
     let moved = false;
     for (const off of [0.85, -0.85, 1.7, -1.7]) {
       const a2 = tk.ang + off;
@@ -729,7 +729,7 @@ function stepTankTrail(s: WarState, dt: number) {
   void s;
 }
 
-// ---------- đạn / lựu ----------
+// ---------- ammo/grenade ----------
 function stepBullets(s: WarState, dt: number) {
   const dead: Bullet[] = [];
   for (const b of s.bullets) {
@@ -751,7 +751,7 @@ function stepBullets(s: WarState, dt: number) {
         killed = true;
         break;
       }
-      // xe tăng
+      // tank
       let hitTank = false;
       for (const tk of s.tanks) {
         if (!tk.alive || !tk.deployed || tk.team === b.team) continue;
@@ -767,7 +767,7 @@ function stepBullets(s: WarState, dt: number) {
         }
       }
       if (hitTank) { killed = true; break; }
-      // lính địch
+      // enemy soldiers
       let hitSol: Soldier | null = null;
       for (const sol of s.soldiers) {
         if (!sol.alive || sol.team === b.team || sol.tankId !== null) continue;
@@ -805,7 +805,7 @@ function stepGrenades(s: WarState, dt: number) {
   s.grenades = keep;
 }
 
-// ---------- chiếm điểm / vé / hồi sinh ----------
+// ---------- capture points/tickets/respawn ----------
 function stepCaptures(s: WarState, dt: number) {
   const p = playerOf(s);
   for (const pt of s.points) {
@@ -823,7 +823,7 @@ function stepCaptures(s: WarState, dt: number) {
     if (blue > 0 && red === 0) pt.progress = Math.min(100, pt.progress + dt * (22 + blue * 5));
     else if (red > 0 && blue === 0) pt.progress = Math.max(-100, pt.progress - dt * (22 + red * 5));
     else if (blue > 0 && red > 0) pt.progress += (0 - pt.progress) * Math.min(1, dt * 0.5);
-    else pt.progress += (0 - pt.progress) * Math.min(1, dt * 0.06); // không ai giữ: trôi chậm về trung lập
+    else pt.progress += (0 - pt.progress) * Math.min(1, dt * 0.06);/// no one keeps: slow drift to neutral
     if (pt.progress >= 100) pt.owner = 'blue';
     else if (pt.progress <= -100) pt.owner = 'red';
     if (pt.owner !== prevOwner && pt.owner !== null) {
@@ -846,7 +846,7 @@ function stepTickets(s: WarState, dt: number) {
   s.tickets.blue = Math.max(0, s.tickets.blue - redPts * 1.15);
 }
 function spawnPosFor(s: WarState, team: Team): { x: number; y: number } {
-  // hồi sinh ở điểm phe mình giữ gần doanh trại nhất; không có thì trước cổng HQ
+  // revive at the point your side holds closest to the barracks; If not, then in front of the HQ gate
   let best: CapturePoint | null = null;
   let bestD = Infinity;
   for (const pt of s.points) {
@@ -944,7 +944,7 @@ function separateSoldiers(s: WarState) {
       }
     }
   }
-  // đẩy lính khỏi thân xe tăng
+  // push soldiers off the tank body
   for (const sol of list) {
     for (const tk of s.tanks) {
       if (!tk.alive || !tk.deployed) continue;
@@ -958,7 +958,7 @@ function separateSoldiers(s: WarState) {
   }
 }
 
-/** Một bước mô phỏng. dt tính bằng giây. */
+/** One step simulation. dt in seconds. */ 
 export function stepWar(s: WarState, inp: StepIn, dt: number, rng: () => number = Math.random): WarEvents {
   const ev = emptyEvents();
   s.ev = ev;
@@ -970,7 +970,7 @@ export function stepWar(s: WarState, inp: StepIn, dt: number, rng: () => number 
   stepPlayer(s, inp, d, rng);
   for (const sol of s.soldiers) if (!sol.isPlayer) stepAISoldier(s, sol, d, rng);
   for (const tk of s.tanks) {
-    if (tk.team === 'blue') continue; // xe tăng Xanh chỉ do người chơi lái (hoặc đậu chờ)
+    if (tk.team === 'blue') continue;/// Green tanks can only be driven (or parked) by the player.
     stepAITank(s, tk, d, rng);
   }
   stepTankTrail(s, d);
@@ -981,7 +981,7 @@ export function stepWar(s: WarState, inp: StepIn, dt: number, rng: () => number 
   stepTickets(s, d);
   stepRespawns(s, d);
   stepPickups(s, d);
-  // pháo tăng địch thứ 2 xuất hiện khi trận nóng lên
+  // The second enemy tank gun appears as the battle heats up
   if (!s.reinforced && (s.t > 70 || s.tickets.red < 150)) {
     s.reinforced = true;
     const tk2 = s.tanks[2];

@@ -1,4 +1,4 @@
-// Bắn Tàu Vũ Trụ — logic thuần: phi thuyền, nhiều loại địch, power-up, boss, combo.
+// Spaceship Shooter — pure logic: spaceships, many enemy types, power-ups, bosses, combos.
 export const W = 1280;
 export const H = 720;
 export const PLAYER_Y = H - 90;
@@ -48,10 +48,10 @@ export interface SpaceState {
   bossActive: boolean;
   over: boolean;
   flash: number;
-  dashT: number; // đang lướt
-  dashCd: number; // hồi lướt
+  dashT: number;/// surfing
+  dashCd: number;/// surfing
   dashDir: number;
-  dashInvuln: number; // bất tử ngắn khi lướt
+  dashInvuln: number;/// Short invulnerability while gliding
   events: string[];
 }
 
@@ -102,7 +102,7 @@ export function stepSpace(s: SpaceState, dt: number, input: { left: boolean; rig
   if (s.dashCd > 0) s.dashCd = Math.max(0, s.dashCd - dt);
   if (s.dashInvuln > 0) s.dashInvuln = Math.max(0, s.dashInvuln - dt);
 
-  // lướt tránh đạn (dash)
+  // dash
   if (input.dash && s.dashCd <= 0 && s.dashT <= 0) {
     s.dashDir = input.left ? -1 : input.right ? 1 : s.dashDir;
     s.dashT = 0.18;

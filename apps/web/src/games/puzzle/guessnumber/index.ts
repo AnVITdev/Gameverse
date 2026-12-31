@@ -1,4 +1,4 @@
-// Đoán Số — tìm số 1–100 trong 8 lượt, bàn phím số trên màn hình cho cảm ứng + phím thật.
+// Guess the Number — find numbers 1–100 in 8 turns, on-screen numeric keypad for touch + real keys.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, guess, GuessNumberState } from './logic';
 

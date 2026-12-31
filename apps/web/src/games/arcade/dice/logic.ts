@@ -1,4 +1,4 @@
-// Xúc Xắc Đối Quyết — logic thuần: người chơi đấu máy, ai cao hơn thắng ván.
+// Duel Dice — pure logic: players play against the machine, whoever is higher wins the game.
 export const ROUNDS = 5;
 export const SIDES = 6;
 

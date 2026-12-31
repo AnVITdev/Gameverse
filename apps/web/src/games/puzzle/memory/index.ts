@@ -1,4 +1,4 @@
-// Trí Nhớ — lật thẻ tìm cặp.
+// Memory — turn over cards to find pairs.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, rand, backdrop, easeOutCubic,
@@ -238,7 +238,7 @@ export function mount(host: HTMLElement, standalone = false) {
         const isFlipped = g.flipped.includes(i);
         const show = isMatched || isFlipped;
         ctx.save();
-        // hiệu ứng lật thẻ (phóng to + nghiêng nhẹ), thẻ sai lệch rung nhẹ
+        // Card flip effect (zoom + slight tilt), deviation card slightly vibrate
         const fa = g.flipAnim.get(i);
         const el = fa === undefined ? 1 : clamp((g.now - fa) / 0.22, 0, 1);
         const pop = easeOutCubic(el);

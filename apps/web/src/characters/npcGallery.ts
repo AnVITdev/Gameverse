@@ -1,4 +1,4 @@
-// Trang duyệt 1000 nhân vật phụ: lọc theo game, tìm tên, tải dần từng đợt.
+// Page to browse 1000 supporting characters: filter by game, search by name, download gradually.
 import { drawGround3D, drawShadow3D } from '../engine/toon3d';
 import { drawAnime2D } from '../engine/anime2d';
 import { NPCS, NPC_COUNT, NPC_GAMES, NPC_GAME_LABEL, type Npc } from './npc';

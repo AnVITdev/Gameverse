@@ -148,8 +148,8 @@ new RGBELoader().load('assets/extra/sky/skidpan_1k.hdr', (tex) => {
   window.__skyReady = true;
 }, undefined, () => {});
 
-// ---------- đường đua hình bầu dục ----------
-const A = 46, B = 30, HALF_W = 8; // bán trục trong / ngoài
+// ---------- oval track ----------
+const A = 46, B = 30, HALF_W = 8; // inner/outer semi-axle
 function trackShape(scale) {
   const s = new THREE.Shape();
   s.absellipse(0, 0, A * scale + HALF_W, B * scale + HALF_W, 0, Math.PI * 2, false, 0);
@@ -168,7 +168,7 @@ trackGeo.rotateX(-Math.PI / 2);
 const track = new THREE.Mesh(trackGeo, new THREE.MeshStandardMaterial({ color: 0x3b3f4d, roughness: 0.95 }));
 track.position.y = 0.01; track.receiveShadow = true; scene.add(track);
 
-// vạch giữa đường (vòng elip mảnh)
+// midline line (thin ellipse)
 const linePts = [];
 for (let i = 0; i <= 160; i++) {
   const t = (i / 160) * Math.PI * 2;
@@ -177,14 +177,14 @@ for (let i = 0; i <= 160; i++) {
 const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePts), new THREE.LineBasicMaterial({ color: 0xf5e28a }));
 scene.add(line);
 
-// vạch xuất phát
+// starting line
 const startLine = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.04, HALF_W * 2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
 startLine.position.set(A, 0.04, 0); scene.add(startLine);
 
-// Cổng kiểm tra ở 4 góc
+// Inspection gates at 4 corners
 const checkpoints = [];
 for (let i = 0; i < 4; i++) {
-  const t = -(i / 4) * Math.PI * 2; // xe chạy theo chiều t giảm (z âm trước)
+  const t = -(i / 4) * Math.PI * 2; // vehicle traveling in the decreasing t direction (negative z first)
   const g = new THREE.Group();
   const torus = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.25, 10, 28), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.8 }));
   torus.position.y = 4.4; g.add(torus);
@@ -195,7 +195,7 @@ for (let i = 0; i < 4; i++) {
   checkpoints.push({ x: px, z: pz, mesh: g });
 }
 
-// ---------- tải xe + thành phố ----------
+// ---------- truck load + city ----------
 const loader = new GLTFLoader();
 const protoCache = new Map();
 const kitUrl = (kit, name) => 'assets/extra/kits-cc0/' + kit + '/Models/GLB format/' + name + '.glb';
@@ -248,7 +248,7 @@ async function buildCity() {
       } catch (e) { /* ignore */ }
     })());
   }
-  // Cây/bụi/đá 3D CC0 (Quaternius) quanh đường đua + núi đá xa
+  // 3D trees/bushes/rocks CC0 (Quaternius) around the track + distant rocky mountains
   jobs.push((async () => {
     const files = ['CommonTree_Dead_1', 'BirchTree_Dead_1', 'Willow_Dead_1', 'Bush_1', 'BushBerries_1', 'Rock_Moss_1', 'Rock_Moss_3', 'Rock_Moss_5', 'Rock_2'];
     const protos = [];
@@ -284,7 +284,7 @@ async function buildCity() {
 
 // ---------- xe ----------
 function onTrack(x, z) {
-  // khoảng cách tới elip xấp xỉ: chuẩn hoá theo bán trục trung bình
+  // distance to approximate ellipse: normalized by mean semi-axis
   const rIn = Math.hypot(x / (A - HALF_W), z / (B - HALF_W));
   const rOut = Math.hypot(x / (A + HALF_W), z / (B + HALF_W));
   return rIn >= 1 && rOut <= 1;
@@ -391,7 +391,7 @@ function resetToTrack() {
   player.yaw = tangentAngle(bestT); player.speed = 0; player.steer = 0;
   game.camYaw = player.yaw + Math.PI;
   if (player.model) { player.model.position.set(player.x, 0.06, player.z); player.model.rotation.y = player.yaw; }
-  toast('Đã đưa xe về đường đua', 1.1);
+  toast('The car has been returned to the track', 1.1);
 }
 
 function startRace() {
@@ -399,7 +399,7 @@ function startRace() {
   game.phase = 'play';
   $('help').style.display = 'none';
   $('overlay').classList.add('hidden');
-  toast('Đua 3 vòng! Đi qua các cổng vàng theo thứ tự.', 2.2);
+  toast('Race 3 rounds! Go through the golden gates in order.', 2.2);
 }
 
 function endRace() {
@@ -407,15 +407,15 @@ function endRace() {
   const t = game.time;
   let best = game.best;
   if (best === 0 || t < best) { best = t; try { localStorage.setItem('gv:duaxe3d:best', String(Math.round(t * 100) / 100)); } catch (e) { /* ignore */ } game.best = best; }
-  $('endTitle').textContent = '🏁 Hoàn thành 3 vòng!';
-  $('endText').innerHTML = `Thời gian: <b>${t.toFixed(2)}s</b> · Kỷ lục: <b>${best.toFixed(2)}s</b>`;
+  $('endTitle').textContent = '🏁 Complete 3 rounds!';
+  $('endText').innerHTML = `Time: <b>${t.toFixed(2)}s</b> · Record: <b>${best.toFixed(2)}s</b>`;
   $('end').classList.remove('hidden');
   updateHud();
 }
 
 let toastT = 0;
 function updateHud() {
-  $('pLap').textContent = '🏁 Vòng ' + Math.min(game.lap, game.laps) + '/' + game.laps;
+  $('pLap').textContent = '🏁 Round' + Math.min(game.lap, game.laps) + '/' + game.laps;
   $('pTime').textContent = '⏱ ' + game.time.toFixed(1) + 's';
   $('pSpeed').textContent = Math.round(Math.abs(player.speed) * 3.6) + ' km/h';
   $('pBest').textContent = '🏆 ' + (game.best ? game.best.toFixed(2) + 's' : '—');
@@ -455,7 +455,7 @@ function update(dt) {
   const steer = (K.has('a') || K.has('arrowleft') ? 1 : 0) - (K.has('d') || K.has('arrowright') ? 1 : 0);
   stepCar(player, { fwd, steer, handbrake: K.has(' ') }, dt, false);
 
-  // AI chạy theo elip
+  // AI runs on an ellipse
   for (const a of ais) {
     const t = a.ang;
     const tx = Math.cos(t - 0.12) * (A + a.off), tz = Math.sin(t - 0.12) * (B + a.off);
@@ -466,16 +466,16 @@ function update(dt) {
     a.ang = Math.atan2(a.z / (B + a.off), a.x / (A + a.off));
   }
 
-  // cổng kiểm tra cho người chơi
+  // checkpoint for players
   const cp = checkpoints[game.cp];
   if (cp && Math.hypot(player.x - cp.x, player.z - cp.z) < 8) {
     game.cp = (game.cp + 1) % checkpoints.length;
     if (game.cp === 0) {
       game.lap++;
-      toast('🏁 Vòng ' + Math.min(game.lap, game.laps) + '!', 1.1);
+      toast('🏁 Round' + Math.min(game.lap, game.laps) + '!', 1.1);
       if (game.lap > game.laps) { endRace(); return; }
     } else {
-      toast('Cổng ' + game.cp + '/4', 0.6);
+      toast('Gate' + game.cp + '/4', 0.6);
     }
   }
   const nxt = checkpoints[game.cp];
@@ -485,7 +485,7 @@ function update(dt) {
     const fx = -Math.sin(game.camYaw), fz = -Math.cos(game.camYaw);
     const rx = Math.cos(game.camYaw), rz = -Math.sin(game.camYaw);
     const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz) * 180 / Math.PI;
-    $('pNextTxt').textContent = 'Cổng ' + (game.cp + 1) + ' · ' + Math.round(dist) + ' m';
+    $('pNextTxt').textContent = 'Gate' + (game.cp + 1) + ' · ' + Math.round(dist) + ' m';
     $('pNextArrow').style.transform = 'rotate(' + ang.toFixed(0) + 'deg)';
   }
   checkpoints.forEach((c, i) => { c.mesh.children[0].material.color.set(i === game.cp ? 0x7dffb2 : 0xffb347); });
@@ -537,7 +537,7 @@ $('btnAgain').addEventListener('click', startRace);
     AI_CFG.forEach((cfg, i) => ais.push({ name: cfg.name, x: 0, z: 0, yaw: 0, speed: 0, ang: 0, off: cfg.off, maxSpeed: cfg.speed, model: aMs[i] }));
     resetRace();
     await buildCity();
-    $('loadMsg').textContent = 'Sẵn sàng!';
+    $('loadMsg').textContent = 'Ready!';
     $('btnStart').disabled = false;
     updateHud();
     window.__duaxe = {
@@ -547,7 +547,7 @@ $('btnAgain').addEventListener('click', startRace);
     };
   } catch (err) {
     console.error(err);
-    $('loadMsg').textContent = 'Lỗi tải: ' + (err && err.message || err);
+    $('loadMsg').textContent = 'Loading error:' + (err && err.message || err);
     window.__duaxeError = String(err && err.message || err);
   }
 })();

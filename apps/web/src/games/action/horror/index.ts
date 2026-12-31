@@ -1,5 +1,5 @@
-// Ánh Sáng Cuối Đường — sinh tồn kinh dị góc nhìn từ trên xuống.
-// Mê cung ngẫu nhiên, đèn pin có bóng đổ (raycast), quái vật truy đuổi, 3 Ấn, cửa thoát, pin, sức bền, nỗi sợ.
+// The Light at the End of the Road — top-down survival horror.
+// Random maze, raycast flashlight, monster chase, 3 Seals, exit, battery, stamina, fear.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, randInt, rand, choice, backdrop, fmt,
@@ -640,7 +640,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (Math.hypot(g.exit.x - p.x, g.exit.y - p.y) < 38) {
       if (g.sigilsGot >= 3) {
         if (g.floor < MAX_FLOORS) {
-          // qua cửa thoát → xuống tầng sâu hơn: mê cung mới, quái nhanh hơn
+          // Through the exit → go to a deeper level: new maze, faster monsters
           g.floor++;
           newGame(true);
           g.flash = 1;

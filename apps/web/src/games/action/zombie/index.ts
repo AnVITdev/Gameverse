@@ -1,4 +1,4 @@
-// Sóng Zombie — sinh tồn bắn zombie theo đợt, 10 đợt để thắng.
+// Zombie Wave — survival shooting zombies in waves, 10 waves to win.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, fmt,
@@ -11,7 +11,7 @@ import { BG } from './bg';
 
 const W = 1280, H = 720;
 const BG_IMG = sceneImg(BG);
-// Sân chơi logic 800x600 -> màn 1280x720 (tỉ lệ 1.2)
+// Logical playground 800x600 -> screen 1280x720 (ratio 1.2)
 const SX = 160, SC = 1.2;
 const HERO = ANIME_PRESETS.find((p) => p.id === 'warrior-hero') ?? ANIME_PRESETS[0];
 const toScreen = (x: number, y: number) => ({ x: SX + x * SC, y: y * SC });
@@ -85,7 +85,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     const s = g.state;
     if (g.phase === 'play' && s) {
-      // di chuyển
+      // move
       let mx = 0, my = 0;
       if (st.keys.has('a') || st.keys.has('ArrowLeft')) mx -= 1;
       if (st.keys.has('d') || st.keys.has('ArrowRight')) mx += 1;
@@ -93,7 +93,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.keys.has('s') || st.keys.has('ArrowDown')) my += 1;
       const len = Math.hypot(mx, my) || 1;
       if (mx || my) { mx /= len; my /= len; }
-      // ngắm: chuột/chạm nếu có, không thì hướng đang nhìn
+      // aim: mouse/touch if yes, otherwise direction looking
       const ps = toScreen(s.player.x, s.player.y);
       let aimX = s.player.x + Math.cos(g.aimAngle) * 100;
       let aimY = s.player.y + Math.sin(g.aimAngle) * 100;
@@ -110,7 +110,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const prevZ = g.zombieIds;
       step(s, dt, mx, my, aimX, aimY, firing);
 
-      // tiếng súng + lửa đầu nòng
+      // gunfire + muzzle fire
       if (firing && !g.firePrev) {
         sfx.noise(0.06, 0.14, 900, 0.9);
         sfx.tone(180, 0.05, 'square', 0.1, 80);
@@ -121,11 +121,11 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       g.firePrev = firing;
 
-      // zombie chết -> hạt máu + điểm
+      // dead zombie -> blood beads + points
       const alive = new Set(s.zombies.map((z) => z.id));
       for (const z of s.zombies) {
         if (!prevZ.has(z.id)) {
-          // zombie mới sinh: không làm gì
+          // Newborn zombie: do nothing
         }
       }
       for (const id of prevZ) {
@@ -171,7 +171,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
-    // phím tắt + chuột
+    // keyboard shortcut + mouse
     if (g.phase === 'menu') {
       for (const c of st.clicks) if (inRect(startBtn, c.x, c.y)) newGame();
       if (st.pressed.has(' ') || st.pressed.has('Enter')) newGame();
@@ -189,7 +189,7 @@ export function mount(host: HTMLElement, standalone = false) {
     for (const f of g.floats) f.t -= dt;
     g.floats = g.floats.filter((f) => f.t > 0);
 
-    // ---------- vẽ ----------
+    // ---------- draw ----------
     ctx.save();
     ctx.translate(cam.shakeX, cam.shakeY);
     drawScene(ctx, BG_IMG, W, H, t, { dim: g.phase === 'menu' ? 0.4 : 0.74, blur: 2.5 });
@@ -232,7 +232,7 @@ export function mount(host: HTMLElement, standalone = false) {
 const lastPos = new Map<number, { x: number; y: number; wx: number; wy: number }>();
 
 function drawArena(ctx: Ctx, t: number) {
-  // sân bê tông ảo 800x600 -> 960x720
+  // virtual concrete yard 800x600 -> 960x720
   ctx.save();
   const gr = ctx.createLinearGradient(SX, 0, SX + 800 * SC, 0);
   gr.addColorStop(0, 'rgba(10,22,18,.55)');
@@ -248,11 +248,11 @@ function drawArena(ctx: Ctx, t: number) {
   for (let y = 0; y <= 600; y += 80) {
     ctx.beginPath(); ctx.moveTo(SX, y * SC); ctx.lineTo(SX + 800 * SC, y * SC); ctx.stroke();
   }
-  // vạch biên sân
+  // field boundary line
   ctx.strokeStyle = 'rgba(255,255,255,.12)';
   ctx.lineWidth = 2;
   ctx.strokeRect(SX + 2, 2, 800 * SC - 4, H - 4);
-  // sương mù chạy ngang
+  // Fog passes by
   for (let i = 0; i < 3; i++) {
     const fx = ((t * (14 + i * 6) + i * 420) % (W + 500)) - 250;
     const fg = ctx.createRadialGradient(fx, 200 + i * 160, 20, fx, 200 + i * 160, 260);
@@ -269,17 +269,17 @@ function drawZombie(ctx: Ctx, z: Zombie, x: number, y: number, t: number) {
   const r = boss ? 24 : 17;
   const wob = Math.sin(t * 6 + z.id * 1.7) * 2;
   ctx.save();
-  // bóng
+  // ball
   ctx.fillStyle = 'rgba(0,0,0,.42)';
   ctx.beginPath(); ctx.ellipse(x, y + r * 0.95, r * 0.95, r * 0.36, 0, 0, TAU); ctx.fill();
-  // thân
+  // close
   const bg = ctx.createLinearGradient(x, y - r, x, y + r);
   bg.addColorStop(0, boss ? '#a8e86a' : '#7fd06a');
   bg.addColorStop(0.55, boss ? '#3f8a2a' : '#2f7a3a');
   bg.addColorStop(1, '#163a1e');
   ctx.fillStyle = bg;
   rr(ctx, x - r * 0.8, y - r * 0.15 + wob, r * 1.6, r * 1.15, r * 0.4); ctx.fill();
-  // tay vươn
+  // hand reaching out
   ctx.strokeStyle = boss ? '#7fc04a' : '#5aa84a';
   ctx.lineWidth = r * 0.42;
   ctx.lineCap = 'round';
@@ -289,23 +289,23 @@ function drawZombie(ctx: Ctx, z: Zombie, x: number, y: number, t: number) {
   ctx.moveTo(x + r * 0.5, y + r * 0.15);
   ctx.lineTo(x + r * 1.15, y + r * 0.05 - wob);
   ctx.stroke();
-  // đầu
+  // head
   const hg = ctx.createRadialGradient(x - r * 0.3, y - r * 0.9, 2, x, y - r * 0.55, r * 0.9);
   hg.addColorStop(0, '#c9ff9a');
   hg.addColorStop(0.5, boss ? '#6fc04a' : '#5fb85a');
   hg.addColorStop(1, '#1f5a2a');
   ctx.fillStyle = hg;
   ctx.beginPath(); ctx.arc(x, y - r * 0.55, r * 0.78, 0, TAU); ctx.fill();
-  // mắt đỏ
+  // red eyes
   ctx.fillStyle = '#ff3b3b';
   ctx.shadowColor = '#ff3b3b'; ctx.shadowBlur = 8;
   ctx.beginPath(); ctx.arc(x - r * 0.28, y - r * 0.6, r * 0.16, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.arc(x + r * 0.28, y - r * 0.6, r * 0.16, 0, TAU); ctx.fill();
   ctx.shadowBlur = 0;
-  // miệng
+  // mouth
   ctx.fillStyle = '#1a0c0c';
   rr(ctx, x - r * 0.3, y - r * 0.32, r * 0.6, r * 0.16, r * 0.08); ctx.fill();
-  // thanh máu
+  // blood bar
   if (z.hp > 1 || boss) {
     const bw = r * 2.1, bx = x - bw / 2, by = y - r * 1.75;
     const frac = clamp(z.hp / (boss ? 8 : 4), 0, 1);
@@ -322,7 +322,7 @@ function drawPlayer(ctx: Ctx, s: ZombieState, t: number, aim: number) {
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,.45)';
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 26, 26, 9, 0, 0, TAU); ctx.fill();
-  // vệt đèn pin theo hướng ngắm
+  // Flashlight streaks in the direction of sight
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(Number.isFinite(aim) ? aim : 0);
@@ -416,7 +416,7 @@ function drawHud(ctx: Ctx, s: ZombieState, t: number, best: number) {
   ctx.fillStyle = '#aeb8e8'; ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText(`Zombie: ${s.zombies.length}  ·  Best: ${fmt(best)}`, W - 164, 72);
 
-  // hướng dẫn chân màn hình
+  // screen foot guide
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(220,235,255,.5)';
   ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;

@@ -1,4 +1,4 @@
-// Đẩy Thùng — Sokoban 8 màn tự thiết kế, có hoàn tác, đếm bước, xếp hạng sao, lưu tiến độ.
+// Push the Barrel — Sokoban 8 self-designed levels, with undo, step counter, star rating, progress save.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, randInt, choice, backdrop, easeOutCubic, rand,

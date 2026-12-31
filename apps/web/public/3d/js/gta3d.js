@@ -1,7 +1,7 @@
-// Phố 3D 360° — GTA: Neon City (bản làm lại cho rõ ràng, dễ chơi)
-// - Nhân vật: 8 nhân vật Blocky (Vuena, CC0) có animation gốc idle/walk/run/punch.
-// - Thành phố, xe: Kenney City Kit / Car Kit (CC0). Động vật: Quaternius (CC0).
-// - Bầu trời: Poly Haven HDRI 360° (CC0). three.js r160 (MIT), vendored cục bộ.
+// 3D Street 360° — GTA: Neon City (remake for clarity, ease of play)
+// - Characters: 8 Blocky characters (Vuena, CC0) with original idle/walk/run/punch animations.
+// - City, car: Kenney City Kit / Car Kit (CC0). Animal: Quaternius (CC0).
+// - Sky: Poly Haven HDRI 360° (CC0). three.js r160 (MIT), vendored locally.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
@@ -14,7 +14,7 @@ const lerpAngle = (a, b, t) => {
 };
 
 // ---------------------------------------------------------------------------
-// Hằng số thành phố (1 tile Kenney = 9 m)
+// City constant (1 Kenney tile = 9 m)
 // ---------------------------------------------------------------------------
 const TILE = 9, GRID = 11, HALF = 5;
 const ROADS = [-36, 0, 36];
@@ -99,7 +99,7 @@ const PARKED = [
 ];
 
 // ---------------------------------------------------------------------------
-// Nhiệm vụ (rõ ràng, tuần tự 4 nhiệm vụ)
+// Missions (clear, sequential 4 missions)
 // ---------------------------------------------------------------------------
 const MISSIONS = [
   {
@@ -132,7 +132,7 @@ const SUSPECT_ROUTE = [[-36, -36], [-36, 36], [36, 36], [36, -36]];
 const SUSPECT_SPEED = 7.0;
 
 // ---------------------------------------------------------------------------
-// three.js: cảnh, ánh sáng, bầu trời
+// three.js: scene, light, sky
 // ---------------------------------------------------------------------------
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -187,7 +187,7 @@ window.addEventListener('resize', resize);
 resize();
 
 // ---------------------------------------------------------------------------
-// Trạng thái game
+// Game status
 // ---------------------------------------------------------------------------
 const loader = new GLTFLoader();
 const protoCache = new Map();
@@ -210,7 +210,7 @@ let marker = null, markerRing = null, markerBeam = null;
 let animT = 0, toastT = 0;
 
 // ---------------------------------------------------------------------------
-// Nạp model dùng chung
+// Load a shared model
 // ---------------------------------------------------------------------------
 function getProto(kit, name) {
   const key = kit + '/' + name;
@@ -247,7 +247,7 @@ async function preloadKits() {
 function placeProto(kit, name, x, z, rotY = 0, scale = TILE, y = 0.11, collide = false) {
   const proto = protoCache.get(kit + '/' + name);
   let src = proto;
-  // protoCache lưu Promise hoặc scene
+  // protoCache saves Promise or scene
   if (src && typeof src.then === 'function') return null;
   if (!src) return null;
   const o = src.clone(true);
@@ -338,7 +338,7 @@ async function buildWorld() {
   const sc = makeCar('taxi', suspect.x, suspect.z, suspect.yaw, false);
   if (sc) { suspect.g = sc.g; suspect.g.visible = false; }
 
-  // vòng đánh dấu mục tiêu
+  // target marking ring
   marker = new THREE.Group();
   markerRing = new THREE.Mesh(new THREE.RingGeometry(4.3, 5.1, 48),
     new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
@@ -406,7 +406,7 @@ function drawMap() {
 }
 
 // ---------------------------------------------------------------------------
-// Nhân vật Blocky (animation gốc: idle, walk, run, punch, wave...)
+// Blocky character (original animation: idle, walk, run, punch, wave...)
 // ---------------------------------------------------------------------------
 async function loadBlocky(id) {
   const gltf = await loader.loadAsync('assets/models/blocky/' + id + '.glb');
@@ -490,7 +490,7 @@ async function loadNpcs() {
       { ch: a, x: 3.9, min: -32, max: 32, z: -22, axis: 'z', dir: 1, speed: 1.8, yaw: 0 },
       { ch: b, x: -3.9, min: -32, max: 32, z: 16, axis: 'z', dir: -1, speed: 1.7, yaw: Math.PI },
     ];
-    // khách nhiệm vụ 2
+    // guest mission 2
     c.root.position.set(2.6, BASE_Y, 41);
     c.root.rotation.y = Math.PI;
     c.root.visible = false;
@@ -501,7 +501,7 @@ async function loadNpcs() {
   } catch (e) { console.warn('npc', e); }
 }
 
-// Động vật đi dạo quanh phố (Quaternius CC0)
+// Animals walking around the street (Quaternius CC0)
 const ANIMAL_FILES = ['Horse', 'Cow', 'Deer', 'Wolf', 'Fox', 'Sheep', 'Pig', 'ShibaInu', 'Husky'];
 const ANIMAL_SPOTS = [[-46, -46], [-45, 45], [46, -45], [44, 44], [0, 46], [46, 0], [-46, 0], [0, -46], [18, 46]];
 async function loadAnimals() {
@@ -534,7 +534,7 @@ async function loadAnimals() {
 }
 let animalMixers = [];
 
-// Cây cối, bụi, đá, núi đá: model 3D CC0 có sẵn (Quaternius stylized nature) trong public/3d/assets/extra/nature
+// Trees, bushes, rocks, rocky mountains: 3D CC0 model available (Quaternius stylized nature) in public/3d/assets/extra/nature
 const NATURE_FILES = ['CommonTree_Dead_1', 'BirchTree_Dead_1', 'Willow_Dead_1', 'Bush_1', 'BushBerries_1', 'Rock_Moss_1', 'Rock_Moss_3', 'Rock_Moss_5', 'Rock_1', 'Rock_2'];
 let natureCount = 0;
 async function loadNature() {
@@ -559,7 +559,7 @@ async function loadNature() {
     natureCount++;
     return o;
   };
-  // 1) Vòng cây/bụi/đá quanh thành phố (ngoài hàng rào chắn)
+  // 1) Ring of trees/bushes/rocks around the city (outside the fence)
   for (let i = 0; i < 70; i++) {
     const a = (i / 70) * Math.PI * 2 + 0.17;
     const rr = 51 + ((i * 7) % 10);
@@ -570,7 +570,7 @@ async function loadNature() {
     const hgt = isTree ? 10 + (i % 3) * 2 : isBush ? 4.5 + (i % 2) : 3.5 + (i % 3) * 1.2;
     place(proto, Math.cos(a) * rr, Math.sin(a) * rr, hgt, i * 1.7);
   }
-  // 2) Núi đá xa (model đá phóng lớn) làm đường chân trời
+  // 2) Distant rocky mountains (enlarged rock model) as the horizon
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2 + 0.35;
     const rr = 72 + ((i * 11) % 18);
@@ -591,7 +591,7 @@ function updateAnimals(dt) {
 }
 
 // ---------------------------------------------------------------------------
-// Va chạm
+// Collide
 // ---------------------------------------------------------------------------
 function resolveCircle(pt, r, boxes) {
   let hit = false;
@@ -667,7 +667,7 @@ function punch() {
 }
 
 // ---------------------------------------------------------------------------
-// Cập nhật người chơi / xe
+// Player/vehicle updates
 // ---------------------------------------------------------------------------
 function updateFoot(dt) {
   const K = new Set([...keys, ...touchKeys]);
@@ -696,7 +696,7 @@ function updateFoot(dt) {
   const pt = { x: player.x, z: player.z };
   resolveCircle(pt, 0.5, staticBoxes);
   player.x = pt.x; player.z = pt.z;
-  // không xuyên qua xe
+  // Does not penetrate the vehicle
   if (car.g) {
     const dx = player.x - car.x, dz = player.z - car.z, d = Math.hypot(dx, dz);
     if (d < 1.9 && d > 1e-4) { player.x += (dx / d) * (1.9 - d); player.z += (dz / d) * (1.9 - d); }
@@ -791,7 +791,7 @@ function updateCar(dt) {
 }
 
 // ---------------------------------------------------------------------------
-// NPC, động vật, nhiệm vụ
+// NPCs, animals, quests
 // ---------------------------------------------------------------------------
 function updateNpcs(dt) {
   for (const w of npcs.walkers) {
@@ -930,13 +930,13 @@ function updateMission(dt) {
 function updateCamera(dt) {
   if (game.phase === 'menu') {
     const t = performance.now() * 0.00012;
-    // Camera thấp ngang tầm người, xoay quanh rìa công viên để thấy phố và cây.
+    // The camera is low to human level, rotating around the edge of the park to see the street and trees.
     camera.position.set(Math.sin(t) * 22, 3.0, Math.cos(t) * 22);
     camera.lookAt(0, 5.5, 0);
     return;
   }
   if (player.mode === 'car') {
-    if (game.autoOrbit) { /* đã xoay trong updateCar */ }
+    if (game.autoOrbit) { /* rotated in updateCar */ }
     const tx = car.x, ty = 1.35, tz = car.z;
     const cp = Math.cos(camPitch);
     camera.position.set(tx + Math.sin(camYaw) * cp * camDist, ty + Math.sin(camPitch) * camDist, tz + Math.cos(camYaw) * cp * camDist);
@@ -952,7 +952,7 @@ function updateCamera(dt) {
 }
 
 // ---------------------------------------------------------------------------
-// HUD + chỉ dẫn
+// HUD + instructions
 // ---------------------------------------------------------------------------
 function toast(msg, dur = 1.8) {
   const t = $('toast');
@@ -989,7 +989,7 @@ function updateHud(force = false) {
   $('mTime').textContent = '⏱ ' + Math.ceil(tl) + 's';
   $('mTime').classList.toggle('low', tl < 10);
 
-  // mũi tên chỉ hướng mục tiêu
+  // Arrow indicates target direction
   const t = markerTarget();
   const arrow = $('arrow');
   if (t && game.phase === 'play') {
@@ -1012,7 +1012,7 @@ function updateHud(force = false) {
 }
 
 // ---------------------------------------------------------------------------
-// Vòng lặp
+// Loop
 // ---------------------------------------------------------------------------
 function update(dt) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').style.opacity = '0'; }
@@ -1031,7 +1031,7 @@ function update(dt) {
 }
 
 // ---------------------------------------------------------------------------
-// Nhập liệu
+// Data entry
 // ---------------------------------------------------------------------------
 function openHelp() {
   if (game.phase === 'play') { game.phase = 'help'; $('helpOv').classList.remove('hidden'); }
@@ -1083,7 +1083,7 @@ renderer.domElement.addEventListener('wheel', (e) => {
   camDist = clamp(camDist * (1 + Math.sign(e.deltaY) * 0.09), 4.5, 22);
 }, { passive: false });
 
-// nút cảm ứng
+// touch button
 const tBind = (id, key) => {
   const el = $(id);
   if (!el) return;
@@ -1108,7 +1108,7 @@ $('btnRestart').addEventListener('click', () => { $('pauseOv').classList.add('hi
 $('btnPauseBack').addEventListener('click', () => { location.href = './index.html'; });
 
 // ---------------------------------------------------------------------------
-// Chọn nhân vật + bắt đầu
+// Select character + start
 // ---------------------------------------------------------------------------
 function renderChars() {
   const grid = $('chars');
@@ -1165,7 +1165,7 @@ async function startGame() {
 }
 
 // ---------------------------------------------------------------------------
-// Khởi động
+// Start up
 // ---------------------------------------------------------------------------
 const clock = new THREE.Clock();
 function tick() {

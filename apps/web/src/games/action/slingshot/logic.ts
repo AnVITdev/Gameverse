@@ -1,4 +1,4 @@
-// Pháo Đá — logic thuần: bắn đá bằng ná, phá thùng gỗ và hạ lợn qua 5 màn.
+// Rock Cannon — pure logic: shoot rocks with a slingshot, break wooden crates and kill pigs across 5 levels.
 export const W = 1280;
 export const H = 720;
 export const GROUND = 560;
@@ -332,7 +332,7 @@ export function resetAim(s: SlingshotState) {
   s.aimPower = 0;
 }
 
-/** Số sao thắng màn: 3 sao khi tiết kiệm đá, 2 sao khi còn 1 viên, 1 sao khi vừa đủ. */
+/** Number of stars to win the stage: 3 stars when saving stones, 2 stars when 1 stone remains, 1 star when just enough. */ 
 export function starsFor(s: SlingshotState): number {
   if (s.phase !== 'win') return 0;
   const left = s.maxShots - s.shots;

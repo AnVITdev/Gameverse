@@ -1,4 +1,4 @@
-// Đấu Trường Bất Tận — đấu trường sinh tồn roguelike: tự động bắn, quái lao vào, ngọc XP, lên cấp chọn nâng cấp.
+// Endless Arena — roguelike survival arena: auto-shoot, monster rush, XP gems, level up and choose to upgrade.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, rand, fmt,

@@ -40,14 +40,14 @@
   #toast { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font-size: 18px; font-weight: 800;
     color: #ffe08a; text-shadow: 0 2px 10px #000; opacity: 0; transition: opacity .25s; white-space: nowrap; }
 
-  /* ---------- nút cảm ứng ---------- */
+  /* ----------touch button---------- */ 
   #touch { position: fixed; inset: 0; pointer-events: none; z-index: 3; display: none; }
   #touch button { position: absolute; pointer-events: auto; width: 60px; height: 60px; border-radius: 50%;
     border: 1px solid #4a5080; background: rgba(20, 24, 48, .7); color: #fff; font-size: 20px; touch-action: none;
     -webkit-user-select: none; user-select: none; }
   @media (pointer: coarse) {
     #touch { display: block; } #hint { display: none; }
-    /* bản đồ sang giữa thanh dưới để không đè nút E / F / xoay camera */
+    /* map to the middle of the bottom bar so as not to press the E/F/camera rotation button */ 
     #mapWrap { left: 50%; right: auto; transform: translateX(-50%); bottom: 12px; width: 128px; height: 128px; }
   }
   #tUp { left: 92px; bottom: 152px; } #tDown { left: 92px; bottom: 24px; }
@@ -56,7 +56,7 @@
   #tF { right: 28px; bottom: 34px; width: 70px !important; height: 70px !important; font-size: 26px !important; }
   #tCam { right: 30px; bottom: 120px; font-size: 16px !important; }
 
-  /* ---------- lớp phủ ---------- */
+  /* ---------- coating ---------- */ 
   .ov { position: fixed; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
     background: rgba(8, 10, 22, .76); padding: 14px; }
   .panel { width: min(720px, 96vw); max-height: 94vh; overflow-y: auto; background: #151829; border: 1px solid #2c3152;
@@ -162,7 +162,7 @@
   </div>
 </div>
 
-<!-- HELP (trong trận) -->
+<!-- HELP (in battle) --> 
 <div id="helpOv" class="ov hidden">
   <div class="panel">
     <h1>❓ <span>Help</span> — Neon City 3D 360°</h1>

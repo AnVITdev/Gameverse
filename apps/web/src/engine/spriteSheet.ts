@@ -1,4 +1,4 @@
-// Nạp sprite sheet PNG (nền trong suốt) và vẽ từng khung lên canvas.
+// Load the PNG sprite sheet (transparent background) and draw each frame on the canvas.
 export interface SpriteSheet {
   image: HTMLImageElement;
   frameW: number;
@@ -15,7 +15,7 @@ export function loadSpriteSheet(url: string, frameW: number, frameH: number, fra
   });
 }
 
-/** Vẽ khung `frame` tại chân (x, feetY), cao `size` pixel; lật ngang khi facing = 'left'. */
+/** Draw a `frame` frame at feet (x, feetY), height `size` pixels; Flip horizontally when facing = 'left'. */ 
 export function drawSpriteFrame(
   ctx: CanvasRenderingContext2D,
   sheet: SpriteSheet,
@@ -36,7 +36,7 @@ export function drawSpriteFrame(
   ctx.restore();
 }
 
-/** Tạo ảnh động từ các khung PNG rời (cùng kích thước) và trả về canvas đang chạy. */
+/** Create animations from separate PNG frames (same size) and return to the running canvas. */ 
 export function animateFrames(
   canvas: HTMLCanvasElement,
   urls: string[],

@@ -1,4 +1,4 @@
-// Khủng Long Lướt Gió — một nút nhảy, cúi người né vật cản, tốc độ tăng dần tới khi ngã.
+// Wind Surfing Dinosaur — one button jumps, crouches to avoid obstacles, gradually increases speed until falling.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
@@ -116,7 +116,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const ptrJust = st.ptr.down && !g.prevPtr;
     const isCoarse = g.coarse;
 
-    // ---------- điều khiển ----------
+    // ---------- control ----------
     if (g.phase === 'play') {
       if (st.pressed.has('p')) {
         g.phase = 'pause';
@@ -143,7 +143,7 @@ export function mount(host: HTMLElement, standalone = false) {
         }
         if (ev.passed > 0) sfx.tone(880, 0.05, 'triangle', 0.07);
         if (ev.died) die();
-        // bụi chạy
+        // dust running
         if (g.s.alive && g.s.dino.onGround) {
           g.dustT -= dt;
           if (g.dustT <= 0) {
@@ -151,7 +151,7 @@ export function mount(host: HTMLElement, standalone = false) {
             parts.burst(DINO_X - 2, GROUND_Y - 2, 1, { colors: ['#ffd9a8', '#f0b27a'], speed: 60, size: 3.5, life: 0.4, angle: Math.PI + 0.25, spread: 0.3 });
           }
         }
-        // chuyển ngày / đêm
+        // day/night switch
         const nightNow = nightAmount(g.s.score) >= 0.5;
         if (nightNow !== g.night) {
           g.night = nightNow;
@@ -187,7 +187,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.flash > 0) g.flash = Math.max(0, g.flash - dt);
     parts.update(dt);
 
-    // ---------- vẽ ----------
+    // ---------- draw ----------
     const s = g.s;
     const night = g.phase === 'menu' ? 0 : nightAmount(s.score);
     const pal = palette(night);
@@ -200,9 +200,9 @@ export function mount(host: HTMLElement, standalone = false) {
     drawDunes(pal, s);
     drawGround(pal, s, t);
 
-    // vật cản
+    // obstacle
     for (const o of s.obs) drawObstacle(o, pal, t);
-    // khủng long
+    // dinosaur
     drawDino(s, pal, t);
     parts.draw(ctx, false);
     drawForeground(s, pal);
@@ -217,7 +217,7 @@ export function mount(host: HTMLElement, standalone = false) {
     st.endFrame();
   });
 
-  // ---------- cảnh nền ----------
+  // ---------- background scene ----------
   function drawSky(night: number, pal: Pal, t: number) {
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y + 40);
     sky.addColorStop(0, css(pal.skyTop));
@@ -225,7 +225,7 @@ export function mount(host: HTMLElement, standalone = false) {
     sky.addColorStop(1, css(pal.skyLow));
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
-    // sao đêm
+    // night star
     if (night > 0.02) {
       let sd = 7;
       for (let i = 0; i < 70; i++) {
@@ -241,7 +241,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fill();
       }
     }
-    // mặt trời / mặt trăng
+    // sun/moon
     const cx = 1010, cy = 190 + night * -14;
     ctx.save();
     if (night < 0.5) {
@@ -275,7 +275,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
     ctx.restore();
-    // mây trôi
+    // floating clouds
     const cloudA = 0.5 - night * 0.3;
     for (let i = 0; i < 5; i++) {
       const speed = 10 + i * 4;
@@ -322,7 +322,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
     ctx.fillStyle = css(pal.groundTop);
     ctx.fillRect(0, GROUND_Y - 3, W, 5);
-    // vạch cát chạy theo tốc độ
+    // Sand lines follow speed
     const sp = s.speed;
     ctx.fillStyle = css(pal.grain, 0.7);
     for (let k = 0; k < 14; k++) {
@@ -333,7 +333,7 @@ export function mount(host: HTMLElement, standalone = false) {
       rr(ctx, x, y, w, 5, 3);
       ctx.fill();
     }
-    // đá nhỏ bay ngược ở tốc độ cao
+    // Small rocks fly backwards at high speed
     if (sp > 640) {
       ctx.fillStyle = css(pal.grain, 0.35);
       for (let k = 0; k < 6; k++) {
@@ -344,7 +344,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
   }
 
-  // cảnh tiền cảnh: bụi cỏ và đá lớn lướt nhanh phía trước để tạo chiều sâu 2.5D
+  // Foreground scene: grass and large rocks flash quickly in front to create 2.5D depth
   function drawForeground(s: DinoState, pal: Pal) {
     const scroll = s.dist * 1.45;
     const base = GROUND_Y + 66;
@@ -357,7 +357,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const c1 = css(mix(pal.near, [6, 4, 14] as RGB, 0.55));
       const c2 = css(mix(pal.near, [0, 0, 6] as RGB, 0.72));
       if (big) {
-        // cụm đá lớn
+        // large rock cluster
         ctx.fillStyle = c2;
         ctx.beginPath();
         ctx.moveTo(x - 70, H + 10);
@@ -375,7 +375,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.closePath();
         ctx.fill();
       } else {
-        // bụi cỏ cao
+        // tall grass
         ctx.fillStyle = c2;
         for (let j = 0; j < 6; j++) {
           const bx = x - 40 + j * 16;
@@ -421,7 +421,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (o.variant === 0) trunk(o.x, o.y, o.w, o.h);
       else if (o.variant === 1) {
         trunk(o.x, o.y, o.w, o.h);
-        // hai nhánh tay
+        // two arms
         const armY = o.y + o.h * 0.42;
         rr(ctx, o.x - 12, armY, 14, 10, 5);
         ctx.fillStyle = body;
@@ -438,13 +438,13 @@ export function mount(host: HTMLElement, standalone = false) {
         trunk(o.x + 46, o.y + 12, 18, o.h - 12);
       }
     } else {
-      // thằn lằn bay
+      // flying lizard
       const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
       const flap = Math.sin(t * 16 + o.id) * 0.9;
       ctx.fillStyle = css(pal.ptero);
       ctx.strokeStyle = css(pal.pteroDark);
       ctx.lineWidth = 2;
-      // cánh
+      // wing
       ctx.beginPath();
       ctx.moveTo(cx - 4, cy - 4);
       ctx.lineTo(cx - 34, cy - 26 - flap * 20);
@@ -459,7 +459,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // thân + đầu + mỏ
+      // body + head + beak
       ctx.beginPath();
       ctx.ellipse(cx + 2, cy, 20, 10, 0, 0, TAU);
       ctx.fill();
@@ -504,7 +504,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const speedFac = s.speed;
     const phase = t * (10 + speedFac * 0.014);
 
-    // bóng đổ trên mặt đất
+    // shadow cast on the ground
     const airK = clamp(1 - (GROUND_Y - d.y) / 180, 0.25, 1);
     ctx.fillStyle = `rgba(0,0,0,${0.3 * airK})`;
     ctx.beginPath();
@@ -512,11 +512,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fill();
 
     if (d.ducking && d.onGround) {
-      // tư thế cúi: thân dài, thấp
+      // Crouching posture: long, low body
       ctx.fillStyle = body;
       ctx.strokeStyle = dark;
       ctx.lineWidth = 3;
-      // đuôi
+      // tail
       ctx.beginPath();
       ctx.moveTo(-6, -14);
       ctx.lineTo(-30, -10);
@@ -524,22 +524,22 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // thân
+      // close
       rr(ctx, -6, -DUCK_H + 2, 54, DUCK_H - 4, 13);
       ctx.fill();
       ctx.stroke();
-      // đầu
+      // head
       rr(ctx, 38, -DUCK_H + 2, 28, 20, 8);
       ctx.fill();
       ctx.stroke();
-      // mõm
+      // muzzle
       rr(ctx, 58, -DUCK_H + 10, 12, 10, 4);
       ctx.fill();
-      // bụng
+      // belly
       ctx.fillStyle = belly;
       rr(ctx, 2, -12, 40, 7, 3.5);
       ctx.fill();
-      // gai lưng
+      // dorsal spine
       ctx.fillStyle = dark;
       for (let i = 0; i < 4; i++) {
         ctx.beginPath();
@@ -549,7 +549,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.closePath();
         ctx.fill();
       }
-      // mắt
+      // eye
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.arc(56, -DUCK_H + 8, 5, 0, TAU);
@@ -558,7 +558,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.beginPath();
       ctx.arc(57.5, -DUCK_H + 8, 2.6, 0, TAU);
       ctx.fill();
-      // chân chạy
+      // running legs
       const sw = d.onGround ? Math.sin(phase) : 0;
       ctx.fillStyle = dark;
       rr(ctx, 4 + sw * 8, -5, 12, 6, 3);
@@ -570,7 +570,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.strokeStyle = dark;
       ctx.lineWidth = 3;
       ctx.lineJoin = 'round';
-      // đuôi
+      // tail
       ctx.beginPath();
       ctx.moveTo(4, -34);
       ctx.lineTo(-28, -24 + Math.sin(t * 9) * 2);
@@ -578,23 +578,23 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // thân
+      // close
       rr(ctx, 0, -44, 34, 30, 12);
       ctx.fill();
       ctx.stroke();
-      // cổ + đầu
+      // neck + head
       rr(ctx, 22, -DINO_H + 2, 24, 22, 9);
       ctx.fill();
       ctx.stroke();
-      // mõm
+      // muzzle
       rr(ctx, 38, -DINO_H + 12, 16, 13, 5);
       ctx.fill();
       ctx.stroke();
-      // bụng
+      // belly
       ctx.fillStyle = belly;
       rr(ctx, 6, -26, 24, 9, 4.5);
       ctx.fill();
-      // gai lưng
+      // dorsal spine
       ctx.fillStyle = dark;
       for (let i = 0; i < 4; i++) {
         const px = 4 + i * 8;
@@ -606,13 +606,13 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.closePath();
         ctx.fill();
       }
-      // tay nhỏ
+      // small arms
       rr(ctx, 30, -31, 11, 5, 2.5);
       ctx.fill();
       ctx.strokeStyle = dark;
       ctx.lineWidth = 2;
       ctx.stroke();
-      // mắt
+      // eye
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.arc(40, -DINO_H + 12, 6, 0, TAU);
@@ -621,14 +621,14 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.beginPath();
       ctx.arc(42, -DINO_H + 12, 3, 0, TAU);
       ctx.fill();
-      // lông mày
+      // eyebrow
       ctx.strokeStyle = dark;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(34, -DINO_H + 4);
       ctx.lineTo(46, -DINO_H + 7);
       ctx.stroke();
-      // chân
+      // foot
       ctx.fillStyle = dark;
       if (d.onGround) {
         const sw = s.alive ? Math.sin(phase) * 10 : 0;
@@ -645,7 +645,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fill();
         ctx.restore();
       } else {
-        // chân co khi bay
+        // legs flex when flying
         rr(ctx, 6, -20, 14, 12, 5);
         ctx.fill();
         rr(ctx, 20, -18, 14, 11, 5);
@@ -670,7 +670,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawHud(_pal: Pal, _t: number, _night: number) {
     const s = g.s;
     const score = String(s.score).padStart(4, '0');
-    // trái trên: kỷ lục + tốc độ
+    // top left: record + speed
     plate(22, 16, 300, 96);
     ctx.save();
     ctx.textAlign = 'left';
@@ -681,7 +681,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#cfe0ff';
     ctx.font = `700 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('Speed', 40, 76);
-    // thanh tốc độ
+    // speed bar
     const p = clamp((s.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED), 0, 1);
     rr(ctx, 112, 68, 190, 14, 7);
     ctx.fillStyle = 'rgba(255,255,255,.14)';
@@ -693,7 +693,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = bar;
     rr(ctx, 112, 68, Math.max(14, 190 * p), 14, 7);
     ctx.fill();
-    // phải trên: điểm
+    // top right: point
     plate(W - 322, 16, 300, 96);
     drawAnimePortrait(ctx, RANGER, W - 282, 64, 60, {});
     ctx.textAlign = 'right';
@@ -706,7 +706,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
 
     if (g.phase === 'play') {
-      // gợi ý phím ở giữa dưới (chỉ hiện lúc đầu)
+      // Key hint in the bottom middle (only shown at first)
       if (s.score < 30) {
         plate(W / 2 - 330, 16, 440, 46);
         ctx.save();
@@ -717,7 +717,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillText(g.coarse ? 'Tap left to jump · hold right to duck' : 'Space / ↑ jump (hold to jump higher) · ↓ duck', W / 2 - 110, 40);
         ctx.restore();
       }
-      // nút cảm ứng
+      // touch button
       if (g.coarse) {
         touchBtn(jumpBtn, '▲  JUMP', st.ptr.down && inRect(jumpBtn, st.ptr.x, st.ptr.y), '#0f6fa8', '#2bb8ff');
         touchBtn(duckBtn, '▼  DUCK', st.ptr.down && inRect(duckBtn, st.ptr.x, st.ptr.y), '#a8431f', '#ff8a4c');

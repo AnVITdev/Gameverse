@@ -1,4 +1,4 @@
-// Đoán Mã — Mastermind 4 vị trí × 6 màu trong 10 lượt, ghim màu 2.5D, phím 1–6 + mũi tên hoặc chạm.
+// Guess the Code — Mastermind 4 positions × 6 colors in 10 turns, 2.5D color pin, keys 1–6 + arrow or tap.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, guessCode, MastermindState } from './logic';
 

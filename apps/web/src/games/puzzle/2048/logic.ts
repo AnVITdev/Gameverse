@@ -1,4 +1,4 @@
-// Ghép Số 2048 — logic thuần cho bàn số, trượt, gộp, sinh ô mới.
+// Match Numbers 2048 — pure logic for number tables, sliding, combining, creating new cells.
 export type Dir = 'left' | 'right' | 'up' | 'down';
 export interface SlideResult { line: number[]; gained: number; moved: boolean; }
 export interface MoveResult { board: number[]; gained: number; moved: boolean; }

@@ -133,7 +133,7 @@ export const stats = {
   },
 };
 
-// ---------- Levels & XP (động lực quay lại) ----------
+// ---------- Levels & XP (motivation returns) ----------
 export const LEVEL_TITLES = ['Rookie', 'Player', 'Score Hunter', 'Expert', 'Master', 'Legendary', 'Arena King', 'Immortal'];
 const LEVEL_XP = [0, 100, 260, 480, 760, 1100, 1500, 2000, 2600, 3300];
 export interface LevelInfo { level: number; title: string; base: number; next: number; into: number; need: number; pct: number; }
@@ -149,7 +149,7 @@ export function levelInfo(xp: number): LevelInfo {
   return { level, title: LEVEL_TITLES[Math.min(LEVEL_TITLES.length - 1, level - 1)], base, next, into, need, pct: Math.max(0, Math.min(100, Math.round((into / need) * 100))) };
 }
 export interface Quest { id: string; icon: string; title: string; target: number; progress: number; done: boolean; claimed: boolean; stars: number; xp: number; }
-/** Nhiệm vụ mỗi ngày (tính từ log hôm nay) — dùng chung cho hub và test. */
+/** Daily tasks (calculated from today’s log) — shared between hub and test. */ 
 export function questsFrom(s: Stats): Quest[] {
   const k = dayKey();
   const t = s.today && s.today.day === k ? s.today : { day: k, plays: 0, ids: [], records: 0 };
@@ -171,7 +171,7 @@ function grantXp(s: Stats, amount: number): number {
   s.xp = Math.max(0, Math.floor((s.xp || 0) + amount));
   return levelInfo(s.xp).level - before;
 }
-/** Nhận thưởng nhiệm vụ hôm nay (đã xong và chưa nhận). */
+/** Receive today’s mission reward (completed and not yet received). */ 
 export function claimQuest(id: string): Quest | null {
   const s = stats.get();
   const k = dayKey();
@@ -188,7 +188,7 @@ export function claimQuest(id: string): Quest | null {
   for (const b of added) showToast(`Badge unlocked: ${b.name}`, b.icon);
   return q;
 }
-/** Rung nhẹ trên thiết bị cảm ứng (an toàn khi không hỗ trợ). */
+/** Gentle vibration on touch devices (safe when not supported). */ 
 export function haptic(ms = 12) {
   if (store.get<boolean>('haptic', true) === false) return;
   try { (navigator as unknown as { vibrate?: (p: number | number[]) => boolean })?.vibrate?.(ms); } catch { /* noop */ }
@@ -462,8 +462,8 @@ export interface Stage {
   destroy(): void;
 }
 
-// Không bật lớp hậu kỳ WebGL tự động nữa: lớp phủ làm mờ cả khung hình game.
-// Game nào muốn hiệu ứng thì tự gọi postFX() (engine/gl.ts).
+// Do not enable automatic WebGL post-production layer anymore: the overlay blurs the entire game frame.
+// Any game that wants an effect should call postFX() (engine/gl.ts).
 export function makeStage(host: HTMLElement, w: number, h: number): Stage {
   const wrap = document.createElement('div');
   wrap.className = 'g-wrap';

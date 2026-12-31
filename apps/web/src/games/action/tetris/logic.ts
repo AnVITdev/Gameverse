@@ -1,4 +1,4 @@
-// Xếp Gạch — dữ liệu gạch, xoay SRS, bảng đá tường và trọng lực.
+// Brick Laying — brick data, SRS rotation, wall stone table, and gravity.
 export const SHAPES: number[][][] = [
   [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
   [[1, 0, 0], [1, 1, 1], [0, 0, 0]],

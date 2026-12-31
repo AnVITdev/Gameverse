@@ -1,5 +1,5 @@
-// GTA6: Neon City — renderer 2.5D/3D (phép chiếu xiên có xoay): mặt đất là mặt phẳng nghiêng,
-// toà nhà / xe / bồn nước là khối hộp dựng cao theo trục z, người & cây là billboard, có sắp xếp xa→gần.
+// GTA6: Neon City — 2.5D/3D renderer (rotated oblique projection): the ground is an inclined plane,
+// The building / car / water tank is a box built high along the z axis, the people & trees are billboards, arranged far→near.
 import {
   CITY, CELL, GRID, ROAD_LINES, ROAD_HALF, BUILDINGS, POLICE_POINT, PED_R, COP_R,
   type Building, type BuildingKind, type CityState, driftAmount, carSpeed, onRoad,
@@ -12,19 +12,19 @@ import { SKY_DAY } from './sky-day';
 import { SKY_NIGHT } from './sky-night';
 
 export const W = 1280, H = 720;
-/** Hệ số nén trục dọc của mặt đất (góc nhìn nghiêng ~ 52°). */
+/** Vertical axial compression coefficient of the ground (tilted viewing angle ~ 52°). */ 
 export const KY = 0.62;
-/** Tỉ lệ cao độ z so với mặt đất. */
+/** Elevation ratio z compared to the ground. */ 
 export const KZ = 0.9;
 
 export interface Cam { x: number; y: number; yaw: number; s: number; gy: number; ky?: number }
-/** Hệ số nén trục dọc: mặc định KY; camera thấp dùng giá trị nhỏ hơn để nhìn ngang tầm người. */
+/** Vertical axis compression coefficient: default KY; Low cameras use smaller values ​​to see at human level. */ 
 const kyOf = (cam: Cam): number => cam.ky ?? KY;
 export interface FloatTxt { x: number; y: number; text: string; color: string; size: number; t: number; life: number }
 
 const FONT = `'Be Vietnam Pro', system-ui, sans-serif`;
 const LIT = ['#ffd98a', '#8be9fd', '#ff7ad9', '#ffe6b0'];
-/** Chế độ vẽ gọn (nền menu): bớt chi tiết cửa sổ cho nhẹ máy. */
+/** Compact drawing mode (menu background): reduce window details to make the device lighter. */ 
 let LITE = false;
 
 function hash2(x: number, y: number): number {
@@ -45,7 +45,7 @@ function shade(hex: string, f: number): string {
   return `rgb(${q(r)},${q(g)},${q(b)})`;
 }
 
-// ---------- phép chiếu ----------
+// ---------- projection ----------
 export function proj(cam: Cam, x: number, y: number, z = 0): [number, number] {
   const dx = x - cam.x, dy = y - cam.y;
   const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
@@ -54,7 +54,7 @@ export function proj(cam: Cam, x: number, y: number, z = 0): [number, number] {
   return [W / 2 + r * cam.s, cam.gy - f * cam.s * kyOf(cam) - z * cam.s * KZ];
 }
 
-/** Đổi toạ độ màn hình → toạ độ thế giới trên mặt đất (z = 0). */
+/** Change screen coordinates → world coordinates on the ground (z = 0). */ 
 export function screenToWorld(cam: Cam, sx: number, sy: number): { x: number; y: number } {
   const r = (sx - W / 2) / cam.s;
   const f = (cam.gy - sy) / (cam.s * kyOf(cam));
@@ -66,7 +66,7 @@ function depthOf(cam: Cam, x: number, y: number): number {
   return (x - cam.x) * Math.cos(cam.yaw) + (y - cam.y) * Math.sin(cam.yaw);
 }
 
-// ---------- màu sương chân trời theo giờ ----------
+// ---------- horizon mist color by hour ----------
 type RGB = [number, number, number];
 function mixRgb(a: RGB, b: RGB, k: number): RGB {
   return [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)];
@@ -74,12 +74,12 @@ function mixRgb(a: RGB, b: RGB, k: number): RGB {
 const HAZE_DAY: RGB = [132, 184, 236];
 const HAZE_DUSK: RGB = [222, 120, 110];
 const HAZE_NIGHT: RGB = [32, 20, 74];
-/** Màu sương phía xa theo mức đêm 0..1: ngày → hoàng hôn → đêm. */
+/** Fog color in the distance according to night level 0..1: day → sunset → night. */ 
 function hazeRgb(nf: number): RGB {
   return nf < 0.5 ? mixRgb(HAZE_DAY, HAZE_DUSK, nf * 2) : mixRgb(HAZE_DUSK, HAZE_NIGHT, (nf - 0.5) * 2);
 }
 
-// ---------- dữ liệu trang trí tĩnh ----------
+// ---------- static decoration data ----------
 export interface Tree { x: number; y: number; r: number }
 export interface Lamp { x: number; y: number }
 
@@ -111,7 +111,7 @@ export const LAMPS: Lamp[] = (() => {
   return out;
 })();
 
-/** Cột đèn giao thông ở 4 góc mỗi ngã tư; phase đổi nhịp đèn đỏ/xanh. */
+/** Traffic light poles at 4 corners of each intersection; phase change red/green light rhythm. */ 
 export const SIGNALS: { x: number; y: number; phase: number }[] = (() => {
   const out: { x: number; y: number; phase: number }[] = [];
   for (let i = 0; i < ROAD_LINES.length; i++) {
@@ -141,7 +141,7 @@ function labelOf(k: BuildingKind): string | null {
   return k === 'police' ? 'POLICE' : k === 'garage' ? 'GARAGE' : k === 'hotel' ? 'HOTEL' : k === 'tower' ? 'NEON' : null;
 }
 
-// ---------- nền thành phố (chỉ mặt đất: nước, vỉa hè, đường, công viên, móng nhà) ----------
+// ---------- city background (only ground: water, sidewalks, roads, parks, house foundations) ----------
 export function buildGround(): HTMLCanvasElement {
   const cv = document.createElement('canvas');
   cv.width = CITY;
@@ -149,7 +149,7 @@ export function buildGround(): HTMLCanvasElement {
   const c = cv.getContext('2d')!;
   c.fillStyle = '#0c1120';
   c.fillRect(0, 0, CITY, CITY);
-  // mặt nước ven bờ
+  // coastal water surface
   const wat = c.createLinearGradient(0, 0, 220, 220);
   wat.addColorStop(0, '#092846');
   wat.addColorStop(1, '#103f68');
@@ -174,7 +174,7 @@ export function buildGround(): HTMLCanvasElement {
   c.fillStyle = '#2a3552';
   c.fillRect(190, 0, 12, CITY);
   c.fillRect(0, 190, CITY, 12);
-  // bến cảng ven biển phía đông và nam
+  // east and south coastal harbors
   const EDGE = (GRID - 1) * CELL + 200;
   c.fillStyle = '#243050';
   c.fillRect(EDGE, 0, CITY - EDGE, CITY);
@@ -187,7 +187,7 @@ export function buildGround(): HTMLCanvasElement {
     c.moveTo(0, k2); c.lineTo(CITY, k2);
     c.stroke();
   }
-  // vỉa hè từng ô phố
+  // sidewalks of each street
   for (let gy = 0; gy < GRID - 1; gy++) {
     for (let gx = 0; gx < GRID - 1; gx++) {
       const ox = gx * CELL + 300, oy = gy * CELL + 300;
@@ -211,7 +211,7 @@ export function buildGround(): HTMLCanvasElement {
       c.stroke();
     }
   }
-  // mặt đường nhựa
+  // asphalt road surface
   const hg = c.createLinearGradient(0, 0, 0, ROAD_HALF * 2);
   hg.addColorStop(0, '#1a2032');
   hg.addColorStop(0.5, '#28304a');
@@ -229,7 +229,7 @@ export function buildGround(): HTMLCanvasElement {
     c.fillRect(0, 0, CITY, ROAD_HALF * 2);
     c.restore();
   }
-  // lề đường + vạch tim vàng đôi
+  // curb + double yellow heart line
   for (const l of ROAD_LINES) {
     c.fillStyle = 'rgba(210,225,255,.14)';
     c.fillRect(0, l - ROAD_HALF, CITY, 4);
@@ -251,7 +251,7 @@ export function buildGround(): HTMLCanvasElement {
     }
     c.setLineDash([]);
   }
-  // vạch qua đường ở giao lộ
+  // Crosswalk markings at intersections
   c.fillStyle = 'rgba(232,240,255,.5)';
   for (const lx of ROAD_LINES) {
     for (const ly of ROAD_LINES) {
@@ -263,7 +263,7 @@ export function buildGround(): HTMLCanvasElement {
       }
     }
   }
-  // chi tiết mặt đường: mũi tên làn xe, nắp cống, vết dầu
+  // Road surface details: lane arrows, manhole covers, oil stains
   for (const l of ROAD_LINES) {
     for (let p = 120; p < CITY; p += 250) {
       if (ROAD_LINES.some((v) => Math.abs(v - p) < ROAD_HALF + 26)) continue;
@@ -288,7 +288,7 @@ export function buildGround(): HTMLCanvasElement {
       c.beginPath(); c.ellipse(p + 70, l + 24, 26, 8, 0.4, 0, TAU); c.fill();
     }
   }
-  // vòng xuyến sở cảnh sát
+  // police station roundabout
   glow(c, POLICE_POINT.x, POLICE_POINT.y, 130, '60,160,255', 0.3);
   c.strokeStyle = 'rgba(96,180,255,.5)';
   c.lineWidth = 4;
@@ -326,7 +326,7 @@ export function buildGround(): HTMLCanvasElement {
       c.stroke();
       continue;
     }
-    // móng nhà: mặt đá tối (thân nhà được dựng khối 3D mỗi khung hình)
+    // House foundation: dark stone surface (house body is built in 3D for each frame)
     const hue = b.hue;
     c.fillStyle = 'rgba(0,0,0,.45)';
     rr(c, b.x + 10, b.y + 12, b.w, b.h, 8);
@@ -338,7 +338,7 @@ export function buildGround(): HTMLCanvasElement {
     rr(c, b.x, b.y, b.w, b.h, 5);
     c.fill();
   }
-  // bờ kè đá quanh đảo
+  // stone embankment around the island
   c.strokeStyle = '#3b4668';
   c.lineWidth = 16;
   c.strokeRect(8, 8, CITY - 16, CITY - 16);
@@ -348,7 +348,7 @@ export function buildGround(): HTMLCanvasElement {
   return cv;
 }
 
-// ---------- nền trời ảnh 360° tầm mắt người (Poly Haven CC0) ----------
+// ---------- 360° human eye view sky background (Poly Haven CC0) ----------
 const SKY_IMGS: { day?: HTMLImageElement; night?: HTMLImageElement } = {};
 function skyImg(which: 'day' | 'night'): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
@@ -360,16 +360,16 @@ function skyImg(which: 'day' | 'night'): HTMLImageElement | null {
   }
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
-/** Đường chân trời trên màn hình: phần trên là trời ảnh, phần dưới là mặt đất 2.5D. */
+/** Horizon line on the screen: the upper part is the sky, the lower part is the 2.5D ground. */ 
 export function horizonY(cam: Cam): number {
   return Math.max(140, Math.min(cam.gy - 70, cam.gy * 0.58));
 }
-/** Vẽ ảnh pano 360° vòng quanh theo hướng camera (xoay ngang khi camera quay). */
+/** Draw a 360° panorama around the camera direction (rotate horizontally when the camera rotates). */ 
 function drawPano(c: Ctx, img: HTMLImageElement, cam: Cam, horizon: number, alpha: number) {
   if (alpha <= 0.01) return;
   const sw = img.naturalWidth, sh = img.naturalHeight;
-  const dw = W * 2.6;               // 360° trải rộng 2,6 màn hình → khung nhìn ~138°
-  const sy = horizon / 270;          // chiều cao toà nhà trong ảnh vừa tầm mắt
+  const dw = W * 2.6;              /// 360° spans 2.6 screens → ~138° viewport
+  const sy = horizon / 270;         /// The height of the building in the photo is just at eye level
   const dh = sh * sy;
   const dy = horizon - (sh / 2) * sy;
   let off = ((cam.yaw / TAU) * dw) % dw;
@@ -384,19 +384,19 @@ function drawSky(c: Ctx, cam: Cam, nf: number, hz: RGB, horizon: number) {
   c.beginPath();
   c.rect(0, 0, W, horizon);
   c.clip();
-  // nền trời dự phòng (hiện ngay khi ảnh chưa tải xong)
+  // Backup sky background (appears even when the image has not finished loading)
   const top: RGB = nf < 0.5 ? mixRgb([70, 130, 208], [64, 44, 96], nf * 2) : mixRgb([64, 44, 96], [8, 10, 32], (nf - 0.5) * 2);
   const g = c.createLinearGradient(0, 0, 0, horizon);
   g.addColorStop(0, `rgb(${top[0]},${top[1]},${top[2]})`);
   g.addColorStop(1, `rgb(${hz[0]},${hz[1]},${hz[2]})`);
   c.fillStyle = g;
   c.fillRect(0, 0, W, horizon);
-  // ảnh thật: ngày (phố) ↔ đêm (toà nhà neon), chuyển mượt lúc hoàng hôn
+  // Real image: day (street) ↔ night (neon building), smooth transition at sunset
   const nk = clamp((nf - 0.28) / 0.44, 0, 1);
   const day = skyImg('day'), night = skyImg('night');
   if (day) drawPano(c, day, cam, horizon, 1 - nk);
   if (night) drawPano(c, night, cam, horizon, nk);
-  // phủ màu hoàng hôn / đêm cho ảnh khớp ánh sáng trong game
+  // Overlay sunset/night color for images to match in-game lighting
   if (nf > 0.05) {
     const tint = nf < 0.5
       ? `rgba(255,140,90,${(nf * 2) * 0.22})`
@@ -407,7 +407,7 @@ function drawSky(c: Ctx, cam: Cam, nf: number, hz: RGB, horizon: number) {
   c.restore();
 }
 
-// ---------- vẽ mặt phẳng đất ----------
+// ---------- draw the ground plane ----------
 function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf: number, horizon: number) {
   c.save();
   c.beginPath();
@@ -425,7 +425,7 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf:
   x1 = clamp(Math.ceil(x1), 1, CITY); y1 = clamp(Math.ceil(y1), 1, CITY);
   if (x1 <= x0 || y1 <= y0) { c.restore(); return; }
   withGround(c, cam, () => {
-    // nước bao quanh đảo + vệt sóng
+    // Water surrounding the island + wave streaks
     const wg = c.createLinearGradient(-900, -900, 2900, 2900);
     wg.addColorStop(0, '#071d38');
     wg.addColorStop(0.5, '#0d3558');
@@ -443,7 +443,7 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf:
       c.moveTo(CITY + 16, o); c.lineTo(CITY + 1600, o);
       c.stroke();
     }
-    // sóng lấp lánh chạy trên mặt nước
+    // Sparkling waves run across the water
     c.lineWidth = 5;
     for (let i = 0; i < (LITE ? 0 : 31); i++) {
       const o = -330 + i * 128;
@@ -461,7 +461,7 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf:
     c.drawImage(ground, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
   });
   c.restore();
-  // sương chân trời theo giờ (ngày xanh nhạt → hoàng hôn cam → đêm tím) + vầng mặt trời / mặt trăng
+  // hourly horizon mist (light blue day → orange sunset → purple night) + sun/moon halo
   const hz = hazeRgb(nf);
   const farH = Math.max(cam.gy * 0.95, 150);
   const band = 80;
@@ -513,7 +513,7 @@ function withGround(c: Ctx, cam: Cam, fn: () => void) {
   c.restore();
 }
 
-// ---------- khối hộp hộp xoay (xe, bồn nước) ----------
+// ---------- rotating box block (car, water tank) ----------
 const NRM: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 function prism(
   c: Ctx, cam: Cam, cx: number, cy: number, ang: number, hl: number, hw: number, z0: number, z1: number,
@@ -554,7 +554,7 @@ function prism(
   if (edge) c.stroke();
 }
 
-/** Hình chữ nhật xoay trên mặt đất (bóng đổ, đèn pha, vệt bánh). */
+/** Rectangle rotates on the ground (shadows, headlights, ruts). */ 
 function groundQuad(c: Ctx, cam: Cam, cx: number, cy: number, ang: number, hl: number, hw: number, fill: string) {
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const pts: [number, number][] = [
@@ -574,10 +574,10 @@ function groundQuad(c: Ctx, cam: Cam, cx: number, cy: number, ang: number, hl: n
   c.fill();
 }
 
-// ---------- toà nhà 3D ----------
+// ---------- 3D building ----------
 interface Tier { x: number; y: number; w: number; h: number; z0: number; z1: number }
 
-/** Chia toà tháp thành các tầng thu nhỏ dần (bệ → thân → đỉnh) để có dáng skyscraper. */
+/** Divide the tower into gradually decreasing levels (base → body → top) to create a skyscraper shape. */ 
 function tiersOf(b: Building, h: number): Tier[] {
   const base: Tier = { x: b.x, y: b.y, w: b.w, h: b.h, z0: 0, z1: h };
   const mn = Math.min(b.w, b.h);
@@ -597,7 +597,7 @@ function tiersOf(b: Building, h: number): Tier[] {
   return [{ ...base, z1: h1 }, t1];
 }
 
-/** Vẽ các mặt tường nhìn thấy của một khối: gradient, lưới kính/cửa sổ, cửa hàng tầng trệt, neon. */
+/** Draw the visible wall faces of a block: gradient, glass/window grid, ground floor shop, neon. */ 
 function drawWalls(
   c: Ctx, cam: Cam, tier: Tier, hue: number, nf: number, t: number, kind: BuildingKind,
 ): { mx: number; my: number } | null {
@@ -619,7 +619,7 @@ function drawWalls(
     if (f.nx * (cam.x - mx) + f.ny * (cam.y - my) <= 0) continue;
     const a0 = proj(cam, f.ax, f.ay, z0), b0 = proj(cam, f.bx, f.by, z0);
     const a1 = proj(cam, f.ax, f.ay, z1), b1 = proj(cam, f.bx, f.by, z1);
-    // ánh nắng (ban ngày) chiếu từ hướng đông-nam: mặt hướng nắng sáng và ấm hơn
+    // Sunlight (daytime) shines from the southeast: the sunny side is brighter and warmer
     const sun = (f.nx * 0.76 + f.ny * 0.65) * (1 - nf * 0.85);
     const bright = (f.fi === 0 || f.fi === 3 ? 1.22 : 1) * (1 + 0.2 * sun);
     const sat = Math.round(38 - sun * 8);
@@ -642,7 +642,7 @@ function drawWalls(
       const dux = (b0[0] - a0[0]) / cols, duy = (b0[1] - a0[1]) / cols;
       const fh = (range / floors) * k;
       const ww = glassy ? 0.74 : 0.56, wh = glassy ? 0.62 : 0.5;
-      // kính tối
+      // dark glass
       c.fillStyle = glassy ? 'rgba(12,26,58,.78)' : 'rgba(10,18,40,.7)';
       c.beginPath();
       for (let i = 0; i < cols; i++) {
@@ -656,7 +656,7 @@ function drawWalls(
         }
       }
       c.fill();
-      // vệt phản chiếu trời trên kính (ban ngày)
+      // streaks of sky reflection on glass (daytime)
       if (glassy && !LITE) {
         c.fillStyle = `rgba(170,220,255,${0.1 + 0.06 * (1 - nf)})`;
         c.beginPath();
@@ -670,7 +670,7 @@ function drawWalls(
         }
         c.fill();
       }
-      // đèn sáng: gom 2 nhóm màu (ấm / lạnh) để chỉ fill 2 lần mỗi mặt
+      // bright lights: gather 2 color groups (warm / cool) to only fill each side twice
       const p0 = 0.16 + nf * 0.42;
       c.globalAlpha = 0.62 + 0.36 * nf;
       for (let bucket = 0; bucket < 2; bucket++) {
@@ -697,7 +697,7 @@ function drawWalls(
         }
       }
       c.globalAlpha = 1;
-      // đường phân tầng giữa các dãy cửa sổ
+      // stratification lines between rows of windows
       if (floors > 1) {
         c.strokeStyle = 'rgba(4,8,20,.32)';
         c.lineWidth = Math.max(1, 1.4 * cam.s);
@@ -710,7 +710,7 @@ function drawWalls(
         c.stroke();
       }
 
-      // cửa hàng tầng trệt: dải kính lớn ấm + mái hiên neon
+      // Ground floor shop: large warm glass strip + neon awning
       if (!LITE && z0 === 0 && range > 34) {
         const hb0 = 2.5 * k, hb1 = Math.min(20, range * 0.26) * k;
         const e = 0.35;
@@ -724,7 +724,7 @@ function drawWalls(
         c.moveTo(ux0, uy0 - hb1); c.lineTo(ux1, uy1 - hb1); c.lineTo(ux1, uy1 - hb0); c.lineTo(ux0, uy0 - hb0);
         c.closePath();
         c.fill();
-        // cột chia ô kính
+        // glass dividing column
         c.strokeStyle = 'rgba(8,12,26,.7)';
         c.lineWidth = 2;
         c.beginPath();
@@ -734,7 +734,7 @@ function drawWalls(
           c.lineTo(a0[0] + dux * u, a0[1] + duy * u - hb0);
         }
         c.stroke();
-        // mái hiên neon
+        // neon awning
         const midY = (uy0 + uy1) / 2 - hb1 - 4 * k;
         c.fillStyle = neon;
         c.globalAlpha = 0.8;
@@ -742,7 +742,7 @@ function drawWalls(
         c.globalAlpha = 1;
       }
     }
-    // dải neon tầng trên (khách sạn / cửa hàng)
+    // upstairs neon strip (hotel/shop)
     if ((kind === 'shop' || kind === 'hotel') && z0 > 0) {
       const r0 = range * 0.78, r1 = range * 0.9;
       c.globalAlpha = 0.55 + 0.35 * Math.sin(t * 2 + tier.x * 0.01);
@@ -754,7 +754,7 @@ function drawWalls(
       c.fill();
       c.globalAlpha = 1;
     }
-    // viền tối + neon cạnh đứng
+    // dark border + vertical edge neon
     c.strokeStyle = 'rgba(4,6,16,.75)';
     c.lineWidth = 2.4;
     c.beginPath();
@@ -794,7 +794,7 @@ function drawRoof(c: Ctx, cam: Cam, tier: Tier, hue: number, nf: number, topTier
   c.closePath();
   c.fillStyle = `hsl(${hue}, 26%, ${Math.round(36 * (1 - nf * 0.32))}%)`;
   c.fill();
-  // mái lõm
+  // concave roof
   const ins = Math.min(12, Math.min(w, h) * 0.16);
   const q0 = proj(cam, x + ins, y + ins, z), q1 = proj(cam, x1 - ins, y + ins, z);
   const q2 = proj(cam, x1 - ins, y1 - ins, z), q3 = proj(cam, x + ins, y1 - ins, z);
@@ -816,13 +816,13 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
   const hue = b.hue;
   const neon = `hsl(${hue},95%,64%)`;
   const x = b.x, y = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
-  // bóng đổ trên mặt đất (ban ngày rõ, ban đêm mờ)
+  // Shadows cast on the ground (clear during the day, dim at night)
   const sa = 0.26 * (1 - nf * 0.75);
   if (sa > 0.02 && !LITE) {
     const dx = h * 0.3, dy = h * 0.42;
     const base = [[x, y], [x1, y], [x1, y1], [x, y1]];
     const sh = base.map(([px, py]) => proj(cam, px + dx, py + dy, 0));
-    // bóng đổ mềm: đậm sát chân nhà, nhạt dần về phía xa
+    // Soft shadows: dark close to the foot of the house, fading toward the distance
     const sA = proj(cam, x + b.w / 2, y + b.h / 2, 0), sB = proj(cam, x + b.w / 2 + dx, y + b.h / 2 + dy, 0);
     const sg = c.createLinearGradient(sA[0], sA[1], sB[0], sB[1]);
     sg.addColorStop(0, `rgba(2,4,12,${sa * 1.15})`);
@@ -847,7 +847,7 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
     if (!signFace && sf) signFace = sf;
     const topTier = i === tiers.length - 1;
     drawRoof(c, cam, tier, hue, nf, topTier);
-    // bồn nước / điều hoà trên mái tầng trên cùng
+    // Water tank/air conditioner on the roof on the top floor
     if (topTier) {
       const nUnit = b.kind === 'tower' ? 2 : b.kind === 'shop' || b.kind === 'garage' ? 1 : 2;
       const z = tier.z1;
@@ -860,7 +860,7 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
   });
   const top = tiers[tiers.length - 1];
   const tcx = top.x + top.w / 2, tcy = top.y + top.h / 2;
-  // ăng-ten + đèn báo nhấp nháy trên nóc toà tháp
+  // Antenna + flashing indicator light on the roof of the tower
   if (b.kind === 'tower') {
     const a0 = proj(cam, tcx, tcy, top.z1), a1 = proj(cam, tcx, tcy, top.z1 + 52);
     c.strokeStyle = '#a9b6d6';
@@ -886,7 +886,7 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
     c.fill();
     c.restore();
   }
-  // biển neon trên nóc (khách sạn / tháp)
+  // Neon sign on roof (hotel/tower)
   if (b.kind === 'hotel' || b.kind === 'tower') {
     const sp = proj(cam, tcx, tcy, top.z1 + 16);
     const txt = b.kind === 'hotel' ? 'HOTEL' : 'NEON';
@@ -904,7 +904,7 @@ function drawBuilding(c: Ctx, cam: Cam, e: Bld, nf: number, t: number) {
     c.fillText(txt, sp[0], sp[1]);
     c.restore();
   }
-  // biển hiệu trên mặt tường (POLICE / GARAGE)
+  // Signs on the wall (POLICE / GARAGE)
   const label = b.kind === 'police' ? 'POLICE' : b.kind === 'garage' ? 'GARAGE' : null;
   if (label && signFace) {
     const sf = signFace as { mx: number; my: number };
@@ -937,9 +937,9 @@ function drawCar3D(
   const van = o.style === 'van';
   const hl = van ? 30 : 24;
   const bodyTop = van ? 17 : 13;
-  // bóng đổ
+  // shadow
   groundQuad(c, cam, x, y, ang, hl + 3, 15, 'rgba(0,0,0,.45)');
-  // quầng neon gầm xe người chơi
+  // Neon halo under the player’s car
   if (o.player) {
     const gp = proj(cam, x, y, 0);
     c.save();
@@ -953,7 +953,7 @@ function drawCar3D(
     c.fill();
     c.restore();
   }
-  // chùm đèn pha ban đêm
+  // headlight beam at night
   if (nf > 0.15 && !o.dead) {
     const fx = x + ca * hl, fy = y + sa * hl;
     const pA = proj(cam, fx - sa * 11, fy + ca * 11, 0), pB = proj(cam, fx + sa * 11, fy - ca * 11, 0);
@@ -978,13 +978,13 @@ function drawCar3D(
     prism(c, cam, x, y, ang, 24, 12, 3, 12, '#2a2c34', '#1b1d24', '#12141a', 'rgba(255,120,60,.35)');
     return;
   }
-  // bánh xe
+  // wheel
   for (const [lx, ly] of [[hl * 0.62, -12], [hl * 0.62, 12], [-hl * 0.62, -12], [-hl * 0.62, 12]]) {
     prism(c, cam, x + lx * ca - ly * sa, y + lx * sa + ly * ca, ang, 6, 3.6, 0, 8, '#0c0e16', '#080a12', '#05060c');
   }
-  // thân xe
+  // car body
   prism(c, cam, x, y, ang, hl, 12, 3, bodyTop, shade(color, 0.22), shade(color, -0.28), shade(color, -0.46), 'rgba(0,0,0,.55)');
-  // nắp ca-pô sáng + sọc đua (xe người chơi) / sọc taxi
+  // bright bonnet + racing stripes (player car) / taxi stripes
   if (o.player) {
     const fx = x + ca * 16, fy = y + sa * 16;
     const s0 = proj(cam, fx - sa * 3, fy + ca * 3, bodyTop + 0.4), s1 = proj(cam, fx + sa * 3, fy - ca * 3, bodyTop + 0.4);
@@ -1005,27 +1005,27 @@ function drawCar3D(
     c.closePath();
     c.fill();
   }
-  // cabin + kính
+  // cabin + glass
   const cabOff = van ? 7 : 3, cabL = van ? 17 : 12;
   const roofZ = van ? 27 : 22;
   prism(c, cam, x - ca * cabOff, y - sa * cabOff, ang, cabL, van ? 10.4 : 9.6, bodyTop, roofZ, '#1c2a4e', '#22375f', '#142445', 'rgba(0,0,0,.5)');
-  // nóc bóng phản chiếu trời
+  // The shiny roof reflects the sky
   prism(c, cam, x - ca * cabOff, y - sa * cabOff, ang, cabL - 3.5, van ? 7.4 : 6.8, roofZ, roofZ + 1.1, 'rgba(190,224,255,.3)', 'rgba(150,190,255,.16)', 'rgba(130,170,255,.12)');
-  // cánh gió sau (xe người chơi)
+  // rear spoiler (player car)
   if (o.player) {
     prism(c, cam, x - ca * (hl - 3), y - sa * (hl - 3), ang, 3.6, 13, bodyTop + 1, bodyTop + 8, shade(color, 0.3), shade(color, -0.35), shade(color, -0.5), 'rgba(0,0,0,.6)');
   }
   if (o.style === 'taxi') {
-    // biển TAXI trên nóc
+    // TAXI sign on the roof
     prism(c, cam, x - ca * 3, y - sa * 3, ang, 5, 3.4, 22, 27, '#fff3b0', '#facc15', '#eab308');
   }
-  // vầng sáng kính chắn
+  // windshield halo
   const c0 = proj(cam, x - ca * cabOff + ca * (cabL - 4), y - sa * cabOff + sa * (cabL - 4), bodyTop + 4.5);
   c.fillStyle = 'rgba(160,215,255,.35)';
   c.beginPath();
   c.ellipse(c0[0], c0[1], 10 * cam.s, 4 * cam.s, 0, 0, TAU);
   c.fill();
-  // đèn pha / đèn hậu
+  // headlights/taillights
   const flip = proj(cam, x + ca * hl, y + sa * hl, 10.5), blp = proj(cam, x - ca * hl, y - sa * hl, 10.5);
   c.save();
   c.globalCompositeOperation = 'lighter';
@@ -1048,7 +1048,7 @@ function drawCar3D(
   c.restore();
 }
 
-// ---------- người / cảnh sát dạng billboard ----------
+// ---------- billboard person/police ----------
 interface PersonOpts {
   color: string; skin?: string; h?: number; w?: number; cap?: string; alpha?: number;
   gun?: number; aim?: number; highlight?: string; walk?: boolean; t?: number; phase?: number;
@@ -1056,7 +1056,7 @@ interface PersonOpts {
 function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
   const hgt = o.h ?? 34;
   const base = proj(cam, x, y, 0);
-  // bóng
+  // ball
   c.save();
   if (o.alpha !== undefined) c.globalAlpha = o.alpha;
   c.fillStyle = 'rgba(0,0,0,.45)';
@@ -1084,7 +1084,7 @@ function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
   const facing = aim !== undefined ? (Math.cos(aim - cam.yaw) >= 0 ? 'right' : 'left') : (o.walk ? 'right' : 'right');
   const pose = o.walk ? 'run' : 'idle';
   drawAnimeChar(c, spec, base[0], base[1], size, { pose, facing, t: o.t ?? 0, cache: false });
-  // súng ngắm theo hướng aim
+  // aim-oriented gun
   if (o.gun !== undefined && aim !== undefined) {
     const chest = proj(cam, x, y, hgt * 0.52);
     const grip = proj(cam, x + Math.cos(aim) * 10, y + Math.sin(aim) * 10, hgt * 0.55);
@@ -1103,8 +1103,8 @@ function drawPerson(c: Ctx, cam: Cam, x: number, y: number, o: PersonOpts) {
   c.restore();
 }
 
-// ---------- cây & đèn ----------
-// Model 3D cây có sẵn (Kenney/Quaternius CC0) render thành sprite — dùng cho tán cây trong công viên.
+// ---------- tree & lamp ----------
+// 3D tree model available (Kenney/Quaternius CC0) rendered as sprite — used for tree canopies in parks.
 let treeImg: HTMLImageElement | null = null;
 let treeOk = false;
 if (typeof Image !== 'undefined') {
@@ -1188,7 +1188,7 @@ function drawSignal(c: Ctx, cam: Cam, sg: { x: number; y: number; phase: number 
   c.moveTo(base[0], base[1]);
   c.lineTo(top[0], top[1]);
   c.stroke();
-  // hộp đèn
+  // light box
   const hw = 6 * s, hh = 15 * s;
   c.fillStyle = '#0b1020';
   rr(c, top[0] - hw, top[1] - hh * 1.7, hw * 2, hh * 1.7, 3 * s);
@@ -1214,7 +1214,7 @@ function drawSignal(c: Ctx, cam: Cam, sg: { x: number; y: number; phase: number 
   }
 }
 
-// ---------- toàn cảnh ----------
+// ---------- panorama ----------
 export function drawScene(
   c: Ctx, cam: Cam, t: number, nf: number, s: CityState, ground: HTMLCanvasElement,
   floats: FloatTxt[], parts: Particles, lite = false, rain = 0,
@@ -1225,7 +1225,7 @@ export function drawScene(
   groundPlane(c, cam, ground, t, nf, horizon);
   const k = cam.s * KZ;
 
-  // vệt bánh drift + vòng mục tiêu (vẽ trên mặt đất)
+  // drift tracks + target circle (drawn on the ground)
   const car = s.car;
   const dr = car.occupied && !car.dead ? driftAmount(car) : 0;
   withGround(c, cam, () => {
@@ -1246,7 +1246,7 @@ export function drawScene(
       }
       c.restore();
     }
-    // vũng nước phản chiếu trời + vòng mưa bắn toé trên đường
+    // The puddle reflects the sky + the ring of rain splashes on the road
     if (rain > 0.06 && !LITE) {
       c.save();
       for (let i = 0; i < 26; i++) {
@@ -1280,7 +1280,7 @@ export function drawScene(
       }
       c.restore();
     }
-    // quầng đèn đường trên mặt đất (ban đêm)
+    // Street light halos on the ground (at night)
     if (nf > 0.25 && !LITE) {
       c.save();
       c.globalCompositeOperation = 'lighter';
@@ -1317,7 +1317,7 @@ export function drawScene(
     c.restore();
   });
 
-  // hắt neon của toà nhà xuống mặt đường (mạnh khi đêm hoặc mưa ướt)
+  // The building’s neon shines onto the street (strong at night or in the rain).
   const refl = Math.max(nf * 0.9, rain * 0.8);
   if (refl > 0.1 && !LITE) {
     c.save();
@@ -1352,7 +1352,7 @@ export function drawScene(
     c.restore();
   }
 
-  // cột sáng mục tiêu (billboard)
+  // billboard
   {
     const m = s.mission;
     const fw = depthOf(cam, m.x, m.y);
@@ -1380,9 +1380,9 @@ export function drawScene(
     }
   }
 
-  // gom actor và sắp xếp xa → gần
+  // Collect actors and arrange far → near
   const items: { k: number; f: () => void }[] = [];
-  // giới hạn vùng nhìn thấy thật trên màn hình (kể cả chiều cao nhà) để bớt việc vẽ
+  // Limit the actual visible area on the screen (including house height) to reduce drawing
   const fwdMax = cam.gy / (cam.s * kyOf(cam)) + 280 / cam.s;
   const fwdMin = -(H - cam.gy) / (cam.s * kyOf(cam)) - 140;
   const add = (x: number, y: number, bias: number, f: () => void) => {
@@ -1392,7 +1392,7 @@ export function drawScene(
     items.push({ k: fw - bias, f });
   };
 
-  // toà nhà
+  // building
   for (const e of BLD) {
     const b = e.b;
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
@@ -1401,7 +1401,7 @@ export function drawScene(
     if (fw < fwdMin - rad || fw > fwdMax + rad) continue;
     const r = -(cx - cam.x) * Math.sin(cam.yaw) + (cy - cam.y) * Math.cos(cam.yaw);
     if (Math.abs(r) > W / 2 / cam.s + rad + 90) continue;
-    // nhà ở sát camera (che tầm nhìn) → mờ đi
+    // The house is close to the camera (obscuring the view) → blurred
     const near = depthOf(cam, cx, cy) - rad;
     const fade = near < 30 ? clamp(0.5 + (near + 60) / 180, 0.5, 1) : 1;
     items.push({
@@ -1417,14 +1417,14 @@ export function drawScene(
   for (const l of LAMPS) add(l.x, l.y, 2, () => drawLamp(c, cam, l, nf));
   for (const sg of SIGNALS) add(sg.x, sg.y, 4, () => drawSignal(c, cam, sg, t));
 
-  // giao thông (sedan / taxi vàng / xe van xám)
+  // traffic (sedan/yellow taxi/grey van)
   for (const tr of s.traffic) {
     const ang = tr.axis === 0 ? (tr.dir === 1 ? 0 : Math.PI) : tr.dir === 1 ? Math.PI / 2 : -Math.PI / 2;
     const style = tr.color === '#fbbf24' ? 'taxi' : tr.color === '#94a3b8' ? 'van' : 'sedan';
     add(tr.x, tr.y, style === 'van' ? 30 : 24, () => drawCar3D(c, cam, tr.x, tr.y, ang, tr.color, { night: nf, t, style }));
   }
 
-  // người đi bộ
+  // pedestrian
   for (const p of s.peds) {
     add(p.x, p.y, 12, () => {
       if (p.downT > 0) {
@@ -1451,7 +1451,7 @@ export function drawScene(
     });
   }
 
-  // cảnh sát
+  // police
   for (const cop of s.cops) {
     add(cop.x, cop.y, 14, () => {
       const flashOn = Math.floor(t * 6) % 2 === 0;
@@ -1468,7 +1468,7 @@ export function drawScene(
         color: cop.flash > 0 ? '#ffffff' : '#2f6fe0', cap: '#0e1b40', h: 35, w: 16,
         highlight: '#7db4ff', gun: 1, aim: cop.ang,
       });
-      // thanh máu
+      // blood bar
       const top = proj(cam, cop.x, cop.y, 48);
       const kk = clamp(cop.hp / 60, 0, 1);
       const bw = 38 * cam.s;
@@ -1481,7 +1481,7 @@ export function drawScene(
     });
   }
 
-  // xe người chơi
+  // player car
   add(car.x, car.y, 28, () => {
     drawCar3D(c, cam, car.x, car.y, car.ang, car.color, { player: true, night: nf, dead: car.dead, brake: carSpeed(car) < 5 && car.occupied, t });
     if (car.dead) {
@@ -1497,7 +1497,7 @@ export function drawScene(
     }
   });
 
-  // người chơi khi đi bộ
+  // player while walking
   const p = s.player;
   if (p.onFoot) {
     add(p.x, p.y, 14, () => {
@@ -1520,7 +1520,7 @@ export function drawScene(
     c.restore();
   }
 
-  // vệt đạn
+  // bullet streaks
   for (const tr of s.tracers) {
     const a = 1 - tr.t / tr.life;
     const p1 = proj(cam, tr.x1, tr.y1, 14), p2 = proj(cam, tr.x2, tr.y2, 14);
@@ -1537,7 +1537,7 @@ export function drawScene(
     c.restore();
   }
 
-  // hạt
+  // seed
   for (const q of parts.ps) {
     const sp = proj(cam, q.x, q.y, 10 + (q.max - q.life) * 40);
     c.save();
@@ -1550,7 +1550,7 @@ export function drawScene(
     c.restore();
   }
 
-  // chữ nổi
+  // braille
   for (const f of floats) {
     const a = clamp(1 - f.t / f.life, 0, 1);
     const sp = proj(cam, f.x, f.y, 52 + f.t * 46);
@@ -1567,7 +1567,7 @@ export function drawScene(
     c.restore();
   }
 
-  // vệt gió khi chạy nhanh
+  // wind streaks when running fast
   if (car.occupied && carSpeed(car) > 380 && !car.dead) {
     const sp = clamp((carSpeed(car) - 380) / 160, 0, 1);
     c.save();
@@ -1587,7 +1587,7 @@ export function drawScene(
     c.restore();
   }
 
-  // mưa: vệt mưa xiên + chớp nhẹ
+  // rain: oblique streaks of rain + light lightning
   if (rain > 0.05) {
     c.save();
     c.strokeStyle = `rgba(190,220,255,${0.3 * rain})`;
@@ -1612,7 +1612,7 @@ export function drawScene(
   void k;
 }
 
-/** Cường độ mưa (0..1) theo đồng hồ trong ngày: mưa rào đêm khuya và trưa. */
+/** Rain intensity (0..1) according to the clock during the day: showers late at night and noon. */ 
 export function rainFactor(clock: number): number {
   const c = ((clock % 1) + 1) % 1;
   const a = Math.max(0, 1 - Math.abs(c - 0.8) / 0.09);
@@ -1620,10 +1620,10 @@ export function rainFactor(clock: number): number {
   return Math.min(1, Math.max(a, b));
 }
 
-/** Camera xoay chậm quanh trung tâm thành phố cho nền menu. */
+/** The camera rotates slowly around the city center for the menu background. */ 
 export function orbitCam(t: number): Cam {
   const a = t * 0.07;
   const c = CITY / 2;
-  // Camera thấp ngang tầm người: thấy đường phố, cây và chân trời thay vì nhìn từ trên xuống.
+  // The camera is low to human level: see the street, trees and horizon instead of looking from above.
   return { x: c + Math.cos(a) * 300, y: c + Math.sin(a) * 300, yaw: a + Math.PI, s: 1.25, gy: H * 0.58, ky: 0.16 };
 }

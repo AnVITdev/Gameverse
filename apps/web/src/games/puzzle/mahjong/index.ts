@@ -1,4 +1,4 @@
-// Mạt Chược — xếp gạch solitaire: ghép cặp gạch tự do, giải hết bàn cờ trước khi hết giờ.
+// Mahjong — solitaire tiles: match pairs of tiles freely, solve the entire board before time runs out.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, fmt,
@@ -54,7 +54,7 @@ export function mount(host: HTMLElement, standalone = false) {
     for (const t of order) {
       const p = tilePos(t);
       if (px >= p.x && px <= p.x + TW && py >= p.y && py <= p.y + TH) {
-        // gạch bị lớp trên che thì bấm vào vẫn trúng gạch trên (vòng lặp đã sắp xếp trên trước)
+        // If the tile is covered by the upper layer, clicking on it will still hit the upper tile (the loop was arranged first).
         return t;
       }
     }
@@ -126,7 +126,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
-    // phím tắt
+    // shortcut
     if (g.phase === 'play' && s) {
       if (st.pressed.has('h')) doHint();
       if (st.pressed.has('s')) doShuffle();
@@ -137,7 +137,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.pressed.has('Escape')) g.phase = 'menu';
     }
 
-    // chuột / chạm
+    // mouse/touch
     for (const c of st.clicks) {
       if (g.phase === 'menu') {
         if (inRect(startBtn, c.x, c.y)) newGame();
@@ -195,7 +195,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
-    // ---------- vẽ ----------
+    // ---------- draw ----------
     HINT_SET = g.hint;
     g_shuffled = g.shuffled;
     ctx.save();
@@ -218,7 +218,7 @@ export function mount(host: HTMLElement, standalone = false) {
   return () => { stop(); st.destroy(); };
 }
 
-// ---------- menu / HUD / kết thúc ----------
+// ---------- menu / HUD / end ----------
 function drawMenu(ctx: Ctx, t: number, best: number, startBtn: Rect, st: Stage) {
   ctx.save();
   ctx.fillStyle = 'rgba(4,6,16,.35)';
@@ -248,7 +248,7 @@ function drawMenu(ctx: Ctx, t: number, best: number, startBtn: Rect, st: Stage) 
 }
 
 function drawBoard(ctx: Ctx, t: number, s: MahjongState, parts: Particles) {
-  // bàn chơi
+  // game table
   glass(ctx, X0 - 22, Y0 - 22, 12 * DX + TW + 4 * DZ_X + 44, 8 * DY + TH + 3 * DZ_Y + 44, 22, { top: 'rgba(40,70,58,.72)', fill: 'rgba(10,24,20,.62)', bottom: 'rgba(4,10,10,.78)', border: 'rgba(255,210,130,.3)', shadow: 26 });
   const order = [...s.tiles].filter((x) => !x.removed).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
   const pulse = 0.5 + 0.5 * Math.sin(t * 9);
@@ -257,15 +257,15 @@ function drawBoard(ctx: Ctx, t: number, s: MahjongState, parts: Particles) {
     const free = isFree(s, tile);
     const sel = s.selected === tile.id;
     const hinted = g_hint(tile);
-    // bóng
+    // ball
     ctx.fillStyle = 'rgba(0,0,0,.32)';
     ctx.beginPath(); ctx.ellipse(p.x + TW / 2 + 4, p.y + TH + 6, TW * 0.48, 7, 0, 0, TAU); ctx.fill();
-    // cạnh dưới (khối 3D)
+    // bottom edge (3D block)
     ctx.fillStyle = free ? '#7a6a44' : '#4a4232';
     rr(ctx, p.x, p.y + 8, TW, TH, 7); ctx.fill();
     ctx.fillStyle = free ? '#9a8a5c' : '#5a5242';
     rr(ctx, p.x, p.y + 4, TW, TH, 7); ctx.fill();
-    // mặt gạch
+    // brick face
     const gr = ctx.createLinearGradient(p.x, p.y, p.x, p.y + TH);
     if (sel) { gr.addColorStop(0, '#fff7d6'); gr.addColorStop(0.55, '#ffe08a'); gr.addColorStop(1, '#e0a840'); }
     else if (free) { gr.addColorStop(0, '#fffdf6'); gr.addColorStop(0.6, '#f0e6cc'); gr.addColorStop(1, '#cfc19c'); }
@@ -297,14 +297,14 @@ function g_hint(tile: Tile) {
 const MAN = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
 const HONOR = ['東', '南', '西', '北', '中', '發', '白', '梅', '蘭'];
 
-/** Vẽ mặt quân mạt chược theo loại 0..35: 0-8 văn, 9-17 điếu (đồng), 18-26 sách (tre), 27-35 chữ & hoa. */
+/** Draw mahjong pieces according to type 0..35: 0-8 texts, 9-17 cigarettes (bronze), 18-26 books (bamboo), 27-35 letters & capitals. */ 
 function drawTileFace(ctx: Ctx, type: number, cx: number, cy: number, free: boolean, size: number) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const a = free ? 1 : 0.55;
   const f = `'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif`;
-  // 0..8 — Văn (số Hán + chữ Vạn)
+  // 0..8 — Literature (Chinese numbers + swastika)
   if (type < 9) {
     ctx.globalAlpha = a;
     ctx.fillStyle = '#b0202e';
@@ -316,7 +316,7 @@ function drawTileFace(ctx: Ctx, type: number, cx: number, cy: number, free: bool
     ctx.restore();
     return;
   }
-  // 9..17 — Đồng (các chấm tròn)
+  // 9..17 — Copper (round dots)
   if (type < 18) {
     const n = type - 8;
     ctx.globalAlpha = a;
@@ -343,7 +343,7 @@ function drawTileFace(ctx: Ctx, type: number, cx: number, cy: number, free: bool
     ctx.restore();
     return;
   }
-  // 18..26 — Sách (que tre)
+  // 18..26 — Books (bamboo sticks)
   if (type < 27) {
     const n = type - 17;
     ctx.globalAlpha = a;
@@ -363,7 +363,7 @@ function drawTileFace(ctx: Ctx, type: number, cx: number, cy: number, free: bool
     ctx.restore();
     return;
   }
-  // 27..35 — chữ / hoa
+  // 27..35 — letters / capitals
   const k = type - 27;
   const col = k === 4 ? '#c21e3e' : k === 5 ? '#1f8a4a' : k === 6 ? '#1f6ae0' : k === 7 ? '#c21e3e' : k === 8 ? '#1f7a8a' : '#1a2540';
   ctx.globalAlpha = a;
@@ -397,7 +397,7 @@ function drawHud(ctx: Ctx, t: number, s: MahjongState, best: number, st: Stage) 
     ctx.restore();
   }
 
-  // đồng hồ
+  // clock
   const danger = s.time <= 30;
   glass(ctx, W - 220, 16, 196, 78, 16, { sheen: t * 0.4, border: danger ? 'rgba(255,120,120,.8)' : undefined });
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -408,7 +408,7 @@ function drawHud(ctx: Ctx, t: number, s: MahjongState, best: number, st: Stage) 
   ctx.fillStyle = '#aeb8e8'; ctx.font = `600 12px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.fillText('TIME', W - 122, 76);
 
-  // nút gợi ý / xáo
+  // hint/shuffle button
   const noMove = !hasMoves(s);
   drawButton(ctx, hintBtn, '💡 Hint (H)', { hover: inRect(hintBtn, st.ptr.x, st.ptr.y), size: 17, color: ['#c2691a', '#f59e0b'] });
   drawButton(ctx, shuffleBtn, `🔀 Shuffle (${g_shuffled})`, { hover: inRect(shuffleBtn, st.ptr.x, st.ptr.y), disabled: g_shuffled <= 0, size: 17, color: ['#3a4a68', '#56688c'] });

@@ -1,4 +1,4 @@
-// Bắn Tàu Vũ Trụ — phi thuyền, nhiều loại địch, power-up, boss, combo.
+// Spaceship Shooter — spaceships, various enemies, power-ups, bosses, combos.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect,
   markPlayed, recordScore, drawPauseOverlay, fmt, clamp, TAU,
@@ -338,7 +338,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
-    // chữ nổi khi có sự kiện
+    // braille when there is an event
     for (const f of g.floats) {
       ctx.save();
       ctx.globalAlpha = clamp(f.t / 0.35, 0, 1);

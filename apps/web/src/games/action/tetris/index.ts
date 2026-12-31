@@ -1,4 +1,4 @@
-// Xếp Gạch — Tetris hiện đại: xoay SRS có đá tường, 7-bag, giữ gạch, bóng mờ, 5 gạch kế, combo.
+// Brick Stacking — Modern Tetris: SRS rotation with wall stone, 7-bag, brick hold, shading, next 5 bricks, combo.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, choice, shuffle, backdrop, fmt, rand,

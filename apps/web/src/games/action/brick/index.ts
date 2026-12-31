@@ -1,4 +1,4 @@
-// Phá Gạch — breakout nhiều màn, gạch cứng/thép, vật phẩm bóng tách & thanh dài.
+// Break Bricks — multi-level breakouts, hard/steel bricks, split ball items & long bars.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles, TAU,
   markPlayed, recordScore, fmt, rand,

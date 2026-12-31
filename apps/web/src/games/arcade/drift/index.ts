@@ -1,4 +1,4 @@
-// Đua Xe Drift — đua vòng 3 vòng trên mạch 2.5D, drift ăn điểm, camera bám xe, minimap.
+// Drift Racing — 3-lap racing on a 2.5D circuit, drifting for points, tracking camera, minimap.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, fmt, rand,

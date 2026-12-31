@@ -1,4 +1,4 @@
-// Kết Nối (Pikachu) — logic thuần: bàn cờ, tìm đường nối ≤ 2 lần gấp khúc, gợi ý, xáo trộn.
+// Connect (Pikachu) — pure logic: chessboard, find connection ≤ 2 folds, hint, shuffle.
 export const EMPTY = -1;
 export type Board = number[][];
 export interface Pos { r: number; c: number; }
@@ -38,7 +38,7 @@ export function inBounds(b: Board, r: number, c: number): boolean {
   return r >= 0 && r < b.length && c >= 0 && c < b[0].length;
 }
 
-/** Ô trống để đi qua: nằm ngoài bàn (đường vòng) luôn đi được; trong bàn phải là EMPTY. */
+/** Empty cells to go through: outside the table (circle) can always go; in the table must be EMPTY. */ 
 export function isFree(b: Board, r: number, c: number): boolean {
   if (!inBounds(b, r, c)) return true;
   return b[r][c] === EMPTY;
@@ -58,21 +58,21 @@ function clearLine(b: Board, a: Pos, c: Pos): boolean {
   return false;
 }
 
-/** Đường nối giữa 2 ô (đã cùng giá trị) với tối đa 2 lần gấp. Trả về các điểm gấp [a, ..., b], hoặc null. */
+/** Line connecting 2 cells (with the same value) with a maximum of 2 folds. Returns the fold points [a, ..., b], or null. */ 
 export function findPath(b: Board, a: Pos, c: Pos): Pos[] | null {
   if (a.r === c.r && a.c === c.c) return null;
   const rows = b.length, cols = b[0].length;
-  // 0 lần gấp
+  // 0 folds
   if (a.r === c.r || a.c === c.c) {
     if (clearLine(b, a, c)) return [a, c];
   }
-  // 1 lần gấp: 2 góc ứng viên
+  // 1 fold: 2 candidate corners
   const corners: Pos[] = [{ r: a.r, c: c.c }, { r: c.r, c: a.c }];
   for (const m of corners) {
     if (!isFree(b, m.r, m.c)) continue;
     if (clearLine(b, a, m) && clearLine(b, m, c)) return [a, m, c];
   }
-  // 2 lần gấp: đi thẳng từ a tới 1 ô trống m (kể cả ngoài bàn), rồi từ m tới c bằng 1 lần gấp
+  // 2 folds: go straight from a to 1 empty square m (including outside the table), then from m to c equals 1 fold
   const tryPivot = (m: Pos): Pos[] | null => {
     if (m.r === a.r && m.c === a.c) return null;
     if (!isFree(b, m.r, m.c)) return null;
@@ -83,7 +83,7 @@ export function findPath(b: Board, a: Pos, c: Pos): Pos[] | null {
     if (isFree(b, c2.r, c2.c) && clearLine(b, c2, c)) return [a, m, c2, c];
     return null;
   };
-  // quét theo hàng a.r (trong bàn + 2 cột ngoài), rồi theo cột a.c (trong bàn + 2 hàng ngoài)
+  // scan by row a.r (inside table + 2 outside columns), then by column a.c (inside table + 2 outside rows)
   for (let x = -1; x <= cols; x++) {
     if (x === a.c) continue;
     const p = tryPivot({ r: a.r, c: x });
@@ -97,7 +97,7 @@ export function findPath(b: Board, a: Pos, c: Pos): Pos[] | null {
   return null;
 }
 
-/** 2 ô nối được không? (phải khác ô, cùng giá trị, còn trên bàn và có đường đi). */
+/** Can 2 cells be connected? (must be different cells, same value, still on the table and have a path). */ 
 export function canLink(b: Board, a: Pos, c: Pos): boolean {
   if (!inBounds(b, a.r, a.c) || !inBounds(b, c.r, c.c)) return false;
   if (a.r === c.r && a.c === c.c) return false;
@@ -106,7 +106,7 @@ export function canLink(b: Board, a: Pos, c: Pos): boolean {
   return findPath(b, a, c) !== null;
 }
 
-/** Xóa 2 ô nếu nối được. Trả về true nếu đã xóa. */
+/** Delete 2 cells if they can be connected. Returns true if deleted. */ 
 export function clearPair(b: Board, a: Pos, c: Pos): boolean {
   if (!canLink(b, a, c)) return false;
   b[a.r][a.c] = EMPTY;
@@ -114,7 +114,7 @@ export function clearPair(b: Board, a: Pos, c: Pos): boolean {
   return true;
 }
 
-/** Tìm 1 cặp còn nối được (dùng cho gợi ý và kiểm tra bế tắc). */
+/** Find a pair that is still connected (used for hints and deadlock testing). */ 
 export function findMove(b: Board): [Pos, Pos] | null {
   const rows = b.length, cols = b[0].length;
   for (let r = 0; r < rows; r++) {
@@ -149,7 +149,7 @@ function shuffleValues<T>(arr: T[], rng: () => number): void {
   }
 }
 
-/** Xáo trộn các ô còn lại tại chỗ, thử tối đa `attempts` lần để chắc chắn có nước đi. */
+/** Shuffle the remaining tiles in place, trying `attempts` as many times as possible to make sure there is a move. */ 
 export function shuffleBoard(b: Board, rng: () => number = Math.random, attempts = 30): boolean {
   const spots: Pos[] = [];
   const vals: number[] = [];
@@ -168,12 +168,12 @@ export function shuffleBoard(b: Board, rng: () => number = Math.random, attempts
     for (let i = 0; i < spots.length; i++) b[spots[i].r][spots[i].c] = vals[i];
     if (findMove(b)) return true;
   }
-  // không tìm được cách xáo có nước đi: trả về trạng thái cũ
+  // Can’t find a way to shuffle with a move: return to the old state
   for (let i = 0; i < spots.length; i++) b[spots[i].r][spots[i].c] = before[i];
   return false;
 }
 
-/** Điểm cho 1 lần nối: 100 điểm cơ bản + thưởng chuỗi nối nhanh. */
+/** Points for 1 connection: 100 basic points + fast chain bonus. */ 
 export function scoreForLink(combo: number): number {
   return 100 + Math.max(0, combo - 1) * 20;
 }

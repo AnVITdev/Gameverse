@@ -63,7 +63,7 @@ export function isFree(s: MahjongState, tile: Tile): boolean {
   // no tile above at same x,y with higher z
   const above = s.tiles.some((t) => !t.removed && t.z > tile.z && t.x === tile.x && t.y === tile.y);
   if (above) return false;
-  // bị chặn cả hai bên cùng lớp thì không lấy được
+  // If both sides of the same class are blocked, you cannot get it
   const leftBlocked = s.tiles.some((t) => !t.removed && t.z === tile.z && t.y === tile.y && t.x === tile.x - 1);
   const rightBlocked = s.tiles.some((t) => !t.removed && t.z === tile.z && t.y === tile.y && t.x === tile.x + 1);
   if (leftBlocked && rightBlocked) return false;
@@ -103,7 +103,7 @@ export function findHint(s: MahjongState): [number, number] | null {
   return null;
 }
 
-/** Trộn lại quân của các gạch còn lại, bảo đảm còn nước đi. */
+/** Remix the pieces of the remaining tiles, making sure there are moves left. */ 
 export function shuffleBoard(s: MahjongState): boolean {
   if (s.phase !== 'play') return false;
   const live = s.tiles.filter((t) => !t.removed);

@@ -1,4 +1,4 @@
-// Đấu Xe Tăng — logic thuần: 2 xe tăng, di chuyển, bắn đạn, va chạm tường, máu, điểm hạ.
+// Tank Battle — pure logic: 2 tanks, movement, shooting, wall collision, health, kill points.
 export const W = 1280;
 export const H = 720;
 export const TANK_R = 26;
@@ -24,7 +24,7 @@ export interface Vec { x: number; y: number; }
 
 export interface Tank {
   x: number; y: number;
-  angle: number; // hướng nòng (rad)
+  angle: number;/// barrel direction (rad)
   vx: number; vy: number;
   hp: number;
   cooldown: number;
@@ -32,7 +32,7 @@ export interface Tank {
   dead: boolean;
   respawnT: number;
   invuln: number;
-  rapidT: number; // còn bao lâu bắn nhanh
+  rapidT: number;/// How long does it take to shoot quickly?
 }
 
 export type PickupKind = 'rapid' | 'shield' | 'heal';
@@ -145,7 +145,7 @@ export function stepTank(s: TankState, dt: number, input: TankInput, aiInput: (s
     if (t.rapidT > 0) t.rapidT = Math.max(0, t.rapidT - dt);
   }
 
-  // pickups trôi và hết hạn
+  // pickups drift and expire
   for (const pk of s.pickups) { pk.life -= dt; pk.t += dt; }
   s.pickups = s.pickups.filter((pk) => pk.life > 0);
 
@@ -228,7 +228,7 @@ export function stepTank(s: TankState, dt: number, input: TankInput, aiInput: (s
           const killer = b.owner;
           s.tanks[killer].kills += 1;
           s.events.push(i === 0 ? 'kill-p' : 'kill-e');
-          // hạ địch thì rơi vật phẩm: máu nếu người chơi yếu, còn lại là bắn nhanh / khiên
+          // If you defeat an enemy, you will drop items: health if the player is weak, the rest is rapid fire/shield
           if (i === 1) {
             const kind: PickupKind = s.tanks[0].hp < TANK_HP ? 'heal' : (s.tanks[0].rapidT > 0 ? 'shield' : (Math.random() < 0.5 ? 'rapid' : 'shield'));
             s.pickups.push({ x: t.x, y: t.y, kind, life: 10, t: 0 });
@@ -244,7 +244,7 @@ export function stepTank(s: TankState, dt: number, input: TankInput, aiInput: (s
     }
   }
 
-  // người chơi nhặt vật phẩm
+  // the player picks up the item
   if (!p.dead) {
     for (const pk of [...s.pickups]) {
       if (dist(pk, p) > TANK_R + 16) continue;

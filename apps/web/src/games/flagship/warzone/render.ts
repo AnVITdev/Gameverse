@@ -1,6 +1,6 @@
-// Warzone: Đại Chiến — renderer 2.5D/3D (phép chiếu xiên có xoay như GTA6):
-// mặt đất nghiêng, tàn tích/doanh trại/tháp canh dựng khối, xe tăng có tháp pháo,
-// lính billboard, sắp xếp xa→gần, bụi chiến trường bay trên màn hình.
+// Warzone: Great War — 2.5D/3D renderer (rotated oblique projection like GTA6):
+// tilted ground, ruins/barracks/monolithic watchtowers, tanks with turrets,
+// billboard soldiers, arranged far→near, battlefield dust flying on the screen.
 import {
   WORLD, CAPTURE_R, SOLDIER_R, TANK_R, OBSTACLES, WEAPONS, HQ_HP, TANK_HP,
   type Obstacle, type Soldier, type Tank, type WarState,
@@ -36,7 +36,7 @@ function shade(hex: string, f: number): string {
   return `rgb(${q(r)},${q(g)},${q(b)})`;
 }
 
-// ---------- phép chiếu ----------
+// ---------- projection ----------
 export function proj(cam: Cam, x: number, y: number, z = 0): [number, number] {
   const dx = x - cam.x, dy = y - cam.y;
   const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
@@ -63,7 +63,7 @@ function withGround(c: Ctx, cam: Cam, fn: () => void) {
   c.restore();
 }
 
-// ---------- màu trời theo giờ ----------
+// ---------- sky color by hour ----------
 type RGB = [number, number, number];
 function mixRgb(a: RGB, b: RGB, k: number): RGB {
   return [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)];
@@ -75,7 +75,7 @@ function skyRgb(nf: number): RGB {
   return nf < 0.5 ? mixRgb(SKY_DAY, SKY_DUSK, nf * 2) : mixRgb(SKY_DUSK, SKY_NIGHT, (nf - 0.5) * 2);
 }
 
-// ---------- mặt đất tĩnh ----------
+// ---------- static ground ----------
 export function buildGround(): HTMLCanvasElement {
   const cv = document.createElement('canvas');
   cv.width = WORLD;
@@ -87,7 +87,7 @@ export function buildGround(): HTMLCanvasElement {
   base.addColorStop(1, '#3d392c');
   c.fillStyle = base;
   c.fillRect(0, 0, WORLD, WORLD);
-  // mảng cỏ/đất ngẫu nhiên (hạt giống xác định)
+  // random patch of grass/land (deterministic seed)
   const patchCols = ['rgba(94,110,62,A)', 'rgba(120,104,66,A)', 'rgba(70,84,58,A)', 'rgba(96,80,52,A)'];
   for (let i = 0; i < 520; i++) {
     const x = hash2(i * 3 + 1, 7) * WORLD;
@@ -99,7 +99,7 @@ export function buildGround(): HTMLCanvasElement {
     c.ellipse(x, y, w, h, hash2(i, 9) * 3, 0, TAU);
     c.fill();
   }
-  // cánh đồng phía bắc: luống cày
+  // North field: furrow
   c.save();
   c.globalAlpha = 0.5;
   for (let x = 120; x < 760; x += 46) {
@@ -111,7 +111,7 @@ export function buildGround(): HTMLCanvasElement {
     c.fillRect(x, 90, 30, 420);
   }
   c.restore();
-  // sông phía nam + cầu
+  // southern river + bridge
   const riv = c.createLinearGradient(0, 2060, 0, 2140);
   riv.addColorStop(0, '#7a6a4a');
   riv.addColorStop(0.18, '#39506b');
@@ -139,7 +139,7 @@ export function buildGround(): HTMLCanvasElement {
     for (let y = 2060; y < 2190; y += 22) { c.moveTo(bx - 52, y); c.lineTo(bx + 52, y); }
     c.stroke();
   }
-  // đường nhựa: 1 trục ngang qua 3 điểm + 3 trục dọc
+  // Asphalt road: 1 horizontal axis through 3 points + 3 vertical axes
   const roadFill = (x: number, y: number, w: number, h: number) => {
     c.fillStyle = '#46433b';
     c.fillRect(x, y, w, h);
@@ -157,7 +157,7 @@ export function buildGround(): HTMLCanvasElement {
     c.beginPath(); c.moveTo(vx, 0); c.lineTo(vx, WORLD); c.stroke();
   }
   c.setLineDash([]);
-  // quảng trường điểm chiếm đóng
+  // occupied point square
   for (const p of [{ x: 620, y: 1200 }, { x: 1200, y: 1200 }, { x: 1780, y: 1200 }]) {
     const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 165);
     g.addColorStop(0, '#6a6552');
@@ -171,7 +171,7 @@ export function buildGround(): HTMLCanvasElement {
     c.strokeStyle = 'rgba(255,240,200,.16)';
     c.beginPath(); c.arc(p.x, p.y, 92, 0, TAU); c.stroke();
   }
-  // hố bom
+  // bomb crater
   for (let i = 0; i < 30; i++) {
     const x = 120 + hash2(i * 13 + 4, 8) * (WORLD - 240);
     const y = 120 + hash2(17, i * 19 + 1) * (WORLD - 240);
@@ -186,14 +186,14 @@ export function buildGround(): HTMLCanvasElement {
     c.fillStyle = 'rgba(30,26,20,.5)';
     c.beginPath(); c.ellipse(x, y, r * 0.55, r * 0.4, 0, 0, TAU); c.fill();
   }
-  // bệ doanh trại 2 phe
+  // Barracks pedestal for 2 factions
   glow(c, 165, 1200, 320, '70,150,255', 0.16);
   glow(c, 2235, 1200, 320, '255,90,70', 0.16);
   c.fillStyle = 'rgba(60,90,140,.35)';
   c.fillRect(40, 980, 250, 440);
   c.fillStyle = 'rgba(140,60,50,.35)';
   c.fillRect(2110, 980, 250, 440);
-  // móng vật cản đặc
+  // solid obstacle foundation
   for (const b of OBSTACLES) {
     if (b.kind === 'sandbag') continue;
     c.fillStyle = 'rgba(0,0,0,.4)';
@@ -206,7 +206,7 @@ export function buildGround(): HTMLCanvasElement {
     rr(c, b.x, b.y, b.w, b.h, 5);
     c.fill();
   }
-  // hàng rào biên
+  // border fence
   c.strokeStyle = '#2e2a20';
   c.lineWidth = 22;
   c.strokeRect(11, 11, WORLD - 22, WORLD - 22);
@@ -218,7 +218,7 @@ export function buildGround(): HTMLCanvasElement {
   return cv;
 }
 
-// ---------- khối hộp xoay (xe tăng, thùng) ----------
+// ---------- rotating blocks (tanks, crates) ----------
 const NRM: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 function prism(
   c: Ctx, cam: Cam, cx: number, cy: number, ang: number, hl: number, hw: number, z0: number, z1: number,
@@ -272,7 +272,7 @@ function groundQuad(c: Ctx, cam: Cam, cx: number, cy: number, ang: number, hl: n
   c.fill();
 }
 
-// ---------- vật cản dựng khối ----------
+// ---------- blocking block ----------
 function heightOf(b: Obstacle): number {
   switch (b.kind) {
     case 'ruin': return 58 + hash2(b.x, b.y) * 40;
@@ -329,7 +329,7 @@ function drawBox(
         const xb = a0[0] + dux * u1, yb = a0[1] + duy * u1;
         for (let j = 0; j < floors; j++) {
           const hs = hash2(x + f.fi * 31 + i * 7, y + j * 13 + i);
-          if (hs < 0.18) continue; // cửa sổ vỡ
+          if (hs < 0.18) continue;/// broken window
           const zb = (j + (1 - wh) / 2) * fh, zt = zb + wh * fh;
           c.moveTo(xa, ya - zt); c.lineTo(xb, yb - zt); c.lineTo(xb, yb - zb); c.lineTo(xa, ya - zb);
           c.closePath();
@@ -392,7 +392,7 @@ function drawBox(
     c.moveTo(a0[0], a0[1]); c.lineTo(a1[0], a1[1]); c.lineTo(b1[0], b1[1]); c.lineTo(b0[0], b0[1]);
     c.closePath(); c.stroke();
   }
-  // nóc
+  // roof
   const r0 = proj(cam, x, y, z1), r1 = proj(cam, x1, y, z1), r2 = proj(cam, x1, y1, z1), r3 = proj(cam, x, y1, z1);
   c.beginPath();
   c.moveTo(r0[0], r0[1]); c.lineTo(r1[0], r1[1]); c.lineTo(r2[0], r2[1]); c.lineTo(r3[0], r3[1]);
@@ -402,7 +402,7 @@ function drawBox(
   c.strokeStyle = 'rgba(8,8,6,.6)';
   c.lineWidth = 1.6;
   c.stroke();
-  // vết nứt trên nóc tàn tích
+  // Cracks on the roof of the ruins
   if (o.windows && w > 70) {
     c.strokeStyle = 'rgba(10,10,8,.5)';
     c.lineWidth = 1.4;
@@ -420,7 +420,7 @@ function drawBox(
 function drawObstacle(c: Ctx, cam: Cam, b: Obstacle, nf: number, t: number) {
   const hgt = heightOf(b);
   const x = b.x, y = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
-  // bóng đổ mặt đất
+  // shadow on the ground
   if (!LITE && nf < 0.9) {
     const sa = 0.3 * (1 - nf * 0.7);
     const dx = hgt * 0.32, dy = hgt * 0.4;
@@ -436,7 +436,7 @@ function drawObstacle(c: Ctx, cam: Cam, b: Obstacle, nf: number, t: number) {
     c.closePath(); c.fill();
   }
   if (b.kind === 'tower') {
-    // 4 chân + chéo + cabin
+    // 4 legs + cross + cabin
     const cabZ0 = 62, cabZ1 = 96;
     const corners: [number, number][] = [[x + 4, y + 4], [x1 - 4, y + 4], [x1 - 4, y1 - 4], [x + 4, y1 - 4]];
     const tops: [number, number][] = [[x - 6, y - 6], [x1 + 6, y - 6], [x1 + 6, y1 + 6], [x - 6, y1 + 6]];
@@ -462,13 +462,13 @@ function drawObstacle(c: Ctx, cam: Cam, b: Obstacle, nf: number, t: number) {
     }
     c.stroke();
     drawBox(c, cam, x - 9, y - 9, b.w + 18, b.h + 18, cabZ0, cabZ1, 90, nf, { windows: true });
-    // mái tháp
+    // tower roof
     prism(c, cam, x + b.w / 2, y + b.h / 2, 0, b.w * 0.62, b.h * 0.62, cabZ1, cabZ1 + 10, '#5a4a34', '#463a28', '#382e20', 'rgba(0,0,0,.5)');
     return;
   }
   if (b.kind === 'sandbag') {
     drawBox(c, cam, x, y, b.w, b.h, 0, hgt, 42, nf, {});
-    // ụ bao cát: hàng bán cầu dọc cạnh trước
+    // Sandbag mound: row of hemispheres along the front edge
     const n = Math.max(2, Math.round(Math.max(b.w, b.h) / 24));
     c.fillStyle = '#8a7a56';
     for (let i = 0; i < n; i++) {
@@ -535,7 +535,7 @@ function drawFlag(c: Ctx, cam: Cam, x: number, y: number, z0: number, z1: number
   c.fill();
 }
 
-// ---------- xe tăng 3D ----------
+// ---------- 3D tank ----------
 function drawTank(c: Ctx, cam: Cam, tk: Tank, t: number, nf: number) {
   const blue = tk.team === 'blue';
   const hullTop = blue ? '#4d6f8f' : '#8f5546';
@@ -545,13 +545,13 @@ function drawTank(c: Ctx, cam: Cam, tk: Tank, t: number, nf: number) {
   groundQuad(c, cam, tk.x, tk.y, tk.ang, TANK_R + 5, 19, 'rgba(0,0,0,.5)');
   const ca = Math.cos(tk.ang), sa = Math.sin(tk.ang);
   const pxn = -sa, pyn = ca;
-  // xích
+  // chain
   for (const sgn of [-1, 1]) {
     prism(c, cam, tk.x + pxn * 13.5 * sgn, tk.y + pyn * 13.5 * sgn, tk.ang, 31, 5.2, 1, 13, '#22242a', '#171920', '#101218');
   }
-  // thân
+  // close
   prism(c, cam, tk.x, tk.y, tk.ang, 31, 15, 8, 23, hullTop, hullA, hullB, 'rgba(0,0,0,.55)');
-  // vệt ngụy trang trên nóc thân
+  // Camouflage streaks on the roof of the body
   c.save();
   c.globalAlpha = 0.5;
   for (let i = 0; i < 4; i++) {
@@ -564,15 +564,15 @@ function drawTank(c: Ctx, cam: Cam, tk: Tank, t: number, nf: number) {
     c.fill();
   }
   c.restore();
-  // giáp trước
+  // front armor
   prism(c, cam, tk.x + ca * 27, tk.y + sa * 27, tk.ang, 6, 13, 10, 22, shade(hullTop, 0.12), hullA, hullB, 'rgba(0,0,0,.5)');
-  // tháp pháo + nòng
+  // turret + barrel
   const tca = Math.cos(tk.turretAng), tsa = Math.sin(tk.turretAng);
   const tcx = tk.x - ca * 3, tcy = tk.y - sa * 3;
   prism(c, cam, tcx, tcy, tk.turretAng, 15, 11, 23, 34, turTop, shade(turTop, -0.25), shade(turTop, -0.45), 'rgba(0,0,0,.55)');
   prism(c, cam, tcx + tca * 30, tcy + tsa * 30, tk.turretAng, 19, 3.1, 28.5, 32, '#23262e', '#171920', '#101218');
   prism(c, cam, tcx - tca * 4, tcy - tsa * 4, tk.turretAng, 5.5, 4.5, 34, 37, shade(turTop, 0.18), shade(turTop, -0.2), shade(turTop, -0.4));
-  // chớp nòng
+  // barrel flash
   if (tk.flashT > 0) {
     const tip = proj(cam, tcx + tca * 52, tcy + tsa * 52, 30);
     c.save();
@@ -588,7 +588,7 @@ function drawTank(c: Ctx, cam: Cam, tk: Tank, t: number, nf: number) {
     }
     c.restore();
   }
-  // khói/cháy khi hỏng nặng
+  // smoke/fire when seriously damaged
   const hpk = tk.hp / tk.maxHp;
   if (hpk < 0.45 && !LITE) {
     for (let i = 0; i < 4; i++) {
@@ -607,7 +607,7 @@ function drawTank(c: Ctx, cam: Cam, tk: Tank, t: number, nf: number) {
       }
     }
   }
-  // thanh máu
+  // blood bar
   if (tk.hp < tk.maxHp) {
     const top = proj(cam, tk.x, tk.y, 52);
     const bw = 56 * cam.s;
@@ -621,7 +621,7 @@ function drawTank(c: Ctx, cam: Cam, tk: Tank, t: number, nf: number) {
   void nf;
 }
 
-// ---------- lính billboard ----------
+// ---------- billboard soldier ----------
 function drawSoldier(c: Ctx, cam: Cam, sol: Soldier, t: number, nf: number) {
   const blue = sol.team === 'blue';
   const base = proj(cam, sol.x, sol.y, 0);
@@ -637,7 +637,7 @@ function drawSoldier(c: Ctx, cam: Cam, sol: Soldier, t: number, nf: number) {
   c.fill();
   c.restore();
   if (!sol.alive) {
-    // nằm gục
+    // lie down
     c.save();
     c.globalAlpha = clamp(sol.respawnT / 2, 0.25, 0.85);
     c.translate(base[0], base[1]);
@@ -670,7 +670,7 @@ function drawSoldier(c: Ctx, cam: Cam, sol: Soldier, t: number, nf: number) {
   const facing = Math.cos(sol.ang - cam.yaw) >= 0 ? 'right' : 'left';
   const pose = sol.moveSpeed > 35 ? 'run' : 'idle';
   drawAnimeChar(c, spec, base[0], base[1], size, { pose, facing: facing as 'left' | 'right', t: t + sol.seed * 7, cache: false, weapon: sol.weaponIdx === 2 ? 'sniper' : 'rifle' });
-  // mũ sắt
+  // iron helmet
   const headY = base[1] - size * 0.74;
   c.fillStyle = blue ? '#1e3a5f' : '#5f2418';
   c.beginPath();
@@ -683,7 +683,7 @@ function drawSoldier(c: Ctx, cam: Cam, sol: Soldier, t: number, nf: number) {
   c.moveTo(base[0] - size * 0.13, headY - size * 0.07);
   c.lineTo(base[0] + size * 0.05, headY - size * 0.11);
   c.stroke();
-  // súng theo hướng ngắm
+  // gun in aiming direction
   const wlen = sol.weaponIdx === 2 ? 40 : sol.weaponIdx === 1 ? 24 : 32;
   const chest = proj(cam, sol.x, sol.y, 21);
   const grip = proj(cam, sol.x + Math.cos(sol.ang) * 11, sol.y + Math.sin(sol.ang) * 11, 21);
@@ -702,7 +702,7 @@ function drawSoldier(c: Ctx, cam: Cam, sol: Soldier, t: number, nf: number) {
     glow(c, tip[0], tip[1], 15 * cam.s, '255,214,120', 0.7);
   }
   c.restore();
-  // dấu người chơi / thanh máu địch
+  // player mark / enemy health bar
   if (sol.isPlayer) {
     const top = proj(cam, sol.x, sol.y, 58);
     const bob = Math.sin(t * 4.5) * 3 * cam.s;
@@ -730,7 +730,7 @@ function drawSoldier(c: Ctx, cam: Cam, sol: Soldier, t: number, nf: number) {
   void nf;
 }
 
-// ---------- cờ điểm chiếm đóng ----------
+// ---------- capture point flag ----------
 function drawPointFlag(c: Ctx, cam: Cam, s: WarState, idx: number, t: number, nf: number) {
   const pt = s.points[idx];
   const ownerCol = pt.owner === 'blue' ? '#3d8bff' : pt.owner === 'red' ? '#ff5a3d' : '#9a938a';
@@ -754,7 +754,7 @@ function drawPointFlag(c: Ctx, cam: Cam, s: WarState, idx: number, t: number, nf
   c.restore();
 }
 
-// ---------- toàn cảnh ----------
+// ---------- panorama ----------
 function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf: number) {
   const hz = skyRgb(nf);
   const grad = c.createLinearGradient(0, 0, 0, H);
@@ -763,7 +763,7 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf:
   grad.addColorStop(1, '#3a362b');
   c.fillStyle = grad;
   c.fillRect(-40, -40, W + 80, H + 80);
-  // mặt trời / mặt trăng bụi
+  // sun/dust moon
   let da = 2.1 - cam.yaw;
   da = Math.atan2(Math.sin(da), Math.cos(da));
   if (Math.abs(da) < 1.3) {
@@ -801,7 +801,7 @@ function groundPlane(c: Ctx, cam: Cam, ground: HTMLCanvasElement, t: number, nf:
     c.fillRect(-1600, -1600, WORLD + 3200, WORLD + 3200);
     c.drawImage(ground, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
   });
-  // sương chân trời
+  // horizon mist
   const farH = Math.max(cam.gy * 0.95, 150);
   const far = c.createLinearGradient(0, 0, 0, farH);
   far.addColorStop(0, `rgba(${hz[0]},${hz[1]},${hz[2]},${0.8 - nf * 0.15})`);
@@ -826,7 +826,7 @@ export function drawScene(
   LITE = lite;
   groundPlane(c, cam, ground, t, nf);
 
-  // lớp mặt đất động: vệt xích, vòng chiếm điểm, quầng vật phẩm
+  // dynamic ground layer: chain trail, capture ring, item halo
   withGround(c, cam, () => {
     for (const tk of s.tanks) {
       for (const tr of tk.trail) {
@@ -853,7 +853,7 @@ export function drawScene(
       c.lineDashOffset = -t * 40;
       c.beginPath(); c.arc(pt.x, pt.y, CAPTURE_R, 0, TAU); c.stroke();
       c.setLineDash([]);
-      // cung tiến độ: xanh từ trên theo progress, đỏ ngược lại
+      // Progress arc: green from above according to progress, red vice versa
       if (pt.progress !== 0) {
         c.lineWidth = 9;
         c.strokeStyle = pt.progress > 0 ? 'rgba(110,190,255,.95)' : 'rgba(255,120,90,.95)';
@@ -882,7 +882,7 @@ export function drawScene(
     }
   });
 
-  // gom actor xa → gần
+  // collect far actor → near
   const items: { k: number; f: () => void }[] = [];
   const fwdMax = cam.gy / (cam.s * KY) + 340 / cam.s;
   const fwdMin = -(H - cam.gy) / (cam.s * KY) - 160;
@@ -907,7 +907,7 @@ export function drawScene(
         c.globalAlpha = fade;
         drawObstacle(c, cam, b, nf, t);
         c.globalAlpha = 1;
-        // doanh trại hỏng nặng: khói
+        // The barracks were seriously damaged: smoke
         if ((b.kind === 'hqblue' || b.kind === 'hqred') && !LITE) {
           const hp = b.kind === 'hqblue' ? s.hqHp.blue : s.hqHp.red;
           if (hp < HQ_HP * 0.5) {
@@ -961,7 +961,7 @@ export function drawScene(
     c.restore();
   }
 
-  // lựu đạn trên không + bóng
+  // aerial grenade + shadow
   for (const g of s.grenades) {
     const gp = proj(cam, g.x, g.y, g.z);
     const sh = proj(cam, g.x, g.y, 0);
@@ -974,7 +974,7 @@ export function drawScene(
     c.stroke();
   }
 
-  // đạn
+  // bullet
   for (const b of s.bullets) {
     const p1 = proj(cam, b.x, b.y, 16);
     const tx = b.x - b.vx * 0.022, ty = b.y - b.vy * 0.022;
@@ -997,7 +997,7 @@ export function drawScene(
     c.restore();
   }
 
-  // hạt (nổ, tia lửa, khói...)
+  // particles (explosions, sparks, smoke...)
   for (const q of parts.ps) {
     const sp = proj(cam, q.x, q.y, 14 + (q.max - q.life) * 46);
     c.save();
@@ -1010,7 +1010,7 @@ export function drawScene(
     c.restore();
   }
 
-  // chữ nổi
+  // braille
   for (const f of floats) {
     const a = clamp(1 - f.t / f.life, 0, 1);
     const sp = proj(cam, f.x, f.y, 56 + f.t * 44);
@@ -1027,7 +1027,7 @@ export function drawScene(
     c.restore();
   }
 
-  // bụi chiến trường bay ngang màn hình
+  // Battlefield dust flies across the screen
   if (!LITE) {
     c.save();
     c.strokeStyle = 'rgba(214,196,150,0.13)';
@@ -1049,7 +1049,7 @@ export function drawScene(
   void TANK_HP;
 }
 
-/** Camera quay chậm quanh quảng trường B cho nền menu. */
+/** The camera pans slowly around square B for the menu background. */ 
 export function orbitCam(t: number): Cam {
   const a = t * 0.07;
   return { x: 1200 + Math.cos(a) * 330, y: 1200 + Math.sin(a) * 330, yaw: a + Math.PI, s: 1.02, gy: H * 0.56 };

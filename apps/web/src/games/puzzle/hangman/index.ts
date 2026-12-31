@@ -1,4 +1,4 @@
-// Đoán Chữ — treo cổ kẻ đợi từ, bàn phím chữ A–Z trên màn hình cho cảm ứng + phím thật.
+// Guess the Word — hang around waiting for the word, on-screen A–Z keyboard for touch + real keys.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, guessLetter, display, HangmanState } from './logic';
 

@@ -1,5 +1,5 @@
-// GTA6: Neon City — UI canvas, góc nhìn thứ ba 2.5D/3D: camera xoay theo xe, toà nhà dựng khối 3D,
-// xe/người/cây có chiều cao, minimap + HUD tiền/sao truy nã/nhiệm vụ.
+// GTA6: Neon City — Canvas UI, 2.5D/3D third-person perspective: camera rotates with vehicle, 3D blocky buildings,
+// vehicle/person/tree with height, minimap + HUD money/wanted stars/missions.
 import {
   Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
@@ -16,7 +16,7 @@ import {
   type Cam, type FloatTxt, proj, screenToWorld, buildGround, drawScene, orbitCam, rainFactor,
 } from './render';
 
-// Tên khu vực (3×3 vùng trên bản đồ 3000m) — hiện banner khi đi sang vùng mới
+// Area name (3×3 areas on 3000m map) — display banner when entering a new area
 const DISTRICT_NAMES = [
   'NEON HARBOR', 'OLD TOWN', 'EAST DISTRICT',
   'CENTRAL PARK', 'DOWNTOWN', 'COMMERCIAL DISTRICT',
@@ -36,7 +36,7 @@ const startBtn: Rect = { x: W / 2 - 170, y: 578, w: 340, h: 62 };
 const againBtn: Rect = { x: W / 2 - 250, y: 548, w: 230, h: 60 };
 const menuBtn: Rect = { x: W / 2 + 20, y: 548, w: 230, h: 60 };
 
-// nút cảm ứng (vẽ trên canvas)
+// touch button (draw on canvas)
 const BTN_U: Rect = { x: 84, y: 548, w: 68, h: 46 };
 const BTN_L: Rect = { x: 34, y: 598, w: 68, h: 46 };
 const BTN_R: Rect = { x: 134, y: 598, w: 68, h: 46 };
@@ -50,14 +50,14 @@ const TOUCH_BTNS: { r: Rect; icon: string }[] = [
   { r: BTN_F, icon: '🚗' }, { r: BTN_J, icon: '🔫' }, { r: BTN_HB, icon: '🅿' }, { r: BTN_CAM, icon: '🎥' },
 ];
 
-/** Các góc quay: đổi bằng phím C (hoặc nút 🎥 trên cảm ứng). */
+/** Rotation angles: change with C key (or button 🎥 on touch screen). */ 
 interface CamMode {
   name: string; icon: string;
   sDrive: number; sFoot: number;
   gyDrive: number; gyFoot: number;
   biasDrive: number; biasFoot: number;
   yawLag: number;
-  /** Hệ số nén trục dọc: nhỏ = góc nhìn thấp ngang tầm mắt; 0.62 = góc cũ. */
+  /** Vertical axis compression coefficient: small = low viewing angle at eye level; 0.62 = old angle. */ 
   ky: number;
 }
 const CAM_MODES: CamMode[] = [
@@ -81,7 +81,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
   const parts = new Particles();
-  // hậu kỳ WebGL riêng cho GTA6: bloom mạnh hơn khi đêm, sắc màu neon rực hơn
+  // Exclusive WebGL post-production for GTA6: blooms stronger at night, brighter neon colors
   const gfx = postFX(st, { bloom: 0.4, thr: 0.66, chroma: 0.22, scan: 0.012, grain: 0.035, vig: 0.16, sat: 1.1, con: 1.04 });
   const touch = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
@@ -103,7 +103,7 @@ export function mount(host: HTMLElement, standalone = false) {
     g.floats.push({ x, y, text, color, size, t: 0, life: 1.1 });
   }
 
-  /** Camera đặt trước nhân vật theo hướng nhìn, có độ trễ nhìn trước khi chạy nhanh. */
+  /** The camera is placed in front of the character in the direction of view, with a delay in looking before running quickly. */ 
   function camTarget(): { x: number; y: number; s: number; gy: number; ky: number } {
     const s = g.s;
     const m = CAM_MODES[g.camMode];
@@ -229,7 +229,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
   }
 
-  // ================= CẬP NHẬT =================
+  // ================= UPDATE =================
   function updatePlay(dt: number, _t: number) {
     const s = g.s;
     if (st.pressed.has('p')) {
@@ -242,7 +242,7 @@ export function mount(host: HTMLElement, standalone = false) {
       return;
     }
     const k = st.keys;
-    // đầu vào theo màn hình: iy = tiến/lùi, ix = trái/phải; đổi sang hướng thế giới theo góc camera
+    // screen input: iy = forward/backward, ix = left/right; Change to world orientation according to camera angle
     let ix = 0, iy = 0;
     if (k.has('a') || k.has('ArrowLeft')) ix -= 1;
     if (k.has('d') || k.has('ArrowRight')) ix += 1;
@@ -252,7 +252,7 @@ export function mount(host: HTMLElement, standalone = false) {
     let fire = k.has('j');
     let handbrake = k.has(' ') || k.has('Shift');
     const ptr = st.ptr;
-    // đổi góc quay: phím C/V hoặc chạm nút 🎥
+    // Change the rotation angle: C/V key or touch the 🎥 button
     let camCycle = st.pressed.has('c') || st.pressed.has('v');
     if (touch) for (const cl of st.clicks) if (inRect(BTN_CAM, cl.x, cl.y)) camCycle = true;
     if (camCycle) {
@@ -274,7 +274,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (!touch && ptr.down) fire = true;
     const fX = Math.cos(g.cam.yaw), fY = Math.sin(g.cam.yaw);
     const dx = clamp(fX * iy - fY * ix, -1, 1), dy = clamp(fY * iy + fX * ix, -1, 1);
-    // ngắm: chiếu vị trí chuột xuống mặt đất, hoặc hướng gần nhất tới cảnh sát (cảm ứng)
+    // aim: project the mouse position to the ground, or the nearest direction to the police (touch)
     let aim = 0;
     if (!touch) {
       const w = screenToWorld(g.cam, ptr.x, ptr.y);
@@ -290,7 +290,7 @@ export function mount(host: HTMLElement, standalone = false) {
     let ev: StepEvents | null = null;
     if (g.hitStop <= 0) ev = stepCity(s, inp, dt, Math.random);
     if (ev) handleEvents(ev);
-    // còi hú + tiếng đếm giờ nhiệm vụ
+    // siren + mission timer sound
     if (s.wanted > 0) {
       g.sirenT -= dt;
       if (g.sirenT <= 0) {
@@ -302,7 +302,7 @@ export function mount(host: HTMLElement, standalone = false) {
       g.beepT -= dt;
       if (g.beepT <= 0) { g.beepT = 0.5; sfx.tone(1040, 0.05, 'square', 0.05); }
     } else g.beepT = 0;
-    // camera: xoay theo hướng xe (hoặc hướng vận tốc khi drift), tiến/lùi mượt
+    // Camera: rotates according to vehicle direction (or speed direction when drifting), smooth forward/backward
     const c = s.car;
     if (c.occupied && !c.dead) {
       const yawT = carSpeed(c) > 90 ? Math.atan2(c.vy, c.vx) : c.ang;
@@ -323,7 +323,7 @@ export function mount(host: HTMLElement, standalone = false) {
       g.heartT -= dt;
       if (g.heartT <= 0) { g.heartT = 0.75; sfx.tone(90, 0.08, 'sine', 0.08, 70); }
     } else g.heartT = 0;
-    // sang khu vực mới → hiện tên vùng
+    // to a new area → show the area name
     const nd = districtAt(c.occupied ? c.x : s.player.x, c.occupied ? c.y : s.player.y);
     if (nd !== g.dist) {
       g.dist = nd;
@@ -368,7 +368,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const nf = g.phase === 'menu' ? 0.85 : nightFactor(g.s.clock);
 
     if (g.phase === 'menu') {
-      // camera quay chậm quanh trung tâm thành phố phía sau menu
+      // The camera slowly pans around the city center behind the menu
       drawScene(ctx, orbitCam(g.menuT), t, 0.9, g.s, ground, [], parts, true);
       ctx.fillStyle = 'rgba(6,8,24,.52)';
       ctx.fillRect(0, 0, W, H);
@@ -397,7 +397,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
   });
 
-  // ================= VẼ THẾ GIỚI (2.5D/3D) =================
+  // ================= DRAW THE WORLD (2.5D/3D) =================
   function drawWorld(t: number, nf: number, ground: HTMLCanvasElement, rain = 0) {
     ctx.save();
     const sh = g.shake;
@@ -406,12 +406,12 @@ export function mount(host: HTMLElement, standalone = false) {
     if (ox || oy) ctx.translate(ox, oy);
     drawScene(ctx, g.cam, t, nf, g.s, ground, g.floats, parts, false, rain);
     ctx.restore();
-    // đường ướt khi mưa
+    // Wet road when it rains
     if (rain > 0.05) {
       ctx.fillStyle = `rgba(18,36,78,${0.16 * rain})`;
       ctx.fillRect(0, 0, W, H);
     }
-    // phủ màu hoàng hôn / đêm
+    // sunset/night color coating
     if (nf > 0.05) {
       const gr = ctx.createLinearGradient(0, 0, 0, H);
       gr.addColorStop(0, `rgba(18,10,46,${0.22 * nf})`);
@@ -428,7 +428,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const c = s.car;
     ctx.save();
 
-    // --- thẻ tiền / truy nã / máu ---
+    // ---money card/wanted/blood---
     glass(ctx, 18, 16, 304, 104, 16, { top: 'rgba(60,26,74,.9)', fill: 'rgba(18,10,36,.9)', bottom: 'rgba(8,6,20,.94)', border: 'rgba(255,120,200,.28)' });
     ctx.font = `900 30px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.textAlign = 'left';
@@ -440,7 +440,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText('CASH', 150, 36);
     ctx.fillStyle = '#ffd166';
     ctx.fillText(`BEST ${money(g.best)}`, 150, 54);
-    // sao truy nã
+    // wanted star
     for (let i = 0; i < MAX_WANTED; i++) {
       const on = i < s.wanted;
       const blink = s.wanted > 0 && Math.sin(t * 9 + i) > 0.3;
@@ -453,7 +453,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(on ? '★' : '☆', 34 + i * 24, 82);
       ctx.shadowBlur = 0;
     }
-    // thanh máu
+    // blood bar
     const hk = clamp(p.hp / PLAYER_HP, 0, 1);
     ctx.fillStyle = 'rgba(6,10,22,.8)';
     rr(ctx, 170, 70, 134, 12, 6);
@@ -469,7 +469,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillText(`❤ ${Math.ceil(p.hp)}`, 237, 80);
 
-    // --- nhiệm vụ ---
+    // --- mission ---
     const m = s.mission;
     glass(ctx, 18, 128, 304, 86, 16, { border: 'rgba(255,208,80,.3)', fill: 'rgba(20,16,8,.88)', bottom: 'rgba(10,8,4,.94)' });
     ctx.textAlign = 'left';
@@ -477,7 +477,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#ffd166';
     const reward = MISSION_REWARD[Math.min(m.idx, MISSION_REWARD.length - 1)];
     ctx.fillText(`📦 MISSION #${m.idx + 1} · STAGE ${m.stage + 1}/2 · ${money(reward)}`, 34, 152);
-    // thanh thời gian
+    // time bar
     const tk = clamp(m.time / m.timeMax, 0, 1);
     ctx.fillStyle = 'rgba(255,255,255,.12)';
     rr(ctx, 34, 162, 272, 8, 4);
@@ -505,16 +505,16 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#0d1322';
     ctx.fillRect(MX, MY, MS, MS);
     const k = MS / CITY;
-    // ô phố
+    // street
     ctx.fillStyle = 'rgba(90,110,160,.3)';
     for (let gy = 0; gy < GRID - 1; gy++) for (let gx = 0; gx < GRID - 1; gx++) ctx.fillRect(MX + (gx * CELL + 300) * k, MY + (gy * CELL + 300) * k, 400 * k, 400 * k);
-    // công viên
+    // park
     ctx.fillStyle = 'rgba(20,160,90,.45)';
     for (const b of BUILDINGS) if (b.kind === 'park') ctx.fillRect(MX + b.x * k, MY + b.y * k, b.w * k, b.h * k);
     // gara
     ctx.fillStyle = 'rgba(255,170,60,.5)';
     for (const b of BUILDINGS) if (b.kind === 'garage') ctx.fillRect(MX + b.x * k, MY + b.y * k, b.w * k, b.h * k);
-    // đường
+    // road
     ctx.strokeStyle = 'rgba(180,200,240,.45)';
     ctx.lineWidth = Math.max(2, ROAD_HALF * 2 * k);
     for (const l of ROAD_LINES) {
@@ -525,21 +525,21 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.lineTo(MX + l * k, MY + MS);
       ctx.stroke();
     }
-    // mục tiêu
+    // target
     const pulse = 0.6 + 0.4 * Math.sin(t * 5);
     glow(ctx, MX + m.x * k, MY + m.y * k, 12, '255,208,80', 0.7 * pulse);
     ctx.fillStyle = '#ffd166';
     ctx.beginPath();
     ctx.arc(MX + m.x * k, MY + m.y * k, 4.5, 0, TAU);
     ctx.fill();
-    // cảnh sát
+    // police
     for (const cop of s.cops) {
       ctx.fillStyle = Math.floor(t * 6) % 2 === 0 ? '#ff4d5e' : '#4d9bff';
       ctx.beginPath();
       ctx.arc(MX + cop.x * k, MY + cop.y * k, 2.6, 0, TAU);
       ctx.fill();
     }
-    // xe người chơi + người chơi
+    // player car + player
     const px = MX + p.x * k, py = MY + p.y * k;
     ctx.save();
     ctx.translate(px, py);
@@ -555,7 +555,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
     ctx.restore();
 
-    // --- tốc độ / xe ---
+    // ---speed/vehicle---
     if (c.occupied) {
       const sp = carSpeed(c);
       glass(ctx, 18, 618, 220, 84, 16, { border: 'rgba(255,120,200,.28)' });
@@ -566,7 +566,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.font = `800 12px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillStyle = 'rgba(200,220,255,.65)';
       ctx.fillText('KM/H', 108, 660);
-      // thanh bền xe
+      // car durability bar
       const ck = clamp(c.hp / 100, 0, 1);
       ctx.fillStyle = 'rgba(255,255,255,.12)';
       rr(ctx, 34, 674, 188, 9, 4.5);
@@ -582,7 +582,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
-    // --- góc quay hiện tại ---
+    // --- current camera angle ---
     const cm = CAM_MODES[g.camMode];
     glass(ctx, W - 320, 16, 300, 40, 12, { border: 'rgba(127,227,255,.34)', fill: 'rgba(10,14,30,.82)', shadow: 8 });
     ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -592,7 +592,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`${cm.icon} ${cm.name} · C change camera`, W - 170, 37);
     ctx.textBaseline = 'alphabetic';
 
-    // --- gợi ý phím ---
+    // ---key hint---
     const hint = c.occupied
       ? 'W/S gas & brake · A/D steer · SPACE handbrake (drift) · F exit car · C camera · P pause'
       : 'WASD on foot · F enter car · Mouse/J shoot · C camera · P pause';
@@ -611,7 +611,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
-    // --- nút cảm ứng ---
+    // ---touch button---
     if (touch) {
       for (const b of TOUCH_BTNS) {
         const lit = st.ptr.down && inRect(b.r, st.ptr.x, st.ptr.y);
@@ -631,7 +631,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.restore();
       }
     }
-    // viền góc màn hình nhấp nháy xanh-đỏ khi truy nã
+    // The corner border of the screen flashes green-red when wanted
     if (s.wanted > 0) {
       const blink = Math.sin(t * 7) > 0;
       ctx.save();
@@ -657,15 +657,15 @@ export function mount(host: HTMLElement, standalone = false) {
     void nf;
   }
 
-  // ================= MENU / PAUSE / KẾT THÚC =================
+  // ================= MENU / PAUSE / END =================
   function drawMenu(t: number) {
     const s = g.s;
     ctx.save();
-    // ánh neon nền
+    // neon light background
     glow(ctx, W / 2, 250, 460, '255,60,150', 0.22);
     glow(ctx, W / 2, 470, 380, '60,160,255', 0.16);
     ctx.textAlign = 'center';
-    // tiêu đề neon
+    // neon title
     const bob = Math.sin(t * 1.6) * 4;
     ctx.save();
     ctx.font = `900 132px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -694,7 +694,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(215,225,250,.86)';
     ctx.fillText('Open city in 2.5D/3D — drift cars, cause trouble, escape the 5-star wanted level.', W / 2, 332);
     ctx.fillText('Take 2-leg delivery jobs, earn cash, beat your best.', W / 2, 358);
-    // thẻ tính năng
+    // feature card
     const feats = ['🚗 Drift driving', '🚨 1–5 star wanted level', '📦 Delivery jobs', '🌆 Neon day / night'];
     feats.forEach((f, i) => {
       const x = W / 2 - 372 + i * 190;
@@ -768,7 +768,7 @@ export function mount(host: HTMLElement, standalone = false) {
   };
 }
 
-// giữ import được dùng khi mở rộng sau này
+// keep import used when expanding later
 void onRoad;
 void CAR_R;
 void DAY_LEN;

@@ -1,7 +1,7 @@
-// Cờ Ca-rô 5 ô — logic thuần cho bàn 15×15, kiểm tra thắng và AI đánh chặn + tấn công.
+// 5-space Tic Tac Toe — pure logic for 15×15 board, win check and interception + attack AI.
 export const CARO_SIZE = 15;
 export const WIN_LEN = 5;
-export type CaroBoard = number[]; // 0 = trống, 1 = X, 2 = O
+export type CaroBoard = number[];/// 0 = empty, 1 = X, 2 = O
 
 export function newBoard(size: number = CARO_SIZE): CaroBoard {
   return new Array<number>(size * size).fill(0);

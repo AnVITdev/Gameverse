@@ -1,4 +1,4 @@
-// Bóng Đá Sân Cỏ — logic thuần cho trận 4v4: di chuyển, sút, bóng, AI, bàn thắng, thời gian.
+// Grass Soccer — pure logic for 4v4 matches: movement, shooting, ball, AI, goals, time.
 export const FIELD = { w: 1000, h: 620, goalH: 190 };
 export const PLAYER_R = 16;
 export const BALL_R = 9;
@@ -231,7 +231,7 @@ export function step(s: MatchState, dt: number, input: MatchInput = { dx: 0, dy:
   const cp = s.players.find((p) => p.id === s.controlled)!;
   const gm = goalMouth();
 
-  // user shot (giữ để tích lực: power 1..1.6)
+  // user shot (hold to charge: power 1..1.6)
   if (input.shoot && cp.kickCd <= 0 && dist(cp.x, cp.y, b.x, b.y) <= PLAYER_R + BALL_R + 16) {
     const pw = clamp(input.power ?? 1, 1, 1.6);
     const aimY = clamp(gm.cy + input.dy * 58, gm.y0 + 18, gm.y1 - 18);
@@ -249,7 +249,7 @@ export function step(s: MatchState, dt: number, input: MatchInput = { dx: 0, dy:
     const spread = p.role === 'gk' ? 80 : 60;
     const aimY = clamp(gm.cy + (Math.random() * 2 - 1) * spread, gm.y0 + 18, gm.y1 - 18);
     const power = p.role === 'gk' ? 430 : 440 + Math.random() * 90;
-    // thủ môn bắt cú sút mạnh => pha cứu thua
+    // The goalkeeper caught a strong shot => the save
     if (p.role === 'gk' && Math.hypot(b.vx, b.vy) > 260) s.events.push('save');
     if (!homeSide && dist(p.x, p.y, 0, FIELD.h / 2) < 420) doKick(s, p, aimY, power);
     else if (homeSide && dist(p.x, p.y, FIELD.w, FIELD.h / 2) < 420) doKick(s, p, aimY, power);

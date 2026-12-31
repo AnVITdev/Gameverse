@@ -1,4 +1,4 @@
-// Ô Ăn Quan — trò chơi dân gian Việt Nam: rải đá, ăn quan, mượn đá khi hết quân.
+// O An Quan — Vietnamese folk game: scatter stones, eat mandarins, borrow stones when the troops run out.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, randInt, rand, choice, backdrop, easeOutCubic, fmt,
@@ -161,7 +161,7 @@ export function mount(host: HTMLElement, standalone = false) {
       const hard = hardChoice(g.counts, g.quan, g.capStones, g.capQuan, 1, depth);
       if (hard) {
         g.selected = hard.cell;
-        g.msg = `CPU (${g.level >= 2 ? 'ASIA' : 'Khó'}) is sowing…`;
+        g.msg = `CPU (${g.level >= 2 ? 'ASIA' : 'Hard'}) is sowing…`;
         g.msgColor = '#ff9a8a';
         schedule(0.25, () => startSow(hard.cell, hard.dir));
         return;
@@ -253,7 +253,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       g.msg = gotQuan ? `${NAMES[p]} MANDARIN CAPTURE! +${total} points` : `${NAMES[p]} captured ${total} stones!`;
       g.msgColor = gotQuan ? '#ffd166' : '#8fe3a4';
-      addLog(`${NAMES[p]} captured ${caps.length} cells, got ${total} points${gotQuan ? ' (có quan!)' : ''}.`);
+      addLog(`${NAMES[p]} captured ${caps.length} cells, got ${total} points${gotQuan ? ' (official!)' : ''}.`);
     } else {
       g.msg = `${NAMES[p]} sowed ${a.seq.length} stones, no captures.`;
       g.msgColor = '#9aa6dd';

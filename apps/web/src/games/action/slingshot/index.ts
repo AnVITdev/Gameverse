@@ -1,4 +1,4 @@
-// Pháo Đá — bắn đá bằng ná, phá thùng gỗ và hạ lợn qua 5 màn, có hướng dẫn + cài đặt + cảm ứng.
+// Rock Cannon — shoot rocks with a slingshot, break wooden crates and kill pigs through 5 levels, with instructions + settings + touch.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU, haptic,
@@ -193,7 +193,7 @@ export function mount(host: HTMLElement, standalone = false) {
         g.pulling = false;
         g.phase = 'menu';
       } else {
-        // bắt đầu kéo khi chạm/giữ chuột và chưa có đá bay
+        // Start dragging when touching/holding the mouse and there are no flying stones
         if (!s.active && s.shots < s.maxShots) {
           if ((st.clicks.length > 0 || ptr.down) && !g.pulling && ptr.down) {
             g.pulling = true;
@@ -731,7 +731,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8ecff';
     ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(`Score: ${g.s.score}${g.newBest ? '  🏆 KỶ LỤC MỚI!' : ''}`, W / 2, 262);
+    ctx.fillText(`Score: ${g.s.score}${g.newBest ? ' 🏆 NEW RECORD!' : ''}`, W / 2, 262);
     if (win) {
       drawStars(W / 2, 316, g.stars[g.level] ?? 0, 30);
       ctx.fillStyle = '#cfe4ff';

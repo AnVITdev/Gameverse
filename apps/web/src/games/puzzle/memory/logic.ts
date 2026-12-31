@@ -1,4 +1,4 @@
-// Trí Nhớ — logic cho game lật thẻ tìm cặp.
+// Memory — logic for the game of flipping cards to find pairs.
 export interface Card { id: number; pair: number; }
 
 export function makeDeck(pairCount = 8, rng: () => number = Math.random): number[] {

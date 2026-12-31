@@ -81,7 +81,7 @@
   .chip { display: inline-block; padding: 4px 9px; border-radius: 999px; border: 1px solid #2c3152; background: #1b1f38; color: #d9dcef; font-size: 11.5px; cursor: pointer; margin: 3px; }
   .chip.active { border-color: #ffb347; background: #2a2f55; color: #fff; }
   #settingsBtn { position: absolute; right: 12px; top: 54px; pointer-events: auto; }
-  /* Cảm ứng: joystick thay cụm nút mũi tên; dồn bản đồ, nút, bảng lại để không đè nhau trên màn hình ngang */
+  /* Touch: joystick replaces arrow buttons; Arrange maps, buttons, and panels so they don’t overlap each other on a horizontal screen */ 
   @media (pointer: coarse) {
     #touch #tUp, #touch #tDown, #touch #tLeft, #touch #tRight { display: none; }
     #top { right: 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -281,7 +281,7 @@ scene.add(ambientLight);
 const rim = new THREE.DirectionalLight(0x9ecbff, 0.6);
 rim.position.set(-40, 60, -60);
 scene.add(rim);
-// ánh sáng trại đêm
+// night camp light
 const camp = new THREE.PointLight(0xffa040, 1.2, 25);
 camp.position.set(0, 1.5, 8);
 scene.add(camp);
@@ -304,7 +304,7 @@ const outputPass = new OutputPass();
 composer.addPass(outputPass);
 window.__composer = composer;
 
-// sao & mặt trăng
+// stars & moon
 const starGeo = new THREE.BufferGeometry();
 const starPos = new Float32Array(600 * 3);
 for (let i = 0; i < 600; i++) { starPos[i*3] = (Math.random()-0.5)*300; starPos[i*3+1] = 60 + Math.random()*80; starPos[i*3+2] = (Math.random()-0.5)*300; }
@@ -326,13 +326,13 @@ new RGBELoader().load('assets/extra/sky/sunset_forest_1k.hdr', (tex) => {
   window.__skyReady = true;
 }, undefined, (e) => console.warn('sky', e));
 
-// ---------- mặt đất + công viên ----------
+// ---------- ground + park ----------
 function makeGroundTexture() {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 2048;
   const ctx = c.getContext('2d');
-  // nền cỏ tổng quát
+  // General grass background
   ctx.fillStyle = '#5a6a3a'; ctx.fillRect(0, 0, 2048, 2048);
-  // noise nhiều lớp
+  // multi-layer noise
   for (let i = 0; i < 12000; i++) {
     const g = 80 + Math.random() * 70;
     ctx.fillStyle = `rgba(${g-20}, ${g+10}, ${g-30}, ${0.12 + Math.random()*0.35})`;
@@ -340,21 +340,21 @@ function makeGroundTexture() {
   }
   // biome patches
   const patches = [
-    { x: 1600, y: 200, r: 380, col: 'rgba(210,190,140,0.55)' }, // sa mạc
-    { x: 300, y: 1600, r: 360, col: 'rgba(70,95,55,0.55)' }, // đầm lầy
-    { x: 400, y: 400, r: 320, col: 'rgba(120,120,135,0.5)' }, // núi
-    { x: 1650, y: 1450, r: 300, col: 'rgba(110,170,195,0.45)' }, // biển
+    { x: 1600, y: 200, r: 380, col: 'rgba(210,190,140,0.55)' }, // desert
+    { x: 300, y: 1600, r: 360, col: 'rgba(70,95,55,0.55)' }, // swamp
+    { x: 400, y: 400, r: 320, col: 'rgba(120,120,135,0.5)' }, // mountain
+    { x: 1650, y: 1450, r: 300, col: 'rgba(110,170,195,0.45)' }, // sea
   ];
   for (const p of patches) {
     const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
     grad.addColorStop(0, p.col); grad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = grad; ctx.fillRect(p.x - p.r, p.y - p.r, p.r*2, p.r*2);
   }
-  // đường mòn đồng tâm
+  // concentric trail
   ctx.strokeStyle = 'rgba(190,170,130,0.6)'; ctx.lineWidth = 96;
   ctx.beginPath(); ctx.arc(1024, 1024, 640, 0, Math.PI*2); ctx.stroke();
   ctx.lineWidth = 56; ctx.beginPath(); ctx.arc(1024, 1024, 360, 0, Math.PI*2); ctx.stroke();
-  // sỏi/đá nhỏ
+  // small pebbles/rocks
   for (let i = 0; i < 2500; i++) {
     ctx.fillStyle = `rgba(${150 + Math.random()*60}, ${145 + Math.random()*50}, ${130 + Math.random()*40}, ${0.25 + Math.random()*0.45})`;
     const r = 1 + Math.random() * 3;
@@ -416,10 +416,10 @@ pathRing.rotation.x = -Math.PI / 2; pathRing.position.y = 0.03;
 scene.add(pathRing);
 
 const biomes = [
-  { name: 'Sa mạc', color: 0xd9c08a, x: 55, z: 10, r: 26 },
-  { name: 'Đầm lầy', color: 0x4a6a3a, x: -50, z: 40, r: 24 },
-  { name: 'Núi đá', color: 0x7a7a8a, x: -40, z: -45, r: 22 },
-  { name: 'Bờ biển', color: 0x6aa8c8, x: 45, z: -35, r: 20 },
+  { name: 'Desert', color: 0xd9c08a, x: 55, z: 10, r: 26 },
+  { name: 'Swamp', color: 0x4a6a3a, x: -50, z: 40, r: 24 },
+  { name: 'Rock', color: 0x7a7a8a, x: -40, z: -45, r: 22 },
+  { name: 'Coast', color: 0x6aa8c8, x: 45, z: -35, r: 20 },
 ];
 for (const b of biomes) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(b.r, 48), new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.95 }));
@@ -498,9 +498,9 @@ const ANIMALS = [
 ];
 
 const CHARS = [
-  ['blocky_01_hero', 'Dũng Sĩ'], ['blocky_03_knight', 'Hiệp Sĩ'], ['blocky_05_wizard', 'Pháp Sư'],
-  ['blocky_06_pirate', 'Hải Tặc'], ['blocky_07_astronaut', 'Phi Hành Gia'], ['blocky_08_robot', 'Người Máy'],
-  ['blocky_09_zombie', 'Zombie'], ['blocky_19_princess', 'Công Chúa'],
+  ['blocky_01_hero', 'Dũng Sĩ'], ['blocky_03_knight', 'Knight'], ['blocky_05_wizard', 'Mage'],
+  ['blocky_06_pirate', 'Pirate'], ['blocky_07_astronaut', 'Astronaut'], ['blocky_08_robot', 'Robot'],
+  ['blocky_09_zombie', 'Zombie'], ['blocky_19_princess', 'Princess'],
 ];
 let charPick = CHARS[0][0];
 
@@ -588,7 +588,7 @@ async function loadTrees() {
   const protos = [];
   for (const f of protoFiles) {
     try { const gltf = await loader.loadAsync(f); protos.push(gltf.scene); }
-    catch (e) { /* bỏ qua */ }
+    catch (e) { /* skip */ }
   }
   if (!protos.length) return;
   window.__loadProgress = (window.__loadProgress || 0) + protoFiles.length;
@@ -620,7 +620,7 @@ async function loadTrees() {
     trees.push(t);
     colliders.push({ x: t.position.x, z: t.position.z, r: (t.scale.x || 1) * 0.7 });
   }
-  // Đa dạng thêm cây/bụi/đá 3D (các model CC0 còn lại)
+  // More variety of 3D trees/bushes/rocks (remaining CC0 models)
   for (let i = 0; i < 48; i++) {
     const proto = protos[7 + (i % Math.max(1, protos.length - 7))];
     if (!proto) break;
@@ -635,7 +635,7 @@ async function loadTrees() {
     trees.push(t);
     colliders.push({ x: t.position.x, z: t.position.z, r: (t.scale.x || 1) * 0.8 });
   }
-  // Mỏm núi đá (model đá phóng lớn) ở vành xa
+  // Rocky outcrop (enlarged rock model) on the far rim
   for (let i = 0; i < 10; i++) {
     const proto = protos[12 + (i % 7)] || protos[5];
     if (!proto) break;
@@ -684,7 +684,7 @@ function spawnNests() {
   }
 }
 function spawnCollectibles() {
-  // trứng
+  // egg
   for (let i = 0; i < 8; i++) {
     const ang = Math.random() * Math.PI * 2;
     const r = 18 + Math.random() * 60;
@@ -693,9 +693,9 @@ function spawnCollectibles() {
     egg.position.set(Math.cos(ang)*r, 0.35, Math.sin(ang)*r);
     egg.castShadow = true;
     scene.add(egg);
-    collectibles.push({ type: 'egg', mesh: egg, found: false, label: 'Trứng khủng long' });
+    collectibles.push({ type: 'egg', mesh: egg, found: false, label: 'Dinosaur eggs' });
   }
-  // hóa thạch
+  // fossil
   for (let i = 0; i < 6; i++) {
     const ang = Math.random() * Math.PI * 2;
     const r = 20 + Math.random() * 62;
@@ -705,58 +705,58 @@ function spawnCollectibles() {
     fos.rotation.y = Math.random() * Math.PI;
     fos.castShadow = true;
     scene.add(fos);
-    collectibles.push({ type: 'fossil', mesh: fos, found: false, label: 'Hóa thạch' });
+    collectibles.push({ type: 'fossil', mesh: fos, found: false, label: 'Fossil' });
   }
 }
 
-// ---------- người chơi ----------
+// ---------- player ----------
 const player = { root: null, mixer: null, actions: {}, cur: '', x: 0, z: 8, yaw: 0, speed: 0, h: 1.7, stamina: 100, hp: 100, vy: 0, onGround: true, jumpCd: 0, crouch: false, tamed: null, bait: 3, dna: 0, skill: { speed: 0, stamina: 0, stealth: 0 } };
 
 const QUESTS = [
-  { id: 'q1', title: 'Chụp 3 loài đầu', desc: 'Chụp ảnh 3 loài khủng long.', target: 3, key: 'found', rewardXP: 60, rewardScore: 40 },
-  { id: 'q2', title: 'Chụp đủ 6 loài', desc: 'Hoàn thành bộ sưu tập ảnh.', target: 6, key: 'found', rewardXP: 120, rewardScore: 80 },
-  { id: 'q3', title: 'Thu 5 trứng', desc: 'Thu thập 5 trứng khủng long.', target: 5, key: 'eggs', rewardXP: 50, rewardScore: 35 },
-  { id: 'q4', title: 'Thu 6 hóa thạch', desc: 'Thu thập đủ 6 hóa thạch.', target: 6, key: 'fossils', rewardXP: 70, rewardScore: 50 },
-  { id: 'q5', title: 'Đạt cấp 3', desc: 'Tăng kinh nghiệm lên cấp 3.', target: 3, key: 'level', rewardXP: 40, rewardScore: 30 },
-  { id: 'q6', title: 'Đạt 300 điểm', desc: 'Đạt tổng điểm 300.', target: 300, key: 'score', rewardXP: 80, rewardScore: 60 },
+  { id: 'q1', title: 'Take photos of the first 3 species', desc: 'Take photos of 3 dinosaur species.', target: 3, key: 'found', rewardXP: 60, rewardScore: 40 },
+  { id: 'q2', title: 'Take photos of all 6 species', desc: 'Complete photo gallery.', target: 6, key: 'found', rewardXP: 120, rewardScore: 80 },
+  { id: 'q3', title: 'Collect 5 eggs', desc: 'Collect 5 dinosaur eggs.', target: 5, key: 'eggs', rewardXP: 50, rewardScore: 35 },
+  { id: 'q4', title: 'Collect 6 fossils', desc: 'Collect all 6 fossils.', target: 6, key: 'fossils', rewardXP: 70, rewardScore: 50 },
+  { id: 'q5', title: 'Reach level 3', desc: 'Increase experience to level 3.', target: 3, key: 'level', rewardXP: 40, rewardScore: 30 },
+  { id: 'q6', title: 'Reach 300 points', desc: 'Achieve a total score of 300.', target: 300, key: 'score', rewardXP: 80, rewardScore: 60 },
 ];
 
 const ANIMAL_INFO = {
-  Trex: { name: 'Tyrannosaurus rex', era: 'Cuối kỷ Phấn trắng', diet: 'Ăn thịt', size: '12 m', fact: 'Răng dài tới 30 cm; khứu giác rất tốt.' },
-  Triceratops: { name: 'Triceratops', era: 'Cuối kỷ Phấn trắng', diet: 'Ăn cỏ', size: '9 m', fact: 'Ba sừng và vành xương lớn để tự vệ.' },
-  Stegosaurus: { name: 'Stegosaurus', era: 'Kỷ Jura', diet: 'Ăn cỏ', size: '9 m', fact: 'Tấm lưng lớn giúp điều nhiệt và đe doạ.' },
-  Velociraptor: { name: 'Velociraptor', era: 'Kỷ Phấn trắng', diet: 'Ăn thịt', size: '2 m', fact: 'Nhanh nhẹn, săn theo bầy.' },
-  Apatosaurus: { name: 'Apatosaurus', era: 'Kỷ Jura', diet: 'Ăn cỏ', size: '23 m', fact: 'Cổ dài, ăn lá cây cao.' },
-  Parasaurolophus: { name: 'Parasaurolophus', era: 'Kỷ Phấn trắng', diet: 'Ăn cỏ', size: '10 m', fact: 'Mào đầu dùng để giao tiếp.' },
+  Trex: { name: 'Tyrannosaurus rex', era: 'Late Cretaceous period', diet: 'Eat meat', size: '12 m', fact: 'Teeth up to 30 cm long; very good sense of smell.' },
+  Triceratops: { name: 'Triceratops', era: 'Late Cretaceous period', diet: 'Herbivorous', size: '9 m', fact: 'Three horns and large bone rims for self-defense.' },
+  Stegosaurus: { name: 'Stegosaurus', era: 'Jura', diet: 'Herbivorous', size: '9 m', fact: 'The large back helps with thermoregulation and intimidation.' },
+  Velociraptor: { name: 'Velociraptor', era: 'Cretaceous period', diet: 'Eat meat', size: '2 m', fact: 'Agile, hunts in groups.' },
+  Apatosaurus: { name: 'Apatosaurus', era: 'Jura', diet: 'Herbivorous', size: '23 m', fact: 'Long neck, eats leaves of tall trees.' },
+  Parasaurolophus: { name: 'Parasaurolophus', era: 'Cretaceous period', diet: 'Herbivorous', size: '10 m', fact: 'The header is used for communication.' },
 };
 
 const ACHIEVEMENTS = [
-  { id: 'a_first', title: 'Bước đầu tiên', desc: 'Chụp ảnh loài đầu tiên.', cond: (g) => g.found >= 1 },
-  { id: 'a_all', title: 'Nhà thám hiểm', desc: 'Chụp đủ 6 loài.', cond: (g) => g.found >= 6 },
-  { id: 'a_eggs', title: 'Thu trứng', desc: 'Thu 8 trứng.', cond: (g) => g.eggs >= 8 },
-  { id: 'a_fossils', title: 'Nhà khảo cổ', desc: 'Thu 6 hóa thạch.', cond: (g) => g.fossils >= 6 },
-  { id: 'a_level3', title: 'Tăng cấp', desc: 'Đạt cấp 3.', cond: (g) => g.level >= 3 },
-  { id: 'a_score500', title: 'Điểm cao', desc: 'Đạt 500 điểm.', cond: (g) => g.score >= 500 },
-  { id: 'a_rain', title: 'Mưa rừng', desc: 'Chơi trong mưa.', cond: (g) => g.weather === 'rain' },
-  { id: 'a_night', title: 'Đêm khuya', desc: 'Chơi vào ban đêm.', cond: (g) => Math.max(0, -Math.sin(g.dayT * Math.PI * 2)) > 0.7 },
-  { id: 'a_tame', title: 'Người thuần thú', desc: 'Thuần hóa 1 khủng long.', cond: (g) => g.tamedCount >= 1 },
-  { id: 'a_tame3', title: 'Bầy thú', desc: 'Thuần hóa 3 khủng long.', cond: (g) => g.tamedCount >= 3 },
-  { id: 'a_ride', title: 'Kỵ sĩ', desc: 'Cưỡi khủng long.', cond: (g) => !!player.tamed },
-  { id: 'a_portal', title: 'Du hành', desc: 'Dùng cổng dịch chuyển.', cond: (g) => g.score >= 0 },
-  { id: 'a_level5', title: 'Chuyên gia', desc: 'Đạt cấp 5.', cond: (g) => g.level >= 5 },
-  { id: 'a_score1000', title: 'Huyền thoại', desc: 'Đạt 1000 điểm.', cond: (g) => g.score >= 1000 },
-  { id: 'a_photos5', title: 'Nhiếp ảnh gia', desc: 'Chụp 5 ảnh chất lượng 3 sao.', cond: (g) => g.photos.filter((p) => p.rating === 3).length >= 5 },
-  { id: 'a_allweather', title: 'Mọi thời tiết', desc: 'Gặp 5 loại thời tiết.', cond: (g) => true },
-  { id: 'a_dna', title: 'Nhà di truyền', desc: 'Thu 5 DNA.', cond: (g) => player.dna >= 5 },
-  { id: 'a_eggs8', title: 'Kho trứng', desc: 'Thu 8 trứng.', cond: (g) => g.eggs >= 8 },
-  { id: 'a_fossils6', title: 'Bảo tàng', desc: 'Thu 6 hóa thạch.', cond: (g) => g.fossils >= 6 },
+  { id: 'a_first', title: 'First step', desc: 'Take photos of the species first.', cond: (g) => g.found >= 1 },
+  { id: 'a_all', title: 'Explorer', desc: 'Take photos of all 6 species.', cond: (g) => g.found >= 6 },
+  { id: 'a_eggs', title: 'Collect eggs', desc: 'Collect 8 eggs.', cond: (g) => g.eggs >= 8 },
+  { id: 'a_fossils', title: 'Archaeologist', desc: 'Collect 6 fossils.', cond: (g) => g.fossils >= 6 },
+  { id: 'a_level3', title: 'Level up', desc: 'Reach level 3.', cond: (g) => g.level >= 3 },
+  { id: 'a_score500', title: 'High score', desc: 'Reach 500 points.', cond: (g) => g.score >= 500 },
+  { id: 'a_rain', title: 'Forest rain', desc: 'Play in the rain.', cond: (g) => g.weather === 'rain' },
+  { id: 'a_night', title: 'Late at night', desc: 'Play at night.', cond: (g) => Math.max(0, -Math.sin(g.dayT * Math.PI * 2)) > 0.7 },
+  { id: 'a_tame', title: 'Beast tamer', desc: 'Tame 1 dinosaur.', cond: (g) => g.tamedCount >= 1 },
+  { id: 'a_tame3', title: 'Flock', desc: 'Tame 3 dinosaurs.', cond: (g) => g.tamedCount >= 3 },
+  { id: 'a_ride', title: 'Horseman', desc: 'Ride a dinosaur.', cond: (g) => !!player.tamed },
+  { id: 'a_portal', title: 'Travel', desc: 'Use the teleportation portal.', cond: (g) => g.score >= 0 },
+  { id: 'a_level5', title: 'Expert', desc: 'Reach level 5.', cond: (g) => g.level >= 5 },
+  { id: 'a_score1000', title: 'Legendary', desc: 'Reach 1000 points.', cond: (g) => g.score >= 1000 },
+  { id: 'a_photos5', title: 'Photographer', desc: 'Take 5 3-star quality photos.', cond: (g) => g.photos.filter((p) => p.rating === 3).length >= 5 },
+  { id: 'a_allweather', title: 'All weather', desc: 'Experience 5 types of weather.', cond: (g) => true },
+  { id: 'a_dna', title: 'Geneticist', desc: 'Thu 5 DNA.', cond: (g) => player.dna >= 5 },
+  { id: 'a_eggs8', title: 'Egg storage', desc: 'Collect 8 eggs.', cond: (g) => g.eggs >= 8 },
+  { id: 'a_fossils6', title: 'Museum', desc: 'Collect 6 fossils.', cond: (g) => g.fossils >= 6 },
 ];
 
 const keys = new Set();
 const touchKeys = new Set();
 let game = { phase: 'menu', time: 240, score: 0, found: 0, eggs: 0, fossils: 0, xp: 0, level: 1,
   camYaw: Math.PI, camPitch: 0.10, camDist: 5.8, auto: false, weather: 'clear', dayT: 0.35,
-  quests: QUESTS.map((q) => ({ ...q, done: false, claimed: false })), achievements: new Set(), settings: { volume: 0.7, quality: 'high', reduceMotion: false, colorblind: 'none', textSize: 1, music: true, hardcore: false, highContrast: false }, photos: [], filters: 'none', baitPos: null, baitTimer: 0, biome: 'Công viên', daily: [], tamedCount: 0, leaderboard: [], migrationTimer: 60 };
+  quests: QUESTS.map((q) => ({ ...q, done: false, claimed: false })), achievements: new Set(), settings: { volume: 0.7, quality: 'high', reduceMotion: false, colorblind: 'none', textSize: 1, music: true, hardcore: false, highContrast: false }, photos: [], filters: 'none', baitPos: null, baitTimer: 0, biome: 'Park', daily: [], tamedCount: 0, leaderboard: [], migrationTimer: 60 };
 let unlockedEnc = new Set();
 let shake = 0;
 let lightningT = 0;
@@ -808,7 +808,7 @@ function setAction(name) {
   player.cur = name;
 }
 
-// ---------- điều khiển ----------
+// ---------- control ----------
 const touchBtn = (id, key) => {
   const el = $(id);
   const on = (e) => { e.preventDefault(); touchKeys.add(key); };
@@ -822,7 +822,7 @@ touchBtn('tUp', 'w'); touchBtn('tDown', 's'); touchBtn('tLeft', 'a'); touchBtn('
 $('tShot').addEventListener('click', () => tryPhoto());
 $('tCollect').addEventListener('click', () => tryCollect());
 $('tCam').addEventListener('click', () => { game.auto = !game.auto; });
-// joystick ảo
+// virtual joystick
 (function setupJoy() {
   const base = $('joystick'); const knob = $('joyKnob'); if (!base) return;
   let active = false, cx = 0, cy = 0;
@@ -940,7 +940,7 @@ renderer.domElement.addEventListener('wheel', (e) => {
   game.camDist = clamp(game.camDist * (1 + Math.sign(e.deltaY) * 0.09), 3.5, 24);
 }, { passive: false });
 
-// ---------- âm thanh đơn giản (Web Audio) ----------
+// ---------- simple audio (Web Audio) ----------
 let audioCtx = null;
 function ensureAudio() {
   if (audioCtx) return audioCtx;
@@ -964,7 +964,7 @@ function sfxNoise(dur = 0.3, gain = 0.05) {
   src.connect(g); g.connect(ctx.destination); src.start();
 }
 
-// ---------- âm thanh môi trường ----------
+// ---------- environmental sounds ----------
 const ambient = { wind: null, rain: null, windGain: null, rainGain: null, roarTimer: 0 };
 function startAmbient() {
   const ctx = ensureAudio(); if (!ctx || ambient.wind) return;
@@ -1054,7 +1054,7 @@ function gainXP(n) {
   if (game.xp >= need) {
     game.xp -= need;
     game.level++;
-    toast('⬆️ Tăng cấp ' + game.level + '!', 2);
+    toast('⬆️ Level up' + game.level + '!', 2);
   }
   updateQuests(); checkAchievements();
 }
@@ -1093,11 +1093,11 @@ function loadProgress() {
 }
 
 const DAILY_TPL = [
-  { title: 'Chụp 2 loài mới', key: 'found', target: 2, reward: 40 },
-  { title: 'Thu 3 trứng', key: 'eggs', target: 3, reward: 30 },
-  { title: 'Thu 2 hóa thạch', key: 'fossils', target: 2, reward: 35 },
-  { title: 'Đạt 100 điểm', key: 'score', target: 100, reward: 45 },
-  { title: 'Thuần hóa 1 khủng long', key: 'tamedCount', target: 1, reward: 50 },
+  { title: 'Captured 2 new species', key: 'found', target: 2, reward: 40 },
+  { title: 'Collect 3 eggs', key: 'eggs', target: 3, reward: 30 },
+  { title: 'Collect 2 fossils', key: 'fossils', target: 2, reward: 35 },
+  { title: 'Reach 100 points', key: 'score', target: 100, reward: 45 },
+  { title: 'Tame 1 dinosaur', key: 'tamedCount', target: 1, reward: 50 },
 ];
 function genDaily() {
   const seed = new Date().getDate();
@@ -1115,7 +1115,7 @@ function updateDaily() {
     if (d.key === 'tamedCount') {
       // count tamed animals
     }
-    if (cur >= d.target) { d.done = true; game.score += d.reward; gainXP(d.reward); toast('📅 Nhiệm vụ ngày: ' + d.title, 2); }
+    if (cur >= d.target) { d.done = true; game.score += d.reward; gainXP(d.reward); toast('📅 Daily tasks:' + d.title, 2); }
   }
   renderQuests();
 }
@@ -1127,7 +1127,7 @@ function updateQuests() {
       q.done = true;
       game.xp += q.rewardXP;
       game.score += q.rewardScore;
-      toast('📜 Nhiệm vụ hoàn thành: ' + q.title + ' +' + q.rewardScore, 2.2);
+      toast('📜 Mission completed:' + q.title + ' +' + q.rewardScore, 2.2);
       sfx(740, 0.12, 'triangle', 0.09);
     }
   }
@@ -1142,7 +1142,7 @@ function renderQuests() {
     const cls = q.done ? 'qdone' : '';
     return `<div class="${cls}">${q.done ? '✓' : '•'} ${q.title} (${val}/${q.target})</div>`;
   }).join('');
-  html += '<br><b>Nhiệm vụ ngày</b><br>' + (game.daily || []).map((d) => {
+  html += '<br><b>Daily tasks</b><br>' + (game.daily || []).map((d) => {
     const cur = Math.min((game[d.key] || 0) - (d.startVal || 0), d.target);
     const cls = d.done ? 'qdone' : '';
     return `<div class="${cls}">${d.done ? '✓' : '•'} ${d.title} (${Math.max(0,cur)}/${d.target}) +${d.reward}</div>`;
@@ -1157,7 +1157,7 @@ function checkAchievements() {
       game.achievements.add(a.id);
       const div = document.createElement('div');
       div.className = 'achToast';
-      div.textContent = '🏆 Thành tựu: ' + a.title;
+      div.textContent = '🏆 Achievements:' + a.title;
       $('ach').appendChild(div);
       setTimeout(() => div.remove(), 3200);
       sfx(980, 0.14, 'triangle', 0.08);
@@ -1175,8 +1175,8 @@ function openEncyclopedia() {
     const info = ANIMAL_INFO[a.key] || {};
     const unlocked = unlockedEnc.has(a.key) || a.found;
     if (a.found) unlockedEnc.add(a.key);
-    return `<div class="card"><b>${a.label}</b><small>${unlocked ? (info.name || a.key) : 'Chưa chụp'}</small>
-      ${unlocked ? `<div style="margin-top:4px;font-size:11.5px;color:#c8cde8">${info.era || ''} · ${info.diet || ''} · ${info.size || ''}<br>${info.fact || ''}</div>` : '<div style="margin-top:4px;color:#6b7090;font-size:11.5px">Chụp ảnh để mở khóa.</div>'}</div>`;
+    return `<div class="card"><b>${a.label}</b><small>${unlocked ? (info.name || a.key) : 'Not taken yet'}</small>
+      ${unlocked ? `<div style="margin-top:4px;font-size:11.5px;color:#c8cde8">${info.era || ''} · ${info.diet || ''} · ${info.size || ''}<br>${info.fact || ''}</div>` : '<div style="margin-top:4px;color:#6b7090;font-size:11.5px">Take a photo to unlock.</div>'}</div>`;
   }).join('');
   $('encyclopedia').classList.add('show');
   saveProgress();
@@ -1203,9 +1203,9 @@ function openSettings() {
 }
 function closeSettings() { $('settings').classList.remove('show'); if (game.phase === 'set') game.phase = 'play'; }
 const SKILLS = [
-  { key: 'speed', name: 'Tốc độ', desc: '+12% tốc độ đi/chạy mỗi cấp (tối đa 3)', max: 3, cost: 80 },
-  { key: 'stamina', name: 'Thể lực', desc: 'Stamina hồi nhanh hơn và chạy lâu hơn', max: 3, cost: 70 },
-  { key: 'stealth', name: 'Ẩn mình', desc: 'Giảm bán kính phát hiện của khủng long', max: 3, cost: 90 },
+  { key: 'speed', name: 'Speed', desc: '+12% walk/run speed per level (max 3)', max: 3, cost: 80 },
+  { key: 'stamina', name: 'Physical fitness', desc: 'Stamina recovers faster and runs longer', max: 3, cost: 70 },
+  { key: 'stealth', name: 'Hide yourself', desc: 'Reduced dinosaur detection radius', max: 3, cost: 90 },
 ];
 function renderSkills() {
   const el = $('skillList'); if (!el) return;
@@ -1213,7 +1213,7 @@ function renderSkills() {
     const lv = player.skill[sk.key];
     const can = lv < sk.max && game.xp >= sk.cost;
     return `<div class="card"><b>${sk.name} Lv.${lv}/${sk.max}</b><small>${sk.desc}</small>
-      <button class="btn alt" style="margin-top:6px;padding:4px 10px;font-size:11.5px" ${can?'':'disabled'} onclick="buySkill('${sk.key}')">Nâng cấp (${sk.cost} XP)</button></div>`;
+      <button class="btn alt" style="margin-top:6px;padding:4px 10px;font-size:11.5px" ${can?'':'disabled'} onclick="buySkill('${sk.key}')">Upgrade (${sk.cost} XP)</button></div>`;
   }).join('');
 }
 function buySkill(key) {
@@ -1225,18 +1225,18 @@ function buySkill(key) {
   renderSkills(); updateHud();
 }
 window.buySkill = buySkill;
-function openGallery() { if (game.phase === 'play') game.phase = 'gal'; const el = $('galleryList'); el.innerHTML = game.photos.length ? game.photos.map((p) => `<div class="card"><b>${p.label}</b><small>${'⭐'.repeat(p.rating)} · ${p.dist}m · còn ${p.time}s · filter ${p.filter}</small></div>`).join('') : '<div class="card"><small>Chưa có ảnh nào.</small></div>'; $('gallery').classList.add('show'); }
+function openGallery() { if (game.phase === 'play') game.phase = 'gal'; const el = $('galleryList'); el.innerHTML = game.photos.length ? game.photos.map((p) => `<div class="card"><b>${p.label}</b><small>${'⭐'.repeat(p.rating)} · ${p.dist}m · also ${p.time}s · filter ${p.filter}</small></div>`).join('') : '<div class="card"><small>No photos yet.</small></div>'; $('gallery').classList.add('show'); }
 function closeGallery() { $('gallery').classList.remove('show'); if (game.phase === 'gal') game.phase = 'play'; }
 function openInventory() { if (game.phase === 'play') game.phase = 'inv'; const el = $('invList'); el.innerHTML = `
-  <div class="card"><b>Trứng</b><small>${game.eggs}</small></div>
-  <div class="card"><b>Hóa thạch</b><small>${game.fossils}</small></div>
+  <div class="card"><b>Egg</b><small>${game.eggs}</small></div>
+  <div class="card"><b>Fossil</b><small>${game.fossils}</small></div>
   <div class="card"><b>Decoy</b><small>${player.bait}</small></div>
   <div class="card"><b>DNA</b><small>${player.dna}</small></div>
-  <div class="card"><b>Ảnh</b><small>${game.photos.length}</small></div>
-  <div class="card"><b>Cấp</b><small>${game.level}</small></div>
+  <div class="card"><b>Image</b><small>${game.photos.length}</small></div>
+  <div class="card"><b>Grant</b><small>${game.level}</small></div>
 `; $('inventory').classList.add('show'); }
 function closeInventory() { $('inventory').classList.remove('show'); if (game.phase === 'inv') game.phase = 'play'; }
-function openLeaderboard() { if (game.phase === 'play') game.phase = 'lb'; const el = $('lbList'); const rows = (game.leaderboard || []).map((r, i) => `<div class="card"><b>#${i+1} ${r.score} điểm</b><small>Cấp ${r.level} · ${r.date}</small></div>`).join(''); el.innerHTML = rows || '<div class="card"><small>Chưa có kỷ lục.</small></div>'; $('leaderboard').classList.add('show'); }
+function openLeaderboard() { if (game.phase === 'play') game.phase = 'lb'; const el = $('lbList'); const rows = (game.leaderboard || []).map((r, i) => `<div class="card"><b>#${i+1} ${r.score} points</b><small>Level ${r.level} · ${r.date}</small></div>`).join(''); el.innerHTML = rows || '<div class="card"><small>No record yet.</small></div>'; $('leaderboard').classList.add('show'); }
 function closeLeaderboard() { $('leaderboard').classList.remove('show'); if (game.phase === 'lb') game.phase = 'play'; }
 function slotKey(i) { return 'gv:jurassic3d:slot' + i; }
 function saveSlot(i) {
@@ -1244,45 +1244,45 @@ function saveSlot(i) {
     const snap = { found: game.found, eggs: game.eggs, fossils: game.fossils, score: game.score, level: game.level, xp: game.xp, tamedCount: game.tamedCount, photos: game.photos.slice(0, 6), time: game.time,
       animalFound: animals.map((a) => a.found), nestFound: nests.map((n) => n.found), collectibleFound: collectibles.map((c) => c.found), dna: player.dna };
     localStorage.setItem(slotKey(i), JSON.stringify(snap));
-    toast('💾 Đã lưu slot ' + (i+1), 1.4);
+    toast('💾 Slot saved' + (i+1), 1.4);
     openSaveSlots();
-  } catch (e) { toast('Không lưu được', 1.4); }
+  } catch (e) { toast('Unable to save', 1.4); }
 }
 function loadSlot(i) {
   try {
     const snap = JSON.parse(localStorage.getItem(slotKey(i)) || 'null');
-    if (!snap) { toast('Slot trống', 1.4); return; }
+    if (!snap) { toast('Empty slot', 1.4); return; }
     game.found = snap.found; game.eggs = snap.eggs; game.fossils = snap.fossils; game.score = snap.score; game.level = snap.level; game.xp = snap.xp; game.tamedCount = snap.tamedCount; game.photos = snap.photos || [];
     game.time = snap.time || 240;
     if (typeof snap.dna === 'number') player.dna = snap.dna;
     if (Array.isArray(snap.animalFound)) animals.forEach((a, i) => markAnimalFound(a, !!snap.animalFound[i]));
     if (Array.isArray(snap.nestFound)) nests.forEach((n, i) => { n.found = !!snap.nestFound[i]; n.mesh.visible = !n.found; });
     if (Array.isArray(snap.collectibleFound)) collectibles.forEach((c, i) => { c.found = !!snap.collectibleFound[i]; c.mesh.visible = !c.found; });
-    toast('📂 Đã đọc slot ' + (i+1), 1.4);
+    toast('📂 Read the slot' + (i+1), 1.4);
     closeSaveSlots(); updateHud(); renderQuests();
-  } catch (e) { toast('Không đọc được', 1.4); }
+  } catch (e) { toast('Illegible', 1.4); }
 }
 function openSaveSlots() {
   if (game.phase === 'play') game.phase = 'save';
   const el = $('slotList');
   let html = '';
   for (let i = 0; i < 3; i++) {
-    let info = 'Trống';
-    try { const s = JSON.parse(localStorage.getItem(slotKey(i)) || 'null'); if (s) info = `Điểm ${s.score} · Cấp ${s.level} · ${s.found}/6 loài`; } catch (e) {}
+    let info = 'Drum';
+    try { const s = JSON.parse(localStorage.getItem(slotKey(i)) || 'null'); if (s) info = `Score ${s.score} · Level ${s.level} · ${s.found}/6 species`; } catch (e) {}
     html += `<div class="card"><b>Slot ${i+1}</b><small>${info}</small>
-      <div style="margin-top:6px"><button class="btn alt" style="padding:4px 10px;font-size:11.5px" onclick="saveSlot(${i})">Lưu</button> <button class="btn" style="padding:4px 10px;font-size:11.5px" onclick="loadSlot(${i})">Đọc</button></div></div>`;
+      <div style="margin-top:6px"><button class="btn alt" style="padding:4px 10px;font-size:11.5px" onclick="saveSlot(${i})">Save</button> <button class="btn" style="padding:4px 10px;font-size:11.5px" onclick="loadSlot(${i})">Read</button></div></div>`;
   }
   el.innerHTML = html;
   $('saveslots').classList.add('show');
 }
 function closeSaveSlots() { $('saveslots').classList.remove('show'); if (game.phase === 'save') game.phase = 'play'; }
 function openMuseum() { if (game.phase === 'play') game.phase = 'mus'; const el = $('museumList'); el.innerHTML = `
-  <div class="card"><b>Ảnh khủng long</b><small>${game.found}/6 loài</small></div>
-  <div class="card"><b>Trứng</b><small>${game.eggs}/8</small></div>
-  <div class="card"><b>Hóa thạch</b><small>${game.fossils}/6</small></div>
+  <div class="card"><b>Dinosaur photo</b><small>${game.found}/6 species</small></div>
+  <div class="card"><b>Egg</b><small>${game.eggs}/8</small></div>
+  <div class="card"><b>Fossil</b><small>${game.fossils}/6</small></div>
   <div class="card"><b>DNA</b><small>${player.dna}</small></div>
-  <div class="card"><b>Ảnh chụp</b><small>${game.photos.length}</small></div>
-  <div class="card"><b>Khủng long thuần hóa</b><small>${game.tamedCount}</small></div>
+  <div class="card"><b>Photo taken</b><small>${game.photos.length}</small></div>
+  <div class="card"><b>Domesticated dinosaurs</b><small>${game.tamedCount}</small></div>
 `; $('museum').classList.add('show'); }
 function closeMuseum() { $('museum').classList.remove('show'); if (game.phase === 'mus') game.phase = 'play'; }
 window.saveSlot = saveSlot; window.loadSlot = loadSlot;
@@ -1293,8 +1293,8 @@ function exportShot() {
     a.href = renderer.domElement.toDataURL('image/png');
     a.download = 'jurassic3d_' + Date.now() + '.png';
     a.click();
-    toast('📸 Đã lưu ảnh!', 1.4);
-  } catch (e) { toast('Không lưu được ảnh', 1.4); }
+    toast('📸 Photo saved!', 1.4);
+  } catch (e) { toast('Unable to save photo', 1.4); }
 }
 
 function markAnimalFound(a, val) {
@@ -1320,7 +1320,7 @@ function tryPhoto() {
     const d = Math.hypot(a.x - player.x, a.z - player.z);
     if (d < bestD) { bestD = d; best = a; }
   }
-  if (!best) { toast('Chưa tới gần khủng long nào!', 1.4); return; }
+  if (!best) { toast('Haven’t gotten close to any dinosaurs yet!', 1.4); return; }
   markAnimalFound(best, true);
   game.found++;
   spawnParticles(best.root.position.x, 1.6, best.root.position.z, 0xffd166, 28);
@@ -1336,7 +1336,7 @@ function tryPhoto() {
   sfx(880, 0.1, 'triangle', 0.09); sfx(1320, 0.12, 'sine', 0.06);
   if (navigator.vibrate) navigator.vibrate(40);
   shake = 0.6;
-  if (game.found >= ANIMALS.length) { toast('Hoàn thành bộ sưu tập khủng long! 🎉', 2.4); endGame(true); }
+  if (game.found >= ANIMALS.length) { toast('Complete dinosaur collection! 🎉', 2.4); endGame(true); }
   unlockedEnc.add(best.key);
   updateHud(); updateQuests(); checkAchievements(); saveProgress();
 }
@@ -1349,40 +1349,40 @@ function tryTame() {
     const d = Math.hypot(a.x - player.x, a.z - player.z);
     if (d < bestD) { bestD = d; best = a; }
   }
-  if (!best) { toast('Không có khủng long gần để thuần hóa!', 1.4); return; }
+  if (!best) { toast('There are no dinosaurs close to taming!', 1.4); return; }
   best.feedCount++;
   spawnParticles(best.root.position.x, 1.2, best.root.position.z, 0x7dffb2, 14);
   sfx(520, 0.1, 'sine', 0.08);
   if (best.feedCount >= 3) {
     best.tamed = true;
     game.tamedCount++;
-    toast('🐾 ' + best.label + ' đã thuần hóa! Bấm R để cưỡi.', 2.2);
+    toast('🐾 ' + best.label + 'tamed! Press R to ride.', 2.2);
     gainXP(60);
   } else {
-    toast('🍖 Cho ăn ' + best.label + ' (' + best.feedCount + '/3)', 1.4);
+    toast('🍖 Feeding' + best.label + ' (' + best.feedCount + '/3)', 1.4);
   }
 }
 function mountDino() {
   if (game.phase !== 'play') return;
-  if (player.tamed) { player.tamed = null; toast('Xuống khỏi khủng long.', 1.2); return; }
+  if (player.tamed) { player.tamed = null; toast('Get off the dinosaurs.', 1.2); return; }
   let best = null, bestD = 5;
   for (const a of animals) {
     if (!a.tamed) continue;
     const d = Math.hypot(a.x - player.x, a.z - player.z);
     if (d < bestD) { bestD = d; best = a; }
   }
-  if (!best) { toast('Chưa có khủng long thuần hóa gần đây!', 1.4); return; }
+  if (!best) { toast('There have been no recent domesticated dinosaurs!', 1.4); return; }
   player.tamed = best;
-  toast('Cưỡi ' + best.label + '!', 1.4);
+  toast('Riding' + best.label + '!', 1.4);
 }
 function dropBait() {
-  if (game.phase !== 'play' || player.bait <= 0) { toast('Hết mồi nhử!', 1.2); return; }
+  if (game.phase !== 'play' || player.bait <= 0) { toast('Out of bait!', 1.2); return; }
   player.bait--;
   const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
   game.baitPos = { x: player.x + fx * 6, z: player.z + fz * 6 };
   game.baitTimer = 12;
   spawnParticles(game.baitPos.x, 0.3, game.baitPos.z, 0xffd166, 12);
-  toast('🪤 Đã đặt mồi nhử', 1.2);
+  toast('🪤 The bait has been set', 1.2);
 }
 function tryPortal() {
   if (game.phase !== 'play') return false;
@@ -1392,7 +1392,7 @@ function tryPortal() {
       player.x = p.target.x; player.z = p.target.z;
       if (player.root) player.root.position.set(player.x, 0.05, player.z);
       spawnParticles(player.x, 1, player.z, 0x7c6cff, 20);
-      toast('🌀 Dịch chuyển!', 1.2);
+      toast('🌀 Teleportation!', 1.2);
       return true;
     }
   }
@@ -1400,7 +1400,7 @@ function tryPortal() {
 }
 function tryCollect() {
   if (game.phase !== 'play') return;
-  // tổ khủng long
+  // dinosaur nest
   for (const n of nests) {
     if (n.found) continue;
     const d = Math.hypot(n.mesh.position.x - player.x, n.mesh.position.z - player.z);
@@ -1412,12 +1412,12 @@ function tryCollect() {
     const d = Math.hypot(c.mesh.position.x - player.x, c.mesh.position.z - player.z);
     if (d < bestD) { bestD = d; best = c; }
   }
-  if (!best) { toast('Chưa tới gần vật phẩm nào!', 1.4); return; }
+  if (!best) { toast('Haven’t gotten close to any items yet!', 1.4); return; }
   best.found = true;
   best.mesh.visible = false;
   spawnParticles(best.mesh.position.x, best.mesh.position.y + 0.2, best.mesh.position.z, best.type === 'egg' ? 0xf5e6c8 : 0xc9b89a, 16);
-  if (best.type === 'egg') { game.eggs++; game.score += 18; gainXP(12); toast('🥚 Trứng +' + 18, 1.4); sfx(660, 0.1, 'sine', 0.08); if (navigator.vibrate) navigator.vibrate(30); }
-  else { game.fossils++; game.score += 25; gainXP(18); toast('🦴 Hóa thạch +' + 25, 1.4); sfx(520, 0.12, 'square', 0.07); }
+  if (best.type === 'egg') { game.eggs++; game.score += 18; gainXP(12); toast('🥚 Eggs +' + 18, 1.4); sfx(660, 0.1, 'sine', 0.08); if (navigator.vibrate) navigator.vibrate(30); }
+  else { game.fossils++; game.score += 25; gainXP(18); toast('🦴 Fossil +' + 25, 1.4); sfx(520, 0.12, 'square', 0.07); }
   updateHud(); updateQuests(); checkAchievements(); saveProgress();
 }
 
@@ -1429,11 +1429,11 @@ function updateHud() {
   $('pBiome').textContent = '🌍 ' + game.biome;
   $('pHp').textContent = '❤️ ' + Math.ceil(player.hp);
   $('pBait').textContent = '🪤 ' + player.bait;
-  const weatherName = game.weather === 'clear' ? '☀️ Trời quang' : game.weather === 'rain' ? '🌧️ Mưa' : game.weather === 'storm' ? '⛈️ Bão' : game.weather === 'snow' ? '🌨️ Tuyết' : game.weather === 'heat' ? '🔥 Nóng' : '🌫️ Sương mù';
+  const weatherName = game.weather === 'clear' ? '☀️ The sky is clear' : game.weather === 'rain' ? '🌧️ Rain' : game.weather === 'storm' ? '⛈️ Storm' : game.weather === 'snow' ? '🌨️ Snow' : game.weather === 'heat' ? '🔥 Hot' : '🌫️ Fog';
   $('pWeather').textContent = weatherName;
-  $('list').innerHTML = '<b>Danh sách loài</b><br>' + animals.map((a) =>
+  $('list').innerHTML = '<b>Species list</b><br>' + animals.map((a) =>
     `<span class="${a.found ? 'done' : 'todo'}">${a.found ? '✓' : '•'} ${a.label}</span>`).join('<br>')
-    + `<br><br><b>Vật phẩm</b><br>🥚 ${game.eggs}/8 · 🦴 ${game.fossils}/6`;
+    + `<br><br><b>Items</b><br>🥚 ${game.eggs}/8 · 🦴 ${game.fossils}/6`;
   $('staminaFill').style.width = player.stamina + '%';
 }
 
@@ -1445,10 +1445,10 @@ function endGame(win) {
   let best = 0;
   try { best = Number(localStorage.getItem('gv:jurassic3d:best') || 0); } catch (e) { /* ignore */ }
   if (total > best) { try { localStorage.setItem('gv:jurassic3d:best', String(total)); } catch (e) { /* ignore */ } best = total; }
-  $('endTitle').textContent = win ? 'Hoàn thành chuyến thám hiểm! 🎉' : 'Hết giờ!';
+  $('endTitle').textContent = win ? 'Complete the expedition! 🎉' : 'Time’s up!';
   $('endText').innerHTML = win
-    ? `Bạn đạt <b>${total}</b> điểm (thưởng thời gian +${timeBonus}). Kỷ lục: <b>${best}</b>. Cấp ${game.level}, ${game.eggs} trứng, ${game.fossils} hóa thạch.`
-    : `Bạn chụp ${game.found}/${ANIMALS.length} loài, thu ${game.eggs} trứng, ${game.fossils} hóa thạch, ${game.score} điểm. Thử lại nhé!`;
+    ? `You gain <b>${total}</b> points (time bonus +${timeBonus}). Record: <b>${best}</b>. Level ${game.level}, ${game.eggs} eggs, ${game.fossils} fossils.`
+    : `You capture ${game.found}/${ANIMALS.length} species, collect ${game.eggs} eggs, ${game.fossils} fossils, ${game.score} points. Try again!`;
     $('end').classList.remove('hidden');
   saveLeaderboardEntry(total);
   checkAchievements(); saveProgress();
@@ -1476,27 +1476,27 @@ function startGame() {
   game._autoSave = setInterval(() => { saveProgress(); }, 30000);
   renderQuests(); updateHud(); checkAchievements();
   applyQuality();
-  toast('Đi tìm khủng long, trứng và hóa thạch!', 2.4);
+  toast('Go in search of dinosaurs, eggs and fossils!', 2.4);
 }
 
-// ---------- vòng cập nhật ----------
+// ---------- update round ----------
 let fpsFrames = 0, fpsLast = performance.now();
 function update(dt) {
   if (game.phase !== 'play') return;
   fpsFrames++;
   const _now = performance.now();
-  if (_now - fpsLast >= 500) { const fpsv = Math.round(fpsFrames * 1000 / (_now - fpsLast)); $('pFps').textContent = 'FPS ' + fpsv; if (fpsv < 30 && game.settings.quality === 'high') { game.settings.quality = 'low'; applyQuality(); toast('⚙️ Tự hạ chất lượng để mượt hơn', 1.6); } fpsFrames = 0; fpsLast = _now; }
+  if (_now - fpsLast >= 500) { const fpsv = Math.round(fpsFrames * 1000 / (_now - fpsLast)); $('pFps').textContent = 'FPS ' + fpsv; if (fpsv < 30 && game.settings.quality === 'high') { game.settings.quality = 'low'; applyQuality(); toast('⚙️ Lower the quality to make it smoother', 1.6); } fpsFrames = 0; fpsLast = _now; }
   game.time -= dt;
   if (game.time <= 0) { game.time = 0; endGame(false); return; }
   if (game.baitTimer > 0) { game.baitTimer -= dt; if (game.baitTimer <= 0) { game.baitPos = null; } }
 
-  // ngày/đêm + thời tiết
+  // day/night + weather
   game.dayT = (game.dayT + dt * 0.006) % 1;
   const dayAngle = game.dayT * Math.PI * 2;
   sun.position.set(Math.cos(dayAngle) * 80, 30 + Math.sin(dayAngle) * 50, Math.sin(dayAngle) * 80);
   const sunElev = Math.sin(dayAngle);
   sun.intensity = 1.2 + Math.max(0, sunElev) * 1.6 + (lightningT > 0 ? 5 : 0);
-  // màu nắng: ấm lúc bình minh/hoàng hôn, trắng lúc trưa
+  // Sun color: warm at dawn/sunset, white at noon
   const warm = new THREE.Color(0xffb36a);
   const cool = new THREE.Color(0xfff4e0);
   const tSun = Math.max(0, Math.min(1, (sunElev + 0.2) / 0.9));
@@ -1508,7 +1508,7 @@ function update(dt) {
   const skyDay = new THREE.Color(0x8fb7d8);
   const skyNight = new THREE.Color(0x0a1228);
   const sky = skyDay.clone().lerp(skyNight, night);
-  // giữ skybox HDR, chỉ đổi cường độ + sương mù
+  // keep HDR skybox, only change intensity + fog
   if (scene.background && scene.background.isColor) scene.background.copy(sky);
   scene.fog.color.copy(sky);
   scene.backgroundIntensity = 0.85 - night * 0.55;
@@ -1521,7 +1521,7 @@ function update(dt) {
     const r = Math.random();
     game.weather = r < 0.55 ? 'clear' : r < 0.7 ? 'rain' : r < 0.78 ? 'fog' : r < 0.86 ? 'snow' : r < 0.93 ? 'storm' : 'heat';
   }
-  // mưa
+  // rain
   const isRain = game.weather === 'rain' || game.weather === 'storm';
   if (game.weather === 'storm' && Math.random() < dt * 0.25) lightningT = 0.3;
   if (lightningT > 0) { lightningT -= dt; }
@@ -1551,7 +1551,7 @@ function update(dt) {
   }
   scene.fog.near = isRain ? 30 : (60 + Math.max(0, -Math.sin(dayAngle)) * 20);
   if (window.__waterTex) { window.__waterTex.offset.x = (window.__waterTex.offset.x + dt*0.04) % 1; window.__waterTex.offset.y = (window.__waterTex.offset.y + dt*0.02) % 1; }
-  // bụi lơ lửng
+  // suspended dust
   const dtw = performance.now() * 0.001;
   for (let i = 0; i < dustMotes.length; i++) {
     const m = dustMotes[i];
@@ -1559,7 +1559,7 @@ function update(dt) {
     m.position.x += Math.cos(dtw * 0.6 + i * 1.3) * 0.003;
     m.material.opacity = 0.25 + Math.sin(dtw + i) * 0.1;
   }
-  // đom đóm
+  // firefly
   const nightNow2 = Math.max(0, -Math.sin(game.dayT * Math.PI * 2));
   for (let i = 0; i < fireflies.length; i++) {
     const f = fireflies[i];
@@ -1568,14 +1568,14 @@ function update(dt) {
     f.position.y = 0.8 + Math.sin(dtw * 1.2 + i) * 0.6;
     f.material.opacity = nightNow2 > 0.3 ? (0.6 + Math.sin(dtw * 2 + i) * 0.4) * (nightNow2) : 0;
   }
-  // mây trôi
+  // floating clouds
   for (let i = 0; i < clouds.length; i++) {
     const cl = clouds[i];
     cl.position.x += dt * 1.5;
     if (cl.position.x > 120) cl.position.x = -120;
     cl.material.opacity = 0.35 + Math.max(0, -Math.sin(game.dayT*Math.PI*2)) * 0.15;
   }
-  // gió lay cây
+  // The wind shakes the trees
   const windT = performance.now() * 0.001;
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i];
@@ -1591,7 +1591,7 @@ function update(dt) {
   const inWater = Math.hypot(player.x + 30, player.z - 24) < 12;
   player.inWater = inWater;
   const maxSp = (run ? 13 : 7.2) * (1 + player.skill.speed * 0.12) * (player.crouch ? 0.55 : 1) * (inWater ? 0.55 : 1);
-  // nhảy
+  // dance
   if ((K.has(' ') ) && player.onGround && player.jumpCd <= 0) {
     player.vy = 7.5; player.onGround = false; player.jumpCd = 0.35; sfx(440, 0.08, 'square', 0.06);
   }
@@ -1625,11 +1625,11 @@ function update(dt) {
     player.stamina = Math.min(100, player.stamina + dt * 12 * (1 + player.skill.stamina * 0.25));
   }
   setAction(!moving ? 'idle' : run ? 'run' : 'walk');
-  // trọng lực
+  // gravity
   if (!player.onGround) {
     player.vy -= 18 * dt;
     player.root.position.y += player.vy * dt;
-    if (player.root.position.y <= 0.05) { player.root.position.y = 0.05; if (player.vy < -6) { const dmg = Math.round((Math.abs(player.vy) - 6) * 4); player.hp = Math.max(0, player.hp - dmg); toast('💔 Rơi -' + dmg, 1.2); } player.vy = 0; player.onGround = true; }
+    if (player.root.position.y <= 0.05) { player.root.position.y = 0.05; if (player.vy < -6) { const dmg = Math.round((Math.abs(player.vy) - 6) * 4); player.hp = Math.max(0, player.hp - dmg); toast('💔 Falling -' + dmg, 1.2); } player.vy = 0; player.onGround = true; }
   } else {
     player.root.position.y = 0.05 + (moving && !game.settings.reduceMotion ? Math.abs(Math.sin(performance.now() * 0.012)) * 0.05 : 0);
   }
@@ -1654,7 +1654,7 @@ function update(dt) {
     if (shake < 0.01) shake = 0;
   } else { shake = 0; }
 
-  // AI khủng long
+  // Dinosaur AI
   const t = performance.now() * 0.001;
   for (const a of animals) {
     if (!a.found) {
@@ -1674,7 +1674,7 @@ function update(dt) {
     const dToPlayer = Math.hypot(a.x - player.x, a.z - player.z);
     if (a.temperament === 'aggressive' && dToPlayer < 3.6 && !a.found) {
       player.hp = Math.max(0, player.hp - dt * 14);
-      if (Math.random() < dt * 2) { toast('🦖 T-Rex tấn công!', 1.2); const v = $('vignette'); if (v) { v.classList.add('hit'); setTimeout(() => v.classList.remove('hit'), 220); } }
+      if (Math.random() < dt * 2) { toast('🦖 T-Rex attacks!', 1.2); const v = $('vignette'); if (v) { v.classList.add('hit'); setTimeout(() => v.classList.remove('hit'), 220); } }
     }
     const detectR = 9 - player.skill.stealth * 1.4;
     if (dToPlayer < detectR && a.temperament !== 'gentle') {
@@ -1768,7 +1768,7 @@ function update(dt) {
   if (player.mixer) player.mixer.update(dt);
   if (player.hp <= 0) {
     if (game.settings.hardcore) { endGame(false); return; }
-    player.hp = 100; player.x = 0; player.z = 8; player.stamina = 100; if (player.root) player.root.position.set(0,0.05,8); toast('💀 Bạn bị hạ! Hồi sinh tại trung tâm.', 2.2);
+    player.hp = 100; player.x = 0; player.z = 8; player.stamina = 100; if (player.root) player.root.position.set(0,0.05,8); toast('💀 You are defeated! Revive at the center.', 2.2);
   }
   const vig = $('vignette');
   if (vig) {
@@ -1781,13 +1781,13 @@ function update(dt) {
     for (const a of animals) {
       if (a.found) continue;
       const d = Math.hypot(a.x - player.x, a.z - player.z);
-      if (d < 4.5) { txt = 'F: Chụp ảnh  ·  T: Cho ăn'; break; }
+      if (d < 4.5) { txt = 'F: Take pictures · T: Feed'; break; }
     }
     if (!txt) {
       for (const c of collectibles) {
         if (c.found) continue;
         const d = Math.hypot(c.mesh.position.x - player.x, c.mesh.position.z - player.z);
-        if (d < 3.2) { txt = 'E: Thu thập'; break; }
+        if (d < 3.2) { txt = 'E: Collect'; break; }
       }
     }
     if (!txt) {
@@ -1800,14 +1800,14 @@ function update(dt) {
     if (!txt) {
       for (const p of portals) {
         const d = Math.hypot(p.mesh.position.x - player.x, p.mesh.position.z - player.z);
-        if (d < 2.2) { txt = 'E: Dịch chuyển'; break; }
+        if (d < 2.2) { txt = 'E: Teleportation'; break; }
       }
     }
     if (!txt) {
       for (const a of animals) {
         if (!a.tamed) continue;
         const d = Math.hypot(a.x - player.x, a.z - player.z);
-        if (d < 5) { txt = 'R: Cưỡi'; break; }
+        if (d < 5) { txt = 'R: Riding'; break; }
       }
     }
     prm.textContent = txt;
@@ -1827,9 +1827,9 @@ function update(dt) {
         a.state = 'wander'; a.wanderTimer = 8;
       }
     }
-    toast('🦕 Di cư: ' + species, 2.2);
+    toast('🦕 Migration:' + species, 2.2);
   }
-  let nb = 'Công viên';
+  let nb = 'Park';
   for (const b of biomes) { if (Math.hypot(player.x - b.x, player.z - b.z) < b.r + 4) { nb = b.name; break; } }
   game.biome = nb;
   updateHud();
@@ -1850,7 +1850,7 @@ function update(dt) {
     if (d < nd) { nd = d; near = a; }
   }
   if (near) {
-    $('objSub').textContent = `Đang gần ${near.label} (${nd.toFixed(1)}m) — bấm F / 📷 để chụp!`;
+    $('objSub').textContent = `Nearing ${near.label} (${nd.toFixed(1)}m) — press F / 📷 to take a photo!`;
   } else if (closest) {
     const dx = closest.x - player.x, dz = closest.z - player.z;
     const fx = -Math.sin(game.camYaw), fz = -Math.cos(game.camYaw);
@@ -1858,9 +1858,9 @@ function update(dt) {
     const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
     const arrows = ['⬆', '↗', '➡', '↘', '⬇', '↙', '⬅', '↖'];
     const ar = arrows[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8];
-    $('objSub').textContent = `Con gần nhất: ${closest.label} — ${Math.round(cd)} m ${ar}`;
+    $('objSub').textContent = `Closest child: ${closest.label} — ${Math.round(cd)} m ${ar}`;
   } else {
-    $('objSub').textContent = 'Đã chụp đủ 6 loài! 🎉';
+    $('objSub').textContent = 'Captured all 6 species! 🎉';
   }
 }
 
@@ -1939,7 +1939,7 @@ function initRain() {
     scene.add(s);
     snowFlakes.push(s);
   }
-  // bụi lơ lửng
+  // suspended dust
   for (let i = 0; i < 150; i++) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6),
       new THREE.MeshBasicMaterial({ color: 0xfff2cc, transparent: true, opacity: 0.35 }));
@@ -1947,7 +1947,7 @@ function initRain() {
     scene.add(m);
     dustMotes.push(m);
   }
-  // đom đóm
+  // firefly
   for (let i = 0; i < 40; i++) {
     const f = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6),
       new THREE.MeshBasicMaterial({ color: 0xc6ff7a, transparent: true, opacity: 0 }));
@@ -2016,7 +2016,7 @@ $('btnAgain').addEventListener('click', async () => {
     window.__loadProgress = 100;
     updateLoadBar();
     player.root.position.set(player.x, 0.05, player.z);
-    $('loadMsg').textContent = 'Sẵn sàng! Bấm Bắt đầu.';
+    $('loadMsg').textContent = 'Ready! Click Start.';
     $('btnStart').disabled = false;
     renderQuests(); updateHud(); checkAchievements();
     try { if (!localStorage.getItem('gv:jurassic3d:tut')) { game.phase = 'tut'; $('tutorial').classList.add('show'); } } catch (e) {}
@@ -2029,7 +2029,7 @@ $('btnAgain').addEventListener('click', async () => {
     };
   } catch (err) {
     console.error(err);
-    $('loadMsg').textContent = 'Lỗi tải: ' + (err && err.message || err);
+    $('loadMsg').textContent = 'Loading error:' + (err && err.message || err);
     window.__safariError = String(err && err.message || err);
   }
 })();

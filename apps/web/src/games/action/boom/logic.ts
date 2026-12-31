@@ -1,4 +1,4 @@
-// Bùm! Bùm! — hằng số bàn chơi, kiểu dữ liệu và hàm thuần cho bản đồ, vụ nổ, vùng nguy hiểm.
+// Boom! Boom! — board constants, data types and pure functions for maps, explosions, danger zones.
 export const W = 1280, H = 720;
 export const COLS = 13, ROWS = 11, TILE = 48, MX = 44, MY = 100;
 export const PX = 704, PW = 540;

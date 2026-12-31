@@ -150,7 +150,7 @@ function drawChar(ctx: Ctx, spec: AnimeCharSpec, size: number, opts: AnimeDrawOp
   const legSwing = pose === 'run' ? Math.sin(runPhase) * 12 : 0;
   const armSwing = pose === 'run' ? -Math.sin(runPhase) * 10 : 0;
 
-  // bóng đổ 2.5D: nghiêng theo hướng sáng, có vùng tối sát chân
+  // 2.5D shadow: tilted in the direction of light, with dark areas close to the feet
   ctx.save();
   ctx.globalAlpha = 0.4;
   const shGrad = ctx.createRadialGradient(55, 93, 2, 55, 93, 38);
@@ -200,14 +200,14 @@ function drawChar(ctx: Ctx, spec: AnimeCharSpec, size: number, opts: AnimeDrawOp
   drawArm(ctx, col, 66, 46 + breathe * 0.3, pose, -armSwing, weapon, 'right', t);
 
   // --- head ---
-  // neck (tối dần về phía trong để tạo chiều sâu)
+  // neck (darkens towards the inside to create depth)
   const neckG = ctx.createLinearGradient(46, 0, 54, 0);
   neckG.addColorStop(0, shade(col.skin, -0.06));
   neckG.addColorStop(0.5, col.skin);
   neckG.addColorStop(1, shade(col.skin, -0.24));
   ctx.fillStyle = neckG;
   ctx.fillRect(46, 38 + breathe * 0.3, 8, 10);
-  // bóng đổ của cằm lên cổ
+  // The shadow of the chin falls on the neck
   ctx.fillStyle = 'rgba(60,26,40,0.28)';
   ctx.beginPath();
   ctx.ellipse(50, 40 + breathe * 0.3, 7, 3.2, 0, 0, TAU);
@@ -220,7 +220,7 @@ function drawChar(ctx: Ctx, spec: AnimeCharSpec, size: number, opts: AnimeDrawOp
   ctx.beginPath();
   ctx.ellipse(50, headY, 17, 19, 0, 0, TAU);
   ctx.fill();
-  // khối sáng bên trái, tối bên phải (ánh sáng chéo)
+  // light block on the left, dark on the right (diagonal light)
   const faceVol = ctx.createLinearGradient(33, 0, 67, 0);
   faceVol.addColorStop(0, 'rgba(255,255,255,0.14)');
   faceVol.addColorStop(0.45, 'rgba(255,255,255,0)');
@@ -229,7 +229,7 @@ function drawChar(ctx: Ctx, spec: AnimeCharSpec, size: number, opts: AnimeDrawOp
   ctx.beginPath();
   ctx.ellipse(50, headY, 17, 19, 0, 0, TAU);
   ctx.fill();
-  // bóng mái tóc đổ lên trán
+  // The shadow of her hair falls on her forehead
   ctx.fillStyle = 'rgba(50,22,44,0.16)';
   ctx.beginPath();
   ctx.ellipse(50, headY - 8, 15, 4.4, 0, 0, TAU);
@@ -248,7 +248,7 @@ function drawChar(ctx: Ctx, spec: AnimeCharSpec, size: number, opts: AnimeDrawOp
   ctx.moveTo(36, headY + 6);
   ctx.quadraticCurveTo(50, headY + 16, 64, headY + 6);
   ctx.stroke();
-  // viền đầu kiểu cel-shading
+  // cel-shaded head border
   ctx.strokeStyle = 'rgba(26,14,44,0.5)';
   ctx.lineWidth = 1.1;
   ctx.beginPath();
@@ -292,7 +292,7 @@ function drawChar(ctx: Ctx, spec: AnimeCharSpec, size: number, opts: AnimeDrawOp
   ctx.fill();
   drawHairFrontLayer(ctx, col, headY, hairStyle);
 
-  // sợi tóc trên mái
+  // hair on the bangs
   ctx.strokeStyle = 'rgba(255,255,255,0.22)';
   ctx.lineWidth = 0.8;
   for (let i = 0; i < 4; i++) {
@@ -403,12 +403,12 @@ function drawTorso(ctx: Ctx, col: any, pose: string, breathe: number, t: number,
   ctx.closePath();
   ctx.fill();
 
-  // bóng tối dưới ngực, tạo chiều sâu
+  // shadow under the chest, creating depth
   ctx.fillStyle = 'rgba(0,0,0,0.16)';
   ctx.beginPath();
   ctx.ellipse(50, y + 14, 13, 4.5, 0, 0, TAU);
   ctx.fill();
-  // vệt sáng bên trái áo
+  // light streak on the left side of the shirt
   ctx.strokeStyle = 'rgba(255,255,255,0.2)';
   ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -439,7 +439,7 @@ function drawTorso(ctx: Ctx, col: any, pose: string, breathe: number, t: number,
     ctx.stroke();
   }
 
-  // nếp gấp vải + khóa kéo
+  // Fabric folds + zipper
   ctx.strokeStyle = 'rgba(0,0,0,0.22)';
   ctx.lineWidth = 0.9;
   for (const fx of [40, 50, 60]) {
@@ -568,7 +568,7 @@ function drawHairFrontLayer(ctx: Ctx, col: any, headY: number, style: HairStyle)
   ctx.save();
   ctx.fillStyle = col.hair;
   if (style === 'hime') {
-    // mái bằng ngang trán
+    // bangs across the forehead
     ctx.beginPath();
     ctx.moveTo(33, headY - 8);
     ctx.lineTo(35, headY - 4);
@@ -723,7 +723,7 @@ function drawOutfitLower(ctx: Ctx, col: any, y: number, style: OutfitStyle) {
     ctx.fillRect(34, y + 14, 32, 6);
     ctx.fillRect(30, y + 34, 40, 3);
   } else {
-    // pleated skirt mặc định
+    // default pleated skirt
     ctx.fillStyle = shade(col.outfit2, -0.1);
     ctx.beginPath();
     ctx.moveTo(34, y + 20);
@@ -749,7 +749,7 @@ function drawOutfitTop(ctx: Ctx, col: any, y: number, style: OutfitStyle) {
   if (style === 'pleated' || style === 'dress' || style === 'armor') return;
   ctx.save();
   if (style === 'suit' || style === 'coat' || style === 'jacket') {
-    // ve áo và cà vạt
+    // lapel and tie
     ctx.fillStyle = shade(col.outfit, 0.28);
     ctx.beginPath();
     ctx.moveTo(40, y - 8);
@@ -783,7 +783,7 @@ function drawOutfitTop(ctx: Ctx, col: any, y: number, style: OutfitStyle) {
       ctx.stroke();
     }
   } else if (style === 'hoodie') {
-    // mũ trùm sau cổ
+    // hood behind the neck
     ctx.fillStyle = shade(col.outfit2, -0.1);
     ctx.beginPath();
     ctx.ellipse(50, y - 10, 17, 8, 0, Math.PI, TAU);
@@ -964,7 +964,7 @@ function drawLeg(ctx: Ctx, col: any, x: number, y: number, pose: string, swing: 
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate((swing * Math.PI) / 180);
-  // thigh: ống trụ có khối sáng trái, tối phải
+  // thigh: cylindrical tube with left light and right dark block
   const thighG = ctx.createLinearGradient(-5, 0, 5, 0);
   thighG.addColorStop(0, shade(col.pants, 0.22));
   thighG.addColorStop(0.5, col.pants);
@@ -987,7 +987,7 @@ function drawLeg(ctx: Ctx, col: any, x: number, y: number, pose: string, swing: 
   ctx.fillStyle = bootG;
   rr(ctx, -6, 32, 12, 8, 3);
   ctx.fill();
-  // viền tối quanh ống chân
+  // dark border around the shin
   ctx.strokeStyle = 'rgba(0,0,0,0.22)';
   ctx.lineWidth = 0.8;
   rr(ctx, -4, 18, 8, 16, 3);
@@ -1009,7 +1009,7 @@ function drawArm(ctx: Ctx, col: any, x: number, y: number, pose: string, swing: 
   if (pose === 'attack' && isRight) ang = -1.2 + Math.sin(t * 12) * 0.15;
   if (pose === 'hurt') ang = isRight ? 0.6 : -0.6;
   ctx.rotate(ang);
-  // upper arm: khối trụ
+  // upper arm: cylindrical block
   const armG = ctx.createLinearGradient(-4, 0, 4, 0);
   armG.addColorStop(0, shade(col.outfit, 0.26));
   armG.addColorStop(0.55, col.outfit);
@@ -1145,7 +1145,7 @@ function drawFace(ctx: Ctx, col: any, headY: number, pose: string, t: number) {
   ctx.lineTo(60, eyeY - 6);
   ctx.stroke();
 
-  // eyes: iris lớn, lông mi và hai điểm sáng kiểu anime
+  // eyes: large iris, eyelashes and two anime-style highlights
   for (const side of [-1, 1]) {
     const ex = 50 + side * 8;
     const ey = eyeY;
@@ -1163,7 +1163,7 @@ function drawFace(ctx: Ctx, col: any, headY: number, pose: string, t: number) {
     ctx.beginPath();
     ctx.ellipse(ex, ey + 0.6, 4.5, 5.4, 0, 0, TAU);
     ctx.fill();
-    // vòng sáng đáy mắt
+    // light ring at the bottom of the eye
     ctx.strokeStyle = shade(col.eye, 0.5);
     ctx.lineWidth = 0.8;
     ctx.beginPath();
@@ -1183,13 +1183,13 @@ function drawFace(ctx: Ctx, col: any, headY: number, pose: string, t: number) {
     ctx.beginPath();
     ctx.arc(ex + 1.6, ey + 2.2, 0.8, 0, TAU);
     ctx.fill();
-    // mí trên: chỉ vẽ cung phía trên, đậm dần về đuôi mắt
+    // Upper eyelid: only draw the upper arc, gradually darkening towards the corner of the eye
     ctx.strokeStyle = 'rgba(34,16,52,0.8)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(ex, ey - 0.4, 5.4, Math.PI * 1.14, Math.PI * 1.86);
     ctx.stroke();
-    // đuôi lông mi ngắn ở góc ngoài
+    // short eyelash ends at the outer corner
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(ex + side * 4.4, ey - 3.6);

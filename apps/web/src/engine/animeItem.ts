@@ -1,4 +1,4 @@
-// Bộ vẽ vật phẩm kiểu anime (cel-shading, viền, ánh sáng) dùng chung cho mọi game.
+// Anime-style item painting set (cel-shading, borders, lighting) common to all games.
 import { Ctx, TAU } from './core';
 
 export type ItemKind =
@@ -47,7 +47,7 @@ function ink(ctx: Ctx, w = 1.6) {
   ctx.stroke();
 }
 
-/** Vệt sáng bóng loáng kiểu anime. */
+/** Anime-style glossy streaks of light. */ 
 function gloss(ctx: Ctx, x: number, y: number, rx: number, ry: number, a = 0.75) {
   ctx.save();
   ctx.fillStyle = `rgba(255,255,255,${a})`;
@@ -72,16 +72,16 @@ function sparkle(ctx: Ctx, x: number, y: number, r: number) {
 
 export interface ItemDrawOpts {
   t?: number;
-  /** 0 = thường, 1 = hiếm, 2 = sử thi, 3 = huyền thoại. */
+  /** 0 = common, 1 = rare, 2 = epic, 3 = legendary. */ 
   rarity?: number;
-  /** Màu chủ đạo cho một số món (súng, kiếm, ngọc). */
+  /** Main color for some items (guns, swords, gems). */ 
   color?: string;
   shadow?: boolean;
   glow?: boolean;
   label?: boolean;
 }
 
-/** Vẽ một vật phẩm anime, tâm ở (x, y), cao khoảng `size`. */
+/** Draw an anime item, centered on (x, y), about `size` tall. */ 
 export function drawAnimeItem(ctx: Ctx, kind: ItemKind, x: number, y: number, size: number, opts: ItemDrawOpts = {}) {
   const s = size / 64;
   const t = opts.t ?? 0;
@@ -252,33 +252,33 @@ export function drawAnimeItem(ctx: Ctx, kind: ItemKind, x: number, y: number, si
       g.addColorStop(0, shade(metal, 0.55));
       g.addColorStop(0.45, metal);
       g.addColorStop(1, shade(metal, -0.5));
-      // thân súng
+      // gun body
       ctx.fillStyle = g;
       rr(ctx, -20, -7, 34, 11, 2.5);
       ctx.fill(); ink(ctx, 1.4);
-      // nòng + ống giảm thanh
+      // barrel + silencer
       ctx.fillStyle = shade(metal, -0.15);
       rr(ctx, 12, -5, 14, 6, 2);
       ctx.fill(); ink(ctx, 1.2);
-      // báng súng
+      // stock
       ctx.fillStyle = shade(metal, -0.3);
       ctx.beginPath();
       ctx.moveTo(-20, -7); ctx.lineTo(-28, -2); ctx.lineTo(-28, 8); ctx.lineTo(-20, 4);
       ctx.closePath(); ctx.fill(); ink(ctx, 1.2);
-      // tay cầm chéo
+      // cross handle
       ctx.fillStyle = '#33384a';
       ctx.beginPath();
       ctx.moveTo(-8, 3); ctx.lineTo(-2, 3); ctx.lineTo(-5, 16); ctx.lineTo(-11, 16);
       ctx.closePath(); ctx.fill(); ink(ctx, 1.1);
-      // băng đạn
+      // magazine
       ctx.fillStyle = '#2b2f3d';
       rr(ctx, 1, 3, 7, 11, 2); ctx.fill(); ink(ctx, 1);
-      // ống ngắm
+      // viewfinder
       ctx.fillStyle = shade(metal, -0.25);
       rr(ctx, -6, -13, 14, 5, 2); ctx.fill(); ink(ctx, 1);
       ctx.fillStyle = '#7fdcff';
       ctx.beginPath(); ctx.arc(8, -10.5, 2, 0, TAU); ctx.fill();
-      // ánh kim
+      // metallic luster
       ctx.fillStyle = 'rgba(255,255,255,0.5)';
       ctx.fillRect(-16, -5.6, 22, 1.6);
       ctx.restore();

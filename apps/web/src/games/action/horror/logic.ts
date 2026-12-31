@@ -1,4 +1,4 @@
-// Ánh Sáng Cuối Đường — hằng số thế giới, sinh mê cung và tìm đường (thuần, không DOM).
+// The Light at the End of the Road — world constant, maze generation and path finding (pure, no DOM).
 import { TAU, choice, randInt } from '../../../engine/core';
 export const W = 1280, H = 720;
 export const TS = 64, COLS = 25, ROWS = 17;
@@ -124,21 +124,21 @@ export function tickSlow(slowT: number, dt: number) {
   return Math.max(0, slowT - dt);
 }
 
-// ---------- nhiều tầng mê cung ----------
-/** Số tầng của một lượt chơi: qua hết tầng cuối mới thắng. */
+// ---------- multi-level maze ----------
+/** Number of floors in a round of play: If you complete the last floor, you win. */ 
 export const MAX_FLOORS = 3;
 
-/** Quái nhanh hơn ở tầng sâu hơn: tầng 1 = ×1, tầng 2 = ×1.15, tầng 3 = ×1.3. */
+/** Monsters are faster on deeper levels: level 1 = ×1, level 2 = ×1.15, level 3 = ×1.3. */ 
 export function floorSpeedScale(floor: number): number {
   return 1 + Math.max(0, Math.min(MAX_FLOORS - 1, floor - 1)) * 0.15;
 }
 
-/** Pin đèn mang sang tầng sau: hồi thêm 35%, tối đa 100%. */
+/** Light battery carried to the next floor: recovers an additional 35%, maximum 100%. */ 
 export function nextFloorBattery(battery: number): number {
   return Math.min(100, Math.max(0, battery) + 35);
 }
 
-/** Điểm thưởng khi thoát khỏi mê cung: tầng càng sâu càng nhiều điểm. */
+/** Bonus points for escaping the maze: the deeper the floor, the more points. */ 
 export function winScore(floor: number): number {
   return 1000 + Math.max(0, floor - 1) * 500;
 }

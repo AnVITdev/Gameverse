@@ -1,4 +1,4 @@
-// Cờ 3×3 — đấu máy 3 mức (Dễ / Thường / Khó-perfect), bàn gỗ 2.5D, chuột + phím mũi tên / số 1-9.
+// 3×3 chess — 3-level machine match (Easy / Normal / Hard-perfect), 2.5D wooden board, mouse + arrow keys / numbers 1-9.
 import { Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles, markPlayed, recordScore, fmt } from '../../../engine/core';
 import { newState, move, aiMove, winLine, TicTacToeState, AiLevel } from './logic';
 

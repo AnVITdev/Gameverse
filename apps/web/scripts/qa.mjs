@@ -1,7 +1,7 @@
 // Browser QA with Playwright: opens every page in real Chromium, runs a short play script,
 // saves screenshots and reports console errors / page errors.
 // Usage: node scripts/qa.mjs [baseUrl] [--offline] [--touch]
-// --touch: giả lập điện thoại ngang có cảm ứng (pointer: coarse), dùng tap / thold thay chuột / phím.
+// --touch: simulate a horizontal phone with touch (pointer: coarse), use tap/thold instead of mouse/key.
 import { chromium } from 'playwright';
 import { mkdir, readFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -77,7 +77,7 @@ const SCRIPTS = {
   chess: [
     { wait: 600 }, { shot: 'chess-menu' },
     { click: [775, 458] }, { wait: 500 }, { shot: 'chess-pvp' },
-    // hai người chơi: Nf3 Nf6 Ng1 Ng8 lặp hai lần -> hòa do lặp thế 3 lần
+    // two players: Nf3 Nf6 Ng1 Ng8 repeat twice -> draw due to repeating position 3 times
     { click: [571, 633] }, { wait: 220 }, { click: [493, 477] }, { wait: 280 },
     { click: [571, 87] }, { wait: 220 }, { click: [493, 243] }, { wait: 280 },
     { click: [493, 477] }, { wait: 220 }, { click: [571, 633] }, { wait: 280 },
@@ -326,7 +326,7 @@ const SCRIPTS = {
   ],
 };
 
-// Kịch bản cảm ứng: tap [x,y] bấm chạm; thold [x,y], ms giữ ngón tay; wait/shot như trên.
+// Touch script: tap [x,y] press touch; thold [x,y], ms holds finger; wait/shot as above.
 const TOUCH_SCRIPTS = {
   haitrinh: [
     { wait: 1500 }, { shot: 'haitrinh-touch-menu' },
@@ -368,7 +368,7 @@ for (const id of IDS) {
   const ctx = await browser.newContext(touch
     ? { viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
     : { viewport: { width: 1440, height: 900 } });
-  // Bỏ qua lớp hướng dẫn nhanh (chỉ hiện lần đầu) để kịch bản chạm tới màn chơi thật.
+  // Skip the quick tutorial (only shown the first time) to let the script reach the real game screen.
   await ctx.addInitScript((gid) => {
     try {
       localStorage.setItem('gv:' + gid + ':onboarded', 'true');
@@ -386,7 +386,7 @@ for (const id of IDS) {
     ? 'file:///' + path.resolve('public/downloads', OFFLINE_FILES[id]).replace(/\\/g, '/')
     : `${base}/${id === 'hub' ? '' : id + '.html'}`;
   try {
-    // domcontentloaded: không chờ font/CSS ngoài (Google Fonts chậm có thể làm timeout cả loạt trang)
+    // domcontentloaded: does not wait for external fonts/CSS (slow Google Fonts can timeout a series of pages)
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForSelector('canvas', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(250);

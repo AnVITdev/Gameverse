@@ -1,4 +1,4 @@
-// Cờ Cá Ngựa — view + input. Rules live in ./logic.ts (unit-tested in tests/ludo.test.ts).
+// Seahorse Flag — view + input. Rules live in ./logic.ts (unit-tested in tests/ludo.test.ts).
 import {
   Sfx, makeStage, runLoop, addCorner, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, randInt, rand, backdrop, store,

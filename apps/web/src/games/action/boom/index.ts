@@ -1,4 +1,4 @@
-// Bùm! Bùm! — đặt bom, phá thùng, nhặt sức mạnh, đấu 3 máy (mỗi người 3 mạng).
+// Boom! Boom! — plant bombs, destroy crates, pick up power-ups, fight 3 machines (3 lives each).
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, lerp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, randInt, rand, choice, backdrop, easeOutCubic,

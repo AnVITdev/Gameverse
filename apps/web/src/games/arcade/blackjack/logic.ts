@@ -1,4 +1,4 @@
-// Xì Dách — logic thuần: người chơi đấu nhà cái, rút bài/đứng, nhà cái rút đến 17.
+// Blackjack — pure logic: player plays dealer, draws/stands, dealer draws 17.
 export type Suit = '♠' | '♥' | '♦' | '♣';
 export type Rank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
 export interface Card { suit: Suit; rank: Rank; }

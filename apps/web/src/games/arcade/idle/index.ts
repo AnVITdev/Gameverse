@@ -1,5 +1,5 @@
-// Anh Hùng Nhàn Rỗi — Idle RPG 2.5D: anh hùng tự chém quái theo DPS, click để chém tay,
-// nhận vàng, mua 4 nâng cấp, leo tầng vô tận, trùm mỗi 10 tầng.
+// Idle Hero — Idle RPG 2.5D: hero slashes monsters by himself according to DPS, click to slash hands,
+// Get gold, buy 4 upgrades, climb endless floors, boss each 10 floors.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, fmt, rand,
@@ -301,7 +301,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     const s = g.s;
     if (g.phase === 'play' && s) {
-      // trùm xuất hiện → thông báo
+      // boss appears → notification
       if (isBossStage(s.stage) && s.monster.boss && g.monTierShown !== s.stage) {
         g.monTierShown = s.stage;
         g.banner = '⚠ BOSS INCOMING!';
@@ -318,15 +318,15 @@ export function mount(host: HTMLElement, standalone = false) {
           g.monTierShown = 0;
         }
       }
-      // lùi quái vào khi vừa sinh
+      // retreat the monster at birth
       const targetX = MON_X + (g.monDieT > 0 ? 80 : 0);
       g.monX += (targetX - g.monX) * Math.min(1, dt * 8);
 
-      // tự đánh
+      // beat yourself
       const beforeStage = s.stage;
       const hpBefore = s.monster.hp;
       step(s, dt);
-      // gom sát thương tự động thành số nổi mỗi ~0.45s
+      // Collects damage automatically to a floating number every ~0.45s
       g.autoFloatT -= dt;
       if (s.stage !== beforeStage) {
         onKill(s, beforeStage);
@@ -351,7 +351,7 @@ export function mount(host: HTMLElement, standalone = false) {
         g.autoFloatT = 0.5;
       }
 
-      // phím tắt 1-4 mua nâng cấp
+      // Shortcuts 1-4 buy upgrades
       const keyMap: Record<string, UpgradeId> = { '1': 'sword', '2': 'aura', '3': 'boots', '4': 'crown' };
       const ids: UpgradeId[] = ['sword', 'aura', 'boots', 'crown'];
       for (const k of Object.keys(keyMap)) {
@@ -360,7 +360,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.pressed.has(' ')) doClick(s, g.monX, 400);
       if (st.pressed.has('Escape')) g.phase = 'menu';
 
-      // click: mua nâng cấp hay chém quái
+      // click: buy upgrades or kill monsters
       for (const c of st.clicks) {
         let bought = false;
         for (let i = 0; i < 4; i++) {
@@ -383,7 +383,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.translate(cam.shakeX + cam.roll * 120, cam.shakeY);
     ctx.drawImage(BG, 0, 0);
-    // lớp không khí động trong hang: tàn lửa bay lên + sương mỏng mặt sàn
+    // dynamic layer of air in the cave: embers of fire flying up + thin mist on the floor
     motes(ctx, W, H, t, { colors: ['#ffb066', '#ffe27a', '#9f8fff'], n: 28, seed: 9, rise: 16, area: [0, 90, W, 520] });
     if (g.phase === 'play') {
       const mist = ctx.createLinearGradient(0, 520, 0, 690);
@@ -391,7 +391,7 @@ export function mount(host: HTMLElement, standalone = false) {
       mist.addColorStop(1, 'rgba(130,110,230,.22)');
       ctx.fillStyle = mist;
       ctx.fillRect(0, 520, W, 190);
-      // vệt sáng lướt qua sàn tạo chiều sâu
+      // Light streaks across the floor create depth
       for (let k = 0; k < 3; k++) {
         const sx = ((t * 26 + k * 470) % (W + 420)) - 210;
         const sg = ctx.createRadialGradient(sx, 640, 10, sx, 640, 200);
@@ -417,7 +417,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(tx, ty - 8, 150 * fl, 0, TAU); ctx.fill();
       const sway = Math.sin(t * 11 + tx) * 4;
-      // ngọn lửa: lớp ngoài cam, lớp giữa vàng, lõi sáng
+      // Flame: orange outer layer, yellow middle layer, bright core
       ctx.fillStyle = 'rgba(255,130,50,.92)';
       ctx.beginPath();
       ctx.ellipse(tx + sway * 0.4, ty - 14 * fl, 12, 20 * fl, 0, 0, TAU);
@@ -648,7 +648,7 @@ export function mount(host: HTMLElement, standalone = false) {
   }
 
   function dipFor(a: number) {
-    // quái ngã xuống khi chết: alpha giảm kéo theo hạ thấp
+    // Monsters fall when they die: reduced alpha leads to lowering
     return 1 - (1 - a) * 0.6;
   }
 
@@ -666,7 +666,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`Defeated ${s.kills} enemies · ${s.bossKills} bosses · Best ${fmt(g.best)}`, 102, 66);
     ctx.fillStyle = '#9fe8ff';
     ctx.font = `700 12.5px 'Be Vietnam Pro', system-ui, sans-serif`;
-    ctx.fillText(`Next floor: ${s.stage + 1}${isBossStage(s.stage + 1) ? ' (TRÙM)' : ''}`, 102, 84);
+    ctx.fillText(`Next floor: ${s.stage + 1}${isBossStage(s.stage + 1) ? ' (BOSS)' : ''}`, 102, 84);
 
     // top-center: click & dps
     glass(ctx, W / 2 - 190, 14, 380, 56, 16, { sheen: t * 0.3 });

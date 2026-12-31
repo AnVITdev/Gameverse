@@ -1,4 +1,4 @@
-# Không bắt buộc cho Vercel build/run — ẩn khỏi GitHub
+# Optional for Vercel build/run — hidden from GitHub
 /apps/studio/
 /apps/web/public/studio/
 /apps/web/versions/
@@ -9,14 +9,14 @@
 /.cloud-attachments/
 /docs/
 /deploy/
-/nhân vật chính/
+/main-cast/
 /releases/
 /AGENTS.md
 /progress.md
 /skills-lock.json
 /scripts/
 
-# Giữ thư mục build/cache local
+# Keep the build/cache directory local
 node_modules/
 dist/
 *.log
@@ -32,7 +32,7 @@ Thumbs.db
 .vercel/
 .vercel
 
-# Biến môi trường / khóa bí mật
+# Environment variable/secret key
 .env
 .env.*
 .env*

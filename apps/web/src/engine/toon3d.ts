@@ -1,18 +1,18 @@
-// Lớp dựng hình 2.5D cho nhân vật anime: bóng đổ có hướng, phản chiếu sàn,
-// quầng sáng ngược và sàn phối cảnh. Dùng chung cho mọi game.
+// 2.5D rendering layer for anime characters: directional shadows, floor reflections,
+// Backlit halos and perspective floors. Common to all games.
 import { AnimeCharSpec, AnimeDrawOpts, drawAnimeChar } from './animeChar';
 import { Ctx, TAU } from './core';
 
 export interface Shadow3DOpts {
-  /** Hướng sáng: trái (mặc định) hoặc phải. */
+  /** Light direction: left (default) or right. */ 
   light?: 'left' | 'right';
-  /** Độ đậm bóng, 0..1. */
+  /** Shadow density, 0..1. */ 
   strength?: number;
-  /** Màu bóng. */
+  /** Glossy color. */ 
   color?: string;
 }
 
-/** Sàn phối cảnh: nền tối, lưới hội tụ và quầng sáng phía sau nhân vật. */
+/** Perspective floor: dark background, converging mesh, and halo behind the character. */ 
 export function drawGround3D(ctx: Ctx, w: number, h: number, tint = '#5a7cff') {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, 'rgba(10,13,32,0)');
@@ -49,7 +49,7 @@ export function drawGround3D(ctx: Ctx, w: number, h: number, tint = '#5a7cff') {
   ctx.restore();
 }
 
-/** Bóng đổ mềm dưới chân, nghiêng theo hướng sáng. */
+/** Soft shadows fall under the feet, tilting in the direction of the light. */ 
 export function drawShadow3D(ctx: Ctx, x: number, feetY: number, size: number, opts: Shadow3DOpts = {}) {
   const dir = opts.light === 'right' ? -1 : 1;
   const rx = size * 0.36;
@@ -69,7 +69,7 @@ export function drawShadow3D(ctx: Ctx, x: number, feetY: number, size: number, o
   ctx.restore();
 }
 
-/** Nhân vật anime có bóng 2.5D và phản chiếu nhẹ trên sàn. */
+/** Anime characters have 2.5D shadows and slight reflections on the floor. */ 
 export function drawChar3D(
   ctx: Ctx,
   spec: AnimeCharSpec,
@@ -81,7 +81,7 @@ export function drawChar3D(
   const strength = opts.strength ?? 0.5;
   drawShadow3D(ctx, x, feetY, size, { light: opts.light, strength, color: opts.color });
 
-  // phản chiếu sàn: lật dọc, mờ dần
+  // floor reflection: vertical flip, fade
   ctx.save();
   ctx.globalAlpha = 0.16;
   ctx.translate(x, feetY);
@@ -91,7 +91,7 @@ export function drawChar3D(
   drawAnimeChar(ctx, spec, x, feetY, size, { ...opts, cache: false });
   ctx.restore();
 
-  // quầng sáng ngược phía sau nhân vật
+  // Inverted halo behind the character
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const halo = ctx.createRadialGradient(x, feetY - size * 0.5, size * 0.05, x, feetY - size * 0.5, size * 0.62);
@@ -104,7 +104,7 @@ export function drawChar3D(
   drawAnimeChar(ctx, spec, x, feetY, size, opts);
 }
 
-/** Tối bốn góc khung hình, tăng cảm giác chiều sâu. */
+/** Darken the four corners of the frame, increasing the sense of depth. */ 
 export function drawVignette(ctx: Ctx, w: number, h: number, alpha = 0.45) {
   const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
   g.addColorStop(0, 'rgba(0,0,0,0)');

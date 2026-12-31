@@ -1,4 +1,4 @@
-// Dò Mìn — 3 cỡ bàn, mở đầu an toàn, cờ, mở nhanh (chord), thắng/thua.
+// Mine Detection — 3 board sizes, safe opening, flag, quick opening (chord), win/lose.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, rr, drawButton, inRect, Rect, Particles, TAU,
   markPlayed, recordScore,

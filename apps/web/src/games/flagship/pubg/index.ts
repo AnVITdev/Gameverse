@@ -1,5 +1,5 @@
-// PUBG: Chiến Trường Sinh Tồn — UI canvas: bản đồ 2400m 4 vùng địa hình, camera theo người chơi,
-// đạn đạo/độ giật, phụ kiện, stamina, bo 5 pha, minimap có ping tiếng súng, kill-feed, nút cảm ứng.
+// PUBG: Battlefield Survival — UI canvas: 2400m map, 4 terrain zones, player camera,
+// ballistics/recoil, accessories, stamina, 5 phase bo, minimap with gunshot ping, kill-feed, touch button.
 import {
   Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
@@ -25,7 +25,7 @@ const startBtn: Rect = { x: W / 2 - 170, y: 578, w: 340, h: 62 };
 const againBtn: Rect = { x: W / 2 - 250, y: 528, w: 230, h: 60 };
 const menuBtn: Rect = { x: W / 2 + 20, y: 528, w: 230, h: 60 };
 
-// nút cảm ứng vẽ trên canvas
+// Touch button drawing on canvas
 const BTN_U: Rect = { x: 84, y: 548, w: 68, h: 46 };
 const BTN_L: Rect = { x: 34, y: 598, w: 68, h: 46 };
 const BTN_R: Rect = { x: 134, y: 598, w: 68, h: 46 };
@@ -181,7 +181,7 @@ export function mount(host: HTMLElement, standalone = false) {
     return best;
   }
 
-  // ================= CẬP NHẬT =================
+  // ================= UPDATE =================
   function updatePlay(dt: number, _t: number) {
     const s = g.s;
     const p = s.player;
@@ -222,7 +222,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const sprint = k.has('Shift') || g.sprintToggle;
     const crouch = k.has('c') || k.has('Control') || k.has('x');
 
-    // ngắm: chuột trên desktop; cảm ứng hoặc chưa có chuột thì tự ngắm địch gần nhất
+    // view: mouse on desktop; If you don’t have a mouse or don’t have a mouse, then aim at the nearest enemy
     let aim = p.aim;
     const nb = nearestVisible(s);
     if (touch || ptr.x < 0 || pointerOnBtn) {
@@ -301,7 +301,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (!last.byPlayer) sfx.tone(300, 0.06, 'triangle', 0.05, 240);
     }
 
-    // cảnh báo ngoài bo
+    // external warning
     const z = s.zone;
     if (p.hp > 0 && Math.hypot(p.x - z.cx, p.y - z.cy) > z.r) {
       g.zoneBeepT -= dt;
@@ -348,7 +348,7 @@ export function mount(host: HTMLElement, standalone = false) {
     parts.update(dt);
 
     if (g.phase === 'menu' || g.phase === 'over' || g.phase === 'win') {
-      // nền bản đồ mờ phía sau
+      // blurred map background in the background
       ctx.save();
       ctx.translate(-g.camX, -g.camY);
       drawTerrain(g.camX, g.camY);
@@ -367,8 +367,8 @@ export function mount(host: HTMLElement, standalone = false) {
     st.endFrame();
   });
 
-  // ================= VẼ THẾ GIỚI =================
-  // ---------- nền địa hình vẽ 1 lần vào canvas phụ 2400×2400 rồi blit theo khung nhìn ----------
+  // ================= DRAWING THE WORLD =================
+  // ---------- Terrain background is drawn once on the 2400×2400 sub-canvas and then blit according to the viewport ----------
   let terrainCache: HTMLCanvasElement | null = null;
 
   function buildTerrain(): HTMLCanvasElement {
@@ -378,7 +378,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const c = cv.getContext('2d')!;
     c.fillStyle = '#2b573a';
     c.fillRect(0, 0, MAP, MAP);
-    // mảng cỏ sáng tối theo ô lưới (ổn định theo tọa độ)
+    // Light and dark grass patches according to grid cells (coordinates stable)
     const cell = 150;
     for (let gx = 0; gx < MAP / cell; gx++) {
       for (let gy = 0; gy < MAP / cell; gy++) {
@@ -388,7 +388,7 @@ export function mount(host: HTMLElement, standalone = false) {
           rr(c, gx * cell + h * 70, gy * cell + hash2(gx, gy) * 70, 96, 58, 22);
           c.fill();
         }
-        // bụi cỏ nhỏ
+        // small bush of grass
         c.fillStyle = `rgba(140,200,140,${0.10 + h * 0.10})`;
         for (let k = 0; k < 5; k++) {
           const px = gx * cell + hash2(gx * 7 + k, gy * 3) * cell;
@@ -397,7 +397,7 @@ export function mount(host: HTMLElement, standalone = false) {
         }
       }
     }
-    // đường mòn + vùng địa hình
+    // trail + terrain area
     for (const z of TERRAIN) {
       if (z.kind === 'town') {
         c.fillStyle = '#5d564b';
@@ -406,7 +406,7 @@ export function mount(host: HTMLElement, standalone = false) {
         c.strokeStyle = 'rgba(255,235,200,.16)';
         c.lineWidth = 3;
         c.stroke();
-        // gạch lát sân
+        // patio tiles
         c.fillStyle = 'rgba(30,26,20,.18)';
         for (let gx = 0; gx < z.w; gx += 60) for (let gy = 0; gy < z.h; gy += 60) if (hash2(gx + z.x, gy + z.y) < 0.35) c.fillRect(z.x + gx + 4, z.y + gy + 6, 50, 46);
       } else if (z.kind === 'armory') {
@@ -418,7 +418,7 @@ export function mount(host: HTMLElement, standalone = false) {
         c.setLineDash([22, 16]);
         c.stroke();
         c.setLineDash([]);
-        // vạch kẻ sân
+        // yard line
         c.fillStyle = 'rgba(250,204,21,.12)';
         for (let k = 1; k < 6; k++) c.fillRect(z.x + (z.w * k) / 6 - 2, z.y + 14, 4, z.h - 28);
       } else {
@@ -428,7 +428,7 @@ export function mount(host: HTMLElement, standalone = false) {
         if (z.w > z.h) {
           c.fillRect(z.x, z.y + 10, z.w, 8);
           c.fillRect(z.x, z.y + z.h - 18, z.w, 8);
-          // vạch giữa đường
+          // midway line
           c.fillStyle = 'rgba(255,224,130,.42)';
           for (let x = 0; x < z.w; x += 90) c.fillRect(z.x + x, z.y + z.h / 2 - 3, 40, 6);
         } else {
@@ -439,7 +439,7 @@ export function mount(host: HTMLElement, standalone = false) {
         }
       }
     }
-    // ranh giới bản đồ
+    // map boundaries
     c.strokeStyle = 'rgba(255,120,80,.55)';
     c.lineWidth = 14;
     c.strokeRect(0, 0, MAP, MAP);
@@ -451,7 +451,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.drawImage(terrainCache, cx, cy, W, H, cx, cy, W, H);
   }
 
-  // Vật cản 2.5D: nhà có tường + mái dốc, thùng gỗ khối hộp, gò đá, cây có thân + tán (dựng cao lên theo trục dọc)
+  // 2.5D obstacles: house with wall + sloping roof, boxy wooden crate, stone mound, tree with trunk + canopy (raised vertically)
   function drawObstacles(cx: number, cy: number) {
     const x0 = cx - 160, y0 = cy - 260, x1 = cx + W + 160, y1 = cy + H + 90;
     const list = g.s.obstacles.filter((o) => !(o.x > x1 || o.x + o.w < x0 || o.y > y1 || o.y + o.h < y0));
@@ -460,11 +460,11 @@ export function mount(host: HTMLElement, standalone = false) {
       const x = o.x, y = o.y, w = o.w, h = o.h;
       if (o.kind === 'house') {
         const Hw = Math.round(46 + (o.id % 3) * 6);
-        // bóng đổ
+        // shadow
         ctx.fillStyle = 'rgba(0,0,0,.32)';
         rr(ctx, x + 12, y + 12, w, h, 8);
         ctx.fill();
-        // tường trước
+        // front wall
         const wg = ctx.createLinearGradient(0, y + h - Hw, 0, y + h);
         wg.addColorStop(0, '#8f7f6e');
         wg.addColorStop(1, '#4a3d36');
@@ -473,7 +473,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.strokeStyle = 'rgba(24,16,12,.7)';
         ctx.lineWidth = 2;
         ctx.strokeRect(x, y + h - Hw, w, Hw);
-        // cửa + cửa sổ sáng
+        // bright door + window
         ctx.fillStyle = '#3a281c';
         rr(ctx, x + w * 0.42, y + h - Hw * 0.74, w * 0.16, Hw * 0.74, 3);
         ctx.fill();
@@ -482,7 +482,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fill();
         rr(ctx, x + w * 0.7, y + h - Hw * 0.72, w * 0.16, Hw * 0.32, 2);
         ctx.fill();
-        // mái dốc: mép dưới (hiên) rộng, nóc trên ngắn
+        // Sloping roof: wide lower edge (porch), short upper edge
         const eaveY = y + h + 8 - Hw, ridgeY = y + h * 0.32 - Hw - 18;
         const rg = ctx.createLinearGradient(x, ridgeY, x, eaveY);
         rg.addColorStop(0, '#d6744f');
@@ -498,7 +498,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.strokeStyle = 'rgba(40,14,8,.75)';
         ctx.lineWidth = 2.4;
         ctx.stroke();
-        // rãnh ngói + nóc sáng
+        // tiled groove + bright roof
         ctx.strokeStyle = 'rgba(255,190,150,.22)';
         ctx.lineWidth = 1.6;
         for (let k = 1; k < 4; k++) {
@@ -520,7 +520,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fillStyle = 'rgba(0,0,0,.32)';
         rr(ctx, x + 8, y + 9, w, h, 6);
         ctx.fill();
-        // mặt trước
+        // front
         const fg = ctx.createLinearGradient(0, y + h - Hc, 0, y + h);
         fg.addColorStop(0, '#7f8f4f');
         fg.addColorStop(1, '#3f4a26');
@@ -535,7 +535,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.moveTo(x + w - 3, y + h - Hc + 3);
         ctx.lineTo(x + 3, y + h - 3);
         ctx.stroke();
-        // mặt trên
+        // top side
         const tg = ctx.createLinearGradient(x, y - Hc, x + w, y + h - Hc);
         tg.addColorStop(0, '#8a9b57');
         tg.addColorStop(1, '#56612f');
@@ -553,13 +553,13 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.beginPath();
         ctx.ellipse(cxr + 6, cyr + 8, w / 2, h / 2, 0, 0, TAU);
         ctx.fill();
-        // mặt bên tối
+        // dark side
         ctx.fillStyle = '#3f4652';
         ctx.beginPath();
         ctx.ellipse(cxr, cyr, w / 2, h / 2, 0, 0, TAU);
         ctx.fill();
         ctx.fillRect(cxr - w / 2 + 4, cyr - 12, w - 8, 12);
-        // đỉnh đá
+        // rock top
         const kg = ctx.createLinearGradient(cxr - w / 2, cyr - 30, cxr + w / 2, cyr);
         kg.addColorStop(0, '#98a1ad');
         kg.addColorStop(1, '#545c69');
@@ -575,7 +575,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.ellipse(cxr - w * 0.14, cyr - 20, w * 0.16, h * 0.1, -0.5, 0, TAU);
         ctx.fill();
       } else {
-        // cây: bóng + thân + tán nhiều lớp
+        // Tree: shade + trunk + multi-layer canopy
         const cxr = x + w / 2, cyr = y + h / 2;
         const tr = w * 0.72, lift = 26;
         ctx.fillStyle = 'rgba(0,0,0,.3)';
@@ -611,13 +611,13 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawZone(cx: number, cy: number) {
     const z = g.s.zone;
     ctx.save();
-    // phủ xanh vùng ngoài bo (evenodd)
+    // greening the outer area (evenodd)
     ctx.beginPath();
     ctx.rect(cx - 20, cy - 20, W + 40, H + 40);
     ctx.arc(z.cx, z.cy, Math.max(1, z.r), 0, TAU);
     ctx.fillStyle = 'rgba(70,120,255,.25)';
     ctx.fill('evenodd');
-    // vòng bo hiện tại
+    // current circle
     ctx.strokeStyle = 'rgba(150,200,255,.9)';
     ctx.lineWidth = 4;
     ctx.shadowColor = '#6aa8ff';
@@ -626,7 +626,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.arc(z.cx, z.cy, Math.max(1, z.r), 0, TAU);
     ctx.stroke();
     ctx.shadowBlur = 0;
-    // vòng bo kế tiếp (nét đứt)
+    // next circle (dashed)
     if (!z.done) {
       ctx.setLineDash([16, 14]);
       ctx.strokeStyle = z.shrinking ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.62)';
@@ -659,7 +659,7 @@ export function mount(host: HTMLElement, standalone = false) {
         rarity: l.kind === 'weapon' ? 2 : l.kind === 'vest' || l.kind === 'med' ? 1 : 0,
         color: col,
       });
-      // nhãn khi lại gần
+      // label when approaching
       if (d < 130) {
         ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
         ctx.textAlign = 'center';
@@ -682,12 +682,12 @@ export function mount(host: HTMLElement, standalone = false) {
       if (!visibleToPlayer(s, b)) continue;
       if (b.x < cx - 60 || b.x > cx + W + 60 || b.y < cy - 80 || b.y > cy + H + 80) continue;
       ctx.save();
-      // bóng
+      // ball
       ctx.fillStyle = 'rgba(0,0,0,.38)';
       ctx.beginPath();
       ctx.ellipse(b.x + 3, b.y + 7, 17, 8, 0, 0, TAU);
       ctx.fill();
-      // vòng cảnh báo khi trúng đạn
+      // warning ring when hit by bullets
       if (b.hitT > 0) {
         ctx.strokeStyle = `rgba(255,255,255,${clamp(b.hitT * 5, 0, 0.9)})`;
         ctx.lineWidth = 3;
@@ -695,13 +695,13 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.arc(b.x, b.y, 24, 0, TAU);
         ctx.stroke();
       }
-      // nhân vật anime
+      // anime characters
       const botWeapon = b.weapon === 'sniper' ? 'sniper' : b.weapon === 'pistol' ? 'dual_pistol' : 'rifle';
       const botSpecBase = npcForGame('pubg', b.id);
       const botSpec = { ...botSpecBase, id: `pubg-bot-${b.id}`, colors: { ...botSpecBase.colors!, outfit: b.hitT > 0 ? '#ff9a9a' : botSpecBase.colors.outfit }, weapon: botWeapon as any };
       const botFacing = Math.cos(b.aim) >= 0 ? 'right' : 'left';
       drawAnimeChar(ctx, botSpec, b.x, b.y, 40, { pose: 'idle', facing: botFacing, t: t, cache: false });
-      // tên + thanh máu
+      // name + health bar
       const bw = 44, bx = b.x - bw / 2, by = b.y - 34;
       rr(ctx, bx, by, bw, 5, 2.5);
       ctx.fillStyle = 'rgba(4,8,18,.82)';
@@ -726,12 +726,12 @@ export function mount(host: HTMLElement, standalone = false) {
     const s = g.s;
     const p = s.player;
     if (p.hp > 0) {
-      // bóng
+      // ball
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath();
       ctx.ellipse(p.x + 3, p.y + 7, 17, 8, 0, 0, TAU);
       ctx.fill();
-      // quầng sáng nhẹ
+      // light halo
       const gl = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 54);
       gl.addColorStop(0, 'rgba(120,200,255,.16)');
       gl.addColorStop(1, 'rgba(120,200,255,0)');
@@ -741,7 +741,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(sc, sc);
-      // nhân vật anime
+      // anime characters
       const w = currentWeapon(p);
       const wd = w ? WEAPONS[w.id] : null;
       const animeWeapon = wd ? (wd.id === 'sniper' ? 'sniper' : wd.id === 'pistol' ? 'dual_pistol' : 'rifle') : 'fist';
@@ -755,7 +755,7 @@ export function mount(host: HTMLElement, standalone = false) {
         drawAnimeChar(ctx, playerSpec, 0, 0, 42 * sc, { pose: 'idle', facing: playerFacing, t, cache: false });
       }
       ctx.restore();
-      // giáp vành
+      // rim armor
       if (p.vest > 0) {
         ctx.strokeStyle = p.vest === 2 ? '#fbbf24' : '#93c5fd';
         ctx.lineWidth = 3;
@@ -763,7 +763,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.arc(0, 0, 12 * sc, 0, TAU);
         ctx.stroke();
       }
-      // chớp lửa đầu nòng
+      // muzzle flash
       if (p.flashT > 0) {
         const a = clamp(p.flashT / 0.07, 0, 1);
         const len = wd ? (wd.id === 'pistol' ? 18 : wd.id === 'smg' ? 23 : wd.id === 'sniper' ? 34 : wd.id === 'shotgun' ? 27 : 28) : 6;
@@ -783,7 +783,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.restore();
       }
       ctx.restore();
-      // vòng vàng nhặt đồ gần
+      // Gold ring picks up items close by
       for (const l of s.loot) {
         if (l.taken) continue;
         const d = Math.hypot(l.x - p.x, l.y - p.y);
@@ -796,7 +796,7 @@ export function mount(host: HTMLElement, standalone = false) {
           ctx.stroke();
         }
       }
-      // tiến độ nạp đạn / hồi máu trên đầu
+      // Reload/heal progress on head
       if (p.reloadT > 0) {
         const k = 1 - p.reloadT / Math.max(0.01, p.reloadTotal);
         rr(ctx, p.x - 26, p.y - 42, 52, 7, 3.5);
@@ -819,7 +819,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
-    // đạn: vệt sáng
+    // bullet: streak of light
     for (const b of s.bullets) {
       const sp = Math.hypot(b.vx, b.vy) || 1;
       const ux = b.vx / sp, uy = b.vy / sp;
@@ -842,7 +842,7 @@ export function mount(host: HTMLElement, standalone = false) {
   function drawWorld(t: number) {
     const s = g.s;
     const z = s.zone;
-    // rung màn
+    // screen shaking
     let ox = 0, oy = 0;
     if (g.shake > 0) {
       ox = (Math.random() - 0.5) * 20 * g.shake;
@@ -857,7 +857,7 @@ export function mount(host: HTMLElement, standalone = false) {
     drawTerrain(g.camX, g.camY);
     drawLoot(g.camX, g.camY, t);
     drawZone(g.camX, g.camY);
-    // sóng âm tiếng súng lan trên mặt đất
+    // Sound waves of gunshots spread across the ground
     for (const pg of s.pings) {
       const k = pg.t / pg.life;
       if (k > 0.7) continue;
@@ -872,7 +872,7 @@ export function mount(host: HTMLElement, standalone = false) {
     drawBots(g.camX, g.camY, t);
     drawPlayerAndBullets(t);
     parts.draw(ctx, true);
-    // chữ nổi
+    // braille
     for (const f of g.floats) {
       const a = clamp(1 - f.t / f.life, 0, 1);
       ctx.save();
@@ -887,7 +887,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(f.text, f.x, f.y);
       ctx.restore();
     }
-    // nếu người chơi chết vẽ xác mờ
+    // If the player dies, draw a blurred body
     if (s.player.hp <= 0) {
       ctx.fillStyle = 'rgba(80,90,120,.6)';
       ctx.beginPath();
@@ -961,7 +961,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.textBaseline = 'middle';
 
-    // ---- góc trên trái: máu, giáp, vật phẩm, stamina ----
+    // ---- upper left corner: health, armor, items, stamina ----
     plate(16, 14, 350, 96);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
@@ -971,7 +971,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = '#bfe0ff';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`🦺 Lv ${p.vest}  ·  🧰 ${p.meds}  ·  🎯 ${p.kills}`, 350, 34);
-    // thanh máu
+    // blood bar
     const hpK = clamp(p.hp / p.maxHp, 0, 1);
     rr(ctx, 32, 50, 288, 24, 12);
     ctx.fillStyle = 'rgba(255,255,255,.12)';
@@ -999,7 +999,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `700 12px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText('STAMINA', 328, 88);
 
-    // ---- trên giữa: số người còn sống + trạng thái bo ----
+    // ---- top middle: number of survivors + bo status ----
     plate(W / 2 - 178, 14, 356, 62);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
@@ -1025,7 +1025,7 @@ export function mount(host: HTMLElement, standalone = false) {
     // ---- minimap ----
     drawMinimap();
 
-    // ---- kill-feed dưới minimap ----
+    // ---- kill-feed under minimap ----
     const fx = W - 20;
     let fy = 252;
     ctx.textAlign = 'right';
@@ -1049,11 +1049,11 @@ export function mount(host: HTMLElement, standalone = false) {
       fy += 30;
     }
 
-    // ---- dưới giữa: súng hiện tại ----
+    // ---- bottom middle: current gun ----
     const wx = W / 2 - 210, wy = H - 82;
     plate(wx, wy, 420, 66, 16);
     const w = currentWeapon(p);
-    // ô 1 / 2
+    // box 1 / 2
     for (let i = 0; i < 2; i++) {
       const slot = p.slots[i];
       const on = p.slot === i;
@@ -1102,7 +1102,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText('Unarmed — find a gun in buildings / warehouses!', wx + 192, wy + 34);
     }
 
-    // ---- nút cảm ứng ----
+    // ----touch button----
     drawDirPad(BTN_U, '▲');
     drawDirPad(BTN_L, '◀');
     drawDirPad(BTN_R, '▶');
@@ -1113,7 +1113,7 @@ export function mount(host: HTMLElement, standalone = false) {
     roundBtn(BTN_HEAL, '✚', '', p.healT > 0, '#4ade80', 0.6);
     roundBtn(BTN_SPRINT, '💨', '', g.sprintToggle, '#7dd3fc', 0.55);
 
-    // ---- gợi ý đầu trận ----
+    // ---- early game hint ----
     if (s.t < 9 && s.phase === 'play') {
       ctx.globalAlpha = clamp(9 - s.t, 0, 1);
       const hint = 'WASD move · Mouse aim, Space/Click shoot · Shift sprint · C crouch · R reload · Q switch weapon · H heal';
@@ -1126,7 +1126,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.globalAlpha = 1;
     }
 
-    // ---- băng rôn ----
+    // ---- banner ----
     if (g.bannerT > 0) {
       const a = clamp(g.bannerT / 0.5, 0, 1);
       ctx.globalAlpha = a;
@@ -1140,7 +1140,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.globalAlpha = 1;
     }
 
-    // ---- cảnh báo ngoài bo ----
+    // ---- external warning ----
     if (p.hp > 0 && Math.hypot(p.x - z.cx, p.y - z.cy) > z.r) {
       const pulse = 0.55 + 0.45 * Math.sin(_t * 10);
       ctx.globalAlpha = pulse;
@@ -1152,7 +1152,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.globalAlpha = 1;
     }
 
-    // ---- tâm ngắm & dấu trúng đạn ----
+    // ---- reticle & bullet mark ----
     if (p.hp > 0) {
       const px = touch || st.ptr.x < 0 ? W / 2 : st.ptr.x;
       const py = touch || st.ptr.x < 0 ? H / 2 : st.ptr.y;
@@ -1177,7 +1177,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
-    // viền đỏ khi máu thấp / trúng đạn
+    // Red border when low health/hit
     const hpK2 = p.hp / p.maxHp;
     if (s.phase === 'play' && (hpK2 < 0.32 || p.hurtT > 0)) {
       const a = Math.max(hpK2 < 0.32 ? (0.32 - hpK2) * 1.4 : 0, p.hurtT * 0.9);
@@ -1207,7 +1207,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     ctx.fillStyle = 'rgba(14,20,14,.55)';
     for (const o of s.obstacles) ctx.fillRect(mx + o.x * k, my + o.y * k, Math.max(1.4, o.w * k), Math.max(1.4, o.h * k));
-    // vòng kế tiếp
+    // next round
     if (!z.done) {
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = 'rgba(255,255,255,.8)';
@@ -1217,7 +1217,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    // vùng ngoài bo + viền bo
+    // outer area + border
     ctx.beginPath();
     ctx.rect(mx, my, size, size);
     ctx.arc(mx + z.cx * k, my + z.cy * k, Math.max(1, z.r * k), 0, TAU);
@@ -1228,7 +1228,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.beginPath();
     ctx.arc(mx + z.cx * k, my + z.cy * k, Math.max(1, z.r * k), 0, TAU);
     ctx.stroke();
-    // ping tiếng súng: chỉ vẽ 10 ping mới nhất, vòng tròn bán kính theo tiếng súng
+    // gunfire pings: only draw the 10 latest pings, the radius circle follows the gunfire
     for (let i = Math.max(0, s.pings.length - 10); i < s.pings.length; i++) {
       const pg = s.pings[i];
       const a = 1 - pg.t / pg.life;
@@ -1242,7 +1242,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.arc(mx + pg.x * k, my + pg.y * k, 2.2, 0, TAU);
       ctx.fill();
     }
-    // máy nhìn thấy
+    // machine sees
     for (const b of s.bots) {
       if (!visibleToPlayer(s, b)) continue;
       ctx.fillStyle = '#ff5566';
@@ -1250,7 +1250,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.arc(mx + b.x * k, my + b.y * k, 2.6, 0, TAU);
       ctx.fill();
     }
-    // người chơi
+    // player
     ctx.save();
     ctx.translate(mx + p.x * k, my + p.y * k);
     ctx.rotate(p.aim);
@@ -1288,7 +1288,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
   }
 
-  // ================= MENU / KẾT THÚC =================
+  // ================= MENU / END =================
   function drawMenu(t: number) {
     glass(ctx, 290, 30, 700, 660, 26, {
       top: 'rgba(60,50,30,.93)', fill: 'rgba(12,11,22,.94)', bottom: 'rgba(5,5,12,.97)',
@@ -1328,7 +1328,7 @@ export function mount(host: HTMLElement, standalone = false) {
       wrapText(ctx, sub, 262).slice(0, 2).forEach((ln, k) => ctx.fillText(ln, x + 16, y + 72 + k * 19));
     });
 
-    // chú giải vùng địa hình + súng
+    // Terrain + gun area legend
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8f1ff';
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;

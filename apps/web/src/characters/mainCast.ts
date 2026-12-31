@@ -1,8 +1,8 @@
-// 14 nhân vật chính vẽ bằng ảnh PNG (bộ "nhân vật chính"), dùng chung cho mọi game web.
-// Mỗi nhân vật là một dải 5 khung 384×512: idle, run, attack, jump, hurt.
+// 14 main characters drawn in PNG images (the "main character" set), common to all web games.
+// Each character is a strip of 5 frames 384×512: idle, run, attack, jump, hurt.
 import { drawSpriteFrame, loadSpriteSheet, type SpriteSheet } from '../engine/spriteSheet';
 
-// Trùng tên sự kiện với characters/active.ts (đổi nhân vật) để mọi trang cùng cập nhật.
+// Match the event name with characters/active.ts (change characters) so that all pages update at the same time.
 const HERO_EVENT = 'gv:hero';
 
 export type MainPose = 'idle' | 'run' | 'attack' | 'jump' | 'hurt';
@@ -44,7 +44,7 @@ export function getMainChar(id: string): MainChar | undefined {
   return BY_ID[id];
 }
 
-/** Nhân vật PNG đang chọn, hoặc null nếu game dùng nhân vật thủ tục. */
+/** The currently selected PNG character, or null if the game uses procedural characters. */ 
 export function getMainCharId(): string | null {
   try {
     const id = localStorage.getItem(MAIN_KEY);
@@ -60,7 +60,7 @@ export function getActiveMainChar(): MainChar | null {
   return id ? (BY_ID[id] ?? null) : null;
 }
 
-/** Chọn một trong 14 nhân vật PNG; truyền null để quay lại nhân vật thủ tục. */
+/** Choose one of 14 PNG characters; Pass null to return to the procedural character. */ 
 export function setMainCharId(id: string | null): boolean {
   try {
     if (id && !BY_ID[id]) return false;
@@ -80,7 +80,7 @@ export function clearMainChar(): void {
 const sheets = new Map<string, SpriteSheet>();
 const pending = new Set<string>();
 
-/** Nạp dải ảnh của một nhân vật (một lần). Trả về null khi chưa nạp xong. */
+/** Loads a character’s image strip (once). Returns null when not loaded yet. */ 
 export function getMainSheet(id: string): SpriteSheet | null {
   const ready = sheets.get(id);
   if (ready) return ready;
@@ -89,21 +89,21 @@ export function getMainSheet(id: string): SpriteSheet | null {
   loadSpriteSheet(`${BASE}${id}.png`, FRAME_W, FRAME_H, MAIN_POSES.length)
     .then((sheet) => sheets.set(id, sheet))
     .catch(() => {
-      /* thiếu ảnh: game dùng nhân vật thủ tục */
+      /* Missing photo: game uses procedural characters */ 
     })
     .finally(() => pending.delete(id));
   return null;
 }
 
-/** Nạp sẵn ảnh của nhân vật đang chọn. */
+/** Preload an image of the currently selected character. */ 
 export function preloadMainChar(): void {
   const id = getMainCharId();
   if (id) getMainSheet(id);
 }
 
 /**
- * Vẽ nhân vật PNG đang chọn tại chân (x, feetY), cao `size` pixel.
- * Trả về false khi chưa chọn nhân vật PNG hoặc ảnh chưa nạp xong — khi đó game vẽ nhân vật cũ.
+ * Draw the selected PNG character at feet (x, feetY), height `size` pixel.
+ * Returns false when the PNG character is not selected or the image is not loaded yet — then the game draws the old character.
  */
 export function drawMainChar(
   ctx: CanvasRenderingContext2D,
@@ -124,7 +124,7 @@ export function drawMainChar(
   return true;
 }
 
-/** Vẽ ảnh chân dung (cắt phần đầu) của nhân vật PNG đang chọn, tâm tại (x, y). */
+/** Draw a portrait (cropped off the head) of the selected PNG character, centered at (x, y). */ 
 export function drawMainPortrait(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): boolean {
   const id = getMainCharId();
   if (!id) return false;
@@ -143,7 +143,7 @@ export function drawMainPortrait(ctx: CanvasRenderingContext2D, x: number, y: nu
   return true;
 }
 
-/** Mục "14 main characters (PNG images)": xem và chọn làm nhân vật chính trong game. */
+/** Section "14 main characters (PNG images)": view and choose to be the main character in the game. */ 
 export function mountMainCast(host: HTMLElement) {
   const section = document.createElement('section');
   section.className = 'ch-items main-cast';

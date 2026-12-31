@@ -1,4 +1,4 @@
-// Trang bộ sưu tập 100 nhân vật anime: lọc, xem chi tiết, chọn nhân vật chính.
+// Collection page of 100 anime characters: filter, view details, choose main character.
 import { drawGround3D, drawShadow3D } from '../engine/toon3d';
 import { drawAnime2D } from '../engine/anime2d';
 import { drawAnimeItem, ITEM_KINDS, ITEM_LABEL } from '../engine/animeItem';

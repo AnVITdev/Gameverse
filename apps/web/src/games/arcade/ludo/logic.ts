@@ -1,4 +1,4 @@
-// Pure rules for Cờ Cá Ngựa (Ludo). No DOM, no canvas. Tested in tests/ludo.test.ts.
+// Pure rules for Seahorse Chess (Ludo). No DOM, no canvas. Tested in tests/ludo.test.ts.
 export type Cell = [number, number];
 export const N = 15;
 export const HOME = 56;

@@ -1,5 +1,5 @@
-// Tháp Canh — logic thuần: 12 màn chiến dịch, 5 tháp × 3 nâng cấp, 8 loại địch (3 boss),
-// 2 kỹ năng chỉ huy (Không Kích, Đóng Băng), tốc độ do UI điều khiển.
+// Watchtower — pure logic: 12 campaign levels, 5 towers × 3 upgrades, 8 enemy types (3 bosses),
+// 2 command skills (Air Strike, Freeze), speed controlled by UI.
 export const COLS = 18;
 export const ROWS = 11;
 export const TILE = 56;

@@ -1,5 +1,5 @@
-// 100 nhân vật chính phong cách anime cho GameVerse.
-// Dữ liệu tách khỏi phần vẽ: engine/animeChar.ts lo hình, tệp này lo hồ sơ và màu.
+// 100 anime-style main characters for GameVerse.
+// The data is separate from the drawing part: engine/animeChar.ts takes care of the image, this file takes care of the profile and colors.
 import type {
   AnimeCharSpec,
   AnimeColors,

@@ -1,4 +1,4 @@
-// Phá Gạch — logic thuần: gạch, màn chơi, vật lý bóng, vật phẩm.
+// Brick Breaker — pure logic: bricks, levels, ball physics, items.
 export type PowerType = 'multi' | 'wide' | 'slow' | 'life';
 export const POWER_INFO: Record<PowerType, { name: string; icon: string; color: string; desc: string }> = {
   multi: { name: 'Split Ball', icon: '⚡', color: '#4dd6ff', desc: 'Splits into 3 balls' },
@@ -8,7 +8,7 @@ export const POWER_INFO: Record<PowerType, { name: string; icon: string; color: 
 };
 
 export interface Layout { name: string; layout: string[]; }
-// Ký tự: '.' trống, '1'..'3' số máu gạch, 'S' gạch thép không phá được.
+// Character: '.' empty, '1'..'3' number of blood bricks, 'S' steel bricks cannot be broken.
 export const LEVELS: Layout[] = [
   {
     name: 'Warm-up',

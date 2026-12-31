@@ -1,4 +1,4 @@
-// Cờ Vua — full rules, AI (minimax + alpha-beta + quiescence), undo, hint, move list.
+// Chess — full rules, AI (minimax + alpha-beta + quiescence), undo, hint, move list.
 import {
   Ctx, Stage, Sfx, makeStage, runLoop, addCorner, store, clamp, TAU, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, easeOutCubic, rand, choice, backdrop, fmt,
@@ -59,7 +59,7 @@ export function mount(host: HTMLElement, standalone = false) {
     clock: [0, 0] as [number, number],
   };
   const state = () => game.snaps[game.cur].s;
-  // khi người chơi cầm quân Đen thì xoay bàn để quân mình nằm phía dưới
+  // When the player holds the Black piece, he turns the table so that his piece is below
   const flipped = () => game.mode === 'ai' && game.color === 1;
   const sqD = (i: number) => (flipped() ? i ^ 63 : i);
   const cellX = (i: number) => BX + (sqD(i) & 7) * SQ;
@@ -70,7 +70,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const btnHint: Rect = { x: PANEL_X + 246, y: 538, w: 230, h: 48 };
   const btnMenu: Rect = { x: PANEL_X + 246, y: 596, w: 230, h: 48 };
 
-  // ---------- lưu & tiếp tục ván đang dở ----------
+  // ---------- save & continue unfinished game ----------
   const SAVE_KEY = 'chess:save';
   interface SaveData {
     mode: 'ai' | 'pvp';
@@ -391,7 +391,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.fill();
       }
     }
-    // pieces (quân vừa đi được vẽ trượt riêng bên dưới)
+    // pieces (pieces just moved are drawn separately sliding below)
     let animP = 1;
     if (game.anim) {
       animP = clamp((now - game.anim.t0) / 190, 0, 1);
@@ -413,7 +413,7 @@ export function mount(host: HTMLElement, standalone = false) {
         drawPiece(ctx, mp.t, mp.c, cx, cy, SQ * (1 + 0.1 * Math.sin(e * Math.PI)));
       }
     }
-    // vòng sáng quanh quân đang chọn
+    // Light ring around the currently selected piece
     if (game.selected >= 0) {
       const sx = cellX(game.selected) + SQ / 2, sy = cellY(game.selected) + SQ / 2;
       ctx.save();
@@ -478,7 +478,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function drawPanel() {
     const s = state();
-    // đồng hồ hai bên phía trên bàn cờ
+    // clocks on both sides above the chessboard
     if (game.timeOpt > 0) {
       const cw = 200, ch = 30, cy = 4;
       const sides: [number, number, string][] = [[0, BX, '♙ White'], [1, BX + BS - cw, '♟ Black']];
@@ -548,7 +548,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.textAlign = 'right';
       ctx.fillText('CHECK!', PANEL_X + PANEL_W - 16, 123);
     }
-    // bộ đếm luật hòa: lặp thế + 50 nước
+    // Draw rule counter: repetition + 50 moves
     const curKey = positionKey(s);
     let reps = 0;
     for (const k of game.keys) if (k === curKey) reps++;
@@ -843,7 +843,7 @@ export function mount(host: HTMLElement, standalone = false) {
         game.thinking = false;
       }
     }
-    // đồng hồ ván cờ: chỉ bên đang đi bị trừ giờ
+    // Chess clock: only the moving side has time deducted
     if (game.mode !== 'menu' && !game.over && game.timeOpt > 0 && !game.promo) {
       const res = clockTick(game.clock, state().turn, dt);
       game.clock = res.clock;

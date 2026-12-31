@@ -1,4 +1,4 @@
-// Dò Mìn — logic thuần cho bàn mìn, mở ô, đặt cờ, chiến thắng.
+// Mine Detector — pure logic for mines, open tiles, place flags, win.
 export type SizeKey = 'small' | 'medium' | 'large' | 'asia';
 export interface BoardConfig { rows: number; cols: number; mines: number; label: string; }
 export const CONFIGS: Record<SizeKey, BoardConfig> = {

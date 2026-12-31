@@ -1,4 +1,4 @@
-// Bóng Rổ 3 Điểm — vật lý bóng, vành, bảng rổ, tính điểm 2/3 điểm, combo, đồng hồ 60 giây.
+// 3 Point Basketball — ball physics, rim, backboard, 2/3 point scoring, combos, 60 second clock.
 
 export const W = 1280;
 export const H = 720;
@@ -6,7 +6,7 @@ export const GRAV = 1500;
 export const BALL_R = 15;
 export const RIM = { x: 1000, y: 320, w: 104, r: 5 };
 export const BOARD = { x: RIM.x + RIM.w / 2 + 6, top: RIM.y - 150, bottom: RIM.y + 14 };
-export const THREE_X = 620; // ném từ bên trái vạch này là 3 điểm
+export const THREE_X = 620;/// Throwing from the left side of this line is 3 points
 export const FLOOR_Y = 610;
 export const DURATION = 60;
 export const MAX_DRAG = 170;
@@ -14,7 +14,7 @@ export const POWER = 8.3;
 
 export interface Spot { x: number; y: number; }
 
-/** Vị trí ném thử thách: trộn giữa 3 điểm (xa) và 2 điểm (gần). */
+/** Challenging throwing position: mix between 3 points (far) and 2 points (near). */ 
 export const SPOTS: Spot[] = [
   { x: 200, y: 590 }, { x: 330, y: 575 }, { x: 470, y: 600 }, { x: 560, y: 580 },
   { x: 690, y: 600 }, { x: 770, y: 585 }, { x: 860, y: 605 },
@@ -39,7 +39,7 @@ export interface BBState {
   ball: Ball;
   spot: Spot;
   spotIdx: number;
-  spotX: number; // nơi bóng được ném ra (để tính 2 hay 3 điểm)
+  spotX: number;/// where the ball was thrown (to count 2 or 3 points)
   shotFrom: number;
   touchedRim: boolean;
   scored: boolean;
@@ -47,13 +47,13 @@ export interface BBState {
   events: string[];
   lastPts: number;
   flash: number;
-  feverT: number; // còn bao lâu chế độ bùng nổ (x2 điểm)
+  feverT: number;/// How long is explosive mode left? (x2 points)
 }
 
 export type Rng = () => number;
 
 export function createGame(_rng: Rng = Math.random): BBState {
-  // cú đầu tiên luôn đứng ở vị trí 3 điểm xa nhất; các cú sau đổi chỗ ngẫu nhiên
+  // The first shot is always at the furthest 3 points; The following shots are randomly swapped
   const idx = 0;
   const spot = SPOTS[idx];
   return {
@@ -88,7 +88,7 @@ export function pointsFor(x: number): number {
   return isThree(x) ? 3 : 2;
 }
 
-/** Ném bóng với vận tốc ban đầu (px/s). Chỉ ném được khi bóng đang đứng yên trên tay. */
+/** Throw the ball with initial velocity (px/s). You can only throw when the ball is stationary in your hand. */ 
 export function launch(s: BBState, vx: number, vy: number): boolean {
   if (s.phase !== 'play' || s.ball.flying || s.resetT > 0) return false;
   s.shots++;
@@ -106,7 +106,7 @@ export function launch(s: BBState, vx: number, vy: number): boolean {
 }
 
 function nextBall(s: BBState, rng: Rng) {
-  // chọn vị trí mới, tránh lặp lại vị trí vừa ném
+  // Choose a new position, avoid repeating the position you just threw
   let idx = Math.floor(rng() * SPOTS.length) % SPOTS.length;
   if (idx === s.spotIdx) idx = (idx + 1 + Math.floor(rng() * (SPOTS.length - 1))) % SPOTS.length;
   s.spotIdx = idx;
@@ -142,7 +142,7 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
     b.y += b.vy * dt;
     b.spin += (b.vx * 0.004 + b.spin * 0) * dt * 60;
 
-    // vành trái / phải: va chạm hình tròn
+    // left/right rim: circular collision
     const rimL = { x: RIM.x - RIM.w / 2, y: RIM.y };
     const rimR = { x: RIM.x + RIM.w / 2, y: RIM.y };
     for (const rp of [rimL, rimR]) {
@@ -164,7 +164,7 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
       }
     }
 
-    // bảng rổ: mặt trái thẳng đứng
+    // Backboard: left side vertical
     if (b.x + BALL_R > BOARD.x && prevX + BALL_R <= BOARD.x + 8 && b.y > BOARD.top && b.y < BOARD.bottom) {
       b.x = BOARD.x - BALL_R;
       if (b.vx > 0) b.vx = -b.vx * 0.62;
@@ -172,7 +172,7 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
       s.events.push('board');
     }
 
-    // ghi điểm: bóng đi xuống xuyên qua mặt phẳng vành
+    // scoring: the ball goes down through the rim plane
     if (!s.scored && prevY <= RIM.y && b.y > RIM.y && b.vy > 0) {
       const t = (RIM.y - prevY) / Math.max(0.0001, b.y - prevY);
       const cx = prevX + (b.x - prevX) * t;
@@ -193,12 +193,12 @@ export function step(s: BBState, dt: number, rng: Rng = Math.random) {
         s.events.push(swish ? 'swish' : 'score');
         s.events.push(base === 3 ? 'three' : 'two');
         if (s.combo >= 2) s.events.push('combo');
-        // chuỗi 3 cú vào liên tiếp => bùng nổ (FEVER) 10 giây, x2 điểm
+        // chain of 3 consecutive hits => explosion (FEVER) 10 seconds, x2 points
         if (s.combo === 3 && s.feverT <= 0) { s.feverT = 10; s.events.push('fever'); }
       }
     }
 
-    // bóng chạm sàn / ra ngoài / đứng yên -> kết thúc lượt ném
+    // The ball touches the floor / goes out / stands still -> end of the throw
     if (b.y + BALL_R >= FLOOR_Y) {
       b.y = FLOOR_Y - BALL_R;
       if (Math.abs(b.vy) > 120) {
@@ -238,7 +238,7 @@ export function drainEvents(s: BBState): string[] {
   return e;
 }
 
-/** Điểm từ tay kéo (slingshot): kéo ngược hướng muốn ném. */
+/** Slingshot: pull in the opposite direction you want to throw. */ 
 export function dragVelocity(bx: number, by: number, px: number, py: number): { vx: number; vy: number; power: number } {
   let dx = bx - px, dy = by - py;
   const len = Math.hypot(dx, dy);
@@ -248,7 +248,7 @@ export function dragVelocity(bx: number, by: number, px: number, py: number): { 
   return { vx: dx * MAX_DRAG * POWER * power, vy: dy * MAX_DRAG * POWER * power, power };
 }
 
-/** Đường bay mô phỏng để vẽ dự đoán (không làm thay đổi state). */
+/** Simulated flight path to draw predictions (does not change state). */ 
 export function previewPath(bx: number, by: number, vx: number, vy: number, out: { x: number; y: number }[], steps = 28, dt = 0.055) {
   let x = bx, y = by, cvx = vx, cvy = vy;
   out.length = 0;

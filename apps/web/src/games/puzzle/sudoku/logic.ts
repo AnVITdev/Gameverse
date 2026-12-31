@@ -1,4 +1,4 @@
-// Điền Số Sudoku — logic thuần: sinh đề có lời giải duy nhất, kiểm tra, gợi ý, tính điểm.
+// Fill in Sudoku Numbers — pure logic: generate problems with unique solutions, check, hint, calculate points.
 export type DiffId = 'easy' | 'medium' | 'hard' | 'asia';
 
 export interface DiffDef { id: DiffId; name: string; icon: string; clues: number; base: number }
@@ -25,7 +25,7 @@ export function mulberry(seed: number): () => number {
 
 const boxOf = (i: number) => Math.floor(Math.floor(i / 9) / 3) * 3 + Math.floor((i % 9) / 3);
 
-/** Đếm số lời giải (dừng khi tới `limit`). Dùng để kiểm tra đề chỉ có 1 lời giải. */
+/** Count the number of solutions (stop when reaching `limit`). Used to check questions with only 1 solution. */ 
 export function countSolutions(grid: number[], limit = 2): number {
   const rows = new Array(9).fill(0);
   const cols = new Array(9).fill(0);
@@ -88,7 +88,7 @@ export function countSolutions(grid: number[], limit = 2): number {
   return total;
 }
 
-/** Tạo bàn đầy đủ hợp lệ (dùng rng có hạt giống để tái lập được). */
+/** Create a fully valid table (use rng with seed to recreate). */ 
 export function makeSolved(seed: number): number[] {
   const rng = mulberry(seed);
   const g = new Array<number>(81).fill(0);
@@ -125,7 +125,7 @@ export function makeSolved(seed: number): number[] {
   return g;
 }
 
-/** Tạo đề từ bàn đầy đủ: bỏ dần ô nhưng vẫn giữ lời giải duy nhất. */
+/** Create a problem from the full table: gradually remove cells but still keep the unique solution. */ 
 export function makePuzzle(seed: number, clues: number): { solution: number[]; puzzle: number[] } {
   const solution = makeSolved(seed);
   const puzzle = [...solution];
@@ -154,7 +154,7 @@ export function isSolved(grid: number[], solution?: number[]): boolean {
   return conflicts(grid).every((c) => !c);
 }
 
-/** Ô nào trùng số với ô khác cùng hàng / cột / khối 3×3. */
+/** Which cell has the same number as another cell in the same row/column/3×3 block? */ 
 export function conflicts(grid: number[]): boolean[] {
   const bad = new Array<boolean>(81).fill(false);
   for (let i = 0; i < 81; i++) {
@@ -225,7 +225,7 @@ function finishIfDone(s: SudokuState) {
   s.score = scoreFor(s);
 }
 
-/** Điền số vào ô (0 = xóa). Trả về false nếu ô cố định hoặc ván đã xong. */
+/** Enter a number in the box (0 = delete). Returns false if the cell is fixed or the game is finished. */ 
 export function setCell(s: SudokuState, idx: number, v: number): boolean {
   if (s.solved || idx < 0 || idx > 80 || s.given[idx]) return false;
   if (v < 0 || v > 9) return false;
@@ -239,7 +239,7 @@ export function setCell(s: SudokuState, idx: number, v: number): boolean {
 
 export const isWrong = (s: SudokuState, idx: number) => s.grid[idx] !== 0 && s.grid[idx] !== s.solution[idx];
 
-/** Gợi ý: điền đúng ô đang chọn (nếu ô đó trống/sai), không thì ô trống/sai đầu tiên. */
+/** Hint: fill in the currently selected cell correctly (if that cell is blank/wrong), otherwise the first cell is blank/wrong. */ 
 export function hint(s: SudokuState, idx = -1): number {
   if (s.solved || s.hintsLeft <= 0) return -1;
   let target = idx >= 0 && !s.given[idx] && s.grid[idx] !== s.solution[idx] ? idx : -1;
@@ -258,7 +258,7 @@ export function hint(s: SudokuState, idx = -1): number {
   return target;
 }
 
-/** Số lần mỗi chữ số còn cần điền (đã điền đúng bao nhiêu trên 9). */
+/** Number of times each digit still needs to be filled in (how many out of 9 have been filled in correctly). */ 
 export function remainingDigits(s: SudokuState): number[] {
   const placed = new Array(10).fill(0);
   for (let i = 0; i < 81; i++) {

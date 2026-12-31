@@ -1,4 +1,4 @@
-// Võ Đài — logic thuần cho game đối kháng 1v1: 14 nhân vật PNG, 4 mức máy, đòn thường và tuyệt chiêu.
+// Vo Dai — pure logic for a 1v1 fighting game: 14 PNG characters, 4 engine levels, normal attacks and super moves.
 import { MAIN_CAST } from '../../../characters/mainCast';
 
 export const ARENA_LEFT = 120;
@@ -8,9 +8,9 @@ export const ROUND_TIME = 60;
 export const ROUNDS_TO_WIN = 2;
 export const MAX_HP = 100;
 export const MAX_ENERGY = 100;
-/** Nội lực tối đa: đầy 100 là tuyệt chiêu bậc 1, đầy 200 là tuyệt chiêu bậc 2. */
+/** Maximum internal strength: full 100 is a level 1 special move, full 200 is a level 2 special move. */ 
 export const MAX_ENERGY2 = 200;
-/** Máu đối thủ còn từng này trở xuống thì tuyệt chiêu trở thành chiêu kết liễu. */
+/** If the opponent has this much health or less, the move becomes the finishing move. */ 
 export const FINISHER_HP = 20;
 export const FINISHER_DAMAGE = 999;
 
@@ -82,7 +82,7 @@ const COLOR_BY_ELEMENT: Record<string, [string, string]> = {
   'Fire / Dragon': ['#ff6a4a', '#ffd08a'],
 };
 
-/** Thông số 14 nhân vật: tốc độ, nhảy, lực, tầm, màu và tuyệt chiêu riêng. */
+/** 14 character parameters: speed, jump, force, range, color and unique moves. */ 
 export const FIGHTERS: FighterSpec[] = MAIN_CAST.map((c, i) => {
   const pal = COLOR_BY_ELEMENT[c.element] ?? ['#7fb0ff', '#e0ecff'];
   const heavy = i === 3 || i === 9 || i === 10;
@@ -147,7 +147,7 @@ export interface Fighter {
   energy: number;
   state: FighterState;
   attack: AttackKind | null;
-  /** 0 = đòn thường, 1 = tuyệt chiêu bậc 1, 2 = tuyệt chiêu bậc 2, 3 = chiêu kết liễu. */
+  /** 0 = normal attack, 1 = level 1 ultimate move, 2 = level 2 ultimate move, 3 = finishing move. */ 
   attackTier: 0 | 1 | 2 | 3;
   attackT: number;
   hitDone: boolean;
@@ -159,7 +159,7 @@ export interface Fighter {
   wins: number;
   flash: number;
   animT: number;
-  // Bộ nhớ AI
+  // AI Memory
   aiT: number;
   aiMove: -1 | 0 | 1;
   aiBlock: boolean;
@@ -270,7 +270,7 @@ function attackDef(f: Fighter, kind: AttackKind, tier: 0 | 1 | 2 | 3 = 0): Attac
   if (kind === 'special') {
     const sp = f.spec.special;
     if (tier === 3) {
-      // Chiêu kết liễu: lao tới cực nhanh, tầm rất xa, hạ gục trong một đòn.
+      // Finishing move: rush very fast, very long range, kill in one hit.
       return { ...base, dur: 0.62, activeStart: 0.14, activeEnd: 0.44, reach: Math.max(260, f.spec.reach + 90), damage: FINISHER_DAMAGE, knockback: 620, hitstun: 0.7 };
     }
     const mult = tier === 2 ? 1.7 : 1;
@@ -287,7 +287,7 @@ function attackDef(f: Fighter, kind: AttackKind, tier: 0 | 1 | 2 | 3 = 0): Attac
   return { ...base, reach: f.spec.reach + base.reach };
 }
 
-/** Chọn bậc tuyệt chiêu theo nội lực và máu đối thủ: kết liễu > bậc 2 > bậc 1. */
+/** Choose the ultimate move level according to your opponent’s internal strength and health: finisher > level 2 > level 1. */ 
 export function specialTier(f: Fighter, opp: Fighter): 0 | 1 | 2 | 3 {
   if (opp.hp <= FINISHER_HP && f.energy >= MAX_ENERGY) return 3;
   if (f.energy >= MAX_ENERGY2) return 2;
@@ -371,7 +371,7 @@ function tryMeleeHit(s: MatchState, f: Fighter, opp: Fighter, def: AttackDef, ev
   const isThrow = def.id === 'throw';
   const heavy = def.id === 'kick' || def.id === 'special' || isThrow || def.id === 'dash';
   applyHit(s, f, opp, def.damage, def.knockback, f.facing, def.hitstun, heavy, events, isThrow);
-  // Đòn ném: tung đối thủ lên cao rồi rơi xuống (trừ khi đang đỡ được)
+  // Throwing attack: throws the opponent up high and then falls down (unless it is blocking)
   if (isThrow && opp.state === 'hit') { opp.vy = -THROW_LAUNCH; opp.grounded = false; }
   if (def.energyGain > 0) f.energy = Math.min(MAX_ENERGY2, f.energy + def.energyGain);
 }
@@ -404,7 +404,7 @@ function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, e
   if (f.shieldT > 0) f.shieldT = Math.max(0, f.shieldT - dt);
   if (f.flash > 0) f.flash = Math.max(0, f.flash - dt * 4);
 
-  // Trọng lực
+  // Gravity
   if (!f.grounded || f.vy < 0) {
     f.vy += 2200 * dt;
     f.y += f.vy * dt;
@@ -426,14 +426,14 @@ function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, e
     return;
   }
 
-  // Tấn công đang chạy
+  // Running attack
   if (f.state === 'attack' && f.attack) {
     const tier = f.attackTier;
     const def = attackDef(f, f.attack, tier);
     const elapsed = def.dur - f.attackT;
     const inActive = elapsed >= def.activeStart && elapsed <= def.activeEnd;
     if (f.attack === 'special' && tier === 3) {
-      // Chiêu kết liễu: lao tới xuyên phòng thủ.
+      // Finishing move: rush to penetrate defenses.
       if (inActive) {
         f.vx = f.facing * 1250;
         tryMeleeHit(s, f, opp, def, events);
@@ -487,7 +487,7 @@ function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, e
     return;
   }
 
-  // Đỡ đòn
+  // Parry
   if (input.block && f.grounded) {
     f.state = 'block';
     f.vx *= Math.pow(0.001, dt);
@@ -495,10 +495,10 @@ function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, e
     return;
   }
 
-  // Quay mặt về đối thủ khi đứng dưới đất
+  // Face your opponent while standing on the ground
   if (f.grounded && Math.abs(opp.x - f.x) > 4) f.facing = opp.x >= f.x ? 1 : -1;
 
-  // Nhảy
+  // Dance
   if (input.jump && f.grounded) {
     f.vy = -f.spec.jump;
     f.grounded = false;
@@ -507,7 +507,7 @@ function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, e
     f.vx = dir * f.spec.speed * 0.95;
   }
 
-  // Đi bộ
+  // Walk
   const move = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   if (f.grounded) {
     f.vx = move * f.spec.speed;
@@ -517,7 +517,7 @@ function updateFighter(s: MatchState, idx: 0 | 1, input: PadInput, dt: number, e
     f.vx = Math.max(-f.spec.speed, Math.min(f.spec.speed, f.vx));
   }
 
-  // Ra đòn
+  // Strike
   if (input.special && f.grounded) startAttack(f, opp, 'special', events);
   else if (input.throw && f.grounded) startAttack(f, opp, 'throw', events);
   else if (input.dash && f.grounded && f.dashCd <= 0) startAttack(f, opp, 'dash', events);
@@ -556,7 +556,7 @@ function separate(s: MatchState) {
   const dir = d >= 0 ? 1 : -1;
   a.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, a.x - dir * push));
   b.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, b.x + dir * push));
-  // Đẩy sát biên thì dồn người còn lại
+  // Pushing close to the edge will push the remaining people
   if (ad > 0) {
     const nd = Math.abs(b.x - a.x);
     if (nd < minD) {
@@ -571,7 +571,7 @@ export function stepMatch(s: MatchState, dt: number, p1: PadInput, p2: PadInput)
   if (s.phase === 'matchEnd') return events;
 
   if (s.phase === 'roundEnd') {
-    // Vẫn cho nhân vật rơi / trượt tự nhiên
+    // Still lets the character fall/slide naturally
     for (const idx of [0, 1] as const) {
       const f = s.fighters[idx];
       if (!f.grounded || f.vy < 0) {
@@ -617,7 +617,7 @@ export function stepMatch(s: MatchState, dt: number, p1: PadInput, p2: PadInput)
   return events;
 }
 
-/** Máy chọn đòn: mức càng cao càng hay đỡ, ra tuyệt chiêu và phản đòn. */
+/** Attack selector: the higher the level, the more likely it is to block, perform special moves and counter attacks. */ 
 export function aiInput(s: MatchState, idx: 0 | 1, dt: number, rnd: () => number = Math.random): PadInput {
   const out: PadInput = { ...NO_INPUT };
   if (s.phase !== 'play') return out;
@@ -630,7 +630,7 @@ export function aiInput(s: MatchState, idx: 0 | 1, dt: number, rnd: () => number
   const dist = Math.abs(dx);
   const dir: 1 | -1 = dx >= 0 ? 1 : -1;
 
-  // Né / đỡ đòn đang bay tới
+  // Avoid/block incoming attacks
   const incoming = s.projectiles.find((p) => p.owner !== idx && Math.sign(p.vx) === dir && Math.abs(p.x - f.x) < 360);
   const oppThreat = opp.state === 'attack' && dist < 250;
 
@@ -643,7 +643,7 @@ export function aiInput(s: MatchState, idx: 0 | 1, dt: number, rnd: () => number
     const inRange = dist < f.spec.reach + 74;
     const canFinish = opp.hp <= FINISHER_HP && f.energy >= MAX_ENERGY;
     if (f.state === 'attack') {
-      // đang ra đòn, không đổi ý
+      // taking the blow, not changing his mind
     } else if (canFinish && dist < 440 && rnd() < 0.35 + 0.65 * skill) {
       f.aiWant = 'special';
     } else if (oppThreat && rnd() < 0.2 + 0.55 * skill) {
@@ -654,7 +654,7 @@ export function aiInput(s: MatchState, idx: 0 | 1, dt: number, rnd: () => number
       f.aiWant = 'special';
     } else if (inRange) {
       const r = rnd();
-      // Đối thủ đang đỡ thì dùng đòn ném (xuyên phòng thủ) hoặc lao tới.
+      // The opponent who is blocking can use a throw (pass defense) or charge.
       if (opp.state === 'block' && rnd() < (f.attack === null && f.energy < MAX_ENERGY ? 0.25 + 0.55 * skill : 0)) f.aiWant = 'throw';
       else if (r < 0.36) f.aiWant = 'punch';
       else if (r < 0.68) f.aiWant = 'kick';
@@ -678,7 +678,7 @@ export function aiInput(s: MatchState, idx: 0 | 1, dt: number, rnd: () => number
     } else out[f.aiWant] = true;
     f.aiWant = null;
   }
-  // Đủ nội lực thì thỉnh thoảng dùng tuyệt chiêu / kết liễu
+  // If you have enough internal strength, occasionally use a special move/finishing move
   if (f.state !== 'attack' && f.aiWant === null && !oppThreat && rnd() < 0.008 * skill) {
     if (specialTier(f, opp) > 0) out.special = true;
   }

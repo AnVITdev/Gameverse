@@ -1,4 +1,4 @@
-// Tháp Phòng Thủ (Tower Defense) — logic thuần: đường đi, quái theo đợt, 3 loại tháp, đạn, vàng, mạng, thắng/thua.
+// Tower Defense — pure logic: paths, waves of monsters, 3 types of towers, ammo, gold, lives, win/lose.
 
 export const W = 1280;
 export const H = 720;
@@ -8,12 +8,12 @@ export const START_GOLD = 150;
 
 export interface Vec { x: number; y: number; }
 
-/** Đường đi của quái (đa giác, từ ngoài trái vào tới cổng phải). */
+/** Monster path (polygon, from left to right gate). */ 
 export const PATH: Vec[] = [
   { x: -40, y: 230 }, { x: 260, y: 230 }, { x: 260, y: 470 }, { x: 560, y: 470 },
   { x: 560, y: 180 }, { x: 900, y: 180 }, { x: 900, y: 540 }, { x: 1320, y: 540 },
 ];
-/** Thời gian quái đi hết đường (tính theo px). */
+/** Time it takes the monster to go all the way (in px). */ 
 export const PATH_LEN: number = (() => {
   let d = 0;
   for (let i = 1; i < PATH.length; i++) d += Math.hypot(PATH[i].x - PATH[i - 1].x, PATH[i].y - PATH[i - 1].y);
@@ -34,7 +34,7 @@ export function posAt(s: number): Vec {
   return { ...PATH[PATH.length - 1] };
 }
 
-/** 12 vị trí đặt tháp (x, y). */
+/** 12 tower positions (x, y). */ 
 export const SPOTS: Vec[] = [
   { x: 150, y: 130 }, { x: 380, y: 200 }, { x: 120, y: 380 }, { x: 390, y: 370 },
   { x: 430, y: 560 }, { x: 660, y: 340 }, { x: 650, y: 560 }, { x: 780, y: 300 },
@@ -55,8 +55,8 @@ export type EnemyKind = 'slime' | 'runner' | 'tank' | 'boss';
 
 export interface Enemy {
   id: number; kind: EnemyKind; hp: number; maxHp: number; speed: number; s: number;
-  slowT: number; slow: number; reward: number; leak: number; // số mạng bị trừ nếu lọt
-  hitT: number; // thời gian còn lại của hiệu ứng chớp trúng đòn
+  slowT: number; slow: number; reward: number; leak: number;/// Number of lives will be deducted if missed
+  hitT: number;/// remaining duration of the lightning on-hit effect
 }
 
 export interface Tower {
@@ -65,7 +65,7 @@ export interface Tower {
 
 export const MAX_TOWER_LEVEL = 3;
 
-/** Chỉ số tháp theo cấp: mỗi cấp +50% sát thương, +12% tầm, +15% tốc bắn. */
+/** Tower stats by level: each level +50% damage, +12% range, +15% fire speed. */ 
 export function towerStats(t: Tower): TowerDef {
   const d = TOWER_DEFS[t.type];
   const k = Math.max(0, t.level - 1);
@@ -101,7 +101,7 @@ export interface TDState {
   phase: 'play' | 'win' | 'lose';
   gold: number;
   lives: number;
-  wave: number; // đợt hiện tại (0 = chưa bắt đầu)
+  wave: number;/// current batch (0 = not yet started)
   waveActive: boolean;
   spawnQueue: SpawnItem[];
   spawnT: number;
@@ -116,10 +116,10 @@ export interface TDState {
   events: string[];
   leakFlash: number;
   buildFlash: number;
-  /** vị trí quái vừa chết để vẽ hiệu ứng tiền vàng (UI tự xóa sau khi đọc) */
+  /** Location of recently dead monster to draw gold coin effect (UI automatically clears after reading) */ 
   killFx: { x: number; y: number; gold: number; boss: boolean }[];
-  streak: number; // chuỗi hạ liên tiếp
-  streakT: number; // đồng hồ chuỗi
+  streak: number;/// consecutive series of drops
+  streakT: number;/// chain watch
 }
 
 export function waveComposition(wave: number): { kind: EnemyKind; count: number; gap: number }[] {
@@ -205,7 +205,7 @@ export function damageEnemy(s: TDState, e: Enemy, dmg: number, slow = 0, slowT =
   if (slow > 0) { e.slowT = Math.max(e.slowT, slowT); e.slow = Math.max(e.slow, slow); }
   if (e.hp <= 0) {
     e.hp = 0;
-    // chuỗi hạ liên tiếp trong 1.6 giây: từ 4 con trở lên thưởng thêm 20% vàng
+    // Chain of consecutive kills in 1.6 seconds: 4 or more will award 20% more gold
     s.streak = s.streakT > 0 ? s.streak + 1 : 1;
     s.streakT = 1.6;
     if (s.streak >= 4) { s.gold += Math.round(e.reward * 0.2); s.events.push('streak'); }
@@ -243,7 +243,7 @@ export function step(s: TDState, dt: number) {
   if (s.phase !== 'play') return;
   s.time += dt;
 
-  // sinh quái theo hàng đợi
+  // spawn monsters in queue
   if (s.waveActive) {
     s.spawnT += dt;
     while (s.spawnQueue.length > 0 && s.spawnQueue[0].t <= s.spawnT) {
@@ -252,7 +252,7 @@ export function step(s: TDState, dt: number) {
     }
   }
 
-  // di chuyển quái
+  // Fuck move
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
     e.hitT = Math.max(0, e.hitT - dt);
@@ -276,7 +276,7 @@ export function step(s: TDState, dt: number) {
     }
   }
 
-  // tháp ngắm và bắn
+  // aiming and shooting tower
   for (const t of s.towers) {
     t.cd = Math.max(0, t.cd - dt);
     t.recoil = Math.max(0, t.recoil - dt * 4);
@@ -293,7 +293,7 @@ export function step(s: TDState, dt: number) {
     if (best) fire(s, t, best);
   }
 
-  // đạn bay
+  // flying bullets
   for (const sh of s.shots) {
     sh.life -= dt;
     const target = sh.target ? s.enemies.find((e) => e.id === sh.target && e.hp > 0) : undefined;
@@ -306,13 +306,13 @@ export function step(s: TDState, dt: number) {
     const mv = sh.spd * dt;
     if (d <= mv || d < 4 || sh.life <= 0) {
       sh.life = 0;
-      // trúng đích
+      // hit the target
       if (sh.splash > 0) {
         for (const e of s.enemies) {
           if (e.hp <= 0) continue;
           const p = posAt(e.s);
           if (Math.hypot(p.x - sh.tx, p.y - sh.ty) <= sh.splash) damageEnemy(s, e, sh.dmg, sh.slow, sh.slowT);
-          // tháp bắn trúng đích chính được tính công
+          // The tower that hits the main target is counted
         }
         s.events.push('boom');
       } else {
@@ -329,11 +329,11 @@ export function step(s: TDState, dt: number) {
     }
   }
 
-  // dọn quái chết, đạn hết hạn
+  // clear dead monsters, expired ammo
   s.enemies = s.enemies.filter((e) => e.hp > 0);
   s.shots = s.shots.filter((sh) => sh.life > 0);
 
-  // kiểm tra hết đợt
+  // check out the entire batch
   if (s.waveActive && s.spawnQueue.length === 0 && s.enemies.length === 0) {
     s.waveActive = false;
     const bonus = 30 + s.wave * 8;

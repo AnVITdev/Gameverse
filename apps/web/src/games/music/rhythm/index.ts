@@ -1,4 +1,4 @@
-// Nhạc Điệu — bấm đúng nhịp 4 làn (D F J K hoặc chạm) để ghi điểm.
+// Rhythm — press the correct 4-lane rhythm (D F J K or tap) to score points.
 import {
   Stage, Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU, fmt,
@@ -137,7 +137,7 @@ export function mount(host: HTMLElement, standalone = false) {
       };
       go();
     }
-    // chạm / chuột vào làn khi đang chơi
+    // Tap/mouse on the lane while playing
     if (g.phase === 'play' && st.clicks.length) {
       for (const c of st.clicks) {
         for (let i = 0; i < LANES; i++) {
@@ -151,17 +151,17 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     st.clicks.length = 0;
 
-    // cập nhật chữ nổi
+    // braille update
     for (const f of g.floats) f.t -= dt;
     g.floats = g.floats.filter((f) => f.t > 0);
 
-    // ---------- vẽ ----------
+    // ---------- draw ----------
     const s = g.s;
     const beat = 0.5 + 0.5 * Math.sin(t * 6.3);
     ctx.save();
     ctx.translate(cam.shakeX, cam.shakeY);
     ctx.rotate(cam.roll);
-    // nền + sân khấu
+    // background + stage
     drawScene(ctx, BG_IMG, W, H, t, { dim: g.phase === 'menu' ? 0.4 : 0.62, blur: 1.5 });
     const vg = ctx.createLinearGradient(0, 0, 0, H);
     vg.addColorStop(0, 'rgba(6,4,20,.55)');
@@ -170,7 +170,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     motes(ctx, W, H, t, { colors: ['#ff8ad8', '#7ce8ff', '#ffe27a'], n: 30, seed: 4, rise: 20 });
 
-    // loa hai bên
+    // speakers on both sides
     for (const sx of [START_X - 150, START_X + TOTAL_W + 30]) {
       for (let k = 0; k < 2; k++) {
         const cy = 250 + k * 190;
@@ -188,7 +188,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
     }
 
-    // làn
+    // lane
     for (let i = 0; i < LANES; i++) {
       const x = laneX(i);
       const col = LANE_COLORS[i];
@@ -199,7 +199,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.strokeStyle = col + '66';
       ctx.lineWidth = 2;
       rr(ctx, x, 0, LANE_W, H, 10); ctx.stroke();
-      // sáng theo nhịp + khi bấm
+      // lights up according to the rhythm + when pressed
       const lg = ctx.createLinearGradient(0, H, 0, 120);
       lg.addColorStop(0, col + (f > 0.05 ? 'cc' : '33'));
       lg.addColorStop(1, col + '00');
@@ -207,20 +207,20 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = lg;
       rr(ctx, x + 4, 0, LANE_W - 8, H, 8); ctx.fill();
       ctx.restore();
-      // vạch giữa
+      // middle line
       ctx.strokeStyle = 'rgba(255,255,255,.06)';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x + LANE_W / 2, 0); ctx.lineTo(x + LANE_W / 2, H); ctx.stroke();
     }
 
-    // đường đích
+    // destination road
     ctx.save();
     ctx.shadowColor = '#ffe27a';
     ctx.shadowBlur = 18 + beat * 10;
     ctx.fillStyle = 'rgba(255,226,122,.9)';
     rr(ctx, START_X - 16, HIT_LINE - 4, TOTAL_W + 32, 8, 4); ctx.fill();
     ctx.restore();
-    // tấm bấm dưới đường đích
+    // press plate below the target line
     for (let i = 0; i < LANES; i++) {
       const x = laneX(i);
       const f = g.flash[i];
@@ -241,7 +241,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(g.keys[i].toUpperCase(), x + LANE_W / 2, HIT_LINE + 16 + (H - HIT_LINE - 30) / 2);
     }
 
-    // nốt
+    // notes
     if (g.phase === 'play') {
       const s2 = g.s;
       for (const n of s2.notes) {
@@ -267,7 +267,7 @@ export function mount(host: HTMLElement, standalone = false) {
     parts.update(dt);
     parts.draw(ctx, true);
 
-    // chữ nổi
+    // braille
     for (const f of g.floats) {
       const k = clamp(f.t / 0.5, 0, 1);
       ctx.save();
@@ -284,7 +284,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
     ctx.restore();
 
-    // viền đỏ khi trượt nhịp
+    // red border when missing the beat
     if (g.missFlash > 0) {
       ctx.save();
       ctx.globalAlpha = g.missFlash * 0.9;
@@ -306,7 +306,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = '#aeb8e8'; ctx.font = `600 13px 'Be Vietnam Pro', system-ui, sans-serif`;
       ctx.fillText(`Best: ${fmt(g.best)}  ·  45 seconds`, 44, 74);
 
-      // máu
+      // blood
       const hpFrac = clamp(g.s.health / 100, 0, 1);
       glass(ctx, W - 324, 16, 300, 76, 16, { sheen: t * 0.4 });
       ctx.fillStyle = '#cfe0ff'; ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -322,7 +322,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(`Hits: ${g.s.hits}  ·  Misses: ${g.s.misses}`, W - 306, 84);
     }
 
-    // combo giữa trên
+    // middle combo above
     if (g.phase === 'play' && g.s.combo > 1) {
       const k = clamp(g.flash.reduce((a, b) => Math.max(a, b), 0), 0, 1);
       ctx.save();
@@ -339,7 +339,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
-    // tiến độ bài
+    // lesson progress
     if (g.phase === 'play') {
       const frac = clamp(g.s.time / g.s.duration, 0, 1);
       ctx.fillStyle = 'rgba(255,255,255,.1)';
@@ -354,7 +354,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(`${Math.max(0, Math.ceil(g.s.duration - g.s.time))}s`, W / 2, 176);
     }
 
-    // ---------- màn hình ----------
+    // ---------- screen ----------
     if (g.phase === 'menu') {
       ctx.fillStyle = 'rgba(4,6,18,.5)';
       ctx.fillRect(0, 0, W, H);
@@ -406,7 +406,7 @@ export function mount(host: HTMLElement, standalone = false) {
   return () => { stop(); st.destroy(); };
 }
 
-/** Làn của nốt vừa bị trượt (để hiện chữ MISS đúng chỗ). */
+/** The lane of the note just slipped (to show the word MISS in the right place). */ 
 function lastMissLane(s: RhythmState, prevMisses: number): number {
   if (s.misses <= prevMisses) return 0;
   let best = -1, bestLane = 0;

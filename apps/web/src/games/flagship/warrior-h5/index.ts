@@ -1,5 +1,5 @@
-// Chiến Binh Tối Thượng H5 — UI canvas: sân đấu đêm, combo 3 đòn, lướt i-frame, nộ khí + tuyệt kỹ,
-// boss pattern, nâng cấp giữa đợt, lưu tiến trình, nút cảm ứng.
+// Ultimate Warrior H5 — UI canvas: night arena, 3-hit combo, i-frame dash, fury + ultimate,
+// boss pattern, mid-wave upgrade, save progress, touch button.
 import {
   Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
@@ -25,7 +25,7 @@ const againBtn: Rect = { x: W / 2 - 250, y: 520, w: 230, h: 60 };
 const menuBtn: Rect = { x: W / 2 + 20, y: 520, w: 230, h: 60 };
 const UP_RECTS: Rect[] = UPGRADES.map((_, i) => ({ x: W / 2 - 282 + i * 190, y: 232, w: 184, h: 214 }));
 
-// nút cảm ứng / chuột
+// touch button/mouse
 const BTN_L: Rect = { x: 34, y: H - 152, w: 94, h: 94 };
 const BTN_R: Rect = { x: 148, y: H - 152, w: 94, h: 94 };
 const BTN_ATK: Rect = { x: W - 158, y: H - 170, w: 112, h: 112 };
@@ -193,7 +193,7 @@ export function mount(host: HTMLElement, standalone = false) {
   }
 
   const stop = runLoop((dt, t) => {
-    // ---------- cập nhật ----------
+    // ---------- update ----------
     if (g.phase === 'play') {
       if (st.pressed.has('p')) {
         g.phase = 'pause';
@@ -342,7 +342,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     parts.update(dt);
 
-    // ---------- vẽ ----------
+    // ---------- draw ----------
     ctx.save();
     // camera 2.5D transform (zoom + roll + shake)
     if (g.phase === 'play' || g.phase === 'pause') {
@@ -376,7 +376,7 @@ export function mount(host: HTMLElement, standalone = false) {
     st.endFrame();
   });
 
-  // ================= VẼ NỀN =================
+  // ================= BACKGROUND DRAWING =================
   function drawBackdrop(t: number) {
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y + 40);
     sky.addColorStop(0, '#080d22');
@@ -394,7 +394,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = `rgba(220,230,255,${tw * 0.8})`;
       ctx.fillRect(sx, sy, 2 + hash2(i, 5) * 1.5, 2 + hash2(i, 5) * 1.5);
     }
-    // trăng
+    // moon. moon
     ctx.save();
     const mg = ctx.createRadialGradient(1030, 118, 10, 1030, 118, 150);
     mg.addColorStop(0, 'rgba(255,240,200,.45)');
@@ -410,7 +410,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.beginPath(); ctx.arc(1050, 132, 9, 0, TAU); ctx.fill();
     ctx.restore();
 
-    // núi xa
+    // distant mountains
     ctx.fillStyle = '#1a153a';
     ctx.beginPath();
     ctx.moveTo(0, GROUND_Y);
@@ -426,11 +426,11 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.closePath();
     ctx.fill();
 
-    // tháp cổ hai bên
+    // Ancient towers on both sides
     drawPagoda(130, GROUND_Y, 1);
     drawPagoda(1150, GROUND_Y, -1);
 
-    // mặt đất
+    // ground
     const gr = ctx.createLinearGradient(0, GROUND_Y, 0, H);
     gr.addColorStop(0, '#241a3e');
     gr.addColorStop(0.25, '#1a1230');
@@ -443,7 +443,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.moveTo(0, GROUND_Y);
     ctx.lineTo(W, GROUND_Y);
     ctx.stroke();
-    // vạch sàn đấu
+    // floor line
     ctx.strokeStyle = 'rgba(160,190,255,.08)';
     ctx.lineWidth = 2;
     for (let x = 40; x < W; x += 80) {
@@ -459,7 +459,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.lineTo(W, y);
       ctx.stroke();
     }
-    // cột mốc hai đầu sân
+    // Markers at both ends of the field
     for (const px of [ARENA_L - 26, ARENA_R + 26]) {
       ctx.save();
       ctx.fillStyle = 'rgba(120,200,255,.22)';
@@ -473,7 +473,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
       ctx.restore();
     }
-    // đèn lồng
+    // lantern
     for (const [lx, ly] of [[250, 150], [420, 120], [860, 130], [1010, 200]]) {
       const sway = Math.sin(t * 1.4 + lx) * 4;
       ctx.save();
@@ -516,7 +516,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.closePath();
       ctx.fill();
     }
-    // cửa sổ sáng
+    // bright windows
     ctx.fillStyle = 'rgba(255,190,110,.7)';
     rr(ctx, -8, -30, 16, 22, 3);
     ctx.fill();
@@ -525,17 +525,17 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
   }
 
-  // ================= VẼ NHÂN VẬT =================
+  // ================= CHARACTER DRAWING =================
   function drawScene(t: number) {
     const s = g.s;
-    // vòng sáng tuyệt kỹ + vệt lướt (vẽ dưới nhân vật)
+    // special technique light circle + dash (drawn under the character)
     drawDrops(t);
     drawEnemyTelegraphs(t);
     for (const e of s.enemies) drawEnemy(e, t);
     drawProjectiles(t);
     drawHero(s.player, t);
     parts.draw(ctx, true);
-    // chữ nổi
+    // braille
     for (const f of g.floats) {
       const a = clamp(1 - f.t / f.life, 0, 1);
       ctx.save();
@@ -554,7 +554,7 @@ export function mount(host: HTMLElement, standalone = false) {
 
   function drawHero(p: Player, t: number) {
     const px = p.x, py = GROUND_Y - p.y;
-    // bóng tiếp xúc
+    // contact ball
     const sh = clamp(1 - p.y / 280, 0.35, 1);
     ctx.save();
     ctx.fillStyle = `rgba(0,0,0,${0.42 * sh})`;
@@ -563,7 +563,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fill();
     ctx.restore();
 
-    // vệt lướt
+    // glide streak
     if (p.dashT > 0) {
       ctx.save();
       const gr = ctx.createLinearGradient(px - p.facing * 120, 0, px, 0);
@@ -574,7 +574,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
       ctx.restore();
     }
-    // hào quang tuyệt kỹ
+    // excellent aura
     if (p.ultT > 0) {
       const k = 1 - p.ultT / ULT_TIME;
       ctx.save();
@@ -605,7 +605,7 @@ export function mount(host: HTMLElement, standalone = false) {
     drawAnimeChar(ctx, heroSpec, px, py, 108, { pose, facing, t, cache: false });
     ctx.restore();
 
-    // vệt chém crescent
+    // crescent slash
     if (p.swingT > 0) {
       const k = clamp(1 - p.swingT / Math.max(0.001, p.swingT0), 0, 1);
       if (k > 0.1 && k < 0.85) {
@@ -646,7 +646,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.strokeStyle = 'rgba(255,150,80,.85)';
         ctx.lineWidth = 3;
         ctx.stroke();
-        // mũi tên hướng
+        // direction arrow
         ctx.fillStyle = 'rgba(255,170,90,.9)';
         ctx.beginPath();
         ctx.moveTo(x1, GROUND_Y - 16);
@@ -678,7 +678,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (e.dead) return;
     const sc = e.kind === 'boss' ? 1.9 : e.kind === 'brute' ? 1.35 : 1;
     const spawnA = e.state === 'spawn' ? clamp(1 - e.t / 0.55, 0.15, 1) : 1;
-    // bóng tiếp xúc
+    // contact ball
     ctx.save();
     ctx.globalAlpha = spawnA;
     ctx.fillStyle = 'rgba(0,0,0,.4)';
@@ -699,7 +699,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.scale(sc, sc);
     if (e.state === 'spawn') ctx.globalAlpha = spawnA;
     if (e.state === 'stagger') ctx.rotate(-0.15);
-    // telegraph đỏ khi gồng đòn
+    // red telegraph when flexing the blow
     if (e.state === 'windup') {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -731,7 +731,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
     ctx.restore();
-    // thanh máu cho enemy nhỏ
+    // health bar for small enemies
     if (!e.boss) {
       const bw = 46 * Math.min(sc, 1.45), by = GROUND_Y - 100 * sc;
       ctx.save();
@@ -753,7 +753,7 @@ export function mount(host: HTMLElement, standalone = false) {
       }
       ctx.restore();
     }
-    // dấu ! khi gồng
+    // sign ! when straining
     if (e.state === 'windup') {
       ctx.save();
       const bob = Math.sin(t * 24) * 3;
@@ -901,7 +901,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.save();
     ctx.textBaseline = 'middle';
 
-    // trên trái: tên + bậc + máu
+    // top left: name + rank + health
     plate(20, 16, 392, 82);
     drawAnimePortrait(ctx, heroSpec, 62, 57, 52);
     ctx.textAlign = 'left';
@@ -928,7 +928,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `800 16px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`⚔ ${p.atk}`, 332, 67);
 
-    // trên giữa: đợt
+    // above middle: batch
     plate(W / 2 - 210, 16, 420, 58);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
@@ -939,7 +939,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `700 15px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(s.waveT < 0.5 ? 'Get ready...' : `Left: ${left} enemies`, W / 2, 58);
 
-    // trên phải: vàng + hạ gục + kỷ lục
+    // top right: gold + kills + record
     plate(W - 310, 16, 290, 58);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffd166';
@@ -949,7 +949,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `700 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(`Best: wave ${g.best}`, W - 38, 58);
 
-    // thanh máu boss
+    // boss health bar
           const boss = s.enemies.find((e) => e.boss && !e.dead);
       if (boss) {
         const bw = 560, bx = W / 2 - bw / 2, by = 88;
@@ -968,7 +968,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
     }
 
-    // thanh nộ khí dưới giữa
+    // angry gas bar in the middle
     const rx = W / 2 - 180, ry = H - 52;
     plate(rx - 16, ry - 14, 392, 50, 16);
     rr(ctx, rx, ry, 360, 22, 11);
@@ -987,7 +987,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `900 14px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillText(full ? 'METER FULL — PRESS Q / 🔥 FOR SPECIAL' : `RAGE ${Math.floor(p.rage)}% — hit to build meter`, W / 2, ry + 12);
 
-    // combo gần nhân vật
+    // combos near characters
     if (p.combo > 0 && (p.swingT > 0 || p.comboNext > 0)) {
       const py = GROUND_Y - p.y - 128;
       ctx.save();
@@ -1002,7 +1002,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
-    // gợi ý đầu trận
+    // Early game hint
     if (s.wave === 1 && s.waveT < 8) {
       const hint = 'A/D run · W jump · J attack (3-hit combo) · K invincible dash · Q special when meter is full';
       ctx.font = `700 17px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -1013,7 +1013,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillText(hint, W / 2, H - 138);
     }
 
-    // băng rôn đợt / boss
+    // batch/boss banner
     if (g.waveBannerT > 0) {
       const a = clamp(g.waveBannerT / 0.5, 0, 1);
       ctx.globalAlpha = a;

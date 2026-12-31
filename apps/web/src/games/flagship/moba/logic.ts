@@ -1,5 +1,5 @@
-// MOBA logic thuần: bản đồ 3 đường, trụ, nhà chính, lính, rừng/bùa, 4 tướng Q/W/E/R, AI, trang bị.
-// Không phụ thuộc DOM — test được bằng vitest.
+// Pure logic MOBA: 3-lane map, towers, main house, soldiers, jungle/buff, 4 generals Q/W/E/R, AI, equipment.
+// Does not depend on DOM — can be tested with vitest.
 export type Team = 0 | 1;
 export type Lane = 'top' | 'mid' | 'bot';
 export type ChampKind = 'kiem' | 'phap' | 'xathu' | 'satthu';
@@ -497,7 +497,7 @@ export function castSkill(s: MobaState, u: Unit, slot: number, tx: number, ty: n
       s.aoes.push({ x: at.x, y: at.y, r: 130, team: u.team, owner: u.id, dmg: baseDmg, life: 0.55, maxLife: 0.55, color: '#3df5ff', slow: 0 });
     }
   } else {
-    // Sát Thủ: Ám Ảnh (lao tới + chém), Phi Tiêu (xuyên), Ẩn Thân (tăng tốc + hồi máu), Trảm Hồn (diện rộng + làm chậm)
+    // Assassin: Shadow (rush + slash), Dart (pierce), Stealth (speed up + heal), Soul Slayer (wide area + slow)
     if (slot === 0) {
       dash(s, u, dir.x, dir.y, 105);
       hits(80, baseDmg, u);
@@ -632,7 +632,7 @@ function updateChamp(s: MobaState, u: Unit, dt: number, input: MobaInput | null)
     }
     target = nearestEnemy(s, u, u.range + 6, ['champ', 'minion', 'tower', 'camp', 'base']);
   } else {
-    // ----- AI đồng đội / địch -----
+    // ----- Friendly/Enemy AI -----
     const lowHp = u.hp < u.maxHp * 0.32;
     const safeHp = u.hp > u.maxHp * 0.82;
     if (u.aiMode === 'retreat' && safeHp) u.aiMode = 'push';

@@ -1,6 +1,6 @@
-// Cảnh nhìn thứ nhất (góc nhìn thuyền trưởng trên mũi tàu).
-// Thay hoàn toàn cách chiếu từ trên xuống cũ: trời, đường chân trời, mặt biển phối cảnh,
-// đảo/dạng vẽ bia ở chân trời, tàu địch nhìn ngang, mũi tàu của người chơi, thời tiết.
+// First view (captain’s perspective on the bow of the ship).
+// Completely replace the old top-down projection: sky, horizon, sea surface, perspective,
+// Island/horizon target, enemy ship in horizontal view, bow of player’s ship, weather.
 import { Ctx, clamp, lerp, TAU } from '../../../../engine/core';
 import { Env, IPAL, cstr, hash1, hash2, mixRGB, RGB } from './env';
 import {
@@ -11,14 +11,14 @@ import { ATLAS_URL, FRAMES } from '../sprites';
 import { NATURE_URL, NATURE_FRAMES } from '../../../../engine/nature3d';
 
 const W = 1280, H = 720;
-const FOCAL = 620;      // tiêu cự: FOV ngang ~ 92°
-const HORIZON = 322;    // đường chân trời
-const EYE = 80;         // cao độ mắt (đơn vị thế giới) trên mặt biển
+const FOCAL = 620;     /// focal length: horizontal FOV ~ 92°
+const HORIZON = 322;   /// horizon
+const EYE = 80;        /// Eye altitude (world units) above sea surface
 const FONT = `'Be Vietnam Pro', system-ui, sans-serif`;
 
 export interface FpPoint { x: number; y: number; k: number; d: number; fwd: number; ok: boolean; }
 
-// Chiếu một điểm trên mặt biển (hoặc cao thêm `up` đơn vị) sang màn hình.
+// Project a point on the sea surface (or `up` units higher) to the screen.
 export function fpScreen(s: HS, x: number, y: number, up = 0): FpPoint {
   const dx = x - s.x, dy = y - s.y;
   const cos = Math.cos(s.heading), sin = Math.sin(s.heading);
@@ -26,14 +26,14 @@ export function fpScreen(s: HS, x: number, y: number, up = 0): FpPoint {
   const right = -dx * sin + dy * cos;
   const d = Math.hypot(dx, dy);
   if (fwd < 24) {
-    // Sau lưng / ngay dưới chân người chơi: dồn về đáy giữa màn hình để chữ nổi vẫn đọc được.
+    // Behind / under the player’s feet: move to the bottom center of the screen so the braille is still readable.
     return { x: W / 2 + clamp(right * 3.2 + fwd * 0.6, -420, 420), y: H * 0.66, k: 0.4, d, fwd, ok: false };
   }
   const k = FOCAL / fwd;
   return { x: W / 2 + right * k, y: HORIZON + (EYE - up) * k, k, d, fwd, ok: true };
 }
 
-// ---------- Kho sprite hạt hiệu ứng (atlas Kenney CC0) ----------
+// ---------- Effect particle sprite repository (Kenney CC0 atlas) ----------
 let atlasImg: HTMLImageElement | null = null;
 let atlasOk = false;
 const tintCache = new Map<string, HTMLCanvasElement>();
@@ -61,7 +61,7 @@ function tinted(frame: string, color: string): HTMLCanvasElement | null {
   return c;
 }
 
-// ---------- Atlas thiên nhiên thực tế (Poly Haven CC0: cây, dương xỉ, bụi cỏ, đá, vách núi) ----------
+// ---------- Realistic nature atlas (Poly Haven CC0: trees, ferns, bushes, rocks, cliffs) ----------
 let natImg: HTMLImageElement | null = null;
 let natOk = false;
 function ensureNature() {
@@ -72,7 +72,7 @@ function ensureNature() {
   natImg = img;
   if (img.complete && img.naturalWidth > 0) natOk = true;
 }
-// Vẽ 1 sprite thiên nhiên thực tế, gốc tại (x, y) trên màn hình, cao h px, làm mờ theo sương `fog` (0..1).
+// Draw a realistic nature sprite, originating at (x, y) on the screen, h px high, blurred by `fog` (0..1).
 function natFP(ctx: Ctx, name: string, h: number, x: number, y: number, flip: boolean, fog: number, sway = 0, alpha = 1): boolean {
   if (!natOk || !natImg) return false;
   const f = NATURE_FRAMES[name]; if (!f) return false;
@@ -87,7 +87,7 @@ function natFP(ctx: Ctx, name: string, h: number, x: number, y: number, flip: bo
   return true;
 }
 
-// ---------- Kiểu dữ liệu đầu vào ----------
+// ---------- Input data type ----------
 export interface FpFx {
   x: number; y: number; fr: string; s0: number; s1: number; rot: number;
   life: number; max: number; a: number; add: boolean; tint?: string;
@@ -95,7 +95,7 @@ export interface FpFx {
 export interface FpPart { x: number; y: number; size: number; color: string; life: number; max: number; }
 export interface FpBoom { x: number; y: number; t: number; max: number; r: number; color?: string; }
 
-// Vệt nổ nhỏ khi đạn pháo chạm đích / hết tầm (chỉ để vẽ, không đổi luật chơi)
+// Small explosive streak when the shell hits the target / runs out of range (only for drawing purposes, does not change the rules of the game)
 interface Splash { x: number; y: number; born: number; r: number; }
 let splashes: Splash[] = [];
 let prevShots: { p: Projectile; x: number; y: number }[] = [];
@@ -107,7 +107,7 @@ function trackSplashes(s: HS, t: number) {
   const lair = ISLAND_BY_ID.longvuong;
   for (const it of prevShots) {
     if (cur.has(it.p)) continue;
-    // Gần tàu địch / Kraken → nổ to; còn lại là bắn hụt xuống biển → bọt nhỏ
+    // Near enemy ship / Kraken → loud explosion; The rest were missed into the sea → small bubbles
     let hit = false;
     for (const e of s.enemies) if (Math.hypot(e.x - it.x, e.y - it.y) < e.r + 46) { hit = true; break; }
     if (!hit && s.kraken && Math.hypot(lair.x - it.x, lair.y - it.y) < 120) hit = true;
@@ -123,7 +123,7 @@ export interface FpOpts {
   fx: FpFx[]; parts: FpPart[]; booms: FpBoom[];
 }
 
-// ---------- Màu & sương ----------
+// ---------- Color & mist ----------
 function hexRGB(h: string): RGB {
   const s = h.replace('#', '');
   const f = s.length === 3 ? s.split('').map((c) => c + c).join('') : s;
@@ -136,7 +136,7 @@ function fogAmt(env: Env, d: number): number {
 }
 function hz(c: RGB, fog: number, haze: RGB): RGB { return mixRGB(c, haze, clamp(fog, 0, 0.94)); }
 
-// ---------- Bầu trời ----------
+// ---------- Sky ----------
 function skyColors(env: Env): { zen: RGB; mid: RGB; hor: RGB } {
   const zen = mixRGB(env.top, [20, 52, 128], 0.42);
   const mid = mixRGB(zen, env.top, 0.6);
@@ -151,7 +151,7 @@ function sunPos(env: Env): { x: number; y: number; rel: number } {
   return { x: W / 2 + Math.tan(rel) * FOCAL, y: HORIZON - Math.tan(el) * FOCAL * 0.86, rel };
 }
 
-// Cụm mây tích nhiều múi: đáy tối, đỉnh sáng phía mặt trời, tan mềm ở rìa.
+// Cumulonimbus clouds have many segments: dark bottom, bright top towards the sun, soft melting at the edge.
 function drawCloudFP(ctx: Ctx, cx: number, cy: number, sc: number, env: Env, seed: number, alpha: number, reduce: boolean) {
   const night = env.night, stormy = env.storm > 0.5, rainy = env.rain > 0.4;
   const shadeBase: RGB = night ? [34, 46, 86] : stormy ? [56, 66, 92] : rainy ? [148, 166, 190] : [166, 184, 212];
@@ -176,7 +176,7 @@ function drawCloudFP(ctx: Ctx, cx: number, cy: number, sc: number, env: Env, see
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(px, py, r * 1.08, 0, TAU); ctx.fill();
   }
-  // đáy mây phẳng, tối dần xuống dưới
+  // The bottom of the cloud is flat, gradually darkening downwards
   const base = ctx.createLinearGradient(0, -sc * 0.16, 0, sc * 0.22);
   base.addColorStop(0, cstr(shade, 0.5));
   base.addColorStop(1, cstr(shade, 0));
@@ -198,7 +198,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
 
   const sa = env.night ? (1 - env.rain * 0.8) * (1 - env.fog * 0.9) * (1 - env.storm * 0.7) : 0;
 
-  // Ngân Hà + sao đêm (cố định theo hướng thế giới, trôi khi quay mũi tàu)
+  // Milky Way + night star (fixed in world direction, drifting when turning the ship’s bow)
   if (env.night && sa > 0.05) {
     if (!reduce) {
       ctx.save();
@@ -236,14 +236,14 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
       const al = sa * tw * (0.5 + 0.5 * hash1(i * 2.1));
       ctx.fillStyle = `rgba(226,236,255,${al})`;
       ctx.beginPath(); ctx.arc(sx, sy, sz, 0, TAU); ctx.fill();
-      // sao sáng có quầng nhỏ
+      // Bright stars have small halos
       if (!reduce && sz > 1.75) {
         ctx.strokeStyle = `rgba(214,230,255,${al * 0.55})`; ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.moveTo(sx - sz * 3, sy); ctx.lineTo(sx + sz * 3, sy); ctx.moveTo(sx, sy - sz * 3); ctx.lineTo(sx, sy + sz * 3); ctx.stroke();
       }
     }
     ctx.restore();
-    // Sao băng thỉnh thoảng vụt qua
+    // Meteors occasionally flash by
     if (!reduce && sa > 0.25) {
       const per = 11, ph = t / per, idx = Math.floor(ph), u = ph - idx;
       if (u < 0.085 && hash1(idx * 5.13 + 2.7) > 0.3) {
@@ -260,7 +260,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
     }
   }
 
-  // Mặt trời / mặt trăng
+  // Sun/moon
   const sun = sunPos(env);
   if (sun.x > -160 && sun.x < W + 160) {
     const vis = 1 - env.storm * 0.7 - env.fog * 0.4 - env.rain * 0.35;
@@ -276,7 +276,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
       ctx.fillStyle = glow;
       ctx.fillRect(sun.x - r * 11, sun.y - r * 11, r * 22, r * 22);
       if (!env.night && env.golden > 0.25 && !reduce) {
-        // vầng hào quang giờ vàng
+        // golden hour halo
         const ring = ctx.createRadialGradient(sun.x, sun.y, r * 1.1, sun.x, sun.y, r * 3.6);
         ring.addColorStop(0, cstr(mixRGB(env.light, [255, 255, 255], 0.4), 0.28 * vis * env.golden));
         ring.addColorStop(1, cstr(env.light, 0));
@@ -285,7 +285,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
       ctx.fillStyle = cstr(env.night ? [232, 236, 255] : mixRGB(env.light, [255, 255, 255], 0.55), 0.94 * vis);
       ctx.beginPath(); ctx.arc(sun.x, sun.y, r, 0, TAU); ctx.fill();
       if (env.night) {
-        // vài vết lõm mờ trên phần trăng sáng rồi khoét bóng tối thành trăng lưỡi liềm
+        // A few faint dents on the bright part of the moon then carved out the darkness into a crescent moon
         ctx.fillStyle = 'rgba(150,160,196,.4)';
         for (const c of [[-0.3, -0.34, 0.2], [-0.12, 0.24, 0.15], [-0.46, 0.12, 0.11]]) {
           ctx.beginPath(); ctx.arc(sun.x + c[0] * r, sun.y + c[1] * r, c[2] * r, 0, TAU); ctx.fill();
@@ -298,7 +298,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
     }
   }
 
-  // Mây mỏng xa chân trời (lớp nền trôi chậm)
+  // Thin clouds far from the horizon (background drifting slowly)
   const nFar = reduce ? 3 : 7;
   for (let i = 0; i < nFar; i++) {
     const sp = 3 + i * 0.9 + env.wind * 5;
@@ -317,7 +317,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
     ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  // Mây tích gần: nhiều múi có đáy tối / đỉnh sáng
+  // Close cumulus clouds: many segments with dark bottom/light top
   const nCl = reduce ? 3 : 6;
   for (let i = 0; i < nCl; i++) {
     const sp = 7 + i * 2.2 + env.wind * 12;
@@ -327,7 +327,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
     drawCloudFP(ctx, cx, cy, sc, env, i * 4.3 + 1.7, 0.9 - env.fog * 0.35, reduce);
   }
 
-  // Dải sương chân trời
+  // Horizon fog
   const hg = ctx.createLinearGradient(0, HORIZON - 46, 0, HORIZON + 10);
   hg.addColorStop(0, cstr(hor, 0));
   hg.addColorStop(0.72, cstr(hor, 0.5 + env.fog * 0.3 + env.rain * 0.1));
@@ -336,7 +336,7 @@ function drawSky(ctx: Ctx, env: Env, s: HS, t: number, reduce: boolean) {
   ctx.fillRect(-24, HORIZON - 46, W + 48, 58);
 }
 
-// ---------- Mặt biển phối cảnh ----------
+// ---------- Sea surface perspective ----------
 function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
   const { hor } = skyColors(env);
   const topC = mixRGB(env.mid, hor, 0.58);
@@ -353,7 +353,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
   const sun = sunPos(env);
   const weatherA = (1 - env.storm * 0.6) * (1 - env.fog * 0.45) * (1 - env.rain * 0.25);
 
-  // Ánh phản chiếu mặt trời / trăng loang trên mặt nước (lớp nền mềm)
+  // Sun/moon reflections on water (soft base)
   if (weatherA > 0.1 && sun.x > -300 && sun.x < W + 300) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -372,7 +372,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
     ctx.restore();
   }
 
-  // Mảng nước trầm / sáng loang theo chiều sâu
+  // The water is deep / bright with depth
   const nBand = reduce ? 5 : 12;
   for (let i = 0; i < nBand; i++) {
     const u = Math.pow((i + 0.6) / nBand, 1.6);
@@ -384,7 +384,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
     ctx.beginPath(); ctx.ellipse(bx, y, bw, Math.max(2, 10 + u * 36), 0, 0, TAU); ctx.fill();
   }
 
-  // Các hàng sóng theo chiều sâu (xa nhỏ, gần lớn): bóng trũng tối + đỉnh sáng
+  // Rows of waves according to depth (far is small, near is large): dark valley + bright peak
   const rows = reduce ? 8 : 15;
   const crestC: RGB = env.night ? [176, 206, 255] : [255, 255, 255];
   const troughC: RGB = mixRGB(env.bot, [2, 8, 24], 0.42);
@@ -402,7 +402,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
     ctx.save();
     ctx.lineCap = 'round';
     for (let b = 0; b < 3; b++) {
-      // b=0: bóng trũng (tối), b=1/2: đỉnh sóng sáng
+      // b=0: valley shadow (dark), b=1/2: bright wave peak
       const dark = b === 0;
       ctx.strokeStyle = dark
         ? cstr(troughC, (0.1 + near * 0.16) * waveA)
@@ -424,7 +424,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
     ctx.restore();
   }
 
-  // Vệt phản chiếu mặt trời / trăng lấp lánh
+  // Sparkling sun/moon reflections
   if (weatherA > 0.1 && sun.x > -260 && sun.x < W + 260) {
     const n = reduce ? 24 : 92;
     ctx.save();
@@ -447,7 +447,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
     ctx.restore();
   }
 
-  // Đốm lấp lánh trên mặt nước & bọt sóng bạc đầu khi gió mạnh
+  // Sparkling spots on the water surface & white foam when the wind is strong
   if (!reduce && weatherA > 0.25) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -479,7 +479,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
     }
     ctx.restore();
   }
-  // Đường chân trời mềm
+  // Soft horizon
   const hl = ctx.createLinearGradient(0, HORIZON - 2, 0, HORIZON + 4);
   hl.addColorStop(0, cstr(hor, 0));
   hl.addColorStop(0.5, cstr(mixRGB(hor, env.light, 0.35), 0.55 * weatherA + 0.15));
@@ -487,7 +487,7 @@ function drawSea(ctx: Ctx, env: Env, t: number, reduce: boolean) {
   ctx.fillStyle = hl; ctx.fillRect(-24, HORIZON - 2, W + 48, 6);
 }
 
-// ---------- Đảo nhìn ngang ở chân trời ----------
+// ---------- Island seen horizontally on the horizon ----------
 function ridge(u: number, seed: number, kind: string): number {
   const dome = Math.pow(Math.max(0, 1 - u * u), 0.55);
   const b = 0.74 + 0.16 * Math.sin(u * 4.2 + seed * 1.7) + 0.09 * Math.sin(u * 9.3 - seed * 0.9) + 0.05 * Math.sin(u * 17 + seed);
@@ -496,14 +496,14 @@ function ridge(u: number, seed: number, kind: string): number {
   return dome * b;
 }
 
-// Thiên nhiên thật trên đảo (atlas Poly Haven CC0): núi/vách đá sau đồi, cây thật theo biome,
-// dương xỉ, bụi, cỏ, đá. Trả về false nếu atlas chưa sẵn sàng để dùng hình vẽ dự phòng.
+// Real nature on the island (Poly Haven CC0 atlas): mountains/cliffs after hills, real trees according to biome,
+// ferns, bushes, grass, rocks. Returns false if the atlas is not ready to use backup drawings.
 function drawIslandFloraFP(ctx: Ctx, isl: Island, idx: number, t: number, sx: number, sy: number, halfW: number, peakH: number, fog: number, seed: number, reduce: boolean): boolean {
   if (!natOk || peakH < 8 || halfW < 12) return false;
   const kind = isl.kind;
-  // 1) Núi / vách đá phía sau đồi (vẽ trước cây cối để cây che chân núi)
-  // Chỉ rừng già / phế tích có mỏm núi đá nhô lên khỏi đồi (nhỏ, gọn, không phủ kín đồi);
-  // các biome khác giữ đồi + cây/đá riêng để không phá tông màu.
+  // 1) Mountain/cliff behind the hill (draw trees first so they cover the base of the mountain)
+  // Only old forests/ruins with rocky outcrops protruding from the hills (small, compact, not covering the hills);
+  // Other biomes keep hills + trees/rocks separate so as not to destroy the color scheme.
   const peaks: Record<string, string[]> = { jungle: ['ph_mount', 'ph_cliff_a'], ruins: ['ph_mount'] };
   const pk = peaks[kind];
   if (pk && peakH > 22) {
@@ -516,7 +516,7 @@ function drawIslandFloraFP(ctx: Ctx, isl: Island, idx: number, t: number, sx: nu
       natFP(ctx, pk[i % pk.length], h, sx + u * halfW * 0.94, baseY, i === 1, fog, 0, 0.94);
     }
   }
-  // 2) Cây, bụi, dương xỉ, cỏ, đá — gom lại rồi vẽ từ trên đồi (xa) xuống chân đồi (gần)
+  // 2) Trees, bushes, ferns, grass, rocks — gather and draw from the top of the hill (far) to the bottom of the hill (near)
   const ops: { y: number; draw: () => void }[] = [];
   const bare = kind === 'desert';
   const deadKind = kind === 'ice' || kind === 'volcano' || kind === 'lair' || kind === 'pirate' || kind === 'moon';
@@ -544,7 +544,7 @@ function drawIslandFloraFP(ctx: Ctx, isl: Island, idx: number, t: number, sx: nu
     }
     const flip = hash1(seed + i * 9.1) > 0.5;
     const sw = Math.sin(t * 0.85 + seed + i * 1.7) * 0.016;
-    // bóng đổ của tán cây trên đồi (lệch theo phía khuất nắng)
+    // shadows cast by tree canopy on the hill (skewed towards the leeward side)
     const shW = sz * (bare ? 0.46 : 0.52);
     const shX = tx + shW * 0.34 * (hash1(seed * 1.7 + 0.3) > 0.5 ? 1 : -1);
     ops.push({
@@ -580,19 +580,19 @@ function drawIslandFloraFP(ctx: Ctx, isl: Island, idx: number, t: number, sx: nu
       const nm = gr[i % 3], flip = hash1(seed + i * 5.3 + 6) > 0.5;
       ops.push({ y: gy, draw: () => { natFP(ctx, nm, gh, gx, gy, flip, fog); } });
     }
-    // hoa dại li ti tô màu cho thảm cỏ (không phá tông biome)
+    // Tiny wildflowers color the lawn (without destroying the biome tone)
     if (!reduce && (kind === 'port' || kind === 'reef' || kind === 'jungle' || kind === 'lighthouse')) {
       const fcols = kind === 'reef' ? ['#ffd0c4', '#ffe9a8', '#ff9c8a'] : ['#ffe08a', '#ffd0e0', '#fff4d0', '#ff9c8a'];
       for (let i = 0; i < 14; i++) {
         const uh = (hash1(seed + i * 13.7 + 5) * 2 - 1) * 0.8;
         const fx = sx + uh * halfW * 0.86;
-        // bám theo sườn đồi thực (ridge) để hoa mọc trên cỏ, không nổi lơ lửng trên bãi cát
+        // Follow the actual hillside (ridge) so that the flowers grow on the grass, not floating on the sand
         const hr0 = Math.max(0, ridge(uh, seed, kind));
         const fy = sy - peakH * Math.max(0.045, hr0 * (0.12 + hash1(seed + i * 3.1 + 12) * 0.2));
         const fr = clamp(peakH * 0.015, 0.9, 2.3);
         ctx.save();
         ctx.globalAlpha = 0.72 * (1 - fog * 0.7);
-        // cuống hoa mảnh
+        // slender flower stalks
         ctx.strokeStyle = 'rgba(24,62,26,.65)'; ctx.lineWidth = Math.max(0.8, fr * 0.5);
         ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + (hash1(seed + i * 2.1) - 0.5) * fr, fy + fr * 2.1); ctx.stroke();
         ctx.fillStyle = fcols[i % fcols.length];
@@ -601,7 +601,7 @@ function drawIslandFloraFP(ctx: Ctx, isl: Island, idx: number, t: number, sx: nu
       }
     }
   } else {
-    // sa mạc / mặt trăng: bụi khô, khúc gỗ, đá thật
+    // desert/moon: dry dust, logs, real rocks
     const nB = reduce ? 2 : 4;
     for (let i = 0; i < nB; i++) {
       const uh = (hash1(seed + i * 6.3 + 3) * 2 - 1) * 0.78;
@@ -630,14 +630,14 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
   const haze = hazeOf(env);
   const sx = p.x, sy = Math.min(p.y, H + 40);
 
-  // 1) Quầng nước nông nhiều lớp, bóng đảo phản chiếu + vòng bọt sóng vỗ
+  // 1) Multi-layered shallow water halo, reflective island shadow + ring of crashing foam
   ctx.save();
   ctx.globalAlpha = clamp(1 - fog * 0.7, 0, 1);
   ctx.fillStyle = pal.glow;
   ctx.beginPath(); ctx.ellipse(sx, sy, halfW * 1.18, Math.max(2, halfW * 0.17), 0, 0, TAU); ctx.fill();
   ctx.globalAlpha *= 0.5;
   ctx.beginPath(); ctx.ellipse(sx, sy, halfW * 1.34, Math.max(2.4, halfW * 0.22), 0, 0, TAU); ctx.fill();
-  // bóng đảo phản chiếu trên mặt nước
+  // island reflection on the water surface
   ctx.globalAlpha = clamp(0.26 - fog * 0.18, 0.04, 0.26);
   ctx.fillStyle = cstr(hz(hexRGB(pal.deep), fog, haze));
   ctx.beginPath(); ctx.ellipse(sx, sy + Math.max(2, peakH * 0.06), halfW * 0.86, Math.max(2, peakH * 0.13), 0, 0, TAU); ctx.fill();
@@ -654,7 +654,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     ctx.strokeStyle = cstr(foamC, 0.24);
     ctx.lineWidth = clamp(halfW * 0.012, 1, 3);
     ctx.beginPath(); ctx.ellipse(sx, sy, halfW * (0.9 - pulse2 * 0.03), Math.max(1.2, halfW * 0.075), 0, 0, TAU); ctx.stroke();
-    // bọt sóng vỗ lách tách dọc bờ trước
+    // The foam and waves crackled along the shore in front
     const nF = 10;
     for (let i = 0; i < nF; i++) {
       const u = ((i + 0.5) / nF) * 2 - 1;
@@ -668,7 +668,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
   }
   ctx.restore();
 
-  // 2) Silhouette đồi (nhiều lớp, có vân và chiếu sáng theo nắng)
+  // 2) Silhouette hill (multi-layered, textured and illuminated by sunlight)
   const N = reduce ? 16 : 26;
   const pts: number[] = [];
   for (let i = 0; i <= N; i++) {
@@ -689,7 +689,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     ctx.closePath();
   };
 
-  // 2a) Dãy đồi xa phía sau (tạo chiều sâu, nhạt màu theo sương)
+  // 2a) The hills in the distance (creating depth, fading in color with the mist)
   if (peakH > 10 && !reduce) {
     const backC = mixRGB(hz(mixRGB(hexRGB(pal.deep), hexRGB(pal.top), 0.35), fog, haze), haze, 0.28);
     const N2 = 20;
@@ -705,7 +705,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     ctx.fillStyle = cstr(backC, 0.92); ctx.fill();
   }
 
-  // 2b) Silhouette đồi chính
+  // 2b) Main hill silhouette
   hillPath();
   const hg = ctx.createLinearGradient(0, sy - peakH, 0, sy);
   hg.addColorStop(0, cstr(topC));
@@ -713,7 +713,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
   hg.addColorStop(1, cstr(deepC));
   ctx.fillStyle = hg; ctx.fill();
 
-  // 2c) Chiếu sáng theo hướng nắng + vân thảm thực vật + rãnh sườn (clip trong đồi)
+  // 2c) Sunlighting + vegetation pattern + ridge (clip in hill)
   ctx.save();
   hillPath(); ctx.clip();
   const lg = ctx.createLinearGradient(sunSide > 0 ? sx - halfW : sx + halfW, 0, sunSide > 0 ? sx + halfW * 0.1 : sx - halfW * 0.1, 0);
@@ -735,7 +735,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
       const by = sy - peakH * hh * v;
       const br = clamp(peakH * (0.022 + hash1(seed + i * 3.9) * 0.03), 2, 22);
       const lit = hash1(seed + i * 7.1 + 5) > 0.45;
-      // mảng thảm thực vật loang ngang theo sườn đồi (tránh cảm giác chấm tròn đều)
+      // patches of vegetation spreading horizontally along the hillside (avoid the feeling of evenly rounded dots)
       ctx.fillStyle = lit
         ? cstr(mixRGB(topC, sunlight, env.night ? 0.1 : 0.2 + env.golden * 0.1), 0.17)
         : cstr(mixRGB(deepC, [0, 12, 20], 0.28), 0.16);
@@ -757,14 +757,14 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
   }
   ctx.restore();
 
-  // đường viền sáng trên sống đồi
+  // Bright outline on the hill ridge
   ctx.strokeStyle = cstr(hz(mixRGB(hexRGB(pal.top), [255, 255, 215], 0.5), fog, haze), 0.34);
   ctx.lineWidth = clamp(peakH * 0.035, 1, 3);
   ctx.beginPath();
   for (let i = 0; i <= N; i++) { if (i === 0) ctx.moveTo(pts[i * 2], pts[i * 2 + 1]); else ctx.lineTo(pts[i * 2], pts[i * 2 + 1]); }
   ctx.stroke();
 
-  // 3) Vách đá dạng dải gợn + bãi cát/băng gradient ướt/khô, vân cát
+  // 3) Ripple cliffs + wet/dry gradient sand/ice, sand veins
   ctx.beginPath();
   const NC = 18;
   for (let i = 0; i <= NC; i++) {
@@ -833,7 +833,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     ctx.restore();
   }
 
-  // 4) Thiên nhiên thật (Poly Haven CC0) trên đảo; nếu atlas chưa tải xong thì vẽ bóng cây dự phòng
+  // 4) Real nature (Poly Haven CC0) on the island; If the atlas has not finished loading, draw a backup tree silhouette
   const realFlora = drawIslandFloraFP(ctx, isl, idx, t, sx, sy, halfW, peakH, fog, seed, reduce);
   if (!realFlora && kind !== 'desert' && peakH > 10) {
     const nb = kind === 'jungle' ? 13 : kind === 'volcano' || kind === 'lair' ? 5 : 9;
@@ -850,7 +850,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
       if (kind === 'ice') {
         ctx.beginPath(); ctx.moveTo(px - sz * 0.6, py0 + 1); ctx.lineTo(px, py0 - sz * 1.5); ctx.lineTo(px + sz * 0.6, py0 + 1); ctx.closePath(); ctx.fill();
       } else {
-        // tán cây 3 múi xếp lớp cho mềm hơn
+        // The 3-zone canopy is layered to make it softer
         ctx.fillRect(px - sz * 0.14, py0 - sz * 0.9, sz * 0.28, sz * 0.9);
         ctx.beginPath(); ctx.arc(px - sz * 0.55, py0 - sz * 0.95, sz * 0.72, 0, TAU); ctx.fill();
         ctx.beginPath(); ctx.arc(px + sz * 0.5, py0 - sz * 0.9, sz * 0.66, 0, TAU); ctx.fill();
@@ -859,7 +859,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     }
   }
 
-  // 5) Đặc sản từng biome
+  // 5) Specialties of each biome
   const topAt = (u: number) => sy - peakH * Math.max(0, ridge(u, seed, kind));
   if (kind === 'volcano') {
     const pul = 0.6 + 0.4 * Math.sin(t * 2.1 + idx);
@@ -871,7 +871,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     ctx.fillStyle = cg;
     ctx.beginPath(); ctx.arc(sx, topAt(0), Math.max(14, peakH * 0.55), 0, TAU); ctx.fill();
     ctx.restore();
-    // vệt dung nham chảy
+    // streaks of flowing lava
     ctx.lineCap = 'round';
     for (let i = -1; i <= 1; i++) {
       const x0 = sx + i * halfW * 0.08, y0 = topAt(0) + 2, y1 = sy - peakH * 0.18;
@@ -881,7 +881,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
       ctx.quadraticCurveTo(x0 + i * halfW * 0.06 + Math.sin(t * 1.2 + i) * 3, (y0 + y1) / 2, x0 + i * halfW * 0.1, y1);
       ctx.stroke();
     }
-    // khói
+    // smoke
     for (let i = 0; i < 3; i++) {
       const ph = ((t * 0.18 + i / 3) % 1);
       const r = Math.max(10, peakH * (0.12 + ph * 0.3));
@@ -932,7 +932,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
       ctx.beginPath(); ctx.moveTo(px, py0 - hh); ctx.lineTo(px + hh * 0.3, py0 + 2); ctx.lineTo(px + hh * 0.05, py0 + 2); ctx.closePath(); ctx.fill();
     }
   } else if (kind === 'pirate') {
-    // cột cờ đen
+    // black flagpole
     const fx = sx - halfW * 0.06, fy = topAt(-0.06);
     const fh = Math.max(14, peakH * 0.42);
     ctx.fillStyle = cstr(hz([74, 54, 40], fog, haze)); ctx.fillRect(fx - 1.2, fy - fh, 2.4, fh);
@@ -940,7 +940,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     ctx.fillStyle = cstr(hz([26, 22, 30], fog, haze));
     ctx.beginPath(); ctx.moveTo(fx + 1.2, fy - fh); ctx.lineTo(fx + 1.2 + fh * 0.42, fy - fh + fh * 0.14 + fl * 0.4); ctx.lineTo(fx + 1.2, fy - fh + fh * 0.32); ctx.closePath(); ctx.fill();
   } else if (kind === 'desert' && !realFlora) {
-    // cây cọ nhỏ (dự phòng khi chưa có atlas thiên nhiên thật)
+    // small palm tree (backup when there is no real nature atlas)
     for (let i = -1; i <= 1; i++) {
       const px = sx + i * halfW * 0.18, py0 = topAt(i * 0.2) + 1;
       const hh = Math.max(8, peakH * 0.28);
@@ -952,7 +952,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
       }
     }
   }
-  // Hải đăng (Mũi Hải Đăng)
+  // Lighthouse (Cape Lighthouse)
   if (isl.id === 'haidang') {
     const lx = sx + halfW * 0.26, ly = topAt(0.26) + 2;
     const th = Math.max(22, peakH * 0.8), tw = clamp(th * 0.2, 3.5, 20);
@@ -988,7 +988,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
       ctx.restore();
     }
   }
-  // Cảng giao thương: cầu tàu có trụ & ván, nhà kho mái ngói có cửa sổ sáng đêm, cờ, thùng hàng
+  // Trading port: wharf with pillars & planks, tile-roof warehouse with night-lit windows, flags, cargo boxes
   if (isl.port) {
     const px0 = sx + halfW * 0.26, py0 = sy + 1;
     const dockH = Math.max(2.5, halfW * 0.035);
@@ -1086,7 +1086,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     }
   }
 
-  // 6) Cổ vật chưa lấy: biểu tượng phát sáng lơ lửng trên đỉnh
+  // 6) Unretrieved Artifact: glowing symbol floating on top
   if (isl.relic && !hasRelic(s, isl.relic)) {
     const rl = RELIC_BY_ID[isl.relic];
     const locked = isl.relic === 'pearl' && !s.night;
@@ -1105,10 +1105,10 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
     }
   }
 
-  // 7) Tên đảo
+  // 7) Island name
   if (showLabel && p.d < 4200) {
     const la = clamp(1.2 - p.d / 3600, 0.25, 1);
-    // Làm tròn cỡ chữ về số nguyên: Chromium raster lại glyph mỗi khi chuỗi font đổi (cỡ lẻ đổi liên tục khi tàu chạy → tụt FPS)
+    // Round font size to integer: Chromium rasterizes the glyph every time the font string changes (odd size changes continuously when the train is moving → FPS drops)
     const fs = Math.round(clamp(11 + p.k * 12, 12, 21));
     const discovered = !!s.discovered[isl.id];
     const ly = topAt(0) - Math.max(20, peakH * 0.2) - (isl.relic && !hasRelic(s, isl.relic) ? 22 : 4);
@@ -1133,7 +1133,7 @@ function drawIslandFP(ctx: Ctx, s: HS, isl: Island, idx: number, t: number, env:
   }
 }
 
-// ---------- Đá ngầm / băng trôi / đá dung nham ----------
+// ---------- Reef / drift ice / lava rock ----------
 function drawRockFP(ctx: Ctx, r: { x: number; y: number; r: number; kind: string }, t: number, env: Env, p: FpPoint) {
   const sz = r.r * p.k * 1.5;
   if (sz < 1.2 || sz > 2000) return;
@@ -1141,11 +1141,11 @@ function drawRockFP(ctx: Ctx, r: { x: number; y: number; r: number; kind: string
   const bob = Math.sin(t * 1.4 + r.x * 0.02) * sz * 0.04;
   ctx.save();
   ctx.translate(p.x, p.y + bob);
-  // bọt chân đá
+  // Foam foot kick
   ctx.strokeStyle = cstr(hz([255, 255, 255], fog, haze), 0.36);
   ctx.lineWidth = clamp(sz * 0.05, 1, 3.5);
   ctx.beginPath(); ctx.ellipse(0, 0, sz * 0.95, Math.max(1.5, sz * 0.2), 0, 0, TAU); ctx.stroke();
-  // Đá ngầm thật (Poly Haven boulder CC0) cho vùng biển thường; băng trôi / dung nham giữ hình riêng
+  // True reef (Poly Haven boulder CC0) for normal waters; Drift ice/lava holds its own
   if (r.kind !== 'iceberg' && r.kind !== 'lava' && natFP(ctx, 'ph_boulder', sz * 1.9, 0, sz * 0.06, Math.floor(r.x) % 2 === 0, fog)) {
     ctx.restore(); return;
   }
@@ -1176,7 +1176,7 @@ function drawRockFP(ctx: Ctx, r: { x: number; y: number; r: number; kind: string
   ctx.restore();
 }
 
-// ---------- Tàu nhìn ngang ----------
+// ---------- Ship viewed sideways ----------
 function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPoint, kind: string, color: string, opts: { ghost?: boolean; heading?: number; rel?: number } = {}) {
   const fog = fogAmt(env, p.d), haze = hazeOf(env);
   const L = (kind === 'captain' ? 132 : kind === 'frigate' || kind === 'hunter' ? 108 : kind === 'merchant' ? 104 : 90) * p.k;
@@ -1186,7 +1186,7 @@ function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPo
   ctx.save();
   ctx.translate(p.x, p.y + bob);
   ctx.rotate(heel);
-  // bóng + bọt nước dưới thân
+  // ball + bubbles under body
   ctx.fillStyle = 'rgba(2,14,28,.34)';
   ctx.beginPath(); ctx.ellipse(0, -L * 0.01, L * 0.62, Math.max(1.5, L * 0.09), 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = cstr(hz([255, 255, 255], fog, haze), 0.34);
@@ -1199,7 +1199,7 @@ function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPo
   const hullD = hz(opts.ghost ? [24, 52, 60] : [40, 25, 15], fog, haze);
   const mastC = hz([70, 50, 34], fog, haze);
 
-  // Thân tàu
+  // Hull
   const hy = -L * 0.2;
   const hg = ctx.createLinearGradient(0, hy, 0, 0);
   hg.addColorStop(0, cstr(hullC)); hg.addColorStop(1, cstr(hullD));
@@ -1210,7 +1210,7 @@ function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPo
   ctx.lineTo(L * 0.34, hy);
   ctx.quadraticCurveTo(L * 0.56, hy * 0.72, L * 0.58, 0);
   ctx.closePath(); ctx.fill();
-  // dải màu nhận diện + đuôi tàu cao
+  // Identification color band + high stern
   ctx.fillStyle = cstr(hz(hexRGB(color), fog, haze), 0.85);
   ctx.fillRect(-L * 0.5, hy + L * 0.02, L * 0.88, Math.max(1.2, L * 0.03));
   ctx.fillStyle = cstr(hullC);
@@ -1218,7 +1218,7 @@ function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPo
   ctx.fillStyle = cstr(hullD, 0.5);
   ctx.fillRect(-L * 0.5, hy - L * 0.02, L * 0.22, Math.max(1, L * 0.02));
 
-  // Cột buồm + buồm
+  // Mast + sail
   const masts: { x: number; h: number; w: number }[] = kind === 'captain'
     ? [{ x: -0.2, h: 0.92, w: 0.3 }, { x: 0.08, h: 1.04, w: 0.34 }, { x: 0.32, h: 0.78, w: 0.24 }]
     : [{ x: -0.14, h: 0.9, w: 0.32 }, { x: 0.16, h: 0.78, w: 0.26 }];
@@ -1229,7 +1229,7 @@ function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPo
     ctx.lineWidth = Math.max(1.4, L * (m.h > 0.85 ? 0.035 : 0.028));
     ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(mx, base); ctx.lineTo(mx, top); ctx.stroke();
-    // buồm phồng theo gió
+    // The sail swells with the wind
     const sw = L * m.w, sh = L * (m.h - 0.34) * 0.62;
     const bill = Math.sin(t * 1.8 + mi + x * 0.01) * sw * 0.05;
     const sailTop = top + L * 0.09;
@@ -1246,7 +1246,7 @@ function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPo
     ctx.strokeStyle = cstr(mixRGB(sailC, [20, 14, 8], 0.45), 0.5);
     ctx.lineWidth = Math.max(0.8, L * 0.012);
     ctx.stroke();
-    // cờ trên đỉnh cột
+    // flag on top of the pole
     if (mi === masts.length - 1 || mi === 1) {
       const fl = Math.sin(t * 3.4 + mi) * sw * 0.06;
       ctx.fillStyle = cstr(hz(hexRGB(color), fog, haze));
@@ -1255,7 +1255,7 @@ function drawShipFP(ctx: Ctx, x: number, y: number, t: number, env: Env, p: FpPo
       ctx.closePath(); ctx.fill();
     }
   }
-  // đèn lồng ban đêm
+  // lantern at night
   if (env.lampA > 0.15 && !opts.ghost) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const lx = L * 0.3, ly = hy - L * 0.06;
@@ -1321,7 +1321,7 @@ function drawKrakenFP(ctx: Ctx, t: number, env: Env, p: FpPoint, hpPct: number, 
   const glow = phase === 2 ? 1 : 0.65;
   ctx.save();
   ctx.translate(p.x, p.y + bob);
-  // vòm thân
+  // body arch
   const body = hz([64, 36, 108], fog, haze);
   const bodyD = hz([30, 16, 56], fog, haze);
   const bg = ctx.createLinearGradient(0, -sz * 0.9, 0, 0);
@@ -1329,7 +1329,7 @@ function drawKrakenFP(ctx: Ctx, t: number, env: Env, p: FpPoint, hpPct: number, 
   ctx.fillStyle = bg;
   ctx.beginPath(); ctx.ellipse(0, -sz * 0.1, sz * 0.78, sz * 0.78, 0, Math.PI, TAU); ctx.fill();
   ctx.fillStyle = bg; ctx.fillRect(-sz * 0.78, -sz * 0.12, sz * 1.56, sz * 0.12);
-  // mắt phát sáng
+  // glowing eyes
   for (const dx of [-0.3, 0.3]) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const ex = dx * sz, ey = -sz * 0.34;
@@ -1340,7 +1340,7 @@ function drawKrakenFP(ctx: Ctx, t: number, env: Env, p: FpPoint, hpPct: number, 
     ctx.fillStyle = `rgba(255,236,170,${0.9})`;
     ctx.beginPath(); ctx.arc(ex, ey, Math.max(1.5, sz * 0.045), 0, TAU); ctx.fill();
   }
-  // xúc tu
+  // tentacles
   ctx.lineCap = 'round';
   for (let i = 0; i < 7; i++) {
     const a = -1 + i * 0.33;
@@ -1353,12 +1353,12 @@ function drawKrakenFP(ctx: Ctx, t: number, env: Env, p: FpPoint, hpPct: number, 
     ctx.quadraticCurveTo(a * reach * 0.9 + sw, -sz * 0.55, a * reach * 1.15 + sw * 1.4, -sz * (0.95 + (i % 2) * 0.2));
     ctx.stroke();
   }
-  // bọt sóng chân
+  // foot wave foam
   ctx.strokeStyle = cstr(hz([230, 220, 255], fog, haze), 0.4);
   ctx.lineWidth = clamp(sz * 0.03, 1, 3.5);
   ctx.beginPath(); ctx.ellipse(0, 0, sz * 1.25, Math.max(2, sz * 0.18), 0, 0, TAU); ctx.stroke();
   ctx.restore();
-  // thanh máu
+  // blood bar
   const bw = clamp(sz * 1.1, 60, 160), bh = 7;
   const bx = p.x - bw / 2, by = p.y - sz * 1.35 - 14;
   ctx.save();
@@ -1381,14 +1381,14 @@ function rrS(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   ctx.closePath();
 }
 
-// ---------- Điểm câu cá, kho báu, đồ trôi, xoáy nước ----------
+// ---------- Fishing spot, treasure, floating items, whirlpool ----------
 function drawSpotFP(ctx: Ctx, sp: FishSpot, t: number, env: Env, p: FpPoint, active: boolean, showLabel: boolean) {
   const sz = 34 * p.k;
   if (sz < 1.5) return;
   const fog = fogAmt(env, p.d), haze = hazeOf(env);
   const sy = p.y;
   const bob = Math.sin(t * 2.2 + sp.x * 0.02) * sz * 0.08;
-  // gợn nước
+  // water ripple
   ctx.save();
   for (let i = 0; i < 2; i++) {
     const ph = (t * 0.5 + i * 0.5 + sp.x * 0.01) % 1;
@@ -1396,13 +1396,13 @@ function drawSpotFP(ctx: Ctx, sp: FishSpot, t: number, env: Env, p: FpPoint, act
     ctx.lineWidth = clamp(sz * 0.07, 1, 2.5);
     ctx.beginPath(); ctx.ellipse(p.x, sy, sz * (0.6 + ph * 0.9), Math.max(1, sz * (0.16 + ph * 0.2)), 0, 0, TAU); ctx.stroke();
   }
-  // phao nổi
+  // float
   const bx = p.x, by = sy - sz * 0.16 + bob;
   ctx.fillStyle = cstr(hz([226, 70, 62], fog, haze));
   ctx.beginPath(); ctx.arc(bx, by, Math.max(1.6, sz * 0.16), 0, TAU); ctx.fill();
   ctx.fillStyle = cstr(hz([255, 255, 255], fog, haze));
   ctx.beginPath(); ctx.arc(bx, by + Math.max(0.8, sz * 0.05), Math.max(1, sz * 0.08), 0, TAU); ctx.fill();
-  // cá nhảy
+  // jumping fish
   if (sz > 6) {
     const jump = Math.abs(Math.sin(t * 1.3 + sp.y * 0.01));
     const jx = p.x + Math.sin(t * 0.8 + sp.x) * sz * 0.5, jy = sy - Math.max(1, sz * 0.28) - jump * sz * 0.35;
@@ -1481,14 +1481,14 @@ function drawWhirlFP(ctx: Ctx, wh: { x: number; y: number; r: number }, t: numbe
   ctx.restore();
 }
 
-// ---------- Mũi tàu của người chơi (khung hình thứ nhất) ----------
+// ---------- Player’s bow (first frame) ----------
 function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
   const cx = W / 2;
   const bob = Math.sin(t * 1.5) * 5 + Math.sin(t * 0.7) * 3;
   const speedK = clamp(Math.abs(s.speed) / 260, 0, 1);
   ctx.save();
   ctx.translate(0, bob);
-  // bọt nước & sóng mũi tàu khi chạy
+  // Water foam & bow waves when sailing
   if (!anchored && speedK > 0.03) {
     const fa = 0.28 + speedK * 0.44;
     ctx.save();
@@ -1503,7 +1503,7 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
         ctx.stroke();
       }
     }
-    // bọt nước li ti bắn lên hai bên mạn
+    // Tiny water bubbles splashed on both sides
     if (!env.reduce) {
       const n = Math.round(10 + speedK * 16);
       for (let i = 0; i < n; i++) {
@@ -1519,7 +1519,7 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
     }
     ctx.restore();
   }
-  // Boong mũi tàu
+  // Bow deck
   const tipY = H - 190;
   const bow = (inset: number) => {
     ctx.beginPath();
@@ -1530,17 +1530,17 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
     ctx.quadraticCurveTo(cx + 320 - inset, H - 26, cx + 470 - inset * 2.2, H + 20);
     ctx.closePath();
   };
-  // thân gỗ (viền ngoài)
+  // Wooden body (outer edge)
   const hg = ctx.createLinearGradient(0, tipY, 0, H);
   hg.addColorStop(0, '#8a5e36'); hg.addColorStop(0.4, '#5c3c22'); hg.addColorStop(1, '#24150c');
   bow(0);
   ctx.fillStyle = hg; ctx.fill();
-  // mặt boong
+  // deck surface
   const dg = ctx.createLinearGradient(0, tipY + 12, 0, H);
   dg.addColorStop(0, '#96693d'); dg.addColorStop(0.5, '#6e4927'); dg.addColorStop(1, '#3e2714');
   bow(22);
   ctx.fillStyle = dg; ctx.fill();
-  // ván gỗ chạy dọc theo mũi + đường ghép ván + đinh gỗ (cắt trong lòng boong)
+  // wooden planks running along the bow + plank seam + wooden nails (cut inside the deck)
   ctx.save();
   bow(22); ctx.clip();
   for (let i = 0; i < 6; i++) {
@@ -1577,7 +1577,7 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
   edgeSh.addColorStop(0.7, 'rgba(10,6,2,0)'); edgeSh.addColorStop(1, 'rgba(10,6,2,.45)');
   ctx.fillStyle = edgeSh; ctx.fillRect(cx - 500, tipY, 1000, H);
   ctx.restore();
-  // thành tàu (lan can): gỗ sáng + cạnh trên bắt sáng + bóng viền trong
+  // Ship’s side (rail): light wood + light-catching top edge + inner edge shadow
   bow(0);
   ctx.strokeStyle = '#c08c54'; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.stroke();
   bow(5);
@@ -1585,7 +1585,7 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
   bow(22);
   ctx.strokeStyle = 'rgba(16,9,4,.55)'; ctx.lineWidth = 2.4; ctx.stroke();
   if (!env.reduce) {
-    // gân chia khoang thành tàu
+    // tendons divide compartments into vessels
     for (let i = 0; i < 8; i++) {
       const k = (i % 4) / 3;
       const side = i < 4 ? -1 : 1;
@@ -1596,7 +1596,7 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
       ctx.beginPath(); ctx.moveTo(px + side * 8, py - 6); ctx.lineTo(px - side * 6, py + 6); ctx.stroke();
     }
   }
-  // cột buồm mũi (bowsprit) + buồm cuộn
+  // bowsprit + furling sail
   const bsTipY = tipY - 124;
   const bg = ctx.createLinearGradient(cx - 12, 0, cx + 12, 0);
   bg.addColorStop(0, '#c2915a'); bg.addColorStop(0.45, '#93683a'); bg.addColorStop(1, '#52331a');
@@ -1621,7 +1621,7 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
     ctx.beginPath(); ctx.moveTo(cx + rx, rollY - 14); ctx.lineTo(cx + rx, rollY + 14); ctx.stroke();
   }
   ctx.restore();
-  // dây chằng (shrouds) + dây buồm
+  // shrouds + sail lines
   ctx.strokeStyle = 'rgba(232,214,176,.5)'; ctx.lineWidth = 1.6;
   for (const side of [-1, 1]) {
     ctx.beginPath(); ctx.moveTo(cx + side * 4.5, bsTipY + 8); ctx.quadraticCurveTo(cx + side * 96, H - 192, cx + side * 178, H - 92); ctx.stroke();
@@ -1634,14 +1634,14 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
       ctx.beginPath(); ctx.ellipse(cx - 30, tipY + 14 + i * 5, 16, 5, 0, 0, TAU); ctx.stroke();
     }
   }
-  // chụp đồng ở mũi
+  // copper cap on the nose
   const brass = ctx.createRadialGradient(cx - 3, tipY + 1, 1, cx, tipY + 4, 10);
   brass.addColorStop(0, '#fff0b8'); brass.addColorStop(0.55, '#d9b25a'); brass.addColorStop(1, '#8a6424');
   ctx.fillStyle = brass;
   ctx.beginPath(); ctx.arc(cx, tipY + 4, 10, 0, TAU); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.5)';
   ctx.beginPath(); ctx.arc(cx - 3, tipY + 1, 3, 0, TAU); ctx.fill();
-  // đèn lồng đêm hai bên mũi (có khung + quầng sáng lung linh)
+  // Night lanterns on both sides of the nose (with frame + shimmering halo)
   if (env.lampA > 0.15) {
     const flick = 0.85 + 0.15 * Math.sin(t * 9.3) * Math.sin(t * 3.1);
     for (const side of [-1, 1]) {
@@ -1665,7 +1665,7 @@ function drawOwnBow(ctx: Ctx, s: HS, t: number, env: Env, anchored: boolean) {
   ctx.restore();
 }
 
-// ---------- Dây câu ----------
+// ---------- Fishing line ----------
 function drawFishingFP(ctx: Ctx, s: HS, t: number, env: Env) {
   const f = s.fishing; if (!f) return;
   const p = fpScreen(s, f.spotX, f.spotY, 0);
@@ -1691,7 +1691,7 @@ function drawFishingFP(ctx: Ctx, s: HS, t: number, env: Env) {
   ctx.restore();
 }
 
-// ---------- Thời tiết & không khí ----------
+// ---------- Weather & atmosphere ----------
 let boltPrev = 0, boltId = 1, boltSeed = 0;
 function drawBolt(ctx: Ctx, seed: number, k: number, t: number) {
   const x0 = W * (0.14 + hash1(seed * 3.3) * 0.72);
@@ -1743,7 +1743,7 @@ function drawBolt(ctx: Ctx, seed: number, k: number, t: number) {
 }
 
 function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: number, windDir: number) {
-  // 1) Phủ màu theo giờ / thời tiết
+  // 1) Apply color according to time/weather
   if (env.overlayA > 0.01) {
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
@@ -1752,7 +1752,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
     ctx.restore();
   }
   const weatherA = (1 - env.storm * 0.65) * (1 - env.fog * 0.55) * (1 - env.rain * 0.35);
-  // 2) Quầng nắng / trăng + tia sáng giờ vàng (cộng sáng)
+  // 2) Sun/moon halo + golden hour rays (plus glow)
   const sun = sunPos(env);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -1779,7 +1779,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
   }
   ctx.restore();
 
-  // 3) Mưa
+  // 3) Rain
   if (env.rain > 0.05) {
     const ang = Math.cos(windDir) * 0.55 + 0.18;
     const sl = Math.sin(ang), cl = Math.cos(ang);
@@ -1801,7 +1801,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
       }
       ctx.stroke();
     }
-    // gợn nước mưa chỉ trên vùng biển
+    // Rainwater ripples just above the sea
     const nS = reduce ? 10 : 26;
     for (let i = 0; i < nS; i++) {
       const cyc = (t * (1.3 + hash1(i * 2.1) * 0.7) + hash1(i * 5.3) * 9) % 1;
@@ -1822,7 +1822,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
     }
   }
 
-  // 4) Sương mù
+  // 4) Fog
   if (env.fog > 0.05) {
     const fa = env.fog;
     ctx.save();
@@ -1850,7 +1850,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
     ctx.restore();
   }
 
-  // 5) Gió lướt
+  // 5) The wind glides
   if (env.weather === 'windy') {
     const n = reduce ? 9 : 24;
     ctx.save();
@@ -1870,7 +1870,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
     ctx.restore();
   }
 
-  // 6) Sét bão
+  // 6) Lightning storm
   if (env.storm > 0.5 && lightning > 0.02) {
     if (boltPrev <= 0.12 && lightning > 0.12) {
       boltId++;
@@ -1883,7 +1883,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
   }
   boltPrev = lightning;
 
-  // 7) Hải âu ban ngày / đom đóm ban đêm (giữ ở tầng trời)
+  // 7) Seagulls by day / fireflies by night (keep in the sky)
   if (env.day > 0.3 && env.rain < 0.2 && env.storm < 0.2) {
     const n = env.fog > 0.5 ? 2 : (reduce ? 3 : 5);
     ctx.save();
@@ -1926,7 +1926,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
     ctx.restore();
   }
 
-  // 8) Chỉnh màu điện ảnh nhẹ: ám vàng giờ vàng / xanh lạnh ban đêm + vignette mềm
+  // 8) Light cinematic color correction: golden hour yellow / cool night blue + soft vignette
   if (!reduce) {
     if (env.golden > 0.15 && weatherA > 0.3) {
       ctx.save();
@@ -1949,7 +1949,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
     vg.addColorStop(1, 'rgba(2,6,16,0.42)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
-  // 9) Khung điện ảnh nhẹ trên / dưới
+  // 9) Lightweight cinematic upper/lower frame
   const top = ctx.createLinearGradient(0, 0, 0, 96);
   top.addColorStop(0, 'rgba(3,8,22,.3)'); top.addColorStop(1, 'rgba(3,8,22,0)');
   ctx.fillStyle = top; ctx.fillRect(0, 0, W, 96);
@@ -1958,7 +1958,7 @@ function drawWeather(ctx: Ctx, env: Env, t: number, reduce: boolean, lightning: 
   ctx.fillStyle = bot; ctx.fillRect(0, H - 110, W, 110);
 }
 
-// ---------- Điểm vào chính ----------
+// ---------- Main entry point ----------
 export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts): void {
   const reduce = o.reduce;
   ensureAtlas();
@@ -1967,11 +1967,11 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
 
   ctx.save();
   ctx.translate(o.shakeX, o.shakeY);
-  // 1) Trời + biển
+  // 1) Sky + sea
   drawSky(ctx, env, s, t, reduce);
   drawSea(ctx, env, t, reduce);
 
-  // 2) Vật thể: gom theo khoảng cách rồi vẽ xa → gần
+  // 2) Objects: group by distance and draw far → near
   type Item = { d: number; draw: () => void };
   const items: Item[] = [];
 
@@ -2004,7 +2004,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
     const p = fpScreen(s, f.x, f.y, 0);
     if (p.ok && p.d < 900 && p.x > -80 && p.x < W + 80) items.push({ d: p.d, draw: () => drawFloatFP(ctx, f, t, env, p) });
   }
-  // Tàu địch / tàu buôn / cá mập / xúc tu
+  // Enemy ships / merchant ships / sharks / tentacles
   for (const e of s.enemies) {
     const p = fpScreen(s, e.x, e.y, 0);
     if (!p.ok || p.d > 3200 || p.x < -300 || p.x > W + 300) continue;
@@ -2021,7 +2021,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
         d: p.d,
         draw: () => {
           drawShipFP(ctx, e.x, e.y, t, env, p, e.kind, def.color, { ghost: e.kind === 'ghost', rel: relN });
-          // dấu hiệu đã khiêu khích (chấm màu phe, đặt trên thanh máu)
+          // taunted mark (faction-colored dot, placed on health bar)
           if (e.provoked && (e.kind === 'captain' || e.kind === 'hunter' || e.kind === 'frigate' || e.kind === 'ghost')) {
             const L = (e.kind === 'captain' ? 132 : e.kind === 'hunter' || e.kind === 'frigate' ? 108 : 90) * p.k;
             ctx.save();
@@ -2030,7 +2030,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
             ctx.beginPath(); ctx.arc(p.x, p.y - L * 1.08 - 46, Math.max(2.5, L * 0.045), 0, TAU); ctx.fill();
             ctx.restore();
           }
-          // thanh máu + tên (thay cho drawEnemyBar cũ)
+          // health bar + name (replaces old drawEnemyBar)
           drawEnemyBarFP(ctx, e, s, p, o.touch);
         },
       });
@@ -2042,7 +2042,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
     const p = fpScreen(s, lair.x, lair.y, 0);
     if (p.ok && p.d < 4200) items.push({ d: p.d - 1, draw: () => drawKrakenFP(ctx, t, env, p, s.kraken!.hp / s.kraken!.maxHp, s.kraken!.phase) });
   }
-  // Hạt hiệu ứng từ engine
+  // Particle effects from the engine
   for (const q of o.parts) {
     const p = fpScreen(s, q.x, q.y, 10);
     if (!p.ok || p.d > 1800 || p.x < -40 || p.x > W + 40) continue;
@@ -2058,7 +2058,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
       },
     });
   }
-  // Hạt sprite (khói, lửa, tia sáng)
+  // Sprite particles (smoke, fire, light rays)
   for (const pfx of o.fx) {
     const p = fpScreen(s, pfx.x, pfx.y, 14);
     if (!p.ok || p.d > 2400 || p.x < -80 || p.x > W + 80) continue;
@@ -2085,7 +2085,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
       },
     });
   }
-  // Đạn pháo
+  // Artillery shells
   for (const pr of s.projectiles) {
     const p = fpScreen(s, pr.x, pr.y, 26);
     if (!p.ok || p.d > 1800 || p.x < -60 || p.x > W + 60) continue;
@@ -2104,7 +2104,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
       },
     });
   }
-  // Đạn pháo chạm đích / hết tầm: chớp nổ + vòng bụt nước
+  // Artillery shell hits target/end of range: flash explosion + water splash
   for (const sp of splashes) {
     const pin = fpScreen(s, sp.x, sp.y, 14);
     if (!pin.ok || pin.d > 2400) continue;
@@ -2128,7 +2128,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
         ctx.strokeStyle = `rgba(226,244,255,${(1 - pr) * 0.75})`;
         ctx.lineWidth = clamp(rad * 0.08, 1, 3.5);
         ctx.beginPath(); ctx.ellipse(0, 4, rad * (0.7 + pr * 0.9), Math.max(1.5, rad * (0.2 + pr * 0.24)), 0, 0, TAU); ctx.stroke();
-        // tia lửa
+        // spark
         for (let i = 0; i < 4; i++) {
           const a = -Math.PI * 0.5 + (i - 1.5) * 0.5;
           const len = rad * (0.7 + pr * 0.9);
@@ -2143,7 +2143,7 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
       },
     });
   }
-  // Nổ lớn (đâm tàu, sét, tàu chìm)
+  // Large explosion (ship crash, lightning, ship sinking)
   for (const b of o.booms) {
     const p = fpScreen(s, b.x, b.y, 20);
     if (!p.ok || p.d > 3000) continue;
@@ -2172,22 +2172,22 @@ export function drawFirstPerson(ctx: Ctx, s: HS, t: number, env: Env, o: FpOpts)
   items.sort((a, b) => b.d - a.d);
   for (const it of items) it.draw();
 
-  // 3) Mũi tàu người chơi + dây câu (tiền cảnh)
+  // 3) Player’s bow + fishing line (foreground)
   drawOwnBow(ctx, s, t, env, o.anchored);
   drawFishingFP(ctx, s, t, env);
 
-  // 4) Thời tiết, ánh sáng, khung
+  // 4) Weather, lighting, framing
   drawWeather(ctx, env, t, reduce, o.lightning, o.windDir);
   ctx.restore();
 }
 
-// Thanh máu + tên tàu địch đặt phía trên con tàu đã chiếu
+// Health bar + enemy ship name placed above the shown ship
 function drawEnemyBarFP(ctx: Ctx, e: Enemy, s: HS, p: FpPoint, touch: boolean) {
   if (!e.provoked && e.kind !== 'captain') return;
   if (e.kind === 'shark' || e.kind === 'tentacle') return;
   const L = (e.kind === 'captain' ? 132 : e.kind === 'frigate' || e.kind === 'hunter' ? 108 : e.kind === 'merchant' ? 104 : 90) * p.k;
   const bw = clamp(L * 0.9, 48, 156), bh = 7;
-  const bx = p.x - bw / 2, by = p.y - L * 1.08 - 40; // thanh máu nằm trên tên
+  const bx = p.x - bw / 2, by = p.y - L * 1.08 - 40;/// The health bar is above the name
   const pct = clamp(e.hp / e.maxHp, 0, 1);
   ctx.save();
   rrS(ctx, bx - 1, by - 1, bw + 2, bh + 2, 4); ctx.fillStyle = 'rgba(4,8,18,.85)'; ctx.fill();
@@ -2206,7 +2206,7 @@ function drawEnemyBarFP(ctx: Ctx, e: Enemy, s: HS, p: FpPoint, touch: boolean) {
     ctx.fillStyle = e.kind === 'merchant' ? '#ffe08a' : '#ffdada';
     ctx.fillText(ENEMY_DEFS[e.kind].name, p.x, nameY);
     if (ENEMY_DEFS[e.kind].hostile && e.hp <= e.maxHp * 0.3) {
-      // Chỉ hiện nhãn đổ bộ khi tàu địch đã ở trong tầm (đúng như luật interact: < 100)
+      // Only display the landing label when the enemy ship is within range (according to the interaction rule: < 100)
       const near = Math.hypot(e.x - s.x, e.y - s.y) < 100;
       ctx.font = `700 ${Math.max(10, fs - 2)}px ${FONT}`;
       ctx.fillStyle = near ? '#a8f0c8' : '#ffe0a0';

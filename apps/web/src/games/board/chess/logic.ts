@@ -1,5 +1,5 @@
-// Cờ Vua — luật thuần: trạng thái bàn, sinh nước đi, AI tìm kiếm, ký hiệu SAN.
-// Không dùng DOM hay canvas để test được bằng Vitest.
+// Chess — pure rules: board state, move generation, search AI, SAN notation.
+// Do not use DOM or canvas to test with Vitest.
 import { choice, rand } from '../../../engine/core';
 export type PT = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
 export interface Piece { t: PT; c: number; }
@@ -282,10 +282,10 @@ export function bestMove(s: CState, depth: number, wiggle: number): Move | null 
   return choice(bestList);
 }
 
-// ---------- luật hòa: lặp thế, 50 nước, thiếu quân ----------
+// ---------- draw rules: repetition, 50 moves, lack of troops ----------
 const KEY_CH: Record<PT, string> = { p: 'p', n: 'n', b: 'b', r: 'r', q: 'q', k: 'k' };
 
-/** có nước bắt tốt qua đường hợp lệ nào cho bên đang đi không */
+/** Is there any valid pass for the passing side? */ 
 function hasLegalEp(s: CState): boolean {
   if (s.ep < 0) return false;
   const ex = s.ep & 7, ey = s.ep >> 3;
@@ -304,7 +304,7 @@ function hasLegalEp(s: CState): boolean {
   return false;
 }
 
-/** khoá thế cờ để so lặp thế: bàn + lượt + quyền nhập thành + quyền bắt qua đường (chỉ khi bắt được thật). */
+/** Lock position to compare position: table + turn + right to castling + right to capture the pass (only if captured for real). */ 
 export function positionKey(s: CState): string {
   let out = '';
   for (let i = 0; i < 64; i++) {
@@ -316,7 +316,7 @@ export function positionKey(s: CState): string {
   return `${out} ${s.turn === 0 ? 'w' : 'b'} ${s.castle} ${ep}`;
 }
 
-/** hòa do không đủ quân chiếu bí: chỉ còn vua, vua + 1 quân nhẹ, hoặc chỉ còn tượng cùng màu ô. */
+/** There is a tie due to not enough checkmate pieces: there is only the king, the king + 1 light piece, or there are only bishops of the same color. */ 
 export function insufficientMaterial(b: (Piece | null)[]): boolean {
   let minors = 0;
   let knights = 0;
@@ -338,16 +338,16 @@ export type EndReason = 'playing' | 'checkmate' | 'stalemate' | 'fifty' | 'three
 export interface Outcome {
   over: boolean;
   reason: EndReason;
-  /** 0 = Trắng thắng, 1 = Đen thắng, -1 = hòa / chưa kết thúc */
+  /** 0 = White wins, 1 = Black wins, -1 = draw / not over */ 
   winner: 0 | 1 | -1;
   check: boolean;
-  /** số lần thế cờ hiện tại đã xuất hiện (tính cả lần này) */
+  /** number of times the current position has appeared (including this time) */ 
   repeats: number;
 }
 
 /**
- * Tình trạng ván cờ theo luật FIDE.
- * `keys` là danh sách khoá thế cờ sau từng nước, phần tử cuối phải là thế hiện tại.
+ * Game status according to FIDE rules.
+ * `keys` is a list of chess position keys after each move, the last element must be the current position.
  */
 export function outcome(s: CState, keys: string[]): Outcome {
   const check = inCheck(s, s.turn);
@@ -364,7 +364,7 @@ export function outcome(s: CState, keys: string[]): Outcome {
   return { over: false, reason: 'playing', winner: -1, check, repeats };
 }
 
-// ---------- đồng hồ ván cờ ----------
+// ---------- chess clock ----------
 export interface TimeOption { label: string; secs: number; }
 export const TIME_OPTIONS: TimeOption[] = [
   { label: 'No clock', secs: 0 },
@@ -373,7 +373,7 @@ export const TIME_OPTIONS: TimeOption[] = [
 ];
 export type Clock = [number, number];
 
-/** Trừ thời gian của bên đang đi. `flag` = bên vừa hết giờ, hoặc -1 nếu chưa hết. */
+/** Subtract the time of the traveling party. `flag` = timer has just expired, or -1 if time has not expired. */ 
 export function clockTick(clock: Clock, turn: number, dt: number): { clock: Clock; flag: number } {
   if (clock[0] <= 0 || clock[1] <= 0) return { clock, flag: -1 };
   const next: Clock = [clock[0], clock[1]];

@@ -1,5 +1,5 @@
-// Warzone: Đại Chiến — giao diện canvas: chiến trường 2.5D/3D đa góc quay (phím C),
-// bộ binh/tăng thiết giáp, chiếm điểm A/B/C, HUD vé lính + minimap + vũ khí.
+// Warzone: Great War — canvas interface: multi-angle 2.5D/3D battlefield (C key),
+// infantry/armored, capture points A/B/C, soldier ticket HUD + minimap + weapons.
 import {
   Sfx, makeStage, runLoop, addCorner, store, rr, drawButton, inRect, Rect, Particles,
   markPlayed, recordScore, clamp, TAU,
@@ -22,7 +22,7 @@ const startBtn: Rect = { x: W / 2 - 170, y: 578, w: 340, h: 62 };
 const againBtn: Rect = { x: W / 2 - 250, y: 548, w: 230, h: 60 };
 const menuBtn: Rect = { x: W / 2 + 20, y: 548, w: 230, h: 60 };
 
-// nút cảm ứng (vẽ trên canvas)
+// touch button (draw on canvas)
 const BTN_U: Rect = { x: 84, y: 548, w: 68, h: 46 };
 const BTN_L: Rect = { x: 34, y: 598, w: 68, h: 46 };
 const BTN_R: Rect = { x: 134, y: 598, w: 68, h: 46 };
@@ -38,7 +38,7 @@ const TOUCH_BTNS: { r: Rect; icon: string }[] = [
   { r: BTN_CAM, icon: '🎥' }, { r: BTN_WPN, icon: '🔀' },
 ];
 
-/** 5 góc quay 2.5D/3D: đổi bằng phím C (tiếp) / V (lùi) hoặc nút 🎥 trên cảm ứng. */
+/** 5 2.5D/3D rotation angles: change with C (forward) / V (backward) keys or 🎥 button on the touch screen. */ 
 interface CamMode {
   name: string; icon: string;
   sFoot: number; sTank: number;
@@ -68,7 +68,7 @@ export function mount(host: HTMLElement, standalone = false) {
   const sfx = new Sfx();
   addCorner(sfx, st, standalone);
   const parts = new Particles();
-  // hậu kỳ WebGL riêng cho Warzone: bụi hoàng hôn, bloom lửa mạnh khi nổ
+  // Exclusive WebGL post-production for Warzone: sunset dust, strong fire bloom when exploding
   const gfx = postFX(st, { bloom: 0.5, thr: 0.6, chroma: 0.24, scan: 0.01, grain: 0.05, vig: 0.22, sat: 1.12, con: 1.05 });
   const touch = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
@@ -146,7 +146,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const s = g.s;
     const p = playerOf(s);
     const f = focusPos();
-    // tiếng súng: người chơi luôn nghe rõ, AI chỉ nghe khi gần
+    // Gunfire: players always hear clearly, AI only hears when close
     let heardEnemy = false;
     for (const gs of ev.gunshots) {
       if (gs.byPlayer) {
@@ -275,7 +275,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
   }
 
-  // ================= CẬP NHẬT =================
+  // ================= UPDATE =================
   function updatePlay(dt: number) {
     const s = g.s;
     if (st.pressed.has('p')) {
@@ -336,7 +336,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const wdx = clamp(fX * iy - fY * ix, -1, 1);
     const wdy = clamp(fY * iy + fX * ix, -1, 1);
 
-    // ngắm bắn
+    // aim and shoot
     let aim = p.ang;
     let aimDist = 300;
     g.touchTarget = null;
@@ -386,7 +386,7 @@ export function mount(host: HTMLElement, standalone = false) {
     if (g.hitStop <= 0) ev = stepWar(s, inp, dt, Math.random);
     if (ev) handleEvents(ev);
 
-    // camera: xoay theo kiểu góc quay đã chọn
+    // camera: rotate according to the selected angle
     const m = CAM_MODES[g.camMode];
     const f1 = focusPos();
     let yawTarget: number | null = null;
@@ -427,7 +427,7 @@ export function mount(host: HTMLElement, standalone = false) {
       if (st.pressed.has('p') || st.pressed.has(' ') || st.pressed.has('Escape')) g.phase = 'play';
     } else if (g.phase === 'menu') {
       g.menuT += dt;
-      // trận đánh diễn ra phía sau menu cho sống động
+      // Battles take place behind the menu for animation
       if (!g.s.over) stepWar(g.s, { dx: 0, dy: 0, aim: Math.PI / 2, aimDist: 300, fire: false, reload: false, grenade: false, heal: false, enterVehicle: false, sprint: false, switchTo: -1 }, dt, Math.random);
       if (st.pressed.has(' ') || st.pressed.has('Enter')) startNew();
       for (const c of st.clicks) if (inRect(startBtn, c.x, c.y)) startNew();
@@ -482,7 +482,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
   });
 
-  // ================= VẼ THẾ GIỚI =================
+  // ================= DRAWING THE WORLD =================
   function drawWorld(t: number, nf: number, ground: HTMLCanvasElement) {
     ctx.save();
     const sh = g.shake;
@@ -530,7 +530,7 @@ export function mount(host: HTMLElement, standalone = false) {
     const f = focusPos();
     ctx.save();
 
-    // --- vé lính 2 phe + điểm số ---
+    // --- soldier ticket for 2 factions + score ---
     glass(ctx, 18, 16, 332, 118, 16, { top: 'rgba(40,44,34,.92)', fill: 'rgba(16,18,14,.92)', bottom: 'rgba(8,9,7,.95)', border: 'rgba(255,190,90,.3)' });
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -560,7 +560,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(220,230,255,.62)';
     ctx.fillText(`🏆 Best ${Math.max(g.best, s.score)} · 🚩 Points held ${pointsOwned(s, 'blue')}/3`, 34, 120);
 
-    // --- máu / giáp / thể lực (hoặc máu xe tăng) ---
+    // --- health/armor/stamina (or tank health) ---
     const barY = 146;
     glass(ctx, 18, barY, 332, 62, 14, { border: 'rgba(255,120,90,.3)', fill: 'rgba(22,12,10,.9)', shadow: 10 });
     if (p.tankId !== null && s.tanks[p.tankId]) {
@@ -594,7 +594,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fillStyle = hk > 0.35 ? hg : '#ff3b4e';
       rr(ctx, 34, barY + 30, 300 * hk, 13, 6);
       ctx.fill();
-      // thể lực chạy nhanh
+      // physical strength to run fast
       ctx.fillStyle = 'rgba(255,255,255,.1)';
       rr(ctx, 34, barY + 50, 300, 6, 3);
       ctx.fill();
@@ -603,7 +603,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.fill();
     }
 
-    // --- mục tiêu hiện tại ---
+    // --- current goal ---
     const obj = objectiveTarget();
     glass(ctx, 18, 216, 332, 56, 14, { border: 'rgba(255,209,102,.32)', fill: 'rgba(20,16,8,.9)', shadow: 10 });
     const dist = Math.hypot(obj.x - f.x, obj.y - f.y);
@@ -615,7 +615,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `700 13px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(220,230,255,.85)';
     ctx.fillText(`${dirIco} HQ Xanh ${Math.ceil(s.hqHp.blue)} · Red HQ ${Math.ceil(s.hqHp.red)}`, 34, 260);
-    // nhãn A/B/C
+    // A/B/C labels
     s.points.forEach((pt, i) => {
       const x = 292 + i * 20 - 40;
       ctx.fillStyle = pt.owner === 'blue' ? '#2f6fe0' : pt.owner === 'red' ? '#c1442e' : 'rgba(120,120,110,.7)';
@@ -677,12 +677,12 @@ export function mount(host: HTMLElement, standalone = false) {
       if (!sol.alive || sol.tankId !== null) continue;
       if (sol.team === 'red') {
         const d = Math.hypot(sol.x - f.x, sol.y - f.y);
-        if (d > 680 && sol.hp >= sol.maxHp && sol.flashT <= 0) continue; // địch chưa bị phát hiện thì ẩn
+        if (d > 680 && sol.hp >= sol.maxHp && sol.flashT <= 0) continue;/// If the enemy hasn’t been detected yet, they hide
       }
       ctx.fillStyle = sol.team === 'blue' ? '#6ab8ff' : '#ff6a55';
       ctx.beginPath(); ctx.arc(MX + sol.x * k, MY + sol.y * k, sol.isPlayer ? 0 : 2.6, 0, TAU); ctx.fill();
     }
-    // mũi tên người chơi
+    // Player arrow
     if (p.alive) {
       ctx.save();
       ctx.translate(MX + f.x * k, MY + f.y * k);
@@ -697,7 +697,7 @@ export function mount(host: HTMLElement, standalone = false) {
     }
     ctx.restore();
 
-    // --- góc quay ---
+    // --- camera angle ---
     const cm = CAM_MODES[g.camMode];
     glass(ctx, W / 2 - 160, 16, 320, 40, 12, { border: 'rgba(255,190,90,.34)', fill: 'rgba(12,12,10,.85)', shadow: 8 });
     ctx.font = `800 15px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -707,10 +707,10 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillText(`${cm.icon} ${cm.name} · C change camera`, W / 2, 37);
     ctx.textBaseline = 'alphabetic';
 
-    // --- vũ khí / pháo ---
+    // --- weapons/artillery ---
     drawWeaponPanel(t, p);
 
-    // --- gợi ý phím ---
+    // ---key hint---
     const hint = p.tankId !== null
       ? 'WASD drive tank · Mouse aim turret · FIRE CANNON · F exit · C camera · P pause'
       : 'WASD move · SHIFT sprint · Mouse/J shoot · 1/2/3 weapons · R reload · G grenade · H heal · F enter tank · C camera';
@@ -720,7 +720,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.fillStyle = 'rgba(240,230,200,.88)';
     ctx.fillText(hint, W / 2, H - 24);
 
-    // --- tâm ngắm ---
+    // --- crosshair ---
     if (p.alive && !touch) drawCrosshair(p);
     if (touch && g.touchTarget && p.alive) {
       const sp = proj(g.cam, g.touchTarget.x, g.touchTarget.y, 24);
@@ -737,7 +737,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
-    // --- chết: đếm hồi sinh ---
+    // --- death: respawn count ---
     if (!p.alive) {
       ctx.fillStyle = 'rgba(10,4,4,.55)';
       ctx.fillRect(0, 0, W, H);
@@ -758,7 +758,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.restore();
     }
 
-    // --- nút cảm ứng ---
+    // ---touch button---
     if (touch) {
       for (const b of TOUCH_BTNS) {
         const lit = st.ptr.down && inRect(b.r, st.ptr.x, st.ptr.y);
@@ -824,7 +824,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.font = `800 13.5px 'Be Vietnam Pro', system-ui, sans-serif`;
     ctx.fillStyle = '#cfe8ff';
     ctx.fillText(`💣 ×${p.grenades} (G) · ✚ ×${p.medkits} (H)`, 170, 586);
-    // 3 ô súng
+    // 3 gun slots
     WEAPONS.forEach((ww, i) => {
       const x = 34 + i * 52;
       const on = i === p.weaponIdx;
@@ -885,7 +885,7 @@ export function mount(host: HTMLElement, standalone = false) {
       ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(x, y, r + 14, 0, TAU); ctx.stroke();
     }
-    // cung nạp đạn quanh tâm
+    // reload arc around the center
     if (p.reloadT > 0 && p.tankId === null) {
       const w = WEAPONS[p.weaponIdx];
       const prog = 1 - p.reloadT / w.reload;
@@ -906,7 +906,7 @@ export function mount(host: HTMLElement, standalone = false) {
         ctx.stroke();
       }
     }
-    // dấu trúng đạn
+    // bullet mark
     if (g.hitmarkT > 0) {
       ctx.strokeStyle = '#ff5a4d';
       ctx.lineWidth = 3;
@@ -921,7 +921,7 @@ export function mount(host: HTMLElement, standalone = false) {
     ctx.restore();
   }
 
-  // ================= MENU / PAUSE / KẾT THÚC =================
+  // ================= MENU / PAUSE / END =================
   function drawMenu(t: number) {
     ctx.save();
     glow(ctx, W / 2, 240, 480, '255,120,50', 0.2);

@@ -1,4 +1,4 @@
-// Rắn Thần — hằng số, kiểu dữ liệu và hàm thuần cho luật chơi.
+// Snake God — constants, data types, and pure functions for game rules.
 export const DIRS4: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
 
 export type Putype = 'phase' | 'slow' | 'x2' | 'shrink';

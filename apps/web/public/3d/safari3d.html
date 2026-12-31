@@ -52,7 +52,7 @@
   #tShot { right: 26px; bottom: 96px; width: 86px !important; height: 86px !important; background: rgba(255, 179, 71, .85) !important; color: #1a1204 !important; font-size: 30px !important; }
   #tCam { right: 34px; bottom: 200px; font-size: 16px !important; }
   @media (pointer: coarse) {
-    /* danh sách loài cuộn gọn + nút chụp/xoay dồn xuống góc phải dưới để không bị che */
+    /* The species list is neatly scrolled + the shutter/rotate button is placed in the lower right corner so it is not covered */ 
     #list { max-width: 156px; max-height: calc(100vh - 140px); overflow-y: auto; font-size: 11px; line-height: 1.5; padding: 6px 8px; }
     #tShot { right: 20px; bottom: 24px; width: 76px !important; height: 76px !important; font-size: 26px !important; }
     #tCam { right: 110px; bottom: 26px; width: 56px !important; height: 56px !important; font-size: 15px !important; }
@@ -182,7 +182,7 @@ new RGBELoader().load('assets/extra/sky/plains_sunset_1k.hdr', (tex) => {
   window.__skyReady = true;
 }, undefined, (e) => console.warn('sky', e));
 
-// ---------- mặt đất + công viên ----------
+// ---------- ground + park ----------
 const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 72),
   new THREE.MeshStandardMaterial({ color: 0x4f8b4a, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2;
@@ -204,28 +204,28 @@ const animals = [];
 const trees = [];
 
 const ANIMALS = [
-  { key: 'Horse', label: 'Ngựa', file: 'assets/extra/animals/Horse.glb', scale: 1.35, r: 38 },
-  { key: 'Cow', label: 'Bò', file: 'assets/extra/animals/Cow.glb', scale: 1.35, r: 44 },
-  { key: 'Deer', label: 'Hươu', file: 'assets/extra/animals/Deer.glb', scale: 1.35, r: 34 },
-  { key: 'Wolf', label: 'Sói', file: 'assets/extra/animals/Wolf.glb', scale: 1.35, r: 30 },
-  { key: 'Fox', label: 'Cáo', file: 'assets/extra/animals/Fox.glb', scale: 1.5, r: 20 },
-  { key: 'Sheep', label: 'Cừu', file: 'assets/extra/animals/Sheep.glb', scale: 1.7, r: 42 },
+  { key: 'Horse', label: 'Horse', file: 'assets/extra/animals/Horse.glb', scale: 1.35, r: 38 },
+  { key: 'Cow', label: 'Cow', file: 'assets/extra/animals/Cow.glb', scale: 1.35, r: 44 },
+  { key: 'Deer', label: 'Deer', file: 'assets/extra/animals/Deer.glb', scale: 1.35, r: 34 },
+  { key: 'Wolf', label: 'Wolf', file: 'assets/extra/animals/Wolf.glb', scale: 1.35, r: 30 },
+  { key: 'Fox', label: 'Fox', file: 'assets/extra/animals/Fox.glb', scale: 1.5, r: 20 },
+  { key: 'Sheep', label: 'Sheep', file: 'assets/extra/animals/Sheep.glb', scale: 1.7, r: 42 },
   { key: 'Pig', label: 'Heo', file: 'assets/extra/animals/Pig.glb', scale: 1.9, r: 18 },
-  { key: 'ShibaInu', label: 'Chó Shiba', file: 'assets/extra/animals/ShibaInu.glb', scale: 1.45, r: 28 },
-  { key: 'Husky', label: 'Chó Husky', file: 'assets/extra/animals/Husky.glb', scale: 1.5, r: 36 },
+  { key: 'ShibaInu', label: 'Shiba dog', file: 'assets/extra/animals/ShibaInu.glb', scale: 1.45, r: 28 },
+  { key: 'Husky', label: 'Husky dog', file: 'assets/extra/animals/Husky.glb', scale: 1.5, r: 36 },
   { key: 'Elephant', label: 'Voi', file: 'assets/extra/cube-pets/animal-elephant.glb', scale: 0.5, r: 40 },
-  { key: 'Lion', label: 'Sư tử', file: 'assets/extra/cube-pets/animal-lion.glb', scale: 0.55, r: 32 },
-  { key: 'Tiger', label: 'Hổ', file: 'assets/extra/cube-pets/animal-tiger.glb', scale: 0.7, r: 24 },
+  { key: 'Lion', label: 'Lion', file: 'assets/extra/cube-pets/animal-lion.glb', scale: 0.55, r: 32 },
+  { key: 'Tiger', label: 'Tiger', file: 'assets/extra/cube-pets/animal-tiger.glb', scale: 0.7, r: 24 },
 ];
 
 const CHARS = [
-  ['blocky_01_hero', 'Dũng Sĩ'], ['blocky_03_knight', 'Hiệp Sĩ'], ['blocky_05_wizard', 'Pháp Sư'],
-  ['blocky_06_pirate', 'Hải Tặc'], ['blocky_07_astronaut', 'Phi Hành Gia'], ['blocky_08_robot', 'Người Máy'],
-  ['blocky_09_zombie', 'Zombie'], ['blocky_19_princess', 'Công Chúa'],
+  ['blocky_01_hero', 'Dũng Sĩ'], ['blocky_03_knight', 'Knight'], ['blocky_05_wizard', 'Mage'],
+  ['blocky_06_pirate', 'Pirate'], ['blocky_07_astronaut', 'Astronaut'], ['blocky_08_robot', 'Robot'],
+  ['blocky_09_zombie', 'Zombie'], ['blocky_19_princess', 'Princess'],
 ];
 let charPick = CHARS[0][0];
 
-// Bảng chọn nhân vật
+// Character selection table
 for (const [id, label] of CHARS) {
   const b = document.createElement('button');
   b.className = 'chi' + (id === charPick ? ' active' : '');
@@ -282,7 +282,7 @@ async function loadTrees() {
     try {
       const gltf = await loader.loadAsync('assets/extra/kits-cc0/kenney_city-kit-suburban/Models/GLB format/' + n + '.glb');
       protos.push(gltf.scene);
-    } catch (e) { /* bỏ qua cây thiếu */ }
+    } catch (e) { /* ignore missing trees */ }
   }
   if (!protos.length) return;
   for (let i = 0; i < 46; i++) {
@@ -297,19 +297,19 @@ async function loadTrees() {
     scene.add(t);
     trees.push(t);
   }
-  // Cây/bụi/đá 3D CC0 (Quaternius stylized nature) tô thêm cảnh vật
+  // 3D trees/bushes/rocks CC0 (Quaternius stylized nature) add to the scene
   const natFiles = ['CommonTree_Dead_1', 'BirchTree_Dead_1', 'Willow_Dead_1', 'Bush_1', 'BushBerries_1', 'Rock_Moss_3', 'Rock_Moss_5', 'Rock_2'];
   const natProtos = [];
   for (const f of natFiles) {
     try { const gltf = await loader.loadAsync('assets/extra/nature/' + f + '.glb'); natProtos.push({ scene: gltf.scene, f }); }
-    catch (e) { /* bỏ qua model thiếu */ }
+    catch (e) { /* Ignore the missing model */ }
   }
   for (let i = 0; i < 34 && natProtos.length; i++) {
     const ang = (i / 34) * Math.PI * 2 + 0.4;
     const r = 16 + ((i * 23) % 44);
     const px = Math.cos(ang) * r, pz = Math.sin(ang) * r;
-    if (Math.hypot(px + 26, pz - 22) < 13) continue; // chừa bể nước
-    if (Math.hypot(px, pz) < 8) continue; // chừa chỗ người chơi đứng
+    if (Math.hypot(px + 26, pz - 22) < 13) continue; // Leave the water tank
+    if (Math.hypot(px, pz) < 8) continue; // Leave room for players to stand
     const pick = natProtos[i % natProtos.length];
     const t = pick.scene.clone(true);
     const isSmall = /Bush|Rock/.test(pick.f);
@@ -322,7 +322,7 @@ async function loadTrees() {
   }
 }
 
-// ---------- người chơi ----------
+// ---------- player ----------
 const player = { root: null, mixer: null, actions: {}, cur: '', x: 0, z: 8, yaw: 0, speed: 0, h: 1.6 };
 const keys = new Set();
 const touchKeys = new Set();
@@ -363,7 +363,7 @@ async function loadPlayer() {
   }
   if (player.actions.idle) { player.actions.idle.play(); player.cur = 'idle'; }
   if (player.actions.walk && player.actions.idle && player.actions.walk === player.actions.idle) {
-    // model chỉ có 1 clip: dùng timeScale để tạo cảm giác đi
+    // model only has 1 clip: use timeScale to create the feeling of walking
     player.single = true;
   }
   wrap.position.set(player.x, 0.05, player.z);
@@ -386,7 +386,7 @@ function setAction(name) {
   player.cur = name;
 }
 
-// ---------- điều khiển ----------
+// ---------- control ----------
 const touchBtn = (id, key) => {
   const el = $(id);
   const on = (e) => { e.preventDefault(); touchKeys.add(key); };
@@ -458,7 +458,7 @@ function tryPhoto() {
     const d = Math.hypot(a.x - player.x, a.z - player.z);
     if (d < bestD) { bestD = d; best = a; }
   }
-  if (!best) { toast('Chưa tới gần con vật nào!', 1.4); return; }
+  if (!best) { toast('Haven’t gotten close to any animals yet!', 1.4); return; }
   best.found = true;
   game.found++;
   const bonus = Math.max(10, Math.round((10 - bestD) * 8)) + 10;
@@ -479,7 +479,7 @@ function updateHud() {
   $('pCount').textContent = '📷 ' + game.found + '/' + ANIMALS.length;
   $('pTime').textContent = '⏱ ' + Math.max(0, Math.ceil(game.time)) + 's';
   $('pScore').textContent = '⭐ ' + game.score;
-  $('list').innerHTML = '<b>Danh sách loài</b><br>' + animals.map((a) =>
+  $('list').innerHTML = '<b>Species list</b><br>' + animals.map((a) =>
     `<span class="${a.found ? 'done' : 'todo'}">${a.found ? '✓' : '•'} ${a.label}</span>`).join('<br>');
 }
 
@@ -490,10 +490,10 @@ function endGame(win) {
   let best = 0;
   try { best = Number(localStorage.getItem('gv:safari3d:best') || 0); } catch (e) { /* ignore */ }
   if (total > best) { try { localStorage.setItem('gv:safari3d:best', String(total)); } catch (e) { /* ignore */ } best = total; }
-  $('endTitle').textContent = win ? 'Hoàn thành! Đã chụp đủ 12 loài 🎉' : 'Hết giờ!';
+  $('endTitle').textContent = win ? 'Complete! Captured all 12 species 🎉' : 'Time’s up!';
   $('endText').innerHTML = win
-    ? `Bạn chụp đủ 12 loài với <b>${total}</b> điểm (thưởng thời gian +${timeBonus}). Kỷ lục: <b>${best}</b>.`
-    : `Bạn chụp được <b>${game.found}/${ANIMALS.length}</b> loài, <b>${game.score}</b> điểm. Thử lại nhé!`;
+    ? `You capture all 12 species for <b>${total}</b> points (time bonus +${timeBonus}). Record: <b>${best}</b>.`
+    : `You capture <b>${game.found}/${ANIMALS.length}</b> species, <b>${game.score}</b> points. Try again!`;
   $('end').classList.remove('hidden');
 }
 
@@ -516,10 +516,10 @@ async function startGame() {
   $('overlay').classList.add('hidden');
   $('end').classList.add('hidden');
   updateHud();
-  toast('Đi tìm 12 con vật và bấm F / 📷 để chụp!', 2.4);
+  toast('Go find 12 animals and press F/📷 to take a photo!', 2.4);
 }
 
-// ---------- vòng cập nhật ----------
+// ---------- update round ----------
 function update(dt) {
   if (game.phase !== 'play') return;
   game.time -= dt;
@@ -554,7 +554,7 @@ function update(dt) {
   const tx = player.x, ty = 1.55, tz = player.z;
   camera.position.set(tx + Math.sin(game.camYaw) * cp * game.camDist, ty + Math.sin(game.camPitch) * game.camDist, tz + Math.cos(game.camYaw) * cp * game.camDist);
   camera.lookAt(tx, ty, tz);
-  // động vật đi lại nhẹ + mixer
+  // light walking animal + mixer
   const t = performance.now() * 0.001;
   for (const a of animals) {
     a.t += dt;
@@ -566,7 +566,7 @@ function update(dt) {
   }
   if (player.mixer) player.mixer.update(dt);
   updateHud();
-  // gợi ý tới gần
+  // suggest coming closer
   let near = null, nd = 10.5, closest = null, cd = 1e9;
   for (const a of animals) {
     if (a.found) continue;
@@ -575,7 +575,7 @@ function update(dt) {
     if (d < nd) { nd = d; near = a; }
   }
   if (near) {
-    $('objSub').textContent = `Đang gần ${near.label} (${nd.toFixed(1)}m) — bấm F / 📷 để chụp!`;
+    $('objSub').textContent = `Nearing ${near.label} (${nd.toFixed(1)}m) — press F / 📷 to take a photo!`;
   } else if (closest) {
     const dx = closest.x - player.x, dz = closest.z - player.z;
     const fx = -Math.sin(game.camYaw), fz = -Math.cos(game.camYaw);
@@ -583,9 +583,9 @@ function update(dt) {
     const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
     const arrows = ['⬆', '↗', '➡', '↘', '⬇', '↙', '⬅', '↖'];
     const ar = arrows[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8];
-    $('objSub').textContent = `Con gần nhất: ${closest.label} — ${Math.round(cd)} m ${ar}`;
+    $('objSub').textContent = `Closest child: ${closest.label} — ${Math.round(cd)} m ${ar}`;
   } else {
-    $('objSub').textContent = 'Đã chụp đủ 12 loài! 🎉';
+    $('objSub').textContent = 'All 12 species have been photographed! 🎉';
   }
 }
 
@@ -605,7 +605,7 @@ function tick() {
   const dt = Math.min(0.05, clock.getDelta());
   update(dt);
   if (!player.root && game.phase === 'menu') {
-    // góc nhìn menu: xoay nhẹ quanh công viên
+    // menu view: rotate slightly around the park
     const t = performance.now() * 0.00012;
     camera.position.set(Math.sin(t) * 19, 3.0, Math.cos(t) * 19);
     camera.lookAt(0, 1.9, 0);
@@ -625,7 +625,7 @@ $('btnAgain').addEventListener('click', () => {
     await Promise.all([loadAnimals(), loadTrees()]);
     await loadPlayer();
     player.root.position.set(player.x, 0.05, player.z);
-    $('loadMsg').textContent = 'Sẵn sàng! Bấm Bắt đầu.';
+    $('loadMsg').textContent = 'Ready! Click Start.';
     $('btnStart').disabled = false;
     updateHud();
     window.__safari = {
@@ -637,7 +637,7 @@ $('btnAgain').addEventListener('click', () => {
     };
   } catch (err) {
     console.error(err);
-    $('loadMsg').textContent = 'Lỗi tải: ' + (err && err.message || err);
+    $('loadMsg').textContent = 'Loading error:' + (err && err.message || err);
     window.__safariError = String(err && err.message || err);
   }
 })();

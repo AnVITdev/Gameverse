@@ -1,6 +1,6 @@
-// Môi trường ánh sáng động cho Hải Trình Huyền Thoại.
-// Tính bảng màu nước biển / ánh sáng / độ tối theo giờ trong ngày + thời tiết,
-// kèm các hàm toán màu & nhiễu dùng chung cho các module gfx/*.
+// Dynamic lighting environment for Legendary Cruise.
+// Calculate ocean color/light/darkness table based on hour of day + weather,
+// Includes color & noise functions common to gfx/* modules.
 import { clamp, lerp, TAU } from '../../../../engine/core';
 import { Weather } from '../logic';
 
@@ -8,7 +8,7 @@ export type RGB = [number, number, number];
 
 export const TAU2 = TAU;
 
-// ---------- Nhiễu tất định ----------
+// ---------- Deterministic noise ----------
 export function hash1(n: number): number {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -18,7 +18,7 @@ export function hash2(a: number, b: number): number {
   return x - Math.floor(x);
 }
 
-// ---------- Màu ----------
+// ---------- Color ----------
 export function mixRGB(a: RGB, b: RGB, t: number): RGB {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 }
@@ -26,7 +26,7 @@ export function cstr(c: RGB, a = 1): string {
   return `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
 }
 
-// ---------- Bảng màu đảo (dùng chung với phần vẽ trang trí trong index.ts) ----------
+// ---------- Inverted color palette (used with the decorative drawing section in index.ts) ----------
 export interface IPal { sand: string; top: string; cliff: string; accent: string; glow: string; deep: string; }
 export const IPAL: Record<string, IPal> = {
   port: { sand: '#ecd9a8', top: '#4f9e5c', cliff: '#8a7350', accent: '#d6553f', glow: 'rgba(120,230,210,.30)', deep: '#2f6e46' },
@@ -43,19 +43,19 @@ export const IPAL: Record<string, IPal> = {
   lair: { sand: '#3d3358', top: '#241b3a', cliff: '#150f24', accent: '#c06bff', glow: 'rgba(150,70,255,.42)', deep: '#1b1230' },
 };
 
-// ---------- Môi trường ánh sáng ----------
+// ---------- Lighting environment ----------
 export interface Env {
   hour: number; night: boolean; weather: Weather;
   top: RGB; mid: RGB; bot: RGB;
-  light: RGB;       // màu nắng / trăng
-  overlay: RGB;     // màu phủ multiply toàn màn hình
-  overlayA: number; // độ mạnh lớp phủ (0..1)
-  dark: number;     // 0 (ban ngày) .. 1 (đêm / bão)
-  day: number;      // 1 - độ đêm
-  golden: number;   // 0..1 giờ vàng (bình minh / hoàng hôn)
+  light: RGB;      /// sunshine/moon color
+  overlay: RGB;    /// Multiply color covers the entire screen
+  overlayA: number;/// coating strength (0..1)
+  dark: number;    /// 0 (day).. 1 (night/storm)
+  day: number;     /// 1 - night degree
+  golden: number;  /// 0..1 golden hour (sunrise/sunset)
   storm: number; rain: number; fog: number; wind: number;
-  sunX: number; sunY: number; // vị trí tương đối 0..1 của nguồn sáng trên màn hình
-  lampA: number;    // độ mạnh đèn lồng tàu (đêm / mưa / sương)
+  sunX: number; sunY: number;/// relative position 0..1 of the light source on the screen
+  lampA: number;   /// ship lantern strength (night/rain/mist)
   reduce: boolean;
 }
 
@@ -84,7 +84,7 @@ export function envOf(s: { hour: number; night: boolean; weather: Weather; windP
   while (i < KEYS.length - 2 && h >= KEYS[i + 1].h) i++;
   const a = KEYS[i], b = KEYS[i + 1];
   const k = clamp((h - a.h) / Math.max(0.0001, b.h - a.h), 0, 1);
-  // nội suy mượt (smoothstep) để chuyển cảnh không bị gắt
+  // Smooth step interpolation for smooth transitions
   const ks = k * k * (3 - 2 * k);
   const env: Env = {
     hour: h, night: s.night, weather: s.weather,
@@ -96,7 +96,7 @@ export function envOf(s: { hour: number; night: boolean; weather: Weather; windP
     sunX: 0.5, sunY: 0.2, lampA: 0, reduce,
   };
 
-  // ---- Thời tiết ----
+  // ---- Weather ----
   const w = s.weather;
   if (w === 'storm') {
     env.storm = 1; env.rain = 1; env.wind = Math.max(env.wind, 1);
@@ -131,7 +131,7 @@ export function envOf(s: { hour: number; night: boolean; weather: Weather; windP
     env.wind = Math.max(env.wind, 0.95);
   }
 
-  // ---- Vị trí mặt trời / mặt trăng ----
+  // ---- Sun/moon position ----
   if (s.night) {
     const mh = h >= 19 ? h - 19 : h + 5; // 0..10
     const mt = clamp(mh / 10, 0, 1);
