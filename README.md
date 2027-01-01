@@ -11,7 +11,74 @@
 
 *More than 56 games, from action, fighting and sea adventure to classic puzzles and 360° 3D worlds. Built for desktop and landscape phones, with offline downloads you can play any time.*
 
+<img src="assets/screenshots/hub.jpg" alt="GameVerse game hub" width="100%">
+
 </div>
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/haitrinh.jpg" alt="Legend of the Sea — first-person sea adventure"><br><b>⚓ Legend of the Sea</b> — sail, trade, fish and fight the Kraken</td>
+    <td width="50%"><img src="assets/screenshots/haitrinh-port.jpg" alt="Legend of the Sea port market"><br><b>⚓ Port market</b> — buy cheap, sell where goods are wanted</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/vodai.jpg" alt="Fighting Arena"><br><b>🥊 Fighting Arena</b> — 14 characters, punches, kicks, special moves</td>
+    <td><img src="assets/screenshots/gta6.jpg" alt="Neon City 2.5D"><br><b>🌆 Neon City 2.5D</b> — drift driving and police chases</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/warzone.jpg" alt="Warzone: Neon Battle"><br><b>⚡ Warzone: Neon Battle</b> — fast neon arena shooting</td>
+    <td><img src="assets/screenshots/td.jpg" alt="Tower Defense"><br><b>🏰 Tower Defense</b> — build towers and stop the waves</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/football.jpg" alt="Football"><br><b>⚽ Football</b> — pass, shoot and score in quick matches</td>
+    <td><img src="assets/screenshots/survival.jpg" alt="Free Fire: Survival Island"><br><b>🔥 Survival Island</b> — last one standing in a shrinking zone</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/idle.jpg" alt="Idle Hero"><br><b>🗡️ Idle Hero</b> — climb floors and auto-battle monsters</td>
+    <td><img src="assets/screenshots/chess.jpg" alt="Chess"><br><b>♟️ Chess</b> — play the computer at 4 difficulty levels</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/tetris.jpg" alt="Tetris"><br><b>🧱 Tetris</b> — classic falling blocks</td>
+    <td><img src="assets/screenshots/sudoku.jpg" alt="Sudoku"><br><b>🔢 Sudoku</b> — number puzzles with hints</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/snake.jpg" alt="Snake"><br><b>🐍 Snake</b> — eat, grow and do not bite yourself</td>
+    <td><img src="assets/screenshots/moba.jpg" alt="MOBA 3v3"><br><b>⚔️ MOBA 3v3</b> — push towers with your team</td>
+  </tr>
+</table>
+
+### 🌐 360° 3D zone
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/gta3d.jpg" alt="Neon City 3D 360°"><br><b>🌆 Neon City 3D 360°</b> — open city, 360° camera, driving and 4 missions</td>
+    <td width="50%"><img src="assets/screenshots/safari3d.jpg" alt="Safari Park 3D 360°"><br><b>🦁 Safari Park 3D 360°</b> — walk around and photograph 12 animal species</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/duaxe3d.jpg" alt="Racing 3D 360°"><br><b>🏎️ Racing 3D 360°</b> — 3 laps, 4 AI cars and drifting</td>
+    <td><img src="assets/screenshots/view360.jpg" alt="Museum 3D 360°"><br><b>🏛️ Museum 3D 360°</b> — turn and view 3D models freely in a 360° room</td>
+  </tr>
+</table>
+
+### 🎨 Game covers
+
+<table>
+  <tr>
+    <td width="25%"><img src="apps/web/public/covers/haitrinh.jpg" alt="Legend of the Sea cover"></td>
+    <td width="25%"><img src="apps/web/public/covers/vodai.jpg" alt="Fighting Arena cover"></td>
+    <td width="25%"><img src="apps/web/public/covers/neoncity3d.jpg" alt="Neon City 3D cover"></td>
+    <td width="25%"><img src="apps/web/public/covers/gta6.jpg" alt="Neon City 2.5D cover"></td>
+  </tr>
+  <tr>
+    <td><img src="apps/web/public/covers/warzone.jpg" alt="Warzone cover"></td>
+    <td><img src="apps/web/public/covers/moba.jpg" alt="MOBA 3v3 cover"></td>
+    <td><img src="apps/web/public/covers/tetris.jpg" alt="Tetris cover"></td>
+    <td><img src="apps/web/public/covers/chess.jpg" alt="Chess cover"></td>
+  </tr>
+</table>
 
 ---
 
@@ -89,6 +156,8 @@ Just **import the repository** into Vercel and press **Deploy** — no environme
 │   └── web/            # Main game portal (Vite + TypeScript + HTML + 3D)
 │       ├── public/     # Web assets, the 360° 3D zone and offline downloads
 │       └── src/        # Shared engine, hub and source code of each game
+├── assets/
+│   └── screenshots/    # Screenshots used in this README
 ├── package.json        # dev / build / preview scripts
 ├── vercel.json         # Vercel deployment config
 └── README.md           # Project overview
